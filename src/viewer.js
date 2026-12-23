@@ -13,6 +13,7 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  book: '<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
   swap: '<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
   refresh:
     '<path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14.7 2.4M19 16A8 8 0 0 1 4.3 13.6"/>',
@@ -64,7 +65,9 @@ const packs = {
 const query = new URLSearchParams(location.search);
 let t = ["second", "local"].includes(query.get("target")) ? "second" : "first";
 let k = Object.hasOwn(packs, query.get("pack")) ? query.get("pack") : "pqc";
-let page = ["compare", "proof", "library"].includes(location.hash.slice(1))
+let page = ["compare", "proof", "library", "learn"].includes(
+  location.hash.slice(1)
+)
   ? location.hash.slice(1)
   : "report";
 const date = (d) =>
@@ -247,6 +250,12 @@ function top() {
     if (a.dataset.page === page) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
+  if (page === "learn") {
+    document.querySelector(".filters").hidden = true;
+    document.querySelector('[data-act="export"]').hidden = true;
+    if (location.protocol !== "file:") history.replaceState(null, "", "#learn");
+    return;
+  }
   if (page === "library") {
     document.querySelector(".filters").hidden = $("reassess").hidden;
     $("asof").textContent = "";
@@ -316,6 +325,7 @@ function render() {
   term = "";
   top();
   if (page === "library") return showLibrary();
+  if (page === "learn") return showLearn();
   if (!bundle[t]) return;
   if (applied) return framework();
   const d = data(),

@@ -62,7 +62,7 @@ function community() {
     [
       Book20,
       "BreachSAFE documentation",
-      "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/blob/main/docs/how-to/assess-cbom.md",
+      "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/tree/main/docs",
     ],
     [
       ContainerSoftware20,
@@ -136,6 +136,8 @@ async function viewerHTML(bundle = {}, extra = []) {
       read("scf.js") +
       "\n" +
       read("evidence-pack.js") +
+      "\n" +
+      read("learn.js") +
       "\n" +
       read("intake.js") +
       "\n" +

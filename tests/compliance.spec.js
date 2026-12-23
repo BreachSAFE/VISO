@@ -1032,3 +1032,32 @@ test("framework export explains when no evidence pack is attached", async ({
   await expect(page.locator("#dcontent")).toContainText("No original .epack");
   await expect(page.locator("[data-scoped]")).toHaveCount(1);
 });
+
+test("the offline OSCAL lesson runs the actual check without changing the review", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.setInputFiles("#file", cbomFile("Existing review"));
+  await page.selectOption("#pack", "csf-2");
+  await page.locator("[data-review]").first().click();
+  await page.fill("#reviewer", "Reviewer");
+  await page.fill("#rationale", "Waiting for maintenance evidence.");
+  await page.click("#reviewform button");
+  await page.click("nav [data-page=learn]");
+  await expect(page.locator("#lessonresult strong")).toHaveText(
+    "Not satisfied"
+  );
+  await expect(page.locator(".lesson details")).toHaveCount(5);
+  await expect(page.locator("[data-act=export]")).toBeHidden();
+  await page.click("[data-example=present]");
+  await expect(page.locator("#lessonresult strong")).toHaveText("Satisfied");
+  await expect(page.locator(".learnhero a")).toHaveAttribute(
+    "href",
+    /docs\/explanation\/oscal-overview.md$/
+  );
+  await page.click("nav [data-page=report]");
+  await expect(page.locator(".overview")).toContainText(
+    "1 of 106 manually reviewed"
+  );
+  await expect(page.locator(".overview")).toContainText("Existing review");
+});

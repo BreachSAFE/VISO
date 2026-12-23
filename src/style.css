@@ -3396,3 +3396,58 @@ button.rr:hover,
   border-radius: 10px;
   padding: 12px;
 }
+
+.learnlabel { margin-top: 24px; }
+.learnshort { display: none; }
+.learnhero { margin: 24px 0 18px; }
+.learnhero a { text-decoration: none; white-space: nowrap; }
+.lesson { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+.lesson article { min-width: 0; padding: 24px; }
+.lesson p { color: var(--sub); line-height: 1.5; margin: 10px 0 14px; }
+.lesson .learnnote { font-size: 13px; margin-bottom: 0; }
+.lesson .reviewtabs button[aria-pressed=true] {
+  background: var(--surface); color: var(--accent); border-radius: 6px;
+}
+.lesson dl {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px 20px;
+  background: var(--soft); border-radius: 10px; padding: 18px;
+}
+.lesson dt { color: var(--sub); }
+.lesson dd { margin: 0; overflow-wrap: anywhere; }
+.lesson code { font-size: 13px; overflow-wrap: anywhere; }
+.lesson details { border-top: 1px solid var(--line); }
+.lesson summary { cursor: pointer; font-weight: 650; padding: 13px 0; }
+.lesson summary span { margin: 0 12px 0 4px; color: var(--accent); }
+.learnpass, .lesson details code { color: var(--accent); }
+.learngap { color: var(--red); }
+.learnwide { grid-column: 1 / -1; }
+.learnmap { margin-top: 18px; display: grid; grid-template-columns: repeat(3,1fr); gap: 26px; }
+.learnmap p { margin-bottom: 0; }
+@media (max-width: 1100px) {
+  .lesson, .learnmap { grid-template-columns: minmax(0,1fr); }
+  .learnshort { display: inline; }
+  .learnlong, .learnlabel { display: none; }
+}
+@media (max-width: 740px) {
+  .learnhero a { margin-top: 16px; }
+  .lesson article { padding: 16px; }
+  .lesson dl { grid-template-columns: 1fr; gap: 6px; }
+  .lesson dd { margin-bottom: 6px; }
+  .lesson .spread { flex-wrap: wrap; }
+  nav a { padding-inline: 4px; font-size: 12px; }
+}
+.lesson details {
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+}
+.lesson details[open] {
+  border-color: var(--accent);
+}
+.lesson summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--sub);
+}
+.lesson details[open] summary::after {
+  content: "−";
+}
