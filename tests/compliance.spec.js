@@ -1555,11 +1555,16 @@ test("framework first setup checks the selected file, supports removal and never
   await page.goto(url);
   const start = page.getByRole("button", { name: "Start assessment" });
   await expect(page.locator("#setup h3 span")).toHaveText(["1", "2", "3"]);
+  await expect(page.locator("#setup h3 small")).toHaveText([
+    "OSCAL catalog or resolved profile", "Assessment subject", "Optional · Inventory file",
+  ]);
+  await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
+  await expect(page.locator("#setup input[type=file]")).toHaveCount(1);
   await expect(page.locator("#setup")).not.toContainText(/Workbook|Example data|Review a file/);
   await start.click();
   await expect(page.locator("#framework")).toBeFocused();
   await page.selectOption("#framework", "csf-2");
-  await expect(page.locator("#frameworkhint")).toHaveText("106 outcomes · 2 inventory checks available");
+  await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 2 inventory checks available");
   await page.setInputFiles("#file", [cbomFile("One"), assessment("Old review", "satisfied")]);
   await expect(page.locator("#error")).toContainText("Compare two inventories");
   await expect(start).toBeDisabled();
@@ -1576,7 +1581,7 @@ test("framework first setup checks the selected file, supports removal and never
   await page.fill("#subject", "Payments");
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#staged")).toContainText("SBOM");
-  await expect(page.locator("#frameworkhint")).toHaveText("106 outcomes · 1 inventory check linked");
+  await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 1 inventory check linked");
   await page.selectOption("#framework", { label: "SCF 2026.4" });
   await expect(page.locator("#frameworkhint")).toContainText("No checks linked");
   await page.click("#removefiles");

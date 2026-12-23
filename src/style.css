@@ -2992,15 +2992,16 @@ button.rr:hover,
   border-bottom: 1px solid var(--line2);
 }
 #setup h3 {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
   align-self: start;
-  gap: 10px;
+  gap: 3px 10px;
   font-size: 18px;
   margin: 0;
 }
 #setup h3 span {
+  grid-row: 1 / 3;
   display: grid;
   place-items: center;
   width: 32px;
@@ -3010,7 +3011,7 @@ button.rr:hover,
   color: var(--accent);
   font-size: 16px;
 }
-#setup small {
+#setup h3 small {
   font-size: 13px;
   font-weight: 400;
   color: var(--sub);

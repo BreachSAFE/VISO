@@ -17,7 +17,9 @@ function showAssessmentForm() {
     </section>
     <form id="setup" class="panel">
       <section>
-        <h3><span>1</span><label for="framework">Select a framework</label></h3>
+        <h3><span>1</span><label for="framework">Choose a framework</label>
+          <small>OSCAL catalog or resolved profile</small>
+        </h3>
         <div>
           <select id="framework" required aria-describedby="frameworkhint">
             <option value="">Choose a framework or baseline</option>${frameworkOptions()}
@@ -26,10 +28,10 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span>2</span>Define scope</h3>
+        <h3><span>2</span>Identify the target<small>Assessment subject</small></h3>
         <div class="scope-fields">
-          <label>Assessment subject
-            <input id="subject" maxlength="240" required pattern=".*\\S.*" placeholder="System, service or organization">
+          <label>System, service or organization
+            <input id="subject" maxlength="240" required pattern=".*\\S.*" placeholder="Payments service">
           </label>
           <label>Assessment name (optional)
             <input id="assessmentname" maxlength="120" placeholder="Quarterly review">
@@ -37,7 +39,7 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span>3</span>Add files <small>Optional</small></h3>
+        <h3><span>3</span>Add evidence<small>Optional · Inventory file</small></h3>
         <div>
           <div id="filepicker">${picker()}</div>
           <div class="row" id="staged" hidden>
@@ -71,14 +73,14 @@ function showAssessmentForm() {
     $("filehint").textContent = separate
       ? "Opens separately. Remove the selection to continue setting up this assessment."
       : action ? "Choose a framework above to use this inventory in a new assessment."
-      : "Attach PDFs, screenshots and other supporting files to individual controls during review.";
+      : "Add an inventory now or attach files to individual controls during review. OSCAL results and catalogs open separately.";
     const hint = $("frameworkhint");
     if (separate) {
       hint.textContent = "The selected files use their own scope.";
       return;
     }
     if (!c) {
-      hint.textContent = "Choose the controls you want to review.";
+      hint.textContent = "All active controls in the selected framework or baseline are in scope.";
       return;
     }
     const rows = activeRows(c);
@@ -88,7 +90,7 @@ function showAssessmentForm() {
     const coverage = count
       ? quantity(count, "inventory check") + (inventory ? " linked" : " available")
       : inventory ? "No checks linked to this inventory" : "Manual review only";
-    hint.textContent = num(rows.length) + (c.short === "NIST CSF 2.0" ? " outcomes" : " active controls") + " · " + coverage;
+    hint.textContent = "In scope · " + num(rows.length) + (c.short === "NIST CSF 2.0" ? " outcomes" : " active controls") + " · " + coverage;
   }
   framework.onchange = describe;
   describe();
