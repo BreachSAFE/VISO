@@ -22,11 +22,11 @@ function showDashboard() {
   const unassigned = pending.filter(noOwner).length;
   const cards = [
     ["frameworks", "OSCAL frameworks", catalogs.length, "", "shield",
-      { part: supported, label: num(supported) + " with inventory checks" }],
-    ["active", "Active assessments", items.length, "info", "review",
-      { part: started, label: num(started) + " with reviews" }],
+      [supported, "with checks", "manual only"]],
+    ["active", "Active assessments", items.length, "pass", "review",
+      [started, "with decisions", "awaiting review"]],
     ["open", "Open follow-ups", pending.length, "warning", "repair",
-      { part: unassigned, label: num(unassigned) + " unassigned" }],
+      [unassigned, "unassigned", "assigned"]],
   ];
   const maxOpen = Math.max(1, ...items.map(x => x.open));
   const body = items.map(({c, label, reviewed, count, open, missing}, i) => {

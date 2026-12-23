@@ -88,7 +88,7 @@ function remediation(c, targets, pending, selected = "all") {
   const filters = [
     ["all", "All open", "", () => true],
     ...decisions.filter(needsFollowUp).map(d => [d, d, decisionTone[d], r => r.decision === d]),
-    ["unassigned", "Unassigned", "info", noOwner, "review"],
+    ["unassigned", "Unassigned", "warning", noOwner, "review"],
   ];
   const ids = new Map(c.controls.map(([id], i) => [id, i]));
   host.innerHTML = `<section class="review-results">

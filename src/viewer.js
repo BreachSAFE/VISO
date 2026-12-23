@@ -106,16 +106,19 @@ const pretty = {
   other: "Other",
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
+// Only a partition of the card's own total gets a ring.
+function splitMetric(total, [part, label, rest]) {
+  const value = num(total);
+  return `<strong class="metric-ring" style="--share:${100 * part / total}%;--digits:${value.length}">${value}</strong>
+    <small><span>${num(part)} ${esc(label)}</span><span>${num(total - part)} ${esc(rest)}</span></small>`;
+}
 // Filters stay on this page. Cards without a selection open a matching list.
 function metricCards(action, cards, selected) {
   const buttons = cards.map(([key, label, count, tone = "", glyph = resultIcons[tone] || "grid", share]) => {
     const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${key === selected}"`;
-    const arrow = icon("arrow");
-    const indicator = share && count ? `<i class="metric-ring" aria-hidden="true"
-      style="--share:${100 * share.part / count}%">${arrow}</i>` : arrow;
     return `<button class="metric" data-${action}="${esc(key)}" data-tone="${tone}" ${state}>
-      <span>${icon(glyph)}${esc(label)}</span><strong>${num(count)}</strong>${indicator}
-      ${share ? `<small>${esc(share.label)}</small>` : ""}</button>`;
+      <span>${icon(glyph)}${esc(label)}</span>
+      ${share && count ? splitMetric(count, share) : `<strong>${num(count)}</strong>`}${icon("arrow")}</button>`;
   });
   return `<div class="metrics" style="--n:${cards.length}">${buttons.join("")}</div>`;
 }

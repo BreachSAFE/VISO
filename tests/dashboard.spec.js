@@ -26,6 +26,9 @@ test("cancel leaves the assessment active and restore keeps the review and owner
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator("[data-restore]")).toHaveCount(0);
   await expect(page.locator("[data-backlog]")).toHaveText("1 open");
+  const assigned = await page.locator("[data-kickoff=open] small span:last-child")
+    .evaluate(el => getComputedStyle(el, "::before").backgroundColor);
+  await expect(page.locator("[data-backlog] .review-track i")).toHaveCSS("background-color", assigned);
 
   await archive.click();
   await page.click("#confirmarchive");
@@ -69,7 +72,9 @@ test("framework drawer starts a fresh assessment without changing the selected r
   await page.click(dashboard);
   const cards = page.locator("#dashboard .metric");
   await expect(cards.locator("strong")).toHaveText(["43", "1", "0"]);
-  await expect(cards.locator("small")).toHaveText(["8 with inventory checks", "0 with reviews", "0 unassigned"]);
+  await expect(cards.locator("small span")).toHaveText([
+    "8 with checks", "35 manual only", "0 with decisions", "1 awaiting review",
+  ]);
   await expect(page.locator("[data-kickoff=open]")).toBeDisabled();
   await page.click("[data-kickoff=frameworks]");
   const choices = page.locator("#drawer [data-choice]");
@@ -109,7 +114,7 @@ test("empty Dashboard accepts OSCAL results and custom catalogs update the picke
   await expect(page.locator(".framework-head")).toContainText("Local checklist");
   await page.click(dashboard);
   await expect(cards.locator("strong")).toHaveText(["44", "0", "0"]);
-  await expect(cards.first()).toContainText("8 with inventory checks");
+  await expect(cards.first().locator("small span")).toHaveText(["8 with checks", "36 manual only"]);
   await page.click("[data-kickoff=frameworks]");
   await page.locator("#drawer [data-choice]", {hasText:"Local checklist"}).click();
   await expect(page.locator("#scopeinfo")).toContainText("1 selected · 0 with linked inventory evidence");
@@ -123,7 +128,9 @@ test("follow-ups select the right subject and archived work drops out of totals"
   await page.click(dashboard);
   const totals = page.locator("[data-kickoff] strong");
   await expect(totals).toHaveText(["43", "1", "1"]);
-  await expect(page.locator("[data-kickoff=open] small")).toHaveText("1 unassigned");
+  await expect(page.locator("[data-kickoff=open] small span")).toHaveText(["1 unassigned", "0 assigned"]);
+  const unassigned = await page.locator("[data-kickoff=open] strong").evaluate(el => getComputedStyle(el).color);
+  await expect(page.locator("[data-backlog] .review-track i").last()).toHaveCSS("background-color", unassigned);
   await page.click("[data-kickoff=open]");
   await expect(page.locator("#drawer [data-choice]")).toHaveCount(1);
   await page.locator("#drawer [data-choice]", {hasText:"Payments & records"}).click();
