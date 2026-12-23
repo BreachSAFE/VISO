@@ -10,7 +10,8 @@ For a review started with **New assessment**, check the draft’s `assessment.id
 
 | You need | Export action | What to keep alongside it |
 | --- | --- | --- |
-| Decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |
+| Continue an assessment started in Assess | Save assessment (.zip) | Original framework revision, including any locally imported catalog |
+| Comparison decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |
 | Manual judgments and rationale | Review draft JSON | The exact source and framework revision |
 | Tested objectives for one framework | OSCAL Assessment Results (.zip) for the selected source | The original inventory |
 | All general inventory checks | Full OSCAL bundle (.zip) in the inventory report | The original inventory |
@@ -22,10 +23,18 @@ In Compare, confirm which file you are exporting. Framework review offers one OS
 ## Keep the files behind a decision
 
 1. Open a control, select **Add evidence**, choose the files and select **Save review**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
-2. With the same framework and source selected, choose **Export → Review with evidence (.zip)**. This choice appears when the selection includes saved attachments. In Compare, check both subjects before sharing.
+2. Open **Summary → Export**. For an assessment started in Assess, choose **Save assessment (.zip)**. For a comparison or a directly opened report with attachments, choose **Review with evidence (.zip)**. Check both subjects before sharing.
 3. Extract the ZIP. Open `BreachSAFE-review.json` and find the source and control. Each attachment records its original name, path under `evidence/`, byte count and SHA-256 digest. Compare the digest with the extracted file's SHA-256.
 
 **Review draft JSON** saves the decisions and file metadata only. The OSCAL ZIP covers field checks. The original prepared `.epack` stays unchanged.
+
+## Resume a saved assessment
+
+1. Keep the original ZIP intact. It contains the draft, any attachments and the original inventory if supplied. Anyone who receives it can read those files.
+2. If you used an imported catalog, load the same version in Library first. Open **New assessment → Resume from ZIP** and choose the saved assessment.
+3. Confirm the subject and select **Resume assessment**. The viewer creates a separate review, validates the stored scope and file digests and reruns inventory checks locally. Review the results before exporting again.
+
+Use the unmodified **Save assessment** ZIP, up to 60 MiB. The tab still has a shared 20 MiB attachment limit. Close or reload only after saving other work. An OSCAL ZIP, comparison ZIP or standalone draft cannot resume a session. This archive is unsigned. File checks cannot establish who made a decision.
 
 ## Share evidence with someone who has no pack tools
 

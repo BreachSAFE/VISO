@@ -131,7 +131,7 @@ function launchGuide() {
 }
 function sample(name) {
   const bytes = fs.readFileSync(path.isAbsolute(name) ? name : file("../docs/tutorials/" + name));
-  return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
+  return { inventoryText: bytes.toString("utf8"), hash: createHash("sha256").update(bytes).digest("hex") };
 }
 function viewerCatalogs(extra) {
   const { indexCatalog } = require("./catalog.js");
@@ -164,7 +164,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
   };
   if (starter) {
     const source = sample(path.resolve(starter));
-    const doc = source.cbom;
+    const doc = JSON.parse(source.inventoryText);
     if (doc.bomFormat !== "CycloneDX" || !doc.metadata?.component?.name || !Array.isArray(doc.components))
       throw Error("Use a CycloneDX inventory with a named subject.");
     examples.starter = { ...source, filename: path.basename(starter) };
@@ -195,7 +195,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       "\n" +
       read("library.js") +
       "\n" +
-      read("review-files.js") +
+      read("review-files.js") + "\n" + read("resume.js") +
       "\n" +
       "const reviewPolicy = " + reviewPolicy + ";\n" +
       read("review-context.js") + "\n" + read("review-summary.js") + "\n" + read("review.js") +

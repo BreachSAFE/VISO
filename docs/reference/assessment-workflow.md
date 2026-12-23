@@ -41,7 +41,7 @@ An explicit **Needs evidence** or **Not satisfied** step blocks saving the contr
 
 ## Review summary and follow-up
 
-Open **Review summary** beside the review counts. The drawer uses the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Select a nonzero count to show matching rows. Choose **All controls** to clear that view. **Coverage** shows inventory applicability across catalogs and respects the selected subset for its own catalog.
+Open **Summary** beside the framework selector. This page shows the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Select a nonzero count to show matching rows. Choose **All controls** to clear that view. Use **Controls** to return to your filters. The framework selector searches titles and mapped control IDs. Expand the inventory row to see checks across catalogs. The controls page shows checks for the active selection only.
 
 A control needs follow-up if it has an inventory gap or a manual decision of **Needs evidence** or **Not satisfied**. **Out of scope** excludes it from follow-up. A control without a decision is unreviewed. Missing a linked check alone does not imply failure. A control can have several field checks but counts once in each matching control category. Follow-up categories overlap.
 
@@ -69,7 +69,9 @@ In **Review summary**, use **Inventory evidence** to distinguish passing fields,
 
 ## Keep the correct artifact
 
-The review ZIP includes the draft and manual attachments. The draft cannot reopen an editable session. Export before refresh. The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
+For an assessment started in Assess, choose **Summary → Export → Save assessment (.zip)**. The ZIP holds the selected control records, saved attachments and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare and Workbook exports are records of work only.
+
+The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
 
 ## Maintain the indexes
 

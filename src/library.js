@@ -28,7 +28,7 @@ function groupedCatalogs(catalogs) {
 function catalogDetail(c) {
   if (c.historical) return "Historical reference";
   if (c.refs.length) return num(c.refs.length) + " mapped references";
-  return activeRows(c).some(([id]) => ruleFor(c, id))
+  return activeRows(c).some(([id]) => rulesFor(c, id))
     ? "Inventory checks available"
     : "Manual review";
 }
@@ -174,7 +174,7 @@ function showLibrary() {
         " documents · Unassessed";
     } else if (view === "controls") {
       const active = activeRows(selectedCatalog);
-      const action = active.some(([id]) => ruleFor(selectedCatalog, id))
+      const action = active.some(([id]) => rulesFor(selectedCatalog, id))
         ? "Assess CBOM"
         : "Open report";
       rows = active

@@ -40,7 +40,7 @@ Select **NIST CSF 2.0** under **Framework review**. **CBOM evidence** opens auto
 
 Choose **Reassess** to run the checks again on the same file. Choose **Compare** to add a second inventory, or open two files together. Select a source name and **Choose file** to replace that side. Use the arrows to swap columns. When a saved profile has no report for an imported file, the comparison uses local inventory checks on both sides. **Reassess all** checks both displayed inventories and keeps your search and reviewer decisions. It runs locally without contacting either service. A saved OSCAL report alone has no CBOM to recheck.
 
-Open **Coverage** and select **NIST SP 800-53 Rev. 5 · HIGH**. The viewer links asset identity to **CM-8** and TLS inventory to **SC-13**. The two files produce four checks across two controls. The manual review count starts at zero. Select a catalog without links to see where manual evidence is needed.
+Open the framework selector and select **NIST SP 800-53 Rev. 5 · HIGH**. The viewer links asset identity to **CM-8** and TLS inventory to **SC-13**. The two files produce four checks across two controls. The manual review count starts at zero. Select a catalog without links to see where manual evidence is needed.
 
 ![The copy missing cipher suites shows one evidence gap. The original file has both fields present. Neither file has a reviewer decision.](../images/compliance-viewer-compare.png)
 

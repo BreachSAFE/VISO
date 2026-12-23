@@ -62,6 +62,12 @@ const esc = (v) =>
 
 const payload = JSON.parse($("payload").textContent);
 const { licenses, examples, oscalVersion } = payload;
+// Preserve the exact inventory bytes used for the assessment digest.
+for (const sample of [...examples.services, ...examples.software, examples.starter].filter(Boolean)) {
+  sample.cbom = JSON.parse(sample.inventoryText);
+  sample.inventoryBytes = fflate.strToU8(sample.inventoryText);
+  delete sample.inventoryText;
+}
 let { bundle, library } = payload;
 const packs = {
   pqc: "NIST PQC readiness",
@@ -222,8 +228,6 @@ const bar = (a, den = a.length) =>
     )
     .join("")}</div>`;
 const dot = (c) => `<i class="spot ${c}"></i>`;
-const tag = (c) =>
-  `<span class="pill ${c}">${dot(c)}${pretty[c] || "Other"}</span>`;
 const labelCat = (x) =>
   x.category === "other"
     ? esc(x.state || "Other")
@@ -262,7 +266,11 @@ function top() {
     host.insertBefore(actions, inLibrary ? $("theme") : null);
   filters.hidden = !showReport;
   actions.hidden = inLibrary && $("reassess").hidden;
-  document.querySelector('[data-act="export"]').hidden = !showReport;
+  $("reviewsummary").onclick = null;
+  $("reviewsummary").hidden = !showReport || !applied;
+  $("reviewsummary").classList.remove("summary-back");
+  $("reviewsummary").innerHTML = "Summary " + icon("arrow");
+  document.querySelector('[data-act="export"]').hidden = !showReport || Boolean(applied);
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
@@ -282,15 +290,17 @@ function top() {
   }
   if (!showReport) return;
   const x = bundle[t];
-  $("target").innerHTML = opts(
-    Object.fromEntries(Object.keys(bundle).map((z) => [z, assessmentLabel(bundle[z])])),
-    t
-  ) + (assessing ? '<option value="open">Open files…</option>' : "");
-  $("pack").innerHTML = packOptions();
-  for (const id of ["target", "pack", "leftsource", "rightsource"]) {
-    const select = $(id);
-    select.title = select.selectedOptions[0]?.text || "";
+  function selector(id, title, value, key, open) {
+    const button = $(id);
+    button.querySelector("span").textContent = button.title = value;
+    button.setAttribute("aria-label", title + ", " + value);
+    button.value = key;
+    button.onclick = open;
   }
+  selector("target", "Select subject", assessmentLabel(x), t, () => showSubjects(assessing));
+  selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], applied ? catalogKey(applied) : k, () => showFrameworks(true));
+  for (const id of ["leftsource", "rightsource"])
+    $(id).title = $(id).selectedOptions[0]?.text || "";
   const label = x.reviewId ? "Started"
     : practicing || x.example ? "Example"
     : uploaded() ? "Modified" : "Observed";
@@ -624,10 +634,7 @@ function save(name, content, mime = "application/json") {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function target(v) {
-  if (v === "open") {
-    $("target").value = t;
-    return openFiles();
-  }
+  if (v === "open") return openFiles();
   const previous = bundle[t];
   t = v;
   if (bundle[t].reviewId || previous.reviewId) applied = bundle[t].framework;
@@ -636,13 +643,12 @@ function target(v) {
   if (page === "compare") page = "report";
   render();
 }
-$("target").onchange = (e) => target(e.target.value);
-$("pack").onchange = (e) => {
-  selectFramework(availableCatalogs().find((c) => catalogKey(c) === e.target.value));
-  if (!applied) k = e.target.value;
+function selectReport(value) {
+  selectFramework(availableCatalogs().find((c) => catalogKey(c) === value));
+  if (!applied) k = value;
   if (page === "proof") page = "report";
   render();
-};
+}
 function act(v) {
   if (v === "open") openFiles({ comparing: page === "compare" });
   if (v === "close") dialog.close();

@@ -14,7 +14,7 @@ To browse the crosswalks without an inventory, choose **Mapped references**. Set
 
 1. Open the inventory or assessment. For a comparison, select both files together.
 2. Choose the desired revision and baseline in the selector beside the sources.
-3. For an inventory, open **Coverage** to see which catalogs have linked evidence. Select a catalog to inspect it.
+3. For an inventory, open the framework selector to see which catalogs have linked evidence. Select a catalog to inspect it.
 4. Check the active control count. The bundled SP 800-53 Rev. 5 High baseline has 370 active controls. An inventory with identity and TLS evidence can link to CM-8 and SC-13. The Privacy baseline has neither link.
 5. Open **All controls** to review the remaining scope. Search by ID or title.
 

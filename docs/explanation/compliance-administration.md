@@ -19,7 +19,7 @@ Inventory checks → OSCAL Assessment Results + linked documents
 
 For example, a supplier review may have no machine-readable inventory. Select the relevant controls, remove the sample inventory and begin. Attach the supplier assurance report to the appropriate control. Record the reviewer, explain the missing review period and choose **Needs evidence**. Enter the procurement team as the remediation owner. **Review summary** shows the item as follow-up work. Reopen the control to record the next decision.
 
-The reviewer records the decision. The remediation owner is the person or team expected to resolve a gap. The owner is a local text field. Saving it sends no notification and creates no external task. The viewer keeps the latest saved decision in the tab. Export before closing or refreshing. The draft is a record, not a resumable session or an approval history.
+The reviewer records the decision. The remediation owner is the person or team expected to resolve a gap. The owner is a local text field. Saving it sends no notification and creates no external task. The viewer keeps the latest saved decision in the tab. Export before closing or refreshing. Use **Save assessment (.zip)** to continue in a new tab. Draft JSON records the latest decisions only.
 
 ## Enterprise roadmap
 

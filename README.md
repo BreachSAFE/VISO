@@ -20,8 +20,8 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 1. Open the HTML. Click **Start assessment** to explore the included SCF example.
 2. For your own work, select **New assessment**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
-3. Filter the table by group or evidence status. Open a control, record your decision and name a remediation owner if follow-up is needed.
-4. Open **Review summary** to see gaps, unassigned follow-ups and decisions for the selected scope. Select a count to return to its controls. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
+3. Filter the table by group or review status. Open a control, record your decision and name a remediation owner if follow-up is needed.
+4. Open **Summary** to see gaps, unassigned follow-ups and decisions for the selected scope. Select a count to return to its controls. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
 
@@ -46,7 +46,7 @@ Select either inventory name to replace that side, or use the arrows to swap col
 
 The viewer opens in dark mode. Choose **Light mode** on the left or use the sun icon on mobile.
 
-To document a control, choose **Add evidence**, select files and click **Save review**. Before closing the tab, choose **Export → Review with evidence (.zip)** to keep both the decision and its files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
+To document a control, choose **Add evidence**, select files and click **Save review**. For a review started in Assess, choose **Summary → Export → Save assessment (.zip)**. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Resume from ZIP** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
 
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
 
@@ -60,7 +60,7 @@ The reviewer can download the selected source file, save the individual finding 
 
 [Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
 
-Choose a framework from the grouped report selector, or open **Library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+Search by framework name or mapped control ID in the framework selector, or open **Library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
 The viewer bundles 48 searchable catalog indexes. The 43 active indexes also carry [review instructions](docs/reference/assessment-workflow.md#read-a-control) for offline use. Open a control to see its source statement, parameters, objectives and suggested methods where available. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
 

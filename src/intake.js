@@ -25,7 +25,7 @@ async function readInput(file) {
       `Choose a CycloneDX ${cycloneDxVersion} inventory, OSCAL Assessment Results or an OSCAL catalog.`
     );
   if (typeof doc.catalog === "string" && Array.isArray(doc.rows))
-    throw Error("This is a review draft. The viewer can export drafts but cannot reopen them.");
+    throw Error("This is a review draft. Use Resume from ZIP with a saved assessment.");
   if (kinds[0] === "catalog") return { catalog: indexCatalog(doc, { text: true }) };
   if (kinds[0] === "profile")
     throw Error(
@@ -157,7 +157,7 @@ async function readFiles(files) {
     try {
       sources.push(await readInput(file));
     } catch (e) {
-      throw Error(file.name + " · " + (e instanceof SyntaxError ? "Invalid JSON." : e.message));
+      throw Error(file.name + " · " + (e instanceof SyntaxError ? "Invalid JSON." : e.message), { cause: e });
     }
   }
   if (sources.length === 2) validatePair(sources);
@@ -265,7 +265,8 @@ function wirePicker({
     try {
       if (side !== undefined && files.length !== 1)
         throw Error("Select one inventory.");
-      let staged = await readFiles(files);
+      let staged = onReady && files.length === 1 && /\.zip$/i.test(files[0].name)
+        ? [{ resume: await readReviewZip(files[0]) }] : await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged[0].catalog && (comparing || catalog))
         throw Error("Open a catalog separately in Library, then apply it to your files.");

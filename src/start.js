@@ -4,6 +4,7 @@
 // An empty action keeps the framework workflow and its required fields.
 function fileAction(sources, framework) {
   if (!sources.length) return;
+  if (sources[0].resume) return "Resume assessment";
   if (sources.length === 2) return "Compare files";
   if (sources[0].catalog) return "Open in Library";
   if (!sources[0].cbom) return "Open assessment results";
@@ -17,7 +18,8 @@ function showAssessmentForm() {
   $("screen").innerHTML = `
     <section class="overview setup-heading">
       <div><div class="kicker">Assess</div><h2>New assessment</h2></div>
-      ${bundle[t] ? '<button class="btn" data-page="report">Return to assessment</button>' : icon("shield")}
+      <div class="row"><button class="btn" id="resumezip">${icon("upload")}Resume from ZIP</button>
+      ${bundle[t] ? '<button class="btn" data-page="report">Return to assessment</button>' : ""}</div>
     </section>
     <form id="setup" class="panel">
       <section>
@@ -76,7 +78,9 @@ function showAssessmentForm() {
     start.formNoValidate = Boolean(action);
     start.querySelector("span").textContent = action || "Start assessment";
     framework.disabled = subject.disabled = $("assessmentname").disabled = separate;
-    $("filehint").textContent = separate
+    $("filehint").textContent = sources[0]?.resume
+      ? "Resume in a separate assessment. Inventory checks run again on this device."
+      : separate
       ? "Opens separately. Remove the selection to continue setting up this assessment."
       : action ? "Choose a framework above to use this inventory in a new assessment."
       : inventory?.sample ? "Replace or remove the sample. During review, you can attach multiple files to each control."
@@ -91,9 +95,10 @@ function showAssessmentForm() {
       return;
     }
     const rows = activeRows(c);
-    const count = rows.filter(([id]) => inventory
-      ? checkForEvaluation(c, id, inventory.evaluation)
-      : ruleFor(c, id)).length;
+    const count = rows.filter(([id]) => {
+      const rules = rulesFor(c, id);
+      return rules && (!inventory || evidenceCheck(id, rules, inventory.evaluation));
+    }).length;
     hint.textContent = c.short === "NIST CSF 2.0" ? "In scope · " + num(rows.length) + " outcomes · " +
       (count ? quantity(count, "inventory check") + (inventory ? " linked" : " available")
              : inventory ? "No checks linked to this inventory" : "Manual review only") : "";
@@ -128,7 +133,7 @@ function showAssessmentForm() {
       suggested = true;
     }
     staged.querySelector("strong").textContent = sources.map((s, i) => {
-      const kind = s.cbom ? s.evaluation.kind + " · " + s.name
+      const kind = s.resume ? "Saved assessment · " + s.resume.subject : s.cbom ? s.evaluation.kind + " · " + s.name
         : s.catalog ? "OSCAL catalog" : "OSCAL results";
       if (files) return files[i].name + " · " + kind;
       return ["Loaded", "Sample " + s.evaluation.kind, s.cbom.metadata.component.name, s.filename]
@@ -139,8 +144,12 @@ function showAssessmentForm() {
     describe();
     if (files) $("removefiles").focus({ preventScroll: true });
   }
+  $("file").accept += ",.zip,application/zip";
+  $("resumezip").onclick = () => $("file").click();
+  // Show errors even if an inventory has already replaced the file picker.
+  $("filepicker").after(error);
   wirePicker({ onReady: stageFiles, submit: start, retry: skip });
-  // Use the same bundled inventory and digest as Workbook. Never retain a local upload.
+  // Use the same bundled inventory and digest as Workbook.
   if (reviewId && inventoryPolicy) {
     const sample = examples.starter || examples.services[0];
     try {
@@ -153,6 +162,14 @@ function showAssessmentForm() {
   form.onsubmit = (event) => {
     event.preventDefault();
     if (start.disabled) return;
+    const resumed = sources[0]?.resume;
+    if (resumed) {
+      if (attachmentBytes() + resumed.bytes > attachmentBudgetMiB * 1024 * 1024) {
+        error.textContent = "This review exceeds the attachment allowance in this tab. Open it in a fresh tab.";
+        return;
+      }
+      return startReview(reviewId, resumed.catalog, resumed.subject, resumed.name, resumed.inventory, resumed.records);
+    }
     const name = subject.value.trim(), c = selected();
     if (start.formNoValidate) return openSources(sources);
     if (!name || !c || !activeRows(c).length) return;
@@ -162,15 +179,22 @@ function showAssessmentForm() {
       return;
     }
     const assessmentName = $("assessmentname").value.trim() || undefined;
-    const matches = Object.values(bundle).filter((x) => x.name === name && x.assessmentName === assessmentName);
-    bundle[reviewId] = {
-      ...inventory, inventoryName: inventory?.name,
-      selection: c.scope ? c : undefined,
-      name, reviewId, assessmentName, occurrence: matches.length + 1,
-      at: new Date().toISOString(), packs: {},
-    };
-    t = reviewId;
-    applyCatalog(c);
-    $("reviewquery").focus({ preventScroll: true });
+    startReview(reviewId, c, name, assessmentName, inventory);
   };
+}
+function startReview(reviewId, c, name, assessmentName, inventory, records = []) {
+  const matches = Object.values(bundle).filter((x) => x.name === name && x.assessmentName === assessmentName);
+  bundle[reviewId] = {
+    ...inventory, inventoryName: inventory?.name,
+    selection: c.scope ? c : undefined,
+    name, reviewId, assessmentName, occurrence: matches.length + 1,
+    at: new Date().toISOString(), packs: {},
+  };
+  t = reviewId;
+  for (const row of records) {
+    row.source = sourceId(t);
+    reviews.set(reviewKey(c, row.control, t), row);
+  }
+  applyCatalog(c);
+  $("reviewquery").focus({ preventScroll: true });
 }

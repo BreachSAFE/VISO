@@ -30,7 +30,7 @@ Go directly to **Choose or drop files** under **Add evidence** for existing work
 
 **Remove** clears the selection and keeps your typed scope. Opening a report, catalog or pair leaves this setup. During a review, **Open files…** in the subject menu opens other sources. To attach a PDF, screenshot or other supporting file to a specific control, open that control and select **Add evidence**.
 
-Use **Export** before you refresh or close the tab. Choose **Review with evidence (.zip)** to keep attachments. A review draft records decisions. The viewer cannot reopen a draft to resume editing.
+Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. **Resume from ZIP** on the setup page reopens the review, including its attachments and any original inventory.
 
 ## Learn → Workbook
 

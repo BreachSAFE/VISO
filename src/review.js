@@ -11,16 +11,11 @@ function rulesFor(c, id) {
     reviewPolicy.bindings.find(p => c.source?.startsWith(p.prefix))?.rules;
   if (rules && Object.hasOwn(rules, id)) return rules[id];
 }
-const ruleFor = (c, id) => Object.keys(rulesFor(c, id) || {})[0];
 function manualEvidence(c, id) {
   if (scfName(c) && Object.hasOwn(reviewPolicy.requests, id))
     return reviewPolicy.requests[id];
 }
-function evidenceCheck(c, id, who) {
-  return checkForEvaluation(c, id, bundle[who].evaluation);
-}
-function checkForEvaluation(c, id, evaluation) {
-  const rules = rulesFor(c, id);
+function evidenceCheck(id, rules, evaluation) {
   if (!evaluation || !rules) return;
   const matches = [...evaluation.checks, ...(evaluation.supplemental || [])]
     .filter(r => Object.hasOwn(rules, r.id))
@@ -51,19 +46,15 @@ function frameworkOptions(catalog) {
     )}</optgroup>`
   ).join("");
 }
-function packOptions() {
-  if (bundle[t].reviewId) return frameworkOptions(applied);
-  const auto = uploaded()
+function reportOptions() {
+  if (bundle[t].reviewId) return {};
+  return uploaded()
     ? {
         imported: current().native
           ? inventoryKind(reviewTargets()) + " evidence checks"
           : "Local OSCAL report",
       }
     : packs;
-  return `<optgroup label="Assessment results">${opts(
-    auto,
-    applied ? "" : k
-  )}</optgroup>` + frameworkOptions(applied);
 }
 // The catalog in the library stays intact when a review selects a subset.
 function scopedCatalog(c) {
@@ -94,9 +85,10 @@ function reviewTargets() {
   return page === "compare" ? peers() : [t];
 }
 function linkedControls(c, targets) {
-  return activeRows(c).filter(([id]) =>
-    targets.some((w) => evidenceCheck(c, id, w))
-  );
+  return activeRows(c).filter(([id]) => {
+    const rules = rulesFor(c, id);
+    return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
+  });
 }
 function framework({ query = "", group = "", scope = "", limit = 40, drill } = {}) {
   const c = applied,
@@ -104,14 +96,13 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
     targets = reviewTargets();
   const csf = c.short === "NIST CSF 2.0";
   const noun = csf ? "outcomes" : "controls";
-  const mapped = all.filter(([id]) => ruleFor(c, id));
   const sources = targets.filter((w) => bundle[w].cbom);
   const kind = inventoryKind(sources);
   // One result per in-scope control and target, in displayed target order.
   const results = new Map(all.map(([id]) => [id, targets.map(w => controlResult(c, id, w))]));
+  const mapped = new Set([...results.values()].flatMap(([r]) => Object.keys(r.rules || {})));
   const checks = [...results.values()].flatMap(records => records.flatMap(r => individualChecks(r.check)));
-  const failures = checks.filter(r => !r.pass);
-  const gaps = failures.length;
+  const gaps = checks.filter(r => !r.pass).length;
   const highlighted = new Set(checks.map(r => r.control));
   // Rank once per assessment change. Stable sorting preserves catalog order for ties.
   const byPriority = (a, b) => a.priority - b.priority;
@@ -122,13 +113,14 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
     const records = ids.flatMap(key => results.get(key));
     const progress = reviewProgress(records);
     const reviewed = ids.filter(reviewedByAll).length;
-    const text = `${title} · ${progress.label} · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
-    return { id, name: groupLabel(g), ids: new Set(ids), text, ...progress };
+    const supported = ids.filter(id => results.get(id).some(r => r.supported && r.decision !== "Out of scope")).length;
+    const text = `${title} · ${progress.label} · ${num(supported)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
+    return { id, name: groupLabel(g), title, ids: new Set(ids), text, reviewed, supported, ...progress };
   }).sort(byPriority);
   const reviewed = all.filter(([id]) => reviewedByAll(id)).length;
   const name = (w) => bundle[w].name;
   const skipped =
-    mapped.some(([id]) => ruleFor(c, id) === "tls-inventory") &&
+    mapped.has("tls-inventory") &&
     sources.some((w) => bundle[w].evaluation.tls === 0);
   const error = sources.find((w) => bundle[w].evaluation.error);
   const summary = [
@@ -142,7 +134,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
       : []),
     ...(bundle[t].reviewId && !sources.length
       ? ["Manual review only"]
-      : !mapped.length || (sources.length && !checks.length)
+      : !mapped.size || (sources.length && !checks.length)
       ? ["No linked inventory checks", "Manual review only"]
       : !sources.length
       ? ["Open an inventory to check evidence"]
@@ -185,7 +177,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
     <span>${
       hasEvidence ? manual : num(all.length - reviewed) + " remaining"
     }</span></div>
-    <button class="link" id="reviewsummary">Review summary ${icon("arrow")}</button></section>
+    </section>
     <article class="panel rules">
     <div class="reviewbar">
       <div class="reviewlegend" role="group" aria-label="Filter by review status">
@@ -208,7 +200,13 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
     <div class="row endnote">${icon("info")}<span>${
     highlighted.size ? "Field checks do not determine control satisfaction. " : ""
   }Export your review draft before closing this tab.</span></div></article>`;
-  $("reviewsummary").onclick = () => reviewSummary(c, targets, results);
+  $("reviewsummary").onclick = () => reviewSummary(c, targets, results, groups, reviewed, view => {
+    top();
+    if (view) framework(view);
+    else restore();
+    $("reviewquery").focus({ preventScroll: true });
+    scrollTo(0, 0);
+  });
   const search = $("reviewquery");
   search.value = query;
   function restore() {
@@ -343,16 +341,15 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
 }
 function reviewControl(c, [id, title], who) {
   const x = bundle[who];
-  const { key, check, review: previous } = controlResult(c, id, who);
-  const context = reviewContext(c, id);
+  const { key, check, rules, review: previous } = controlResult(c, id, who);
+  const context = reviewContext(c, id, rules);
   const checks = individualChecks(check);
   const general = checks.filter(r =>
     !context?.steps.some(s => s.rules.includes(r.id)));
-  const rule = ruleFor(c, id);
-  const detail = manualEvidence(c, id) || (!rule ? "No linked inventory check."
+  const detail = manualEvidence(c, id) || (!rules ? "No linked inventory check."
     : !x.evaluation ? "No inventory supplied for this review."
     : x.evaluation.kind === "SBOM" ? "Software inventory only. No linked result for this control."
-    : reviewPolicy.skipped[rule] || "No inventory result for this control.");
+    : Object.keys(rules).map(key => reviewPolicy.skipped[key]).filter(Boolean).join(" ") || "No inventory result for this control.");
   const proof = check ? `<details class="field-proof"><summary>${icon("chev")}How this was checked
    <span class="badge">${checks.every(r => r.engine === "opa-wasm") ? "OPA · Wasm" : quantity(checks.length, "check")}</span></summary>
    <div class="linehint"><p>${date(x.evaluation.checkedAt)}</p>
@@ -444,8 +441,8 @@ function exportReview() {
   const rows = targets.flatMap(w => {
     const checks = [];
     const records = all.map(([id, title]) => {
-      const { check, review, status } = controlResult(c, id, w);
-      const context = reviewContext(c, id);
+      const { check, review, status, rules } = controlResult(c, id, w);
+      const context = reviewContext(c, id, rules);
       const { stepDecisions, ...row } = review || {
         control: id,
         title,
@@ -484,15 +481,18 @@ function exportReview() {
   const { reviewId, assessmentName, name, inventoryName, hash } = bundle[t];
   const downloads = reviewDownloads(c, rows, reviewId
     ? { id: reviewId, subject: name, name: assessmentName, inventoryName, sha256: hash }
-    : undefined);
+    : undefined, reviewId && bundle[t].inventoryBytes);
   const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
+  const zipLabel = reviewId ? "Save assessment (.zip)" : "Review with evidence (.zip)";
+  const zipContents = ["Review draft", reviewId && hash && "original inventory",
+    downloads.count && quantity(downloads.count, "attached file")].filter(Boolean).join(" · ");
   panel(
     "Export framework review",
     `<p>${esc(caption(c))} · ${
       quantity(rows.filter((r) => r.decision).length, "manual review")
-    }</p>${downloads.count
-      ? `<button class="choice" id="reviewzip"><div>Review with evidence (.zip)
-          <span>Review draft and ${quantity(downloads.count, "attached file")}</span></div>${icon("download")}</button>`
+    }</p>${reviewId || downloads.count
+      ? `<button class="choice" id="reviewzip"><div>${zipLabel}
+          <span>${zipContents}${reviewId ? " · Reopen in Assess" : ""}</span></div>${icon("download")}</button>`
       : ""}
     ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"
@@ -525,7 +525,7 @@ function exportReview() {
       );
     };
   $("reviewdownload").onclick = downloads.json;
-  if (downloads.count) $("reviewzip").onclick = downloads.zip;
+  if ($("reviewzip")) $("reviewzip").onclick = downloads.zip;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-review],[data-apply]");

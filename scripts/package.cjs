@@ -17,7 +17,7 @@ async function main() {
   assert.deepEqual(payload.bundle, {});
   function expectedSample(name) {
     const bytes = fs.readFileSync(join("docs/tutorials", name));
-    return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
+    return { inventoryText: bytes.toString("utf8"), hash: createHash("sha256").update(bytes).digest("hex") };
   }
   assert.deepEqual(payload.examples, {
     services: [expectedSample("example-gap.cdx.json"), expectedSample("example.cdx.json")],

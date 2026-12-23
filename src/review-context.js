@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Use one review model for display and draft export. Links are never decisions.
-function reviewContext(c, id) {
+function reviewContext(c, id, rules = rulesFor(c, id)) {
   const packs = payload.reviewSources;
   if (Object.hasOwn(packs, c.sha256) && typeof packs[c.sha256] === "string") {
     const bytes = Uint8Array.from(atob(packs[c.sha256]), ch => ch.charCodeAt(0));
@@ -9,7 +9,7 @@ function reviewContext(c, id) {
   }
   const index = c.context || packs[c.sha256];
   if (!index || !Object.hasOwn(index.records, id)) return;
-  const record = index.records[id], bindings = Object.entries(rulesFor(c, id) || {});
+  const record = index.records[id], bindings = Object.entries(rules || {});
   const steps = record.steps.map(([key, label, text], index) => ({
     id: key, reviewId: key || "#" + index, label, text,
     rules: bindings.filter(([, ids]) => ids.includes(key)).map(([rule]) => rule),

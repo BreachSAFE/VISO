@@ -431,7 +431,8 @@ function evaluateSource(x, refresh) {
 function showReassess() {
   const sources = activeInventories(),
     button = $("reassess");
-  button.hidden = $("coverage").hidden = !sources.length;
+  button.hidden = !sources.length;
+  $("coverage").hidden = page !== "library" || !sources.length;
   if (!sources.length) return;
   for (const w of loadedInventories()) {
     if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
@@ -464,14 +465,49 @@ $("reassess").onclick = () => {
       ? !linkedControls(applied, reviewTargets()).length
       : !current().native)
   )
-    showCoverage();
+    showFrameworks();
 };
-$("coverage").onclick = showCoverage;
-function showCoverage() {
-  const sources = activeInventories();
+function choiceRow(value, label, hint, current) {
+  return `<button class="choice" data-choice="${esc(value)}"${current ? ' aria-current="true"' : ''}>
+    <div><b>${esc(label)}</b>${hint ? "<span>" + esc(hint) + "</span>" : ""}</div>${icon(current ? "check" : "chev")}</button>`;
+}
+function choicePanel(title, placeholder, content, choose) {
+  const search = placeholder ? `<label class="search">${icon("search")}<input type="search" aria-label="${placeholder}" placeholder="${placeholder}"></label>` : "";
+  panel(title, `<section class="choices">${search}${content}<p role="status" hidden>No matches</p></section>`);
+  const list = $("dcontent").querySelector(".choices");
+  const input = list.querySelector("input");
+  const buttons = [...list.querySelectorAll("[data-choice]")];
+  for (const button of buttons) button.onclick = () => {
+    dialog.close();
+    if (!button.hasAttribute("aria-current")) choose(button.dataset.choice);
+  };
+  if (!input) return;
+  input.focus();
+  input.oninput = () => {
+    const query = input.value.trim().toLowerCase();
+    const evidence = list.querySelector(".inventory-checks");
+    if (query && evidence) evidence.open = false;
+    for (const b of buttons) b.hidden = !b.textContent.toLowerCase().includes(query);
+    for (const el of list.querySelectorAll(".choice-group")) {
+      el.hidden = !el.querySelector("[data-choice]:not([hidden])");
+      if (el.tagName === "DETAILS") el.open = Boolean(query) || Boolean(el.querySelector("[aria-current]"));
+    }
+    list.querySelector('[role="status"]').hidden = buttons.some(b => !b.hidden);
+  };
+}
+function showSubjects(assessing) {
+  const subjects = Object.entries(bundle);
+  const rows = subjects.map(([id, x]) => choiceRow(id, assessmentLabel(x),
+    [x.framework && caption(x.framework), x.evaluation?.kind].filter(Boolean).join(" · "), id === t));
+  if (assessing) rows.push(choiceRow("open", "Open files…"));
+  choicePanel("Select subject", subjects.length > 1 && "Search subjects", rows.join(""), target);
+}
+$("coverage").onclick = () => showFrameworks();
+function showFrameworks(selecting = false) {
+  const sources = selecting ? reviewTargets().filter(w => bundle[w].cbom) : activeInventories();
   const catalogs = availableCatalogs().map((c) => {
     const scope = scopedCatalog(c);
-    return { c, scope, rows: linkedControls(scope, sources) };
+    return { c, scope, rows: sources.length ? linkedControls(scope, sources) : [] };
   });
   const selected = catalogs.find(({ scope }) => scope.scope);
   const linked = catalogs.filter(({ rows }) => rows.length);
@@ -505,9 +541,7 @@ function showCoverage() {
       ${results
         .map(
           (r) =>
-            `<p><b>${esc(r.title)} · ${
-              r.pass ? "Fields present" : "Evidence gap"
-            }</b><br>${esc(r.detail)}</p>`
+            `<p><b>${esc(r.title)} · ${fieldStatus(r.pass)}</b><br>${esc(r.detail)}</p>`
         )
         .join("")}
       ${
@@ -515,32 +549,33 @@ function showCoverage() {
       }</div></details>`;
     })
     .join("");
-  panel(
-    inventoryKind(sources) + " coverage",
-    `<h3>${quantity(
-      sources.length,
-      inventoryKind(sources) === "Inventory" ? "file" : inventoryKind(sources)
-    )} · ${quantity(checks.length, "check")} · ${quantity(gaps, "gap")}</h3>
-    ${details}
-    <p class="coveragenote">Inventory checks across catalogs. Saved reports and manual decisions stay unchanged.</p>
+  const reports = selecting ? Object.entries(reportOptions()) : [];
+  const reportRows = reports.map(([id, name]) => choiceRow(id, name, "", !applied && k === id)).join("");
+  const catalogButton = ({ c, scope, rows }) => choiceRow(catalogKey(c),
+    caption(c), [scope.scope, rows.length ? rows.map(([id]) => id.toUpperCase()).join(" · ")
+      : sources.length ? "No linked evidence" : ""].filter(Boolean).join(" · "),
+    selecting && applied && catalogKey(c) === catalogKey(applied));
+  const heading = (label, body) => `<section class="choice-group"><h3>${esc(label)}</h3>${body}</section>`;
+  const other = catalogs.filter(x => !x.rows.length);
+  const more = other.length ? `<details class="choice-group" ${!linked.length || other.some(({c}) => applied && catalogKey(c) === catalogKey(applied)) ? "open" : ""}>
+    <summary>${icon("chev")}No linked evidence (${num(other.length)})</summary>${other.map(catalogButton).join("")}</details>` : "";
+  const summary = [quantity(sources.length, inventoryKind(sources) === "Inventory" ? "file" : inventoryKind(sources)),
+    quantity(checks.length, "check"), quantity(gaps, "gap")].join(" · ");
+  const evidence = sources.length ? `<details class="inventory-checks"${selecting ? "" : " open"}>
+    <summary>${icon("chev")}${esc(summary)} · Across catalogs</summary>${details}</details>
     ${selected ? `<p class="coveragenote"><b>${esc(caption(selected.c))} · ${esc(selected.scope.scope)}</b> · ${selected.rows.length
-      ? quantity(selected.rows.length, "control") + " with evidence in scope" : "No linked evidence in this scope."}</p>` : ""}
-    <h3>${linked.length} of ${catalogs.length} catalogs with evidence</h3>
-    ${linked.map(catalogButton).join("")}
-    ${linked.length === catalogs.length ? "" : `<details><summary>${icon("chev")}No linked evidence (${num(catalogs.length - linked.length)})</summary>
-      ${catalogs.filter(x => !x.rows.length).map(catalogButton).join("")}</details>`}`
-  );
-  function catalogButton({ c, scope, rows }) {
-    return `<button class="choice" data-coverage="${library.indexOf(c)}"><div>${esc(caption(c))}${scope.scope ? " · " + esc(scope.scope) : ""}
-      <span>${rows.length ? esc(rows.map(([id]) => id.toUpperCase()).join(" · ")) : "No linked evidence"}</span></div>${icon("chev")}</button>`;
-  }
-  for (const b of $("dcontent").querySelectorAll("[data-coverage]"))
-    b.onclick = () => {
-      dialog.close();
-      const c = library[+b.dataset.coverage];
+      ? quantity(selected.rows.length, "control") + " with evidence in scope" : "No linked evidence in this scope."}</p>` : ""}` : "";
+  const groups = sources.length ?
+    (linked.length ? heading(linked.length + " of " + catalogs.length + " catalogs with evidence", linked.map(catalogButton).join("")) : "") + more :
+    [...groupedCatalogs(catalogs.map(x => x.c))].map(([name, items]) =>
+      heading(name, items.map(c => catalogButton(catalogs.find(x => x.c === c))).join(""))).join("");
+  choicePanel(selecting ? "Select framework" : inventoryKind(sources) + " coverage", "Search frameworks or control IDs",
+    evidence + (reportRows ? heading("Assessment results", reportRows) : "") + groups, value => {
+      if (selecting) return selectReport(value);
+      const c = availableCatalogs().find(c => catalogKey(c) === value);
       const scope = scopedCatalog(c);
-      const linkedSource = sources.find((w) => linkedControls(scope, [w]).length);
-      if (!bundle[t].cbom || (linkedSource && !linkedControls(scope, [t]).length)) {
+      const linkedSource = sources.find(w => linkedControls(scope, [w]).length);
+      if (!bundle[t]?.cbom || (linkedSource && !linkedControls(scope, [t]).length)) {
         t = linkedSource || sources[0];
         k = uploaded() ? "imported" : "pqc";
       }
@@ -549,7 +584,7 @@ function showCoverage() {
       if (page !== "compare" || peers().length < 2) page = "report";
       render();
       scrollTo(0, 0);
-    };
+    });
 }
 async function fileDigest(bytes) {
   return Array.from(
@@ -557,14 +592,17 @@ async function fileDigest(bytes) {
     (n) => n.toString(16).padStart(2, "0")
   ).join("");
 }
-async function readInventory(file, bytes, doc) {
-  const summary = inventoryChecks(doc);
+async function readInventory(file, bytes, doc, expectedHash) {
   if (!globalThis.crypto?.subtle || !globalThis.crypto?.randomUUID)
     throw Error(
       "Open the viewer as a local file, on localhost or over HTTPS to calculate the inventory digest."
     );
   const hash = await fileDigest(bytes);
+  if (expectedHash && hash !== expectedHash)
+    throw Error("Inventory does not match the saved assessment.");
+  doc ??= JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  const summary = inventoryChecks(doc);
   const subject = doc.metadata?.component?.name;
   const name = (hasText(subject) ? subject : file.name).trim().slice(0, 240);
-  return { name, hash, cbom: doc, evaluation: summary };
+  return { name, hash, cbom: doc, inventoryBytes: new Uint8Array(bytes), evaluation: summary };
 }

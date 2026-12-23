@@ -2,18 +2,21 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 const attachmentBudgetMiB = 20;
+function attachmentBytes(except) {
+  let total = 0;
+  for (const store of [reviews, inactiveWorkspace.reviews])
+    for (const [id, review] of store)
+      if (store !== reviews || id !== except)
+        for (const file of review.attachments || []) total += file.size;
+  return total;
+}
 // Keep edits local to this drawer until the reviewer submits the form.
 function reviewFiles(key, previous) {
   const files = [...(previous?.attachments || [])];
   const add = $("addevidence"), input = $("evidencefiles"), list = $("evidencelist");
   const submit = $("savereview"), error = $("reviewerror");
   const total = (items) => items.reduce((sum, f) => sum + f.size, 0);
-  let otherBytes = 0;
-  // The attachment allowance is shared across this tab, including Workbook.
-  for (const store of [reviews, inactiveWorkspace.reviews])
-    for (const [id, review] of store)
-      if (review.attachments && (store !== reviews || id !== key))
-        otherBytes += total(review.attachments);
+  const otherBytes = attachmentBytes(key);
 
   function draw() {
     list.innerHTML = files.map(({ name, size }, i) =>
@@ -57,7 +60,7 @@ function reviewFiles(key, previous) {
 }
 
 // Only selected review rows reach this function. Keep raw bytes out of the JSON.
-function reviewDownloads(catalog, rows, assessment) {
+function reviewDownloads(catalog, rows, assessment, inventoryBytes) {
   const files = {};
   let count = 0;
   const records = rows.map(({ attachments, ...row }) => {
@@ -72,11 +75,13 @@ function reviewDownloads(catalog, rows, assessment) {
     return row;
   });
   const { uuid, version, title } = catalog;
-  const draft = JSON.stringify({ catalog: uuid, version, title, scope: catalog.scope, assessment, rows: records }, null, 2);
+  const draft = JSON.stringify({ catalog: uuid, version, title, scope: catalog.scope,
+    catalogSha256: catalog.sha256, assessment, rows: records }, null, 2);
   return {
     count,
     json: () => save("BreachSAFE-review.json", draft),
-    zip: () => save("BreachSAFE-review-evidence.zip", fflate.zipSync({
+    zip: () => save(assessment ? "BreachSAFE-assessment.zip" : "BreachSAFE-review-evidence.zip", fflate.zipSync({
+      ...(inventoryBytes ? { "inventory.cdx.json": inventoryBytes } : {}),
       "BreachSAFE-review.json": fflate.strToU8(draft), ...files,
     }, { level: 0 }), "application/zip"),
   };
