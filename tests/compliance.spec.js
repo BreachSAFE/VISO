@@ -10,6 +10,7 @@ const { version } = require("../package.json");
 const url = pathToFileURL(resolve(__dirname, "../dist/index.html")).href;
 async function openFiles(page, files) {
   if (await page.locator("#setup").isVisible()) {
+    await page.selectOption("#framework", "");
     await page.setInputFiles("#file", files);
     await expect(page.locator("#staged")).toBeVisible();
     await page.click("#setup [type=submit]");
@@ -369,6 +370,7 @@ test("reject other input formats and preserve gaps and skipped checks", async ({
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(doc)),
     });
+  await page.selectOption("#framework", "");
   await open({ results: [] });
   await expect(page.locator("#error")).toContainText("CycloneDX 1.7");
   const empty = { bomFormat: "CycloneDX", specVersion: "1.7", components: [] };
@@ -1452,13 +1454,14 @@ test("private builds keep one copy of a catalog and reject changes under the sam
   await expect(viewerHTML({}, [copy])).rejects.toThrow("Conflicting catalog");
 });
 
-test("Assess starts empty and creates separate manual reviews without an inventory", async ({ page }) => {
+test("Assess can remove the sample and create separate manual reviews without an inventory", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
   await expect(page.locator(".overview h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
   await expect(page.locator("#launch")).toBeHidden();
   await expect(page.locator("#framework optgroup option")).toHaveCount(43);
+  await page.click("#removefiles");
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");
   await page.selectOption("#framework", "csf-2");
@@ -1544,6 +1547,7 @@ test("Library can start a manual review and Compare never auto-loads a pair", as
   await page.click('[data-apply=""]');
   await page.click("#startfromcatalog");
   await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+  await page.click("#removefiles");
   await page.fill("#subject", "Corporate");
   await page.click("#setup button[type=submit]");
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
@@ -1561,6 +1565,9 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
   await expect(page.locator("#setup input[type=file]")).toHaveCount(1);
   await expect(page.locator("#setup")).not.toContainText(/Workbook|Example data|Review a file/);
+  const suggestion = await page.inputValue("#subject");
+  await page.click("#removefiles");
+  await page.selectOption("#framework", "");
   await start.click();
   await expect(page.locator("#framework")).toBeFocused();
   await page.selectOption("#framework", "csf-2");
@@ -1577,7 +1584,7 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.locator("#subject")).toHaveValue("Imported service");
   await expect(page.locator("#staged")).toContainText("CBOM");
   await page.click("#removefiles");
-  await expect(page.locator("#subject")).toHaveValue("");
+  await expect(page.locator("#subject")).toHaveValue(suggestion);
   await page.fill("#subject", "Payments");
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#staged")).toContainText("SBOM");
@@ -1707,4 +1714,30 @@ test("two unnamed reviews of the same subject are distinguishable in the subject
     await expect(page.locator("#target option:checked")).toHaveText(expected);
     await page.click("#newassessment");
   }
+});
+
+test("refresh restores an editable SCF assessment with fresh sample evidence", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  const subject = page.locator("#subject");
+  const start = page.getByRole("button", { name: "Start assessment" });
+  await expect(subject).toHaveValue(/^cv-sample-subject-\d{8}-\d{6}-[0-9a-f]{6}$/);
+  const first = await subject.inputValue();
+  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await start.click();
+  await expect(page.locator(".overview")).toContainText("1,606 controls with CBOM evidence");
+  await expect(page.locator(".overview")).toContainText(first);
+  await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("Evidence gap");
+  await page.reload();
+  await expect(subject).not.toHaveValue(first);
+  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await page.setInputFiles("#file", cbomFile("Actual inventory"));
+  await expect(subject).toHaveValue("Actual inventory");
+  await expect(page.locator("#staged")).not.toContainText("Sample CBOM");
+  await page.reload();
+  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await start.click();
+  await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
+  await expect(page.locator(".overview")).not.toContainText("Actual inventory");
 });

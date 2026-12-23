@@ -10,6 +10,10 @@ function fileAction(sources, framework) {
   if (!framework) return "View inventory checks";
 }
 function showAssessmentForm() {
+  const reviewId = globalThis.crypto?.randomUUID?.();
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+  const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
+  const defaultFramework = availableCatalogs().find(scfName);
   $("screen").innerHTML = `
     <section class="overview setup-heading">
       <div><div class="kicker">Assess</div><h2>New assessment</h2></div>
@@ -22,7 +26,7 @@ function showAssessmentForm() {
         </h3>
         <div>
           <select id="framework" required aria-describedby="frameworkhint">
-            <option value="">Choose a framework or baseline</option>${frameworkOptions()}
+            <option value="">Inventory checks only</option>${frameworkOptions(defaultFramework)}
           </select>
           <p id="frameworkhint" class="sub" role="status"></p>
         </div>
@@ -61,7 +65,8 @@ function showAssessmentForm() {
   const start = form.querySelector('[type="submit"]');
   const selected = () => availableCatalogs().find((c) => catalogKey(c) === framework.value);
   // Only this form owns the selection until the reviewer confirms the action.
-  let sources = [], suggested = false;
+  let sources = [], suggested = true;
+  subject.value = suggestedName;
   function describe() {
     const inventory = sources.length === 1 && sources[0].cbom ? sources[0] : undefined;
     const separate = sources.length > 0 && !inventory;
@@ -80,7 +85,7 @@ function showAssessmentForm() {
       return;
     }
     if (!c) {
-      hint.textContent = "All active controls in the selected framework or baseline are in scope.";
+      hint.textContent = "Add an inventory for field checks or select a framework to review controls.";
       return;
     }
     const rows = activeRows(c);
@@ -93,11 +98,9 @@ function showAssessmentForm() {
     hint.textContent = "In scope · " + num(rows.length) + (c.short === "NIST CSF 2.0" ? " outcomes" : " active controls") + " · " + coverage;
   }
   framework.onchange = describe;
-  describe();
   subject.oninput = () => { suggested = false; };
   skip.onclick = $("removefiles").onclick = () => {
-    if (suggested) subject.value = "";
-    suggested = false;
+    if (suggested) subject.value = suggestedName;
     sources = [];
     start.disabled = false;
     staged.hidden = skip.hidden = true;
@@ -109,21 +112,27 @@ function showAssessmentForm() {
   function stageFiles(ready, files) {
     sources = ready;
     const [source] = sources;
-    if (sources.length === 1 && source.cbom && !subject.value.trim()) {
+    if (files && sources.length === 1 && source.cbom && (suggested || !subject.value.trim())) {
       subject.value = source.name;
       suggested = true;
     }
     staged.querySelector("strong").textContent = sources.map((s, i) => {
       const kind = s.cbom ? s.evaluation.kind + " · " + s.name
         : s.catalog ? "OSCAL catalog" : "OSCAL results";
-      return files[i].name + " · " + kind;
+      return files ? files[i].name + " · " + kind : "Sample " + kind;
     }).join(" / ");
-    $("filepicker").hidden = true;
+    $("filepicker").hidden = Boolean(files);
     staged.hidden = false;
     describe();
-    $("removefiles").focus({ preventScroll: true });
+    if (files) $("removefiles").focus({ preventScroll: true });
   }
   wirePicker({ onReady: stageFiles, submit: start, retry: skip });
+  // Use the same bundled inventory and digest as Workbook. Never retain a local upload.
+  if (reviewId && inventoryPolicy) {
+    const sample = examples.services[0];
+    stageFiles([{ ...sample, name: sample.cbom.metadata.component.name,
+      evaluation: inventoryChecks(sample.cbom) }]);
+  } else describe();
   form.onsubmit = (event) => {
     event.preventDefault();
     if (start.disabled) return;
@@ -131,11 +140,10 @@ function showAssessmentForm() {
     if (start.formNoValidate) return openSources(sources);
     if (!name || !c) return;
     const [inventory] = sources;
-    if (!globalThis.crypto?.randomUUID) {
+    if (!reviewId) {
       error.textContent = "Open the viewer as a local file, on localhost or over HTTPS to start an assessment.";
       return;
     }
-    const reviewId = crypto.randomUUID();
     const assessmentName = $("assessmentname").value.trim() || undefined;
     const matches = Object.values(bundle).filter((x) => x.name === name && x.assessmentName === assessmentName);
     bundle[reviewId] = {
