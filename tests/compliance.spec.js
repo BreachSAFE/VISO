@@ -1889,6 +1889,9 @@ test("group tabs intersect with evidence status without shrinking the exported a
   await expect(page.locator("[data-review]").filter({ hasText: "TDA-21.1" })).toContainText("Missing timestamp");
   await qts.click();
   await expect(rows).toHaveCount(31);
+  // Both applicable QTS checks have gaps. One filter selects the same two rows.
+  await expect(page.locator("[data-scope=checks]")).toBeHidden();
+  await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
   await page.click("[data-scope=gap]");
   await expect(rows).toHaveCount(2);
   await page.fill("#reviewquery", "QTS-07.1");
@@ -1905,8 +1908,7 @@ test("group tabs intersect with evidence status without shrinking the exported a
   await page.click('[data-group="gov"]');
   await expect(rows).toHaveCount(37);
   await expect(page.locator("[data-scope=checks]")).toBeHidden();
-  await page.click("[data-scope=none]");
-  await expect(rows).toHaveCount(37);
+  await expect(page.locator(".reviewtools [data-scope]:visible")).toHaveCount(0);
 });
 
 test("NIST tabs come from the catalog and honor the selected baseline", async ({ page }) => {
@@ -1968,4 +1970,20 @@ test("group progress distinguishes inventory, pending review and final decisions
   }
   await page.click("#reassess");
   await expect(gov).toHaveAttribute("aria-label", /Review complete.*1 of 1 manually reviewed/);
+});
+
+test("equal counts keep distinct filters and identical result sets share one action", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#framework", "csf-2");
+  await page.click("#setup [type=submit]");
+  const present = page.locator("[data-scope=present]");
+  const gap = page.locator("[data-scope=gap]");
+  await expect(present).toContainText("(1)");
+  await expect(gap).toContainText("(1)");
+  await gap.click();
+  await expect(page.locator("[data-review]")).toContainText("PR.DS-02");
+  await present.click();
+  await expect(page.locator("[data-review]")).toContainText("ID.AM-02");
+  await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
 });

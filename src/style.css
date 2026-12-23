@@ -3865,3 +3865,12 @@ button.rr:hover,
   border-radius: 1px;
   transform: translateY(-3px) rotate(-45deg);
 }
+
+.reviewtools .reviewtabs:not(:has(button:not([hidden]))) { display: none; }
+.reviewtools .search { margin-left: auto; }
+.reviewtools button:is([data-scope="gap"], [data-scope="needs"]) {
+  color: var(--gold);
+  background: var(--sand);
+}
+.reviewtools button[data-scope="present"] { color: var(--accent); }
+.reviewtools .reviewtabs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }

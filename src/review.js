@@ -193,9 +193,9 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
     return { state, text };
   }
   const filters = {
+    gap: ["Evidence gaps", id => missing.has(id)],
     checks: [kind + " evidence", id => highlighted.has(id)],
     present: ["Fields present", id => highlighted.has(id) && !missing.has(id)],
-    gap: ["Evidence gaps", id => missing.has(id)],
     none: ["No inventory result", id => !highlighted.has(id)],
     unreviewed: ["Unreviewed", id => !reviewedByAll(id)],
     needs: ["Needs evidence", id => recorded.get(id).includes("Needs evidence")],
@@ -312,23 +312,37 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
       manual ? ` · Review: ${status}` : ""
     }</small></span>`;
   }
-  function draw() {
+  // Filtering preserves catalog order and row identity. Compare the actual rows,
+  // not counts. Keep one action per distinct result, preferring the gap signal.
+  function groupView() {
     const selected = groups.find(g => g[0] === group);
     const ids = selected && new Set(selected[2]);
     const rows = ids ? all.filter(([id]) => ids.has(id)) : all;
+    const choices = new Map([["all", rows]]);
+    for (const [key, [, match]] of Object.entries(filters)) {
+      const subset = rows.filter(([id]) => match(id));
+      const same = [...choices].find(([, prior]) =>
+        prior.length === subset.length && subset.every((row, i) => row === prior[i]));
+      if (!same && subset.length) choices.set(key, subset);
+      else if (scope === key) scope = same?.[0] || "all";
+    }
+    return { selected, rows, choices };
+  }
+  let view = groupView();
+  function draw() {
+    const { selected, rows, choices } = view;
     for (const b of document.querySelectorAll("[data-group]"))
       b.setAttribute("aria-pressed", String(b.dataset.group === group));
     for (const b of document.querySelectorAll("[data-scope]")) {
       const key = b.dataset.scope;
       b.setAttribute("aria-pressed", String(key === scope && (key !== "all" || !group)));
       if (key === "all") continue;
-      const n = rows.filter(([id]) => filters[key][1](id)).length;
-      b.querySelector("small").textContent = "(" + num(n) + ")";
-      b.hidden = !n && key !== scope;
+      b.hidden = !choices.has(key);
+      if (!b.hidden) b.querySelector("small").textContent = "(" + num(choices.get(key).length) + ")";
     }
     const q = search.value.trim().toLowerCase();
-    const visible = rows.filter(row =>
-      (scope === "all" || filters[scope][1](row[0])) && row.join(" ").toLowerCase().includes(q)
+    const visible = choices.get(scope).filter(row =>
+      row.join(" ").toLowerCase().includes(q)
     ).sort((a,b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0])));
     const status = $("reviewfilter");
     status.hidden = !selected && !q;
@@ -394,6 +408,7 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
       b.onclick = () => {
         group = b.dataset.group;
         scope = "all";
+        view = groupView();
         filterRows();
       };
     }
@@ -402,10 +417,11 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
     b.onclick = () => {
       if (b.dataset.scope === "all") {
         group = search.value = "";
+        view = groupView();
         if (strip) strip.scrollLeft = 0;
       }
       if (b.dataset.scope === "checks") search.value = "";
-      scope = scope === b.dataset.scope && scope !== "checks" ? "all" : b.dataset.scope;
+      scope = b.dataset.scope === scope ? "all" : b.dataset.scope;
       filterRows();
     };
   search.oninput = () => {

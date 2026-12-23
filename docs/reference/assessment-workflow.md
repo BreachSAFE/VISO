@@ -16,7 +16,7 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 
 ## Interpret the group strip
 
-Group membership follows the source catalog, including nested controls. Setup limits the review. Clicking a group, searching or filtering changes only the table. **All controls** clears the table filters. The draft still contains all controls in scope. An inventory can have multiple checks for one control.
+Group membership follows the source catalog, including nested controls. Setup limits the review. Clicking a group, searching or filtering changes only the table. **All controls** clears the table filters. The draft still contains all controls in scope. Groups with inventory results appear first. A filter is hidden when it would show no rows or duplicate an existing result, even when that result is the entire group. Different subsets with equal counts remain distinct. An inventory can have multiple checks for one control.
 
 | Marker | Meaning |
 | --- | --- |
