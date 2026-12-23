@@ -46,8 +46,8 @@ function showAssessmentForm() {
       <section>
         <h3><span id="filestep">3</span>Add evidence<small>Optional · CycloneDX inventory</small></h3>
         <div>
-          <div id="filepicker">${picker()}</div>
           ${fileStatus("staged", "removefiles")}
+          <div id="filepicker">${picker()}</div>
           <p class="sub" id="filehint" role="status"></p>
           <button type="button" id="skipfiles" class="link" hidden>Continue without files</button>
         </div>
@@ -79,8 +79,8 @@ function showAssessmentForm() {
     $("filehint").textContent = separate
       ? "Opens separately. Remove the selection to continue setting up this assessment."
       : action ? "Choose a framework above to use this inventory in a new assessment."
-      : inventory?.sample ? "Drop your own inventory to replace the sample, or remove it for a manual review."
-      : "Attach supporting files to individual controls during review. OSCAL results and catalogs open separately.";
+      : inventory?.sample ? "Replace or remove the sample. During review, you can attach multiple files to each control."
+      : "Attach multiple files per control during review. OSCAL results and catalogs open separately.";
     const hint = $("frameworkhint");
     if (separate) {
       hint.textContent = "The selected files use their own scope.";
@@ -130,7 +130,9 @@ function showAssessmentForm() {
     staged.querySelector("strong").textContent = sources.map((s, i) => {
       const kind = s.cbom ? s.evaluation.kind + " · " + s.name
         : s.catalog ? "OSCAL catalog" : "OSCAL results";
-      return files ? files[i].name + " · " + kind : "Sample " + s.evaluation.kind + " · " + s.cbom.metadata.component.name;
+      if (files) return files[i].name + " · " + kind;
+      return ["Loaded", "Sample " + s.evaluation.kind, s.cbom.metadata.component.name, s.filename]
+        .filter(Boolean).join(" · ");
     }).join(" / ");
     $("filepicker").hidden = Boolean(files);
     staged.hidden = false;

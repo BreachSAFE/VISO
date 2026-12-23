@@ -1723,22 +1723,26 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   await page.goto(url);
   const subject = page.locator("#subject");
   const start = page.getByRole("button", { name: "Start assessment" });
-  await expect(subject).toHaveValue(/^cv-sample-subject-\d{8}-\d{6}-[0-9a-f]{6}$/);
+  async function expectSample() {
+    await expect(subject).toHaveValue(/^cv-sample-subject-\d{8}-\d{6}-[0-9a-f]{6}$/);
+    await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+    await expect(page.locator("#staged")).toContainText("Loaded · Sample CBOM");
+    await expect(page.locator("#filehint")).toContainText("multiple files");
+  }
+  await expectSample();
   const first = await subject.inputValue();
-  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
-  await expect(page.locator("#staged")).toContainText("Sample CBOM");
   await start.click();
   await expect(page.locator(".overview")).toContainText("1,606 controls with CBOM evidence");
   await expect(page.locator(".overview")).toContainText(first);
   await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("Evidence gap");
   await page.reload();
   await expect(subject).not.toHaveValue(first);
-  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await expectSample();
   await page.setInputFiles("#file", cbomFile("Actual inventory"));
   await expect(subject).toHaveValue("Actual inventory");
   await expect(page.locator("#staged")).not.toContainText("Sample CBOM");
   await page.reload();
-  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await expectSample();
   await start.click();
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
   await expect(page.locator(".overview")).not.toContainText("Actual inventory");

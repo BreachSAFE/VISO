@@ -166,7 +166,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
     const doc = source.cbom;
     if (doc.bomFormat !== "CycloneDX" || !doc.metadata?.component?.name || !Array.isArray(doc.components))
       throw Error("Use a CycloneDX inventory with a named subject.");
-    examples.starter = source;
+    examples.starter = { ...source, filename: path.basename(starter) };
   }
   const library = viewerCatalogs(extra);
   const licenses = notices
