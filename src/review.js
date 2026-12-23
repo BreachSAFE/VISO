@@ -118,6 +118,7 @@ function framework({ query = "", group = "", scope = "", offset = 0, scrollTop =
       : !sources.length
       ? ["Open an inventory to check evidence"]
       : []),
+    ...(bundle[t].attachments?.length ? [quantity(bundle[t].attachments.length, "assessment file") + " available to link"] : []),
     ...(skipped
       ? ["TLS check skipped for inventories without TLS records"]
       : []),
@@ -361,7 +362,7 @@ function reviewControl(c, row, who, order) {
  <label><span>Rationale</span><textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(previous?.rationale)}</textarea></label>
  ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, json: false,
     label: "Add evidence", hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
- <ul id="evidencelist" aria-live="polite"></ul>
+ <ul id="evidencelist" class="attachment-list" aria-live="polite"></ul>
  <span id="reviewerror" role="alert"></span>
  <div class="row spread"><small class="sub">Export a ZIP to keep your review.</small>
  <div class="row"><button type="submit" class="btn${next ? "" : " primary"}" id="savereview">Save review</button>
@@ -385,7 +386,7 @@ function reviewControl(c, row, who, order) {
   }
   for (const field of [...radios, ...steps]) field.onchange = syncDecision;
   syncDecision();
-  const attachments = reviewFiles(key, previous);
+  const selectedFiles = reviewFiles(key, previous, x.attachments);
   $("reviewform").onsubmit = (e) => {
     e.preventDefault();
     if ($("savereview").disabled || applied !== c) return;
@@ -399,6 +400,7 @@ function reviewControl(c, row, who, order) {
     const remediationOwner = $("remediationowner").value.trim();
     const dueDate = !$("duedate").disabled && $("duedate").value;
     // Owner and deadline edits do not renew a determination. reviewFiles keeps unchanged file objects.
+    const attachments = selectedFiles();
     const sameDecision = previous?.decision === radios.value &&
       previous.reviewer === reviewer && previous.rationale === rationale &&
       steps.every(s => s.value === (previous.stepDecisions.get(s.dataset.step) || "")) &&
@@ -468,9 +470,9 @@ function buildReviewFiles(c, targets) {
     if (checks.length) exports.push({ w, checks });
     return records;
   });
-  const { reviewId, assessmentName, name, inventoryName, hash } = bundle[t];
+  const { reviewId, assessmentName, name, inventoryName, hash, attachments } = bundle[t];
   const downloads = reviewDownloads(c, rows, reviewId
-    ? { id: reviewId, subject: name, name: assessmentName, inventoryName, sha256: hash }
+    ? { id: reviewId, subject: name, name: assessmentName, inventoryName, sha256: hash, attachments }
     : undefined, reviewId && bundle[t].inventoryBytes);
   return { rows, exports, downloads };
 }
@@ -492,6 +494,7 @@ function exportReview() {
     `<p>${esc(caption(c))} · ${
       quantity(rows.filter((r) => r.decision).length, "manual review")
     }</p>${others.length ? '<p role="status">One framework per ZIP. Save each framework below before closing this tab. Open each separately from New.</p>' : ""}
+    ${bundle[t].attachments?.length ? "<p>Each assessment ZIP includes all setup files, even those you haven’t linked to controls.</p>" : ""}
     ${reviewId || downloads.count ? scopes.map((scope, i) => {
       const label = others.length ? zipLabel + " · " + esc(caption(scope)) : zipLabel;
       const detail = others.length ? esc(scope.scope || "All active controls") + " · Review draft and evidence"

@@ -20,7 +20,7 @@ function startFromCatalog(starterCatalog) {
 }
 function showAssessmentForm() {
   if (pendingSetup) {
-    $("screen").replaceChildren(...pendingSetup);
+    $("screen").replaceChildren(...pendingSetup.nodes);
     const select = $("framework");
     const selected = select.value;
     if (select.options.length !== availableCatalogs().length + 1) {
@@ -70,10 +70,15 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span id="filestep">3</span>Add evidence<small>Optional · CycloneDX inventory</small></h3>
+        <h3><span id="filestep">3</span>Add evidence<small id="filekind"></small></h3>
         <div>
           ${fileStatus("staged", "removefiles")}
-          <div id="filepicker">${picker()}</div>
+          <ul id="setupfiles" class="attachment-list" aria-live="polite"></ul>
+          <div id="filepicker">
+            ${fileBox({ label: "Choose or drop files", multiple: true, json: false, hint: "" })}
+            <p class="sub"><span id="supportlimit">Supporting files · ${attachmentBudgetMiB} MiB per tab · </span>JSON imports · ${inputLimitMiB} MiB each · Files stay on this device</p>
+          </div>
+          <p role="alert" id="error"></p>
           <p class="sub" id="filehint" role="status"></p>
           <button type="button" id="skipfiles" class="link" hidden>Continue without files</button>
         </div>
@@ -84,9 +89,11 @@ function showAssessmentForm() {
       </div>
     </form>`;
 
-  pendingSetup = [...$("screen").children];
+  const attachments = [];
+  pendingSetup = { nodes: [...$("screen").children], attachments };
   const form = $("setup"), subject = $("subject"), framework = $("framework");
   const drop = $("drop"), staged = $("staged"), error = $("error"), skip = $("skipfiles");
+  const resume = $("resumezip"), remove = $("removefiles"), pickerBox = $("filepicker");
   const start = form.querySelector('[type="submit"]');
   let selected = () => undefined;
   // Only this form owns the selection until the reviewer confirms the action.
@@ -100,6 +107,11 @@ function showAssessmentForm() {
     $("controlscope").hidden = separate || !c;
     $("subjectstep").textContent = separate || !c ? "2" : "3";
     $("filestep").textContent = separate || !c ? "3" : "4";
+    framework.options[0].disabled = Boolean(attachments.length);
+    $("filekind").textContent = separate ? "Open separately" : c ? "Optional · Inventory or supporting files" : "Inventory checks only";
+    drop.querySelector("span").textContent = (c ? "PDFs, screenshots, ZIPs and other files · " : "") + importHint();
+    $("supportlimit").hidden = !c;
+    $("file").accept = c ? "" : ".json,application/json,.zip,application/zip";
     start.formNoValidate = Boolean(action);
     start.querySelector("span").textContent = action || "Start assessment";
     framework.disabled = subject.disabled = $("assessmentname").disabled = separate;
@@ -107,9 +119,10 @@ function showAssessmentForm() {
       ? "Resume in a separate assessment. Inventory checks run again on this device."
       : separate
       ? "Opens separately. Remove the selection to continue setting up this assessment."
-      : action ? "Choose a framework above to use this inventory in a new assessment."
-      : inventory?.sample ? "Replace or remove the sample. During review, you can attach multiple files to each control."
-      : "Attach multiple files per control during review. OSCAL results and catalogs open separately.";
+      : !c ? "Choose a framework to attach supporting files to controls."
+      : attachments.length ? "Link files to controls during review. All supporting files are saved in the assessment ZIP."
+      : inventory?.sample ? "Adding your own files replaces the sample. You can link multiple files to each control."
+      : "Inventory checks run automatically. Link supporting files to controls during review.";
     const hint = $("frameworkhint");
     if (separate) {
       hint.textContent = "The selected files use their own scope.";
@@ -140,39 +153,73 @@ function showAssessmentForm() {
   };
   framework.onchange();
   subject.oninput = () => { suggested = false; };
-  skip.onclick = $("removefiles").onclick = () => {
+  function refreshFiles() {
+    error.textContent = "";
+    skip.hidden = true;
+    start.disabled = drop.disabled;
+    describe();
+    drop.focus({ preventScroll: true });
+  }
+  const draw = attachmentList($("setupfiles"), attachments, refreshFiles);
+  skip.onclick = remove.onclick = () => {
     if (suggested) subject.value = suggestedName;
     sources = [];
-    start.disabled = false;
-    staged.hidden = skip.hidden = true;
-    error.textContent = staged.querySelector("strong").textContent = "";
-    $("filepicker").hidden = false;
-    describe();
-    drop.focus();
+    staged.hidden = true;
+    staged.querySelector("strong").textContent = "";
+    pickerBox.hidden = false;
+    refreshFiles();
   };
-  function stageFiles(ready, files) {
+  function stageFiles(ready) {
     sources = ready;
     const [source] = sources;
-    if (files && sources.length === 1 && source.cbom && (suggested || !subject.value.trim())) {
+    const inventory = sources.length === 1 && source.cbom;
+    if (inventory && !source.sample && (suggested || !subject.value.trim())) {
       subject.value = source.name;
       suggested = true;
     }
-    staged.querySelector("strong").textContent = sources.map((s, i) => {
+    staged.querySelector("strong").textContent = sources.map(s => {
+      if (s.sample) return ["Loaded", "Sample " + s.evaluation.kind, s.cbom.metadata.component.name, s.filename]
+        .filter(Boolean).join(" · ");
       const kind = s.resume ? "Saved assessment · " + s.resume.subject : s.cbom ? s.evaluation.kind + " · " + s.name
         : s.catalog ? "OSCAL catalog" : "OSCAL results";
-      if (files) return files[i].name + " · " + kind;
-      return ["Loaded", "Sample " + s.evaluation.kind, s.cbom.metadata.component.name, s.filename]
-        .filter(Boolean).join(" · ");
+      return s.filename + " · " + kind;
     }).join(" / ");
-    $("filepicker").hidden = Boolean(files);
-    staged.hidden = false;
+    staged.hidden = !sources.length;
+    pickerBox.hidden = Boolean(sources.length && !inventory);
     describe();
-    if (files) $("removefiles").focus({ preventScroll: true });
   }
-  $("file").accept += ",.zip,application/zip";
-  // Show errors even if an inventory has already replaced the file picker.
-  $("filepicker").after(error);
-  wirePicker({ onReady: stageFiles, submit: start, retry: skip });
+  async function pick(files, resumeOnly = false) {
+    if (!form.isConnected || drop.disabled) return;
+    drop.disabled = resume.disabled = start.disabled = remove.disabled = true;
+    skip.hidden = true;
+    error.textContent = "";
+    try {
+      if (resumeOnly && (files.length !== 1 || !/\.zip$/i.test(files[0].name)))
+        throw Error("Choose one saved assessment ZIP.");
+      const { sources: documents, attachments: supporting } = await readFiles(files, {
+        setup: true, supporting: !resumeOnly && Boolean(framework.value),
+      });
+      if ((attachments.length || supporting.length) && documents.length && fileAction(documents, framework.value))
+        throw Error("Open results, catalogs, comparisons and saved assessments separately from supporting files.");
+      const added = supporting.length ? await readAttachments(supporting) : [];
+      if (!form.isConnected) return;
+      if (added.length && !framework.value) throw Error("Choose a framework to attach supporting files.");
+      attachments.push(...added);
+      draw();
+      // A real attachment displaces the demo inventory, but keeps a user's inventory.
+      stageFiles(documents.length ? documents : sources.filter(s => !s.sample));
+      if (pickerBox.hidden) remove.focus({ preventScroll: true });
+    } catch (e) {
+      const retained = sources.length || attachments.length;
+      error.textContent = e.message + (retained ? " Current selection unchanged." : "");
+      skip.hidden = Boolean(retained || resumeOnly || (files.length === 1 && /\.zip$/i.test(files[0].name)));
+    } finally {
+      drop.disabled = resume.disabled = remove.disabled = false;
+      start.disabled = !skip.hidden;
+    }
+  }
+  bindFileDrop(drop, $("file"), files => pick(files));
+  bindFileDrop(resume, $("savedfile"), files => pick(files, true));
   if (reviewId && inventoryPolicy) {
     const sample = starterSample;
     try {
@@ -191,7 +238,7 @@ function showAssessmentForm() {
         error.textContent = "This review exceeds the attachment allowance in this tab. Open it in a fresh tab.";
         return;
       }
-      return startReview(reviewId, resumed.catalog, resumed.subject, resumed.name, resumed.inventory, resumed.records);
+      return startReview(reviewId, resumed);
     }
     const name = subject.value.trim(), c = selected();
     if (start.formNoValidate) {
@@ -205,14 +252,15 @@ function showAssessmentForm() {
       return;
     }
     const assessmentName = $("assessmentname").value.trim() || undefined;
-    startReview(reviewId, c, name, assessmentName, inventory);
+    startReview(reviewId, { catalog: c, subject: name, name: assessmentName, inventory, attachments });
   };
 }
-function startReview(reviewId, c, name, assessmentName, inventory, records = []) {
+function startReview(reviewId, { catalog: c, subject: name, name: assessmentName, inventory, records = [], attachments }) {
   pendingSetup = undefined;
   const matches = Object.values(bundle).filter((x) => x.name === name && x.assessmentName === assessmentName);
   bundle[reviewId] = {
     ...inventory, inventoryName: inventory?.name,
+    attachments: attachments?.length ? attachments : undefined,
     selection: c.scope ? c : undefined,
     name, reviewId, assessmentName, occurrence: matches.length + 1,
     at: new Date().toISOString(), packs: {},

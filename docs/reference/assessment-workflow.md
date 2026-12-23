@@ -1,5 +1,14 @@
 # Assessment workflow and OSCAL terms
 
+**Contents**
+
+1. [Read a control](#read-a-control)
+2. [Record a control decision](#record-a-control-decision)
+3. [Review summary and follow-up](#review-summary-and-follow-up)
+4. [Filter the control list](#filter-the-control-list)
+5. [Keep the correct artifact](#keep-the-correct-artifact)
+6. [Maintain the indexes](#maintain-the-indexes)
+
 A framework supplies requirements. A file supplies evidence. A reviewer decides what the evidence supports. Keep these three questions separate when interpreting the viewer.
 
 | Viewer | OSCAL concept | Meaning in this build |
@@ -7,7 +16,7 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | Choose a framework | [Catalog](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/catalog/) | A catalog defines controls. A resolved baseline can also be represented as a catalog. The viewer indexes them for lookup. |
 | Choose controls | [Profile](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/profile/) and reviewed controls | A profile selects and can tailor a baseline. Setup chooses the assessment scope. An imported profile must specify one untailored import and explicit IDs from this catalog. The viewer checks ID membership and leaves the source URL unopened. Confirm the source yourself. |
 | Identify the target | [Assessment subject](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-plan/) | The subject identifies what you assess. The optional name identifies this review. Naming a subject alone does not author an OSCAL System Security Plan or Assessment Plan. |
-| Add evidence | Inventory source | A CycloneDX 1.7 inventory supplies fields for automated checks. Attach supporting documents to a control during review. Existing OSCAL results and catalogs open separately. |
+| Add evidence | Inventory and supporting files | A CycloneDX 1.7 inventory supplies fields for automated checks. Reviewers can link setup files to controls or attach files directly during review. A PDF, screenshot or ordinary ZIP supplies no automatic verdict. Existing OSCAL results and catalogs open separately. |
 | Controls | Evidence, observations and reviewer decisions | The review table links field checks to controls. The manual decision is a local review record. |
 | Analysis → Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
 | Analysis → Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
@@ -79,7 +88,7 @@ In **Review summary**, use **Inventory evidence** to distinguish passing fields,
 
 ## Keep the correct artifact
 
-For an assessment started with **New**, choose **Export → Save assessment (.zip)** on Controls, Remediation or Summary. The ZIP holds the selected control records, saved attachments and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare exports are records of work only.
+For an assessment started with **New**, choose **Export → Save assessment (.zip)** on Controls, Remediation or Results. Each framework ZIP holds the selected control records, all setup files, attachments saved to those controls and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare exports are records of work only.
 
 The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
 

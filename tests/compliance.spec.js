@@ -1586,7 +1586,7 @@ test("framework first setup checks the selected file, supports removal and never
   const start = page.getByRole("button", { name: "Start assessment" });
   await expect(page.locator("#setup h3 span")).toHaveText(["1", "2", "3", "4"]);
   await expect(page.locator("#setup h3 small")).toHaveText([
-    "Control catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · CycloneDX inventory",
+    "Control catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · Inventory or supporting files",
   ]);
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
@@ -2852,4 +2852,120 @@ test("owner and deadline edits preserve the determination across ZIP resume", as
   await page.fill("#rationale", "Verified the signed policy");
   await page.click("#savereview");
   expect((await snapshot()).row).toMatchObject(revised);
+});
+
+test("setup accepts supporting files, links evidence twice and saves one verified copy", async ({ page, browserName }) => {
+  const { zipSync, unzipSync, strFromU8 } = require("fflate");
+  const { createHash } = require("node:crypto");
+  await page.goto(url);
+  await page.selectOption("#selectionmode", "custom");
+  for (const id of ["gov-01", "cry-04"]) await page.check(`#scopeoptions input[value="${id}"]`);
+  // Playwright provides PDF printing in Chromium. Use real screenshots on the other engines.
+  const proof = browserName === "chromium"
+    ? { name: "report.pdf", mimeType: "application/pdf", buffer: await page.pdf() }
+    : { name: "screen.png", mimeType: "image/png", buffer: await page.locator("#setup").screenshot() };
+  const archive = { name: "records.zip", mimeType: "application/zip",
+    buffer: Buffer.from(zipSync({ "minutes.txt": Buffer.from("Policy approved.") })) };
+  const [picker] = await Promise.all([page.waitForEvent("filechooser"),page.click("#drop")]);
+  await picker.setFiles([proof, archive]);
+  await expect(page.locator("#setupfiles li")).toHaveCount(2);
+  await expect(page.locator("#staged")).toBeHidden();
+  await page.click("#setup [type=submit]");
+  await expect(page.locator(".overview")).toContainText("Manual review only");
+  const control = id => page.locator("[data-review]").filter({hasText:id});
+  const link = page.getByRole("checkbox",{name:proof.name});
+  for (const id of ["GOV-01","CRY-04"]) {
+    await control(id).click();
+    await expect(link).not.toBeChecked();
+    await link.check();
+    await expect(page.locator("[name=decision]:checked")).toHaveCount(0);
+    await decisionChoice(page,"Needs evidence").check();
+    await page.fill("#reviewer", "Assessor");
+    await page.fill("#rationale", "Request a dated record.");
+    await page.click("#savereview");
+    await expect(control(id)).toContainText("1 file");
+  }
+  await page.click("#reviewsummary");
+  await expect(page.locator(".summary-head")).toContainText("2 attached files");
+  await openExport(page);
+  await expect(page.locator("#dcontent")).toContainText("includes all setup files");
+  await expect(page.locator("[data-scoped]")).toHaveCount(0);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
+  const buffer = require("node:fs").readFileSync(await download.path());
+  const files = unzipSync(buffer);
+  const draft = JSON.parse(strFromU8(files["BreachSAFE-review.json"]));
+  const [record, zip] = draft.assessment.attachments;
+  expect(Object.keys(files)).toHaveLength(3);
+  expect(Buffer.from(files[record.path])).toEqual(proof.buffer);
+  expect(record.sha256).toEqual(createHash("sha256").update(proof.buffer).digest("hex"));
+  expect(Buffer.from(files[zip.path])).toEqual(archive.buffer);
+  expect(draft.rows.map(row => row.attachments)).toEqual([[record],[record]]);
+  await page.reload();
+  const restore = bytes => page.setInputFiles("#savedfile",{name:"review.zip",mimeType:"application/zip",buffer:Buffer.from(bytes)});
+  draft.rows[0].attachments[0].name = "other.png";
+  await restore(zipSync({...files, "BreachSAFE-review.json":Buffer.from(JSON.stringify(draft))},{level:0}));
+  await expect(page.locator("#error")).toContainText("Invalid assessment ZIP");
+  await restore(zipSync({...files,[zip.path]:Buffer.from("changed")},{level:0}));
+  await expect(page.locator("#error")).toContainText("does not match");
+  await expect(page.locator("#setup [type=submit]")).toBeEnabled();
+  await restore(buffer);
+  await page.getByRole("button",{name:"Resume assessment"}).click();
+  await control("GOV-01").click();
+  await expect(link).toBeChecked();
+  await expect(page.getByRole("checkbox",{name:archive.name})).not.toBeChecked();
+  await link.uncheck();
+  await page.click("#savereview");
+  await expect(control("GOV-01")).not.toContainText("1 file");
+  await control("CRY-04").click();
+  await expect(link).toBeChecked();
+});
+
+test("ordinary ZIPs are supporting evidence, failed resume preserves setup and inventory gaps count", async ({ page }) => {
+  const { zipSync } = require("fflate");
+  await page.goto(url);
+  const zip = {name:"records.zip",mimeType:"application/zip",buffer:Buffer.from(zipSync({"notes.txt":Buffer.from("minutes")}))};
+  await page.selectOption("#framework", "");
+  await expect(page.locator("#drop")).not.toContainText("screenshots");
+  await page.selectOption("#framework", { label: "SCF 2026.4" });
+  await expect(page.locator("#drop")).toContainText("screenshots");
+  await page.setInputFiles("#savedfile",zip);
+  await expect(page.locator("#error")).toContainText("choose a framework and use Add evidence");
+  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await expect(page.locator("#setup [type=submit]")).toBeEnabled();
+  await page.locator("#drop").drop({ files: [cbomFile("Test"), zip] });
+  await expect(page.locator("#setupfiles")).toContainText("records.zip");
+  await expect(page.locator("#staged")).toContainText("Test");
+  await page.setInputFiles("#file",{name:"note.txt",mimeType:"text/plain",buffer:Buffer.from("test")});
+  await expect(page.locator("#setupfiles li")).toHaveCount(2);
+  await page.getByRole("button",{name:"Remove note.txt"}).click();
+  await expect(page.locator("#setupfiles li")).toHaveCount(1);
+  await page.setInputFiles("#file",require.resolve("../docs/tutorials/example-gap.cdx.json"));
+  await expect(page.locator("#staged")).toContainText("example-gap");
+  await page.click("#setup [type=submit]");
+  await expect(page.locator('[data-group="cry"]')).toHaveAttribute("title",/Needs attention · 1 with evidence/);
+  await page.locator("[data-review]").filter({hasText:"CRY-04"}).click();
+  await expect(page.getByRole("checkbox",{name:/records.zip/})).not.toBeChecked();
+});
+
+test("the tab budget covers setup and control evidence without losing a valid selection", async ({page}) => {
+  await page.goto(url);
+  const drop = (selector, bytes) => page.locator(selector).evaluate((target, size) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([new Uint8Array(size)], "scan.png", {type:"image/png"}));
+    target.dispatchEvent(new DragEvent("drop", {dataTransfer, cancelable:true}));
+  },bytes);
+  await drop("#drop", 4096);
+  await expect(page.locator("#setupfiles li")).toHaveCount(1);
+  await drop("#drop", 20 * 1024 * 1024);
+  await expect(page.locator("#error")).toContainText("20 MiB");
+  await expect(page.locator("#setupfiles li")).toHaveCount(1);
+  await page.click("nav [data-page=library]");
+  await page.click("#newassessment");
+  await expect(page.locator("#setupfiles li")).toContainText("scan.png");
+  await page.click("#setup [type=submit]");
+  await page.locator("[data-review]").first().click();
+  await drop("#addevidence", 20 * 1024 * 1024);
+  await expect(page.locator("#reviewerror")).toContainText("20 MiB");
+  await expect(page.locator("#evidencelist li")).toHaveCount(0);
+  await expect(page.getByRole("checkbox",{name:/scan.png/})).not.toBeChecked();
 });

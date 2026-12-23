@@ -23,7 +23,7 @@ function controlResult(c, id, who) {
   const gap = check?.pass === false;
   const conflict = hasConflict(check, decision);
   const reviewRequired = gap && (!decision || conflict);
-  const supported = Boolean(review?.attachments?.length || individualChecks(check).some(r => r.pass));
+  const supported = Boolean(review?.attachments?.length || check);
   const followUp = requiresFollowUp(decision, gap);
   const unassigned = followUp && !review?.remediationOwner;
   const status = decision || (check ? fieldStatus(check.pass) : "Unassessed");
@@ -90,7 +90,7 @@ function reviewSummary(c, targets, results, groups) {
     const checks = rows.flatMap(row => individualChecks(row.check));
     const passed = checks.filter(r => r.pass).length;
     const checkTone = passed === checks.length ? "pass" : "warning";
-    const files = rows.reduce((sum, r) => sum + (r.review?.attachments?.length || 0), 0);
+    const files = new Set([...(subject.attachments || []), ...rows.flatMap(r => r.review?.attachments || [])]).size;
     const name = assessmentLabel(subject);
     const drill = (label, match) => navigateTo({ drill: { who, label, match } });
     function metric(label, match, tone = "", count = rows.filter(match).length) {

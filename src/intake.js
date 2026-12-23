@@ -10,14 +10,24 @@ async function localCatalog(bytes, doc = JSON.parse(new TextDecoder("utf-8", {fa
   if (existing && existing.sha256 !== c.sha256) throw Error("Conflicting catalog and version: " + c.title);
   return existing || c;
 }
-async function readInput(file) {
+async function readInput(file, supporting) {
+  // Route by document root even when a JSON inventory has an unusual filename.
+  const json = /\.json$/i.test(file.name) || file.type === "application/json";
+  if (supporting && !json && !(await file.slice(0, 256).text()).trimStart().startsWith("{"))
+    return { attachment: file };
   if (file.size > inputLimitMiB * 1024 * 1024)
     throw Error(
       `Choose files up to ${inputLimitMiB} MiB each. Use Catalogs for larger catalogs.`
     );
   const bytes = await file.arrayBuffer();
-  const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  const doc = JSON.parse(raw);
+  let raw, doc;
+  try {
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    doc = JSON.parse(raw);
+  } catch {
+    if (supporting && !json) return { attachment: file };
+    throw Error("Invalid JSON. Choose a valid document or attach supporting files in a framework review.");
+  }
   const kinds = [
     "bomFormat",
     "assessment-results",
@@ -28,6 +38,7 @@ async function readInput(file) {
     "plan-of-action-and-milestones",
     "component-definition",
   ].filter((key) => doc && Object.hasOwn(doc, key));
+  if (supporting && !kinds.length) return { attachment: file };
   if (kinds.length !== 1)
     throw Error(
       `Choose a CycloneDX ${cycloneDxVersion} inventory, OSCAL Assessment Results or an OSCAL catalog.`
@@ -81,6 +92,9 @@ function fileStatus(id, removeId) {
     <button type="button" id="${removeId}" class="link">Remove</button>
   </div>`;
 }
+function importHint() {
+  return `CycloneDX ${cycloneDxVersion} SBOM or CBOM · OSCAL Assessment Results or catalog`;
+}
 function picker({ prefix = "", comparing, side } = {}) {
   const split = comparing && side === undefined;
   const box = (suffix, label, hint) => fileBox({ prefix, suffix, label, hint, multiple: side === undefined });
@@ -89,7 +103,7 @@ function picker({ prefix = "", comparing, side } = {}) {
         ${box("2", "File 2", "Choose or drop a file")}</div>`
     : side !== undefined
     ? box("", "Choose or drop an inventory", "CycloneDX JSON")
-    : box("", "Choose or drop files", `CycloneDX ${cycloneDxVersion} SBOM or CBOM · OSCAL Assessment Results or catalog`);
+    : box("", "Choose or drop files", importHint());
   return `${fields}<p role="alert" id="${prefix}error"></p>
     ${fileLimit(inputLimitMiB)}`;
 }
@@ -147,18 +161,29 @@ function bindFileDrop(drop, input, read) {
   };
 }
 // Both entry points validate the same inputs before changing the active review.
-async function readFiles(files) {
-  if (files.length > 2) throw Error("Select at most two files.");
-  const sources = [];
+async function readFiles(files, { setup = false, supporting = false } = {}) {
+  if (!supporting && files.length > 2) throw Error("Select at most two files.");
+  const sources = [], attachments = [];
   for (const file of files) {
     try {
-      sources.push(await readInput(file));
+      if (setup && /\.zip$/i.test(file.name)) {
+        const resume = await readReviewZip(file);
+        if (resume) sources.push({ resume, filename: file.name });
+        else if (supporting) attachments.push(file);
+        else throw Error("This ZIP has no saved assessment. To attach it, choose a framework and use Add evidence.");
+        continue;
+      }
+      const source = await readInput(file, supporting);
+      if (source.attachment) attachments.push(file);
+      else sources.push({ ...source, filename: file.name });
     } catch (e) {
-      throw Error(file.name + " · " + (e instanceof SyntaxError ? "Invalid JSON." : e.message), { cause: e });
+      throw Error(file.name + " · " + e.message, { cause: e });
     }
   }
+  if (sources.length > 2) throw Error("Select one inventory or two files to compare.");
+  if (sources.some(s => s.resume) && files.length > 1) throw Error("Open a saved assessment separately.");
   if (sources.length === 2) validatePair(sources);
-  return sources;
+  return { sources, attachments };
 }
 function validatePair([left, right]) {
   if (left.catalog || right.catalog)
@@ -212,7 +237,6 @@ function openSources(staged, { comparing, side } = {}) {
 
 function wirePicker({
   prefix = "",
-  onReady, submit, retry,
   comparing,
   addSecond,
   side,
@@ -239,20 +263,15 @@ function wirePicker({
       dialog.removeEventListener("close", discardPair);
     });
   }
-  async function read(files, index, resumeOnly = false) {
+  async function read(files, index) {
     const drop = drops[index];
     if (!drop.isConnected || (inDrawer && !dialog.open)) return;
     drop.disabled = true;
-    if (submit) submit.disabled = true;
-    if (retry) retry.hidden = true;
     err.textContent = "";
     try {
       if (side !== undefined && files.length !== 1)
         throw Error("Select one inventory.");
-      const saved = onReady && files.length === 1 && /\.zip$/i.test(files[0].name);
-      if (resumeOnly && !saved) throw Error("Choose one saved assessment ZIP.");
-      let staged = saved
-        ? [{ resume: await readReviewZip(files[0]) }] : await readFiles(files);
+      let { sources: staged } = await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged[0].catalog && comparing)
         throw Error("Open the catalog separately in Catalogs.");
@@ -266,20 +285,14 @@ function wirePicker({
         staged = index === 0 ? [staged[0], other] : [other, staged[0]];
         validatePair(staged);
       }
-      if (onReady) onReady(staged, files);
-      else openSources(staged, { comparing, side });
+      openSources(staged, { comparing, side });
     } catch (e) {
       err.textContent = e.message;
-      if (retry) retry.hidden = false;
     } finally {
       drop.disabled = false;
-      if (submit) submit.disabled = Boolean(err.textContent);
     }
   }
   let queue = Promise.resolve();
-  if (onReady) bindFileDrop($("resumezip"), $("savedfile"), files => {
-    queue = queue.then(() => read(files, 0, true));
-  });
   drops.forEach((drop, index) => {
     const input = $(prefix + "file" + (index ? "2" : ""));
     bindFileDrop(drop, input, (files) => {

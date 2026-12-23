@@ -67,7 +67,7 @@ function governanceExample(minutes) {
         ? "The reviewer can support a satisfied finding for this exception with the charter and minutes."
         : "The observation establishes who has authority. VISO uses “Needs evidence” while the reviewer waits to make a finding.",
     },
-    output: "For a manual review, remove the sample inventory in New. Use Controls → Add evidence. Export → Save assessment (.zip) keeps your decision and attachments separate from OSCAL field checks.",
+    output: "In New, drop the charter and minutes into Add evidence. Link them in Controls. Export → Save assessment (.zip) keeps the files and decision together. OSCAL findings cover inventory checks only.",
   };
 }
 

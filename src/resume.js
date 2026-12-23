@@ -9,9 +9,16 @@ async function readReviewZip(file) {
   if (file.size > limit) throw Error("Assessment ZIP exceeds the local import limit.");
   const paths = new Set();
   let remaining = limit, files;
-  const buffer = await file.arrayBuffer();
+  const buffer = new Uint8Array(await file.arrayBuffer());
   try {
-    files = fflate.unzipSync(new Uint8Array(buffer), {
+    // The setup drop zone also accepts ordinary ZIPs. Inspect names without extracting them.
+    let saved = false;
+    fflate.unzipSync(buffer, { filter({ name }) {
+      if (name === "BreachSAFE-review.json") saved = true;
+      return false;
+    } });
+    if (!saved) return;
+    files = fflate.unzipSync(buffer, {
       filter({ name, size, originalSize, compression }) {
         remaining -= size;
         if (compression || size !== originalSize || remaining < 0 || paths.has(name) ||
@@ -44,6 +51,30 @@ async function readReviewZip(file) {
     inventory = await readInventory({ name: a.inventoryName }, raw, undefined, a.sha256);
     inventory.name = a.inventoryName;
   }
+  const shared = new Map();
+  async function restoreFiles(entries = [], assessment = false) {
+    if (!Array.isArray(entries)) invalid();
+    const seen = new Set(), restored = [];
+    for (const entry of entries) {
+      const { name, size, sha256, path } = entry || {};
+      if (!text(name, 1024) || typeof path !== "string" || !path.startsWith("evidence/") || seen.has(path)) invalid();
+      seen.add(path);
+      let file = shared.get(path);
+      if (file) {
+        if (file.name !== name || file.size !== size || file.sha256 !== sha256) invalid();
+      } else {
+        const data = take(path);
+        bytes += data.length;
+        if (bytes > attachmentBudgetMiB * 1024 * 1024 || data.length !== size || await fileDigest(data) !== sha256)
+          throw Error("Attachment size or digest does not match the saved review.");
+        file = { name, size, sha256, bytes: data };
+        if (assessment) shared.set(path, file);
+      }
+      restored.push(file);
+    }
+    return restored;
+  }
+  const attachments = await restoreFiles(a.attachments, true);
   // Re-evaluate the inventory locally. Only explicit, validated human input is restored.
   const records = [];
   for (const row of draft.rows) {
@@ -71,20 +102,12 @@ async function readReviewZip(file) {
       if (!decisions.includes(step.decision) || (decision === satisfiedLabel && needsFollowUp(step.decision))) invalid();
       stepDecisions.set(reviewId, step.decision);
     });
-    const attachments = [];
-    for (const { name, size, sha256, path } of row.attachments || []) {
-      if (!text(name, 1024) || typeof path !== "string" || !path.startsWith("evidence/")) invalid();
-      const data = take(path);
-      bytes += data.length;
-      if (bytes > attachmentBudgetMiB * 1024 * 1024 || data.length !== size || await fileDigest(data) !== sha256)
-        throw Error("Attachment size or digest does not match the saved review.");
-      attachments.push({ name, size, sha256, bytes: data });
-    }
+    const attachments = await restoreFiles(row.attachments);
     records.push({ control, title: row.title, subject: a.subject, decision, reviewer, rationale,
       remediationOwner, dueDate, time, stepDecisions, attachments });
   }
   if (paths.size || (!draft.scope && selected.size !== titles.size)) invalid();
   const catalog = draft.scope ? { ...base, scope: draft.scope,
     controls: activeRows(base).filter(([id]) => selected.has(id)) } : base;
-  return { catalog, subject: a.subject, name: a.name, inventory, records, bytes };
+  return { catalog, subject: a.subject, name: a.name, inventory, records, attachments, bytes };
 }

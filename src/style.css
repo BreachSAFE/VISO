@@ -3088,7 +3088,7 @@ button.rr:hover,
 #drawer select[data-tone] option { background: var(--surface); color: var(--ink); }
 #drawer [data-tone="other"] { color: var(--sub); background: var(--subtle); }
 #reviewnotice { font-size: 14px; color: var(--gold); }
-#reviewnotice:empty, #evidencelist:empty { display: none; }
+#reviewnotice:empty, .attachment-list:empty { display: none; }
 #reviewform label:has(#duedate:disabled) { display:none; }
 .review-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; }
 .review-fields label { min-width:0; }
@@ -3109,8 +3109,8 @@ button.rr:hover,
   font-weight: 650;
 }
 #reviewzip { background: var(--mint); border-radius: 8px; }
-#evidencelist { padding: 0; margin: 0; }
-#evidencelist li {
+.attachment-list { padding: 0; margin: 0; }
+.attachment-list li {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -3118,8 +3118,13 @@ button.rr:hover,
   font-size: 14px;
   overflow-wrap: anywhere;
   margin-top: 8px;
+  padding-block: 4px;
 }
-#evidencelist small { color: var(--sub); white-space: nowrap; }
+.attachment-list small, .shared-files small { color: var(--sub); white-space: nowrap; }
+.attachment-list span, .shared-files span { min-width:0; overflow-wrap:anywhere; }
+.shared-files { padding:12px; background:var(--soft); border-radius:8px; }
+#reviewform .shared-files label { display:flex; flex-direction:row; align-items:center; gap:10px; padding-top:9px; font-weight:500; cursor:pointer; }
+#reviewform .shared-files input { width:17px; height:17px; margin:0; flex:none; accent-color:var(--accent); }
 #reviewerror:empty { display: none; }
 #reviewerror { color: var(--red); }
 #reviewform textarea {
