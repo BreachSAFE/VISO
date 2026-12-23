@@ -391,6 +391,7 @@ function inventoryKind(ids) {
   return kinds.size === 1 ? [...kinds][0] : "Inventory";
 }
 function activeInventories() {
+  if (bundle[t]?.reviewId && bundle[t].cbom) return [t];
   if (page === "compare") return peers().filter((w) => bundle[w].cbom);
   if (page !== "library" && !bundle[t]?.cbom) return [];
   const all = loadedInventories();
@@ -399,7 +400,7 @@ function activeInventories() {
   );
 }
 const loadedInventories = () =>
-  Object.keys(bundle).filter((w) => bundle[w].cbom);
+  Object.keys(bundle).filter((w) => bundle[w].cbom && !bundle[w].reviewId);
 function evaluateSource(x, refresh) {
   try {
     const evaluation = inventoryChecks(x.cbom);
@@ -528,7 +529,8 @@ function showCoverage() {
         t = linkedSource || sources[0];
         k = uploaded() ? "imported" : "pqc";
       }
-      selectedCatalog = applied = c;
+      selectedCatalog = c;
+      selectFramework(c);
       if (page !== "compare" || peers().length < 2) page = "report";
       render();
       scrollTo(0, 0);
@@ -549,5 +551,5 @@ async function readInventory(file, bytes, doc) {
   const hash = await fileDigest(bytes);
   const subject = doc.metadata?.component?.name;
   const name = (hasText(subject) ? subject : file.name).trim().slice(0, 240);
-  return assessedSource(name, hash, doc, summary);
+  return { name, hash, cbom: doc, evaluation: summary };
 }

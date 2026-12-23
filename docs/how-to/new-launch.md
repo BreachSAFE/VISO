@@ -2,12 +2,19 @@
 
 ## Assess your own subject
 
-Open **Assess** and choose a starting point.
+Open **Assess**. If a review is open, choose **+ New assessment** beside the theme button.
 
-- **Review a file** opens a CycloneDX inventory or OSCAL Assessment Results. Two compatible files open Compare. A catalog opens in Library.
-- **Start with a framework** needs only a subject and a framework. Enter a system, service or organization name and select **Start assessment**. All controls start unassessed. Open a control to add a decision, reviewer, rationale and files.
+1. **Select a framework.** Choose a framework or baseline. The hint shows the number of active controls or outcomes and whether inventory checks are available.
+2. **Define scope.** Enter a system, service or organization as the assessment subject. Add a name such as “Q4 review” to distinguish repeated reviews of the same subject.
+3. **Provide evidence (optional).** Choose a CycloneDX 1.7 SBOM or CBOM in JSON format, up to 20 MiB. Check that the inventory belongs to your subject. The linked check count updates for that file. Choose **Remove** to replace it.
 
-To start another review, open the subject selector and choose **+ New assessment**. Each manual review has its own ID. Opening an inventory creates a separate source. It does not transfer the decisions from a manual review to that file.
+Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control to record a decision, reviewer, rationale and supporting files. A field check alone cannot establish compliance.
+
+**Return to assessment** discards the unfinished setup. After starting, use the subject menu to switch between reviews. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
+
+## Open existing work
+
+Choose **Import OSCAL Assessment Results** below the form for one OSCAL 1.2.3 results file. **Open files** also accepts inventories for standalone checks, two compatible files for Compare, or a single catalog for Library. From an active assessment, choose **Open files…** in the subject menu.
 
 Use **Export** before you refresh or close the tab. Choose **Review with evidence (.zip)** to keep attachments. A review draft records decisions. The viewer cannot reopen a draft to resume editing.
 

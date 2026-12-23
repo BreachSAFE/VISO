@@ -6,6 +6,8 @@ Preserve a review, check its OSCAL links and distinguish current work from previ
 
 ## Choose the artifact
 
+For a review started with **New assessment**, check the draft’s `assessment.id`, `subject` and optional `name`. When you supplied an inventory, `assessment.sha256` and each row’s `source` identify its original bytes. Keep the original inventory with the export. Without an inventory, each row refers to the review ID.
+
 | You need | Export action | What to keep alongside it |
 | --- | --- | --- |
 | Decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |

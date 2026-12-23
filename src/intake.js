@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Classify by document roots, then validate before touching either active source.
-async function readInput(file) {
+async function readInput(file, expected) {
   if (file.size > 20 * 1024 * 1024)
     throw Error(
       "Open files accepts up to 20 MiB each. Use Library for larger catalogs."
@@ -23,6 +23,10 @@ async function readInput(file) {
     throw Error(
       "Choose a CycloneDX 1.7 inventory, OSCAL Assessment Results or an OSCAL catalog."
     );
+  if (expected === "inventory" && kinds[0] !== "bomFormat")
+    throw Error("Choose a CycloneDX 1.7 SBOM or CBOM. Import existing OSCAL results separately.");
+  if (expected === "results" && kinds[0] !== "assessment-results")
+    throw Error("Choose OSCAL Assessment Results. Use Open files for inventories and catalogs.");
   if (kinds[0] === "catalog") return { catalog: indexCatalog(doc) };
   if (kinds[0] === "profile")
     throw Error(
@@ -102,21 +106,37 @@ function openFiles({ catalog, selected, comparing = false, side } = {}) {
       : comparing
       ? "Choose two CycloneDX inventories or two OSCAL Assessment Results. Comparison starts when both files are ready."
       : "Open one file to review it or two to compare.";
-  const manual = catalog && !inWorkbook && !bundle[t];
+  const canStart = catalog && !inWorkbook && !bundle[t];
   panel(title, "<p>" + hint + "</p>" + picker(options) +
-    (manual ? '<button class="btn" id="withoutfile">Start without a file</button>' : ""));
-  if (manual) $("withoutfile").onclick = () => {
+    (canStart ? '<button class="btn" id="startfromcatalog">New assessment</button>' : ""));
+  if (canStart) $("startfromcatalog").onclick = () => {
     dialog.close();
     page = "report";
     render();
     $("framework").value = catalogKey(catalog);
+    $("framework").dispatchEvent(new Event("change"));
     $("subject").focus();
   };
   wirePicker(options);
 }
 
+function bindFileDrop(drop, input, read) {
+  function accept(list) {
+    const files = Array.from(list);
+    input.value = "";
+    if (files.length && !drop.disabled) read(files);
+  }
+  drop.onclick = () => input.click();
+  input.onchange = () => accept(input.files);
+  drop.ondragover = (e) => e.preventDefault();
+  drop.ondrop = (e) => {
+    e.preventDefault();
+    accept(e.dataTransfer.files);
+  };
+}
 function wirePicker({
   prefix = "",
+  resultsOnly = false,
   comparing,
   addSecond,
   side,
@@ -126,6 +146,7 @@ function wirePicker({
   const split = comparing && side === undefined;
   const drops = split ? [$(prefix + "drop"), $(prefix + "drop2")] : [$(prefix + "drop")];
   const err = $(prefix + "error");
+  const inDrawer = dialog.contains(drops[0]);
   // Only commit the pair once both sides validate. The user can fill either side first.
   const pending = [];
   function stage(index, source, filename) {
@@ -146,17 +167,18 @@ function wirePicker({
   }
   async function read(files, index) {
     const drop = drops[index];
-    if (!drop.isConnected || (prefix && !dialog.open)) return;
+    if (!drop.isConnected || (inDrawer && !dialog.open)) return;
     drop.disabled = true;
     err.textContent = "";
     try {
+      if (resultsOnly && files.length !== 1) throw Error("Choose one OSCAL Assessment Results file.");
       if (files.length > 2) throw Error("Select at most two files.");
       if (side !== undefined && files.length !== 1)
         throw Error("Select one inventory.");
       let staged = [];
       for (const file of files) {
         try {
-          staged.push(await readInput(file));
+          staged.push(await readInput(file, resultsOnly ? "results" : undefined));
         } catch (e) {
           throw Error(
             file.name +
@@ -165,7 +187,7 @@ function wirePicker({
           );
         }
       }
-      if (!drop.isConnected || (prefix && !dialog.open)) return;
+      if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged.some((s) => s.catalog)) {
         if (staged.length !== 1 || comparing || catalog)
           throw Error(
@@ -191,6 +213,7 @@ function wirePicker({
         }
         staged = index === 0 ? [staged[0], other] : [other, staged[0]];
       }
+      const leavingReview = Boolean(bundle[t]?.reviewId);
       const inventory = Boolean(staged[0].cbom);
       const pair = comparing || staged.length === 2;
       if (side !== undefined) {
@@ -224,7 +247,7 @@ function wirePicker({
         }
       }
       if (practicing) endPractice();
-      if (page === "library" || page === "new" || !inventory) applied = undefined;
+      if (leavingReview || page === "library" || page === "new" || !inventory) applied = undefined;
       page = pair ? "compare" : "report";
       dialog.close();
       if (catalog && !pair) return applyCatalog(catalog, selected);
@@ -240,17 +263,8 @@ function wirePicker({
   let queue = Promise.resolve();
   drops.forEach((drop, index) => {
     const input = $(prefix + "file" + (index ? "2" : ""));
-    function accept(list) {
-      const files = Array.from(list);
-      input.value = "";
-      if (files.length) queue = queue.then(() => read(files, index));
-    }
-    drop.onclick = () => input.click();
-    input.onchange = () => accept(input.files);
-    drop.ondragover = (e) => e.preventDefault();
-    drop.ondrop = (e) => {
-      e.preventDefault();
-      accept(e.dataTransfer.files);
-    };
+    bindFileDrop(drop, input, (files) => {
+      queue = queue.then(() => read(files, index));
+    });
   });
 }

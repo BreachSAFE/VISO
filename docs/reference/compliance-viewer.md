@@ -13,7 +13,8 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 
 | Action | Input | Result |
 | --- | --- | --- |
-| Start assessment | Subject and active framework | Manual review keyed by a new review ID. The draft and optional attachment ZIP contain no generated OSCAL findings |
+| Start assessment | Active framework and subject, optional name and CycloneDX 1.7 inventory | Independent review ID. Evidence checks run where the framework and inventory support them. Manual decisions and attachments stay in the review draft and evidence ZIP |
+| Import OSCAL Assessment Results | One OSCAL 1.2.3 JSON results file up to 20 MiB | Existing findings, observations and export actions |
 | Workbook | Included practice data or a local test file | Separate sources, catalog selection, review decisions and attachments in the current tab |
 | Open files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Open files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
@@ -47,7 +48,7 @@ breachsafe-compliance-viewer/
 ├── src/
 │   ├── build.cjs                          compiler and packaging
 │   ├── shell.html, style.css, viewer.js    page and report reader
-│   ├── launch.js                           Assess entry and workbook state
+│   ├── launch.js, start.js                 workbook state and assessment setup
 │   ├── review-files.js                     in-memory attachments and review ZIP
 │   ├── intake.js, compare.js               file detection and source selection
 │   ├── catalog.js, library.js, review.js   controls and draft decisions

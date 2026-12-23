@@ -105,9 +105,12 @@ function community() {
     )
   );
 }
-// Only the numbered steps are embedded. Render Markdown text as escaped text nodes.
+// Assess and Workbook have separate numbered instructions on the same page.
 function launchGuide() {
-  const steps = [...read("../docs/how-to/new-launch.md").matchAll(
+  const guide = read("../docs/how-to/new-launch.md");
+  const workbook = guide.split(/^## Learn → Workbook\s*$/m)[1]?.split(/^## /m)[0];
+  if (!workbook) throw Error("Missing Workbook guide");
+  const steps = [...workbook.matchAll(
     /^\d+\. \*\*(.+?)\*\* (.+)$/gm
   )];
   if (!steps.length) throw Error("Missing numbered launch steps");
@@ -189,6 +192,7 @@ async function viewerHTML(bundle = {}, extra = []) {
       read("compare.js") +
       "\n" +
       read("assess.js") +
+      "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",
     DATA: JSON.stringify({ bundle, licenses, library, examples }).replaceAll(
       "<",

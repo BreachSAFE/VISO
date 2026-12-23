@@ -1,6 +1,6 @@
 # Check CycloneDX inventories
 
-Use **Open files** to check inventory fields and create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
+For a specific framework, [start an assessment](new-launch.md) and provide the inventory in step 3. For standalone checks, choose **Open files** below the form or in the subject menu to check inventory fields and create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
 
 ## Contents
 

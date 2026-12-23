@@ -79,9 +79,11 @@ function ruleFor(c, id) {
   }
 }
 function evidenceCheck(c, id, who) {
+  return checkForEvaluation(c, id, bundle[who].evaluation);
+}
+function checkForEvaluation(c, id, evaluation) {
   let rule = ruleFor(c, id);
   if (!rule) return;
-  const evaluation = bundle[who].evaluation;
   // Software identity only supports selected inventory outcomes. Never
   // project a software record onto a TLS or SCF cryptography objective.
   if (evaluation?.kind === "SBOM") {
@@ -100,10 +102,10 @@ function evidenceCheck(c, id, who) {
 }
 function sourceId(who) {
   const source = bundle[who];
-  return source?.reviewId || source?.hash || (uploaded(who) ? data(who).doc.uuid : "");
+  return source?.hash || source?.reviewId || (uploaded(who) ? data(who).doc.uuid : "");
 }
 const reviewKey = (c, id, who) =>
-  JSON.stringify([c.uuid, c.version, id, sourceId(who)]);
+  JSON.stringify([c.uuid, c.version, id, bundle[who].reviewId || sourceId(who)]);
 function frameworkOptions(catalog) {
   return [...groupedCatalogs(availableCatalogs())].map(([label, catalogs]) =>
     `<optgroup label="${esc(label)}">${opts(
@@ -113,7 +115,7 @@ function frameworkOptions(catalog) {
   ).join("");
 }
 function packOptions() {
-  if (bundle[t].manual) return frameworkOptions(applied);
+  if (bundle[t].reviewId) return frameworkOptions(applied);
   const auto = uploaded()
     ? {
         imported: current().native
@@ -126,14 +128,17 @@ function packOptions() {
     applied ? "" : k
   )}</optgroup>` + frameworkOptions(applied);
 }
+function selectFramework(c) {
+  applied = c;
+  bundle[t].framework = c;
+}
 function applyCatalog(c, selected) {
   if (c.historical) return;
   if (!bundle[t]) {
     openFiles({ catalog: c, selected });
     return;
   }
-  applied = c;
-  if (bundle[t].manual) bundle[t].manual = c;
+  selectFramework(c);
   selectedCatalog = c;
   page = "report";
   render();
@@ -190,9 +195,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
           quantity(gaps, "gap"),
         ]
       : []),
-    ...(bundle[t].manual
+    ...(bundle[t].reviewId && !sources.length
       ? ["Manual review only"]
-      : !mapped.length
+      : !mapped.length || (sources.length && !checks.length)
       ? ["No linked inventory checks", "Manual review only"]
       : !sources.length
       ? ["Open an inventory to check evidence"]
@@ -226,7 +231,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   const progress = hasEvidence ? matched.length : reviewed;
   $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
     scfName(c) ? "SCF development copy" : c.collection ? esc(c.collection) + " · Framework review" : "Framework review"
-  } · ${esc(targets.map(name).join(" / "))}</div><h2>${esc(caption(c))}</h2>
+  } · ${esc(targets.map((w) => assessmentLabel(bundle[w])).join(" / "))}</div><h2>${esc(caption(c))}</h2>
     <div class="hint">${esc(summary.join(" · "))}</div></div>
     <div class="summary"><strong>${headline}</strong>
     <div class="meter" aria-hidden="true"><i class="coveragebar" style="width:${
@@ -383,7 +388,8 @@ function reviewControl(c, [id, title], who) {
     id.toUpperCase(),
     `<span class="drawerbadge">${esc(caption(c))}</span><h2>${esc(
       title
-    )}</h2><p>${esc(x.name)} · ${date(x.at)}</p>
+    )}</h2><p>${esc(assessmentLabel(x))} · ${date(x.at)}</p>
+ ${x.inventoryName && x.inventoryName !== x.name ? "<p>Inventory · " + esc(x.inventoryName) + "</p>" : ""}
  <div class="factcard">${
    check
      ? `<p>${esc(check.title)}${
@@ -405,7 +411,7 @@ function reviewControl(c, [id, title], who) {
           )}</p><p class="mono">${check.paths.map(esc).join("<br>")}</p>`
         : ""
     }<small class="mono">${
-      x.manual ? "Review ID" : x.hash ? inventoryKind([who]) + " SHA-256" : "Assessment UUID"
+      x.hash ? inventoryKind([who]) + " SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"
     } ${esc(sourceId(who))}</small>${check ? "</div></details>" : ""}</div>
  <form id="reviewform"><label>Decision<select id="decision">${opts(
    choices,
@@ -489,8 +495,11 @@ function exportReview() {
       .filter(Boolean);
     return checks.length ? [{ w, checks }] : [];
   });
-  const downloads = reviewDownloads(c, rows);
-  const evidencePack = bundle[t].manual ? null : evidencePackChoice(targets);
+  const { reviewId, assessmentName, name, inventoryName, hash } = bundle[t];
+  const downloads = reviewDownloads(c, rows, reviewId
+    ? { id: reviewId, subject: name, name: assessmentName, inventoryName, sha256: hash }
+    : undefined);
+  const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
   panel(
     "Export framework review",
     `<p>${esc(caption(c))} · ${

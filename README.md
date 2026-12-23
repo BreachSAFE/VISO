@@ -18,9 +18,11 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 ## Quick start
 
-1. Open **BreachSAFE-Compliance-Viewer.html** from a [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) or build it locally. The new Assess and Workbook pages require version 0.9.12-dev or later.
-2. In **Assess**, drop an inventory or an OSCAL report. For a manual review, enter an assessment subject, choose a framework and select **Start assessment**.
+1. Open **BreachSAFE-Compliance-Viewer.html** from a [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) or build it locally. The numbered Assess form is available in 0.9.13-dev.
+2. In **Assess**, select a framework and enter the system, service or organization you want to review. Add a CycloneDX inventory if you have one. Choose **Start assessment**.
 3. Inspect a finding or open a control, record a decision and [export your work](docs/how-to/verify-exports.md) before leaving the tab.
+
+Already have a report? Choose **Import OSCAL Assessment Results**. For standalone inventory checks, use **Open files** below the form or in the subject menu of an active assessment.
 
 For guided practice, choose **Learn → Workbook**. Its sample data, decisions and attachments stay separate from Assess. [Get started](docs/how-to/new-launch.md) explains both paths.
 

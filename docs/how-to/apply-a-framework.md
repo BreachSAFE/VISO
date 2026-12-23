@@ -6,7 +6,7 @@ Select the control population for a review and keep it tied to the appropriate s
 
 ## Start with SCF
 
-Choose **Library → SCF 2026.4 → Apply catalog**. With an active source, the viewer opens the control review. Otherwise select a file or choose **Start without a file**, enter an assessment subject and select **Start assessment**. To practice with the built-in inventories, open **Learn → Workbook** before selecting the framework.
+Choose **Library → SCF 2026.4 → Apply catalog**. With an active source, the viewer opens the control review. With no active source, choose **New assessment** to preselect SCF. Enter the subject, optionally provide an inventory and select **Start assessment**. To practice with the built-in inventories, open **Learn → Workbook** before selecting the framework.
 
 To browse the crosswalks without an inventory, choose **Mapped references**. Set **Source control** to **All controls** and search for **FFIEC**.
 

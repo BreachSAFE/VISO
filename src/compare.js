@@ -10,13 +10,13 @@ function setInventorySources(staged) {
     throw Error("These files are identical. Choose two different inventories.");
   const sameName = staged[1] && staged[0].name === staged[1].name;
   const local = staged.map((source) => {
-    if (source.packs.imported?.native && !sameName) return source;
+    if (source.packs?.imported?.native && !sameName) return source;
     const { name, hash, cbom } = source;
     return assessedSource(
       sameName ? name + " · " + hash.slice(0, 8) : name,
       hash,
       cbom,
-      inventoryChecks(cbom)
+      source.evaluation || inventoryChecks(cbom)
     );
   });
   if (k !== "imported") savedProfile = k;

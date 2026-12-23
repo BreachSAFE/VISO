@@ -2083,12 +2083,6 @@ body:has(dialog[open]) {
   width: 26px;
   height: 26px;
 }
-.drop + input + div:not(:empty) {
-  margin: 18px 0;
-  padding: 16px;
-  background: var(--soft);
-  border-radius: 10px;
-}
 #dcontent .downloadpack {
   background: #0c5d55;
   color: #fff;
@@ -2972,75 +2966,148 @@ button.rr:hover,
   width: 64px;
   opacity: 0.8;
 }
-.assessment-start {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 18px 0;
-  padding: 0;
-}
-.assessment-start > :is(section, form) {
+.setup-heading {
+  margin-top: 20px;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: clamp(22px, 2.2vw, 40px);
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 20px;
 }
-.assessment-start p {
+.setup-heading h2 {
+  margin: 5px 0 0;
+}
+.setup-heading > .ico {
+  width: 44px;
+  height: 44px;
+  opacity: .82;
+}
+#setup {
+  margin: 16px 0;
+  padding: 0;
+  --inset: clamp(20px, 2vw, 32px);
+}
+#setup section {
+  display: grid;
+  grid-template-columns: minmax(235px, 30%) minmax(0, 1fr);
+  padding: 24px var(--inset);
+  gap: 18px;
+  border-bottom: 1px solid var(--line2);
+}
+#setup h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  gap: 10px;
+  font-size: 18px;
   margin: 0;
 }
-.assessment-start .drop {
-  flex: 1;
-  min-height: 158px;
-  justify-content: center;
-  text-align: center;
+#setup h3 span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--accent);
+  font-size: 16px;
 }
-.assessment-start .drop b {
-  font-size: 18px;
-}
-.assessment-start section > .sub:last-child {
+#setup small {
   font-size: 13px;
-  text-align: center;
+  font-weight: 400;
+  color: var(--sub);
 }
-.assessment-start #error:empty {
-  display: none;
+.scope-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
-.assessment-start #error {
-  color: var(--red);
-  overflow-wrap: anywhere;
-}
-.assessment-start .endnote {
-  grid-column: 1 / -1;
-  align-items: center;
-  padding-inline: clamp(22px, 2.2vw, 40px);
-}
-.assessment-start .endnote span {
-  flex: 1;
-}
-.assessment-start .endnote button {
-  margin-left: auto;
-}
-#manualreview {
-  border-left: 1px solid var(--line);
-}
-#manualreview label {
+.scope-fields label {
   display: grid;
   gap: 6px;
   font-size: 14px;
   font-weight: 600;
 }
-#manualreview :is(input, select) {
+#setup :is(input, select) {
+  max-width: 100%;
   min-width: 0;
   width: 100%;
-  max-width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--soft);
+  color: var(--ink);
   font: 400 15px Atkinson;
   text-overflow: ellipsis;
 }
-#manualreview button {
+#setup .drop {
+  margin: 0;
+  padding: 20px 12px;
+  text-align: center;
+}
+#setup p {
+  margin: 9px 0 0;
+  font-size: 14px;
+}
+#staged {
+  padding: 16px;
+  background: var(--mint);
+  color: var(--accent);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#staged button {
+  margin-left: auto;
+}
+#inventoryerror, #resultserror {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+#setup .primary:disabled {
+  cursor: not-allowed;
+  opacity: .56;
+}
+#setup p:empty {
+  display: none;
+}
+#setup .endnote {
+  flex-wrap: wrap;
+  padding: 16px var(--inset);
+  border-top: 0;
+}
+#setup .endnote span {
+  flex: 1;
+}
+#setup .primary {
   min-height: 42px;
-  margin-top: auto;
+  padding-inline: 20px;
+}
+.other-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+.other-actions .link {
+  min-height: 36px;
+  white-space: normal;
+}
+@media (max-width: 1050px) {
+  #setup section {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 18px;
+    gap: 12px;
+  }
+}
+@media (max-width: 590px) {
+  .scope-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #setup .primary {
+    width: 100%;
+  }
+  .setup-heading > .ico {
+    display: none;
+  }
 }
 .workbookbar {
   flex-wrap: wrap;
@@ -3053,21 +3120,6 @@ button.rr:hover,
 }
 .workbookbar button {
   margin-left: auto;
-}
-@media (max-width: 740px) {
-  .assessment-start {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .assessment-start .endnote {
-    flex-wrap: wrap;
-  }
-  .assessment-start .endnote span {
-    min-width: 75%;
-  }
-  #manualreview {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
 }
 .welcome-panel {
   margin: 18px 0;
@@ -3544,7 +3596,7 @@ button.rr:hover,
     width: 36px;
     min-height: 36px;
   }
-  .tools > [data-act="assess"] {
+  .tools > .btn:not(.square) {
     right: 59px;
     width: auto;
     padding-inline: 10px;
@@ -3574,7 +3626,10 @@ button.rr:hover,
   }
 }
 @media screen and (max-width: 365px) {
-  .tools > [data-act="assess"] i, .checktools i {
+  .rail .logo {
+    max-width: calc(100vw - 214px);
+  }
+  .tools > .btn:not(.square) i, .checktools i {
     display: none;
   }
 }

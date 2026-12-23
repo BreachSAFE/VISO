@@ -33,7 +33,7 @@ function navigate(destination) {
 function loadPractice() {
   const sources = examples[$("sampletopic").value].map(({ cbom, hash }) => {
     const name = cbom.metadata.component.name.replace(/^Example /, "");
-    return assessedSource("Example · " + name, hash, cbom, inventoryChecks(cbom));
+    return { name: "Example · " + name, hash, cbom };
   });
   setInventorySources(sources);
   practicing = true;
@@ -79,49 +79,5 @@ function showStart() {
     wirePicker();
     return;
   }
-  $("screen").innerHTML = `
-    <section class="overview welcome">
-      <div><span class="kicker">Assess</span>
-        <h2>New assessment</h2>
-        <div class="hint">Review a file or choose a framework and record your own evidence.</div>
-      </div>${icon("shield")}
-    </section>
-    <article class="panel assessment-start">
-      <section>
-        <h2>Review a file</h2>
-        <p class="sub">Open an inventory or existing results. Select two files to compare.</p>
-        ${picker()}
-      </section>
-      <form id="manualreview">
-        <h2>Start with a framework</h2>
-        <p class="sub">Review controls and attach evidence without uploading an inventory.</p>
-        <label>Assessment subject
-          <input id="subject" maxlength="180" required pattern=".*\\S.*" placeholder="System, service or organization">
-        </label>
-        <label>Framework
-          <select id="framework" required><option value="">Choose a framework</option>${frameworkOptions()}</select>
-        </label>
-        <button type="submit" class="btn primary">Start assessment ${icon("arrow")}</button>
-      </form>
-      <div class="row endnote">${icon("info")}<span>Reviews stay in this tab. Export your work before closing or reloading.</span>
-        ${bundle[t] ? '<button class="link" data-page="report">Return to assessment</button>' : ""}
-      </div>
-    </article>`;
-  wirePicker();
-  $("manualreview").onsubmit = (event) => {
-    event.preventDefault();
-    const name = $("subject").value.trim();
-    const manual = availableCatalogs().find((c) => catalogKey(c) === $("framework").value);
-    if (!name || !manual) return;
-    // A manual subject has its own review identity, never an inventory or report.
-    if (!globalThis.crypto?.randomUUID) {
-      $("error").textContent = "Open the viewer as a local file, on localhost or over HTTPS to start a manual review.";
-      return;
-    }
-    const reviewId = crypto.randomUUID();
-    bundle[reviewId] = { name, manual, reviewId, at: new Date().toISOString(), packs: {} };
-    t = reviewId;
-    applyCatalog(manual);
-    $("reviewquery").focus({ preventScroll: true });
-  };
+  showAssessmentForm();
 }

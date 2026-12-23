@@ -13,6 +13,7 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
   workbook: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h4"/>',
   coverage: '<path d="M4 20V10m8 10V4m8 16v-7"/>',
   clip: '<path d="m20 12-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8"/>',
@@ -252,6 +253,9 @@ function top() {
   const actions = document.querySelector(".checktools");
   const inLibrary = page === "library";
   const showReport = hasReport && !inLibrary && page !== "learn";
+  const assessing = !inWorkbook && (page === "report" || page === "proof" || page === "new");
+  $("newassessment").hidden = !assessing || !hasReport;
+  $("openfiles").hidden = assessing;
   // The library has no selectors. Keep the same buttons and tab order in its header.
   const host = inLibrary ? document.querySelector(".tools") : filters;
   if (actions.parentElement !== host)
@@ -269,7 +273,7 @@ function top() {
     else a.removeAttribute("aria-current");
   });
   if (location.protocol !== "file:") {
-    const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].manual;
+    const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId;
     const route = inWorkbook ? "workbook" : activePage;
     const params = prepared ? new URLSearchParams({
       target: t, pack: applied ? catalogKey(applied) : k,
@@ -279,11 +283,11 @@ function top() {
   if (!showReport) return;
   const x = bundle[t];
   $("target").innerHTML = opts(
-    Object.fromEntries(Object.keys(bundle).map((z) => [z, bundle[z].name])),
+    Object.fromEntries(Object.keys(bundle).map((z) => [z, assessmentLabel(bundle[z])])),
     t
-  ) + (inWorkbook ? "" : '<option value="new">+ New assessment…</option>');
+  ) + (assessing ? '<option value="open">Open files…</option>' : "");
   $("pack").innerHTML = packOptions();
-  const label = x.manual ? "Started"
+  const label = x.reviewId ? "Started"
     : practicing || x.example ? "Example"
     : uploaded() ? "Modified" : "Observed";
   $("asof").textContent =
@@ -294,11 +298,15 @@ function top() {
     : "Saved reports";
 
 }
+function assessmentLabel(x) {
+  const label = x.assessmentName ? x.name + " · " + x.assessmentName : x.name;
+  return x.occurrence > 1 ? label + " (" + x.occurrence + ")" : label;
+}
 function uploaded(id = t) {
   return Boolean(bundle[id]?.packs.imported);
 }
 function peers() {
-  if (bundle[t]?.manual) return [];
+  if (bundle[t]?.reviewId) return [];
   const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
   return reversed ? ids.reverse() : ids;
 }
@@ -612,13 +620,13 @@ function save(name, content, mime = "application/json") {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function target(v) {
-  if (v === "new") {
-    page = "new";
-    render();
-    return;
+  if (v === "open") {
+    $("target").value = t;
+    return openFiles();
   }
+  const previous = bundle[t];
   t = v;
-  if (bundle[t].manual) applied = bundle[t].manual;
+  if (bundle[t].reviewId || previous.reviewId) applied = bundle[t].framework;
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
   if (page === "compare") page = "report";
@@ -626,14 +634,13 @@ function target(v) {
 }
 $("target").onchange = (e) => target(e.target.value);
 $("pack").onchange = (e) => {
-  applied = availableCatalogs().find((c) => catalogKey(c) === e.target.value);
-  if (bundle[t].manual) bundle[t].manual = applied;
+  selectFramework(availableCatalogs().find((c) => catalogKey(c) === e.target.value));
   if (!applied) k = e.target.value;
   if (page === "proof") page = "report";
   render();
 };
 function act(v) {
-  if (v === "assess") openFiles({ comparing: page === "compare" });
+  if (v === "open") openFiles({ comparing: page === "compare" });
   if (v === "close") dialog.close();
   if (v === "reset") render();
   if (v === "mode") {
@@ -741,6 +748,7 @@ document.addEventListener("click", (e) => {
     navigate(a.page);
     render();
     scrollTo(0, 0);
+    if (a.page === "new") $("framework").focus({ preventScroll: true });
   }
   if (a.act) act(a.act);
   if (a.target) target(a.target);

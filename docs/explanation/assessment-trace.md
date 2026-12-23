@@ -69,7 +69,7 @@ This checks what the file claims. It cannot authenticate the tool or establish t
 
 ## 4. Reconcile the numbers
 
-The **CBOM evidence** count includes controls with a field result on at least one selected source. A gap counts as a result. Two inventories with five applicable checks each produce ten results across five controls. A skipped check contributes no result. **Manually reviewed for both** increments only after both source records have reviewer decisions. Reviews are keyed by catalog UUID, version, control ID and source digest or assessment UUID. Export the draft before leaving the tab.
+The **CBOM evidence** count includes controls with a field result on at least one selected source. A gap counts as a result. Two inventories with five applicable checks each produce ten results across five controls. A skipped check contributes no result. **Manually reviewed for both** increments only after both source records have reviewer decisions. A review key combines catalog UUID, version, control ID and a fourth identifier. [New assessment](../../src/start.js) assigns a fresh review UUID at submission so repeated reviews of the same bytes keep separate decisions and attachments. For files opened directly, the fourth identifier is the inventory digest or OSCAL assessment UUID. Export the draft before leaving the tab.
 
 ## 5. Follow the export
 

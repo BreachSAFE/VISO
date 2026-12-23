@@ -59,7 +59,7 @@ function reviewFiles(key, previous) {
 }
 
 // Only selected review rows reach this function. Keep raw bytes out of the JSON.
-function reviewDownloads(catalog, rows) {
+function reviewDownloads(catalog, rows, assessment) {
   const files = {};
   let count = 0;
   const records = rows.map(({ attachments, ...row }) => {
@@ -74,7 +74,7 @@ function reviewDownloads(catalog, rows) {
     return row;
   });
   const { uuid, version, title } = catalog;
-  const draft = JSON.stringify({ catalog: uuid, version, title, rows: records }, null, 2);
+  const draft = JSON.stringify({ catalog: uuid, version, title, assessment, rows: records }, null, 2);
   return {
     count,
     json: () => save("BreachSAFE-review.json", draft),
