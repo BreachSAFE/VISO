@@ -3390,12 +3390,12 @@ button.rr:hover,
 .reviewtitle:hover {
   color: var(--accent);
 }
-#newassessment {
+#newassessment, #confirmarchive {
   color: #452209;
   background: #ffac5c;
   border-color: #ed913b;
 }
-#newassessment:is(:hover, :focus-visible) {
+:is(#newassessment, #confirmarchive):is(:hover, :focus-visible) {
   background: #ff993c;
   border-color: #cd731e;
 }
@@ -4090,9 +4090,15 @@ button.list-row:hover { background:var(--soft); }
 #dashboard .panel { padding:6px 22px; }
 #dashboard p.panel { padding-block:22px; }
 .dash-row { display:grid; grid-template-columns:1.1fr 1fr 1fr 88px; gap:clamp(14px,2vw,32px); align-items:center; min-height:88px; border-top:1px solid var(--line); }
-.dash-row button[data-archive] { min-height:44px; font-size:14px; color:var(--sub); }
+.dash-row button[data-archive] {
+  min-height:44px; font-size:14px; color:var(--gold); background:var(--sand);
+  border-color:color-mix(in srgb, currentColor 35%, var(--line));
+}
+.dash-row [data-archive]:is(:hover,:focus-visible) { border-color:var(--gold); }
 .dash-archived { margin-top:16px; }
 .dash-archived summary { min-height:44px; gap:8px; }
+.dash-archived summary .ico:first-child { color:var(--gold); transform:none; }
+.dash-archived summary .ico:last-child { margin-left:auto; }
 .dash-archived .row { border-top:1px solid var(--line); padding:10px 0; gap:12px; }
 .dash-archived strong { overflow-wrap:anywhere; }
 .dash-key { min-height:56px; border:0; }

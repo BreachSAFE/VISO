@@ -31,7 +31,7 @@ function showDashboard() {
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Follow-up</h3></div>${body}
     </article>` : '<p class="panel">Choose <b>+ New</b> to start an assessment.</p>'}
     ${archived.length ? `<details class="panel dash-archived">
-      <summary>${icon("chev")}Archived (${num(archived.length)})</summary>
+      <summary>${icon("folder")}Archived (${num(archived.length)})${icon("chev")}</summary>
       ${archived.map(([who, subject]) => {
         const label = esc(assessmentLabel(subject));
         return `<div class="row spread"><strong>${label}</strong>
@@ -50,7 +50,7 @@ function showDashboard() {
     panel("Archive assessment?", `<p>Move <strong>${label}</strong> to Archived?
       You can restore it from Dashboard until you close or reload this tab.</p>
       <div class="row confirm"><button class="btn" data-act="close">Cancel</button>
-      <button class="btn primary" id="confirmarchive">Archive</button></div>`);
+      <button class="btn" id="confirmarchive">Archive</button></div>`);
     $("confirmarchive").onclick = () => {
       dialog.close();
       bundle[who].archived = true;
