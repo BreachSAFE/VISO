@@ -8,6 +8,7 @@ const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
 const { version } = require("../package.json");
 const url = pathToFileURL(resolve(__dirname, "../dist/index.html")).href;
+const decisionChoice = (page, name) => page.getByRole("radio", { name, exact: true });
 async function openFiles(page, files) {
   if (await page.locator("#setup").isVisible()) {
     await page.selectOption("#framework", "");
@@ -225,11 +226,12 @@ test("apply CSF to two files, save an isolated review and export the draft", asy
     "Unassessed"
   );
   await page.click(".choiceCell[data-for=upload]");
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Waiting for evidence of full scope");
   await page.click("#savereview");
   await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText(
-    "Needs evidence · Owner unassigned"
+    "Needs evidence Owner unassigned"
   );
   await page.click("#reviewsummary");
   const pair = page.locator(".review-results");
@@ -363,7 +365,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   await expect(page.locator("#drawer")).toContainText(
     "Fields present"
   );
-  await expect(page.locator("#decision")).toHaveValue("Needs evidence");
+  await expect(page.locator("#reviewform input:checked")).toHaveCount(0);
   expect(calls).toEqual([]);
 });
 test("reject other input formats and preserve gaps and skipped checks", async ({
@@ -520,7 +522,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   await expect(page.locator(".overview")).toContainText(
     "0 of 1,606 manually reviewed for both"
   );
-  await expect(page.locator(".choiceCell")).toHaveCount(10);
+  await expect(page.locator(".choiceCell .checkstate")).toHaveCount(10);
   await page.fill("#reviewquery", "gov-01");
   await expect(page.locator(".choiceCell")).toHaveText([
     "Unassessed",
@@ -536,6 +538,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   await expect(page.locator("#drawer")).toContainText(
     "0 of 1 TLS records complete"
   );
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Request complete inventory");
   await page.click("#savereview");
@@ -568,8 +571,8 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
     },
   });
   await page.keyboard.press("Escape");
-  await page.click("[data-scope=checks]");
-  await expect(page.locator(".choiceCell")).toHaveCount(10);
+  await page.click("[data-scope=all]");
+  await expect(page.locator(".choiceCell .checkstate")).toHaveCount(10);
 });
 test("rerun both inventories from any baseline and inspect cross-catalog coverage", async ({
   page,
@@ -596,18 +599,18 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
   await expect(page.locator(".overview")).toContainText(
     "0 of 370 manually reviewed for both"
   );
-  await expect(page.locator(".reviewtitle small")).toHaveText([
-    "CM-8",
+  await expect(page.locator(".cr:has(.checkstate) .reviewtitle small")).toHaveText([
     "SC-13",
+    "CM-8",
   ]);
   await page.click("#reassess");
   await expect(
-    page.locator(".choiceCell[data-for=upload]").last()
+    page.locator(".cr").filter({hasText:"SC-13"}).locator(".choiceCell[data-for=upload]").first()
   ).toContainText("Evidence gap");
   await expect(
-    page.locator(".choiceCell[data-for=previous]").last()
+    page.locator(".cr").filter({hasText:"SC-13"}).locator(".choiceCell[data-for=previous]").first()
   ).toContainText("Fields present");
-  await page.locator(".choiceCell[data-for=previous]").last().click();
+  await page.locator(".cr").filter({hasText:"SC-13"}).locator(".choiceCell[data-for=previous]").first().click();
   await expect(page.locator("#dcontent")).toContainText(
     "Verify what is actually enforced"
   );
@@ -632,11 +635,11 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
     page.locator("[data-coverage]").filter({ hasText: "PRIVACY" })
   ).toContainText("No linked evidence");
   await page.locator("[data-coverage]").filter({ hasText: "MODERATE" }).click();
-  await expect(page.locator(".reviewtitle small")).toHaveText([
-    "CM-8",
+  await expect(page.locator(".cr:has(.checkstate) .reviewtitle small")).toHaveText([
     "SC-13",
+    "CM-8",
   ]);
-  await expect(page.locator("#reviewrows .choiceCell")).toHaveCount(4);
+  await expect(page.locator(".cr:has(.checkstate) .choiceCell")).toHaveCount(4);
   await page.click("nav [data-page=library]");
   await page.click("#reassess");
   await expect(page.locator("#dialogtitle")).toHaveText("CBOM coverage");
@@ -725,7 +728,7 @@ test("trace the local SCF objectives through evidence, policy review and exporte
   await expect(page.locator(".checkstate")).toHaveCount(5);
   await page.click("[data-scope=all]");
   await expect(page.getByText("Policy review", { exact: true })).toHaveCount(2);
-  await page.locator("[data-review]").nth(1).click();
+  await page.locator("[data-review]").filter({has:page.getByText("QTS-07",{exact:true})}).click();
   await expect(page.locator("#dcontent")).toContainText("QTS-07_A02");
   await expect(page.locator("#dcontent")).toContainText(
     "1 linked annotation from Test collector"
@@ -809,6 +812,7 @@ test("CSF coverage counts unique outcomes independently of reviews for both sour
       .locator('.choiceCell[data-for="' + who + '"]')
       .first()
       .click();
+    await decisionChoice(page, "Needs evidence").check();
     await page.fill("#reviewer", "Reviewer");
     await page.fill("#rationale", "Request inventory history");
     await page.click("#savereview");
@@ -928,7 +932,7 @@ test("Compare adds a second CBOM to an open inventory and retains the framework"
   await page.setInputFiles("#cbomfile2", cbomFile("Two"));
   await expect(page.locator(".overview .kicker")).toContainText("One / Two");
   await expect(page.locator("#pack")).toHaveValue("csf-2");
-  await expect(page.locator(".choiceCell")).toHaveCount(4);
+  await expect(page.locator(".cr:has(.checkstate) .choiceCell")).toHaveCount(4);
   await expect(page.locator("#assesslabel")).toBeHidden();
   await page.selectOption("#rightsource", "pair");
   await page.setInputFiles("#cbomfile", [cbomFile("Three"), cbomFile("Four")]);
@@ -976,7 +980,7 @@ test("swap, replace one side and export the chosen inventory", async ({
   await expect(page.locator(".overview .kicker")).toContainText(
     "South / North"
   );
-  await expect(page.locator(".choiceCell")).toHaveCount(4);
+  await expect(page.locator(".cr:has(.checkstate) .choiceCell")).toHaveCount(4);
 });
 
 test("Open files routes by content and explains incompatible OSCAL models", async ({
@@ -1198,6 +1202,7 @@ test("the offline OSCAL lesson runs the actual check without changing the review
   await openFiles(page, cbomFile("Existing review"));
   await page.selectOption("#pack", "csf-2");
   await page.locator("[data-review]").first().click();
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Waiting for maintenance evidence.");
   await page.click("#savereview");
@@ -1267,6 +1272,7 @@ test("the launch guide and assessed examples work offline without mixing with a 
   await expect(page.locator(".overview")).toContainText("2 software components");
   await page.selectOption("#pack", "csf-2");
   await page.locator("[data-review]").first().click();
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Practice");
   await page.fill("#rationale", "Practice only");
   await page.click("#savereview");
@@ -1306,6 +1312,7 @@ test("control evidence stays with its source and exports as a separate review ZI
   const first = page.locator(".choiceCell[data-for=upload]");
   const second = page.locator(".choiceCell[data-for=previous]");
   await first.click();
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Audit team");
   await page.fill("#rationale", "Confirm the review period.");
   const [picker] = await Promise.all([
@@ -1313,7 +1320,7 @@ test("control evidence stays with its source and exports as a separate review ZI
   ]);
   await picker.setFiles(notes);
   await expect(page.locator("#evidencelist li")).toHaveCount(2);
-  await expect(page.locator("#decision")).toHaveValue("Needs evidence");
+  await expect(decisionChoice(page,"Needs evidence")).toBeChecked();
   await page.click("#savereview");
   await expect(first).toContainText("2 files");
   await second.click();
@@ -1482,6 +1489,7 @@ test("Assess can remove the sample and create separate manual reviews without an
   const first = await page.inputValue("#target");
   await page.locator("[data-review]").first().click();
   await expect(page.locator("#dcontent")).toContainText("Review ID");
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Owner");
   await page.fill("#rationale", "Verify scope");
   await page.setInputFiles("#evidencefiles", {
@@ -1513,6 +1521,7 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   const row = page.locator("[data-review]").first();
   await page.selectOption("#pack", "csf-2");
   await row.click();
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Real reviewer");
   await page.fill("#rationale", "Only for this assessment");
   await page.setInputFiles("#evidencefiles", {
@@ -1525,6 +1534,7 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   await row.click();
   await expect(page.locator("#reviewer")).toHaveValue("");
   await expect(page.locator("#evidencelist li")).toHaveCount(0);
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Practice reviewer");
   await page.fill("#rationale", "Practice only");
   await page.click("#savereview");
@@ -1633,6 +1643,7 @@ test("named assessments share an inventory fingerprint and keep independent revi
   await page.locator("[data-review]").first().click();
   await expect(page.locator("#dcontent")).toContainText("Inventory · Actual source");
   await expect(page.locator("#dcontent")).toContainText(digest);
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Owner");
   await page.fill("#rationale", "Only Q1");
   await page.click("#savereview");
@@ -1813,10 +1824,10 @@ test("TDA-21 exports separate field results and provenance for the same control"
   await expect(step).toHaveValue("");
   await step.selectOption("Needs evidence");
   await expect(step).toHaveAttribute("data-tone","warning");
-  await page.check("#satisfied");
+  await decisionChoice(page, "Satisfied").check();
   await expect(page.locator("#reviewnotice")).toContainText("TDA-21_A01");
   expect(await page.locator("#reviewform").evaluate(form => form.checkValidity())).toBe(false);
-  await page.uncheck("#satisfied");
+  await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer","Audit team");
   await page.fill("#rationale","Request supporting documentation.");
   await page.click("#savereview");
@@ -1924,7 +1935,37 @@ test("profile and inventory share the drop zone without mixing their files", asy
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
 });
 
-test("group tabs intersect with evidence status without shrinking the exported assessment", async ({ page }) => {
+test("review priority orders controls and groups, then updates after a decision", async ({ page }) => {
+  await page.goto(url);
+  await page.click("#setup [type=submit]");
+  const groups = page.locator("[data-group]");
+  const rows = page.locator("[data-review]");
+  const counts = page.locator(".reviewlegend small");
+  await expect(counts).toHaveText(["(1,601)", "(1)", "(0)", "(4)"]);
+  await expect(groups.first()).toHaveAttribute("data-group", "cry");
+  await expect(rows.first()).toContainText("CRY-04");
+  await groups.first().click();
+  await page.click("[data-scope=idle]");
+  await expect(rows).toHaveCount(26);
+  await page.click("[data-scope=attention]");
+  await expect(rows).toHaveCount(1);
+  await rows.click();
+  await decisionChoice(page, "Needs evidence").check();
+  await page.fill("#reviewer", "Reviewer");
+  await page.fill("#rationale", "Request a dated inventory");
+  await page.click("#savereview");
+  await expect(counts).toHaveText(["(26)", "(1)", "(0)", "(0)"]);
+  await expect(groups.first()).toHaveAttribute("data-group", "qts");
+  await expect(rows).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const legend = page.locator(".reviewlegend");
+  expect(await legend.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await legend.getByRole("button", { name: "In progress (1)" }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("CRY-04");
+});
+
+test("group tabs intersect with review status without shrinking the exported assessment", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
   await page.click("#setup [type=submit]");
@@ -1934,10 +1975,11 @@ test("group tabs intersect with evidence status without shrinking the exported a
   await expect(page.locator("[data-review]").filter({ hasText: "TDA-21.1" })).toContainText("Missing timestamp");
   await qts.click();
   await expect(rows).toHaveCount(31);
-  // Both applicable QTS checks have gaps. One filter selects the same two rows.
+  // Both QTS checks have gaps. The other 29 have no result or decision.
   await expect(page.locator("[data-scope=checks]")).toBeHidden();
   await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
-  await page.click("[data-scope=gap]");
+  await expect(page.locator(".reviewlegend button small")).toHaveText(["(29)","(0)","(0)","(2)"]);
+  await page.click("[data-scope=attention]");
   await expect(rows).toHaveCount(2);
   await page.fill("#reviewquery", "QTS-07.1");
   await expect(rows).toHaveCount(1);
@@ -1953,7 +1995,11 @@ test("group tabs intersect with evidence status without shrinking the exported a
   await page.click('[data-group="gov"]');
   await expect(rows).toHaveCount(37);
   await expect(page.locator("[data-scope=checks]")).toBeHidden();
-  await expect(page.locator(".reviewtools [data-scope]:visible")).toHaveCount(0);
+  await expect(page.locator(".reviewbar")).toHaveCount(2);
+  await expect(page.locator(".reviewbar").first().locator("#reviewquery")).toBeVisible();
+  await expect(page.locator(".reviewbar").last().locator("#groupstrip")).toBeVisible();
+  await expect(page.locator(".reviewtools, .reviewbar .reviewtabs")).toHaveCount(0);
+  expect(await page.locator("#reviewfilter").evaluate(el=>getComputedStyle(el).position)).toBe("absolute");
 });
 
 test("NIST tabs come from the catalog and honor the selected baseline", async ({ page }) => {
@@ -1999,10 +2045,10 @@ test("group progress distinguishes inventory, pending review and final decisions
   await page.click("#setup [type=submit]");
   const gov = page.locator("[data-group=gov]");
   await expect(gov).toHaveAttribute("data-progress", "idle");
-  await expect(page.locator("[data-group=qts]")).toHaveAttribute("data-progress", "active");
+  await expect(page.locator("[data-group=qts]")).toHaveAttribute("data-progress", "attention");
   await page.click("[data-scope=idle]");
   await expect(page.locator("[data-review]")).toContainText("GOV-01");
-  await page.click("[data-scope=active]");
+  await page.click("[data-scope=attention]");
   await expect(page.locator("[data-review]")).toContainText("QTS-07");
   await expect(page.locator("[data-scope=complete]")).toBeDisabled();
   await page.click("[data-review]");
@@ -2014,43 +2060,44 @@ test("group progress distinguishes inventory, pending review and final decisions
   await summary("Maturity criteria").click();
   await expect(page.getByText("SCR-CMM Level 0 Not Performed", {exact:true})).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.click("[data-scope=attention]");
   await gov.click();
   await expect(page.locator("#reviewfilter")).toContainText("Not started");
   for (const [decision, expected] of [
-    ["Needs evidence", "active"], ["Not satisfied", "active"],
-    ["Satisfied", "complete"], ["Out of scope", "complete"],
+    ["Needs evidence", "active"], ["Not satisfied", "attention"],
+    ["Satisfied", "complete"], ["Out of scope", "excluded"],
   ]) {
     await page.click("[data-review]");
-    await page.locator("#satisfied").setChecked(decision === "Satisfied");
-    if (decision !== "Satisfied") await page.selectOption("#decision", decision);
+    await decisionChoice(page, decision).check();
+    if (decision === "Satisfied") await page.setInputFiles("#evidencefiles", {
+      name:"policy.txt", mimeType:"text/plain", buffer:Buffer.from("Approved policy"),
+    });
     await page.fill("#reviewer", "Reviewer");
     await page.fill("#rationale", "Scope documented");
     await page.click("#savereview");
     await expect(gov).toHaveAttribute("data-progress", expected);
-    await expect(page.locator(`[data-scope=${expected}]`)).toContainText("(1)");
-    if (decision === "Not satisfied") {
-      await page.click("[data-scope=remediation]");
-      await expect(page.locator("[data-review]")).toContainText("GOV-01");
-    } else await expect(page.locator("[data-scope=remediation]")).toBeHidden();
+    const filter = expected === "excluded" ? "complete" : expected;
+    await expect(page.locator(`[data-scope=${filter}]`)).toContainText("(1)");
   }
   await page.click("#reassess");
-  await expect(gov).toHaveAttribute("aria-label", /Review complete.*1 of 1 manually reviewed/);
+  await expect(gov).toHaveAttribute("aria-label", /Out of scope.*1 of 1 manually reviewed/);
 });
 
-test("equal counts keep distinct filters and identical result sets share one action", async ({ page }) => {
+test("evidence filters live in Review summary and drill into distinct controls", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
   await page.selectOption("#framework", "csf-2");
   await page.click("#setup [type=submit]");
-  const present = page.locator("[data-scope=present]");
-  const gap = page.locator("[data-scope=gap]");
-  await expect(present).toContainText("(1)");
-  await expect(gap).toContainText("(1)");
-  await gap.click();
-  await expect(page.locator("[data-review]")).toContainText("PR.DS-02");
-  await present.click();
-  await expect(page.locator("[data-review]")).toContainText("ID.AM-02");
-  await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
+  for (const [filter, id] of [["Controls with evidence gaps","PR.DS-02"],["Fields present","ID.AM-02"]]) {
+    await page.click("#reviewsummary");
+    const metric = page.locator("[data-metric]", {hasText:filter});
+    await expect(metric.locator("b")).toHaveText("1");
+    await metric.click();
+    await expect(page.locator("[data-review]")).toContainText(id);
+    await expect(page.locator("#clearmetric")).toContainText(filter);
+    await page.click("#clearmetric");
+    await expect(page.locator("[data-review]")).toHaveCount(40);
+  }
 });
 
 test("manual review preserves multiline source text and unlinked steps on mobile", async ({page}) => {
@@ -2109,7 +2156,7 @@ test.describe("offline catalog review", () => {
       "processes for managing the system component inventory",
     ]);
     await expect(page.locator(".field-proof")).toHaveCount(0);
-    await page.selectOption("#decision", "Needs evidence");
+    await decisionChoice(page, "Needs evidence").check();
     await page.fill("#reviewer", "Team");
     await page.fill("#rationale", "Confirm the review frequency");
     await page.click("#savereview");
@@ -2193,26 +2240,24 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
     await page.check(`#scopeoptions input[value="${id}"]`);
   await page.click("#setup [type=submit]");
   await page.locator("[data-review]").filter({hasText:"CRY-04"}).click();
-  await expect(page.locator("#decision")).toHaveAttribute("data-tone","warning");
-  await page.selectOption("#decision","Not satisfied");
-  await expect(page.locator("#decision")).toHaveAttribute("data-tone","error");
-  await page.check("#satisfied");
-  await expect(page.locator("#decision")).toBeHidden();
+  await expect(page.getByRole("radio")).toHaveCount(4);
+  await expect(page.locator("#reviewform input:checked")).toHaveCount(0);
+  await decisionChoice(page,"Not satisfied").check();
+  await decisionChoice(page,"Satisfied").check();
+  await expect(decisionChoice(page,"Not satisfied")).not.toBeChecked();
   await expect(page.locator("#reviewnotice")).toContainText("Inventory evidence gap");
-  await page.uncheck("#satisfied");
-  await expect(page.locator("#decision")).toHaveValue("Not satisfied");
-  await expect(page.locator("#reviewnotice")).toBeHidden();
-  await page.check("#satisfied");
+  await decisionChoice(page,"Needs evidence").check();
+  await expect(page.locator("#reviewnotice")).toContainText("Pending review");
+  await decisionChoice(page,"Satisfied").check();
   await page.fill("#reviewer","Compliance");
   await page.fill("#rationale","Follow up on the missing inventory fields");
   await page.click("#savereview");
   const group = page.locator('[data-group="cry"]');
   await expect(group).toHaveAttribute("data-progress","attention");
-  await expect(group).toHaveAttribute("aria-label", /1 satisfied with an evidence gap/);
-  for (const key of ["attention","unassigned"]) {
-    await page.click(`[data-scope=${key}]`);
-    await expect(page.locator("[data-review]")).toContainText("CRY-04");
-  }
+  await expect(group).toHaveAttribute("aria-label", /Needs attention/);
+  await page.click("[data-scope=attention]");
+  await expect(page.locator("[data-review]")).toContainText("CRY-04");
+  await page.click("[data-scope=attention]");
   await page.click('[data-group="gov"]');
   await page.fill("#reviewquery","gov-01");
   await page.locator("#reviewsummary").press("Enter");
@@ -2223,7 +2268,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
   await page.click("[data-review]");
-  await expect(page.locator("#satisfied")).toBeChecked();
+  await expect(decisionChoice(page,"Satisfied")).toBeChecked();
   await page.fill("#remediationowner","  Platform & Ops  ");
   await page.locator("#addevidence").evaluate(el => {
     const dataTransfer = new DataTransfer();

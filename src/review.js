@@ -98,7 +98,7 @@ function linkedControls(c, targets) {
     targets.some((w) => evidenceCheck(c, id, w))
   );
 }
-function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
+function framework({ query = "", group = "", scope = "", limit = 40, drill } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
@@ -113,39 +113,18 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
   const failures = checks.filter(r => !r.pass);
   const gaps = failures.length;
   const highlighted = new Set(checks.map(r => r.control));
-  const missing = new Set(failures.map(r => r.control));
-  const hasMatch = ([, , ids]) => ids.some(id => highlighted.has(id));
-  const groups = scopedGroups(c, all).sort((a, b) => hasMatch(b) - hasMatch(a));
+  // Rank once per assessment change. Stable sorting preserves catalog order for ties.
+  const byPriority = (a, b) => a.priority - b.priority;
+  const ordered = all.map(row => ({ row, ...reviewProgress(results.get(row[0])) })).sort(byPriority);
   const reviewedByAll = id => results.get(id).every(r => r.decision);
-  const states = new Map(all.map(([id]) => [id, reviewProgress(results.get(id))]));
-  function groupProgress([, title, ids]) {
-    const linked = ids.filter(id => highlighted.has(id)).length;
+  const groups = scopedGroups(c, all).map(g => {
+    const [id, title, ids] = g;
+    const records = ids.flatMap(key => results.get(key));
+    const progress = reviewProgress(records);
     const reviewed = ids.filter(reviewedByAll).length;
-    const conflicts = ids.filter(id => states.get(id) === "attention").length;
-    const state = reviewProgress(ids.flatMap(id => results.get(id)));
-    const label = conflicts ? conflicts + " satisfied with an evidence gap" :
-      state === "complete" ? "Review complete" : progressLabels[state];
-    const text = `${title} · ${label} · ${num(linked)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
-    return { state, text };
-  }
-  const legend = {
-    ...Object.fromEntries(Object.entries(progressLabels).map(([key, label]) =>
-      [key, [label, id => states.get(id) === key]])),
-    remediation: ["Needs remediation", id => results.get(id).some(r => r.decision === "Not satisfied")],
-    unassigned: ["Unassigned owner", id => results.get(id).some(r => r.unassigned)],
-  };
-  const filters = {
-    gap: ["Evidence gaps", id => missing.has(id)],
-    checks: [kind + " evidence", id => highlighted.has(id)],
-    present: ["Fields present", id => highlighted.has(id) && !missing.has(id)],
-    none: ["No inventory result", id => !highlighted.has(id)],
-    unreviewed: ["Unreviewed", id => !reviewedByAll(id)],
-    needs: ["Needs evidence", id => results.get(id).some(r => r.decision === "Needs evidence")],
-  };
-  const filterButton = ([key, [label]]) => {
-    const marker = Object.hasOwn(progressLabels, key);
-    return `<button data-scope="${key}"${marker ? ` data-progress="${key}"` : ""}>${marker ? '<i aria-hidden="true"></i>' : ""}${esc(label)} <small></small></button>`;
-  };
+    const text = `${title} · ${progress.label} · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
+    return { id, name: groupLabel(g), ids: new Set(ids), text, ...progress };
+  }).sort(byPriority);
   const reviewed = all.filter(([id]) => reviewedByAll(id)).length;
   const name = (w) => bundle[w].name;
   const skipped =
@@ -208,28 +187,23 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
     }</span></div>
     <button class="link" id="reviewsummary">Review summary ${icon("arrow")}</button></section>
     <article class="panel rules">
-    <div class="groupbar" role="group" aria-label="Filter by control group">
-      <button data-scope="all">All ${noun} (${num(all.length)})</button>
-      ${groups.length ? `<button id="prevgroup" aria-label="Previous groups">‹</button>
-      <div id="groupstrip">${groups.map(g => {
-        const { state, text } = groupProgress(g);
-        return `<button data-group="${esc(g[0])}" data-progress="${state}"
-          title="${esc(text)}" aria-label="${esc(groupLabel(g) + " · " + text)}">
-          <i aria-hidden="true"></i>${esc(groupLabel(g))} <small>${num(g[2].length)}</small></button>`;
-      }).join("")}</div>
-      <button id="nextgroup" aria-label="Next groups">›</button>` : ""}
-    </div>
-    <div class="reviewlegend" role="group" aria-label="Filter controls by review progress or follow-up">
-      ${Object.entries(legend).map(filterButton).join("")}
-    </div>
-    <div class="panelhead row reviewtools">
-      <div class="reviewtabs" role="group" aria-label="Filter by evidence or review status">
-      ${Object.entries(filters).filter(([key]) => highlighted.size || ["unreviewed","needs"].includes(key))
-        .map(filterButton).join("")}
+    <div class="reviewbar">
+      <div class="reviewlegend" role="group" aria-label="Filter by review status">
+        ${Object.entries(progressLabels).map(([key, label]) =>
+          `<button data-scope="${key}" data-progress="${key}" title="${label}"><i aria-hidden="true"></i><span>${label}</span> <small></small></button>`).join("")}
       </div>
       <label class="search">${icon("search")}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search ID or title"></label>
     </div>
-    <div id="reviewfilter" class="sub" role="status" hidden></div>
+    <div class="reviewbar groupbar" role="group" aria-label="Filter by control group">
+      <button data-scope="all">All ${noun} <small>(${num(all.length)})</small></button>
+      ${drill ? `<button id="clearmetric" title="${esc(assessmentLabel(bundle[drill.who]))}" aria-label="Clear ${esc(drill.label)} filter"><span>${esc(drill.label)}</span>${icon("close")}</button>` : ""}
+      ${groups.length ? `<button id="prevgroup" aria-label="Previous groups">‹</button>
+      <div id="groupstrip">${groups.map(g => `<button data-group="${esc(g.id)}" data-progress="${g.marker}"
+          title="${esc(g.text)}" aria-label="${esc(g.name + " · " + g.text)}">
+          <i aria-hidden="true"></i>${esc(g.name)} <small>${num(g.ids.size)}</small></button>`).join("")}</div>
+      <button id="nextgroup" aria-label="Next groups">›</button>` : ""}
+    </div>
+    <div id="reviewfilter" class="sr-only" role="status"></div>
     <div id="reviewrows"></div>
     <div class="row endnote">${icon("info")}<span>${
     highlighted.size ? "Field checks do not determine control satisfaction. " : ""
@@ -237,72 +211,51 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
   $("reviewsummary").onclick = () => reviewSummary(c, targets, results);
   const search = $("reviewquery");
   search.value = query;
-  scope = scope || (highlighted.size ? "checks" : "all");
   function restore() {
-    framework({ query: search.value, scope, group, limit, drill });
+    framework({ query: search.value, group, scope, limit, drill });
   }
-  const badge = (tone, text) => `<span class="pill ${tone}">${icon(resultIcons[tone])}${esc(text)}</span>`;
+  const allButton = document.querySelector('[data-scope="all"]');
+  const statusButtons = document.querySelectorAll(".reviewlegend button");
   function label(id, w) {
-    const { check, review, decision, status: outcome, followUp } = results.get(id)[targets.indexOf(w)];
+    const record = results.get(id)[targets.indexOf(w)];
+    const { check, review, decision, followUp, reviewRequired } = record;
     const count = review?.attachments?.length;
-    const owner = followUp ? " · Owner " + esc(review?.remediationOwner || "unassigned") : "";
-    const resultLabel = decision ? badge(decisionTone[decision], decision) : esc(outcome);
-    const status = resultLabel + (count ? " · " + quantity(count, "file") : "") + owner;
-    if (!check)
-      return `<span class="manualstate">${
-        status === "Unassessed" && manualEvidence(c, id)
-          ? "Policy review"
-          : status
-      }</span>`;
-    const result = badge(check.pass ? "pass" : "warning", fieldStatus(check.pass));
-    return `<span class="checkstate">${result}${decision ? " " + status : ""}
-      <small>${esc(check.summary)}${decision ? "" : owner}</small></span>`;
+    const progress = reviewProgress([record]);
+    const owner = followUp && "Owner " + (review?.remediationOwner || "unassigned");
+    const detail = [check && fieldStatus(check.pass), check?.summary, count && quantity(count, "file"), owner]
+      .filter(Boolean).map(esc).join(" · ");
+    const label = decision || (reviewRequired ? "Review required" : check ? "Review pending" : manualEvidence(c, id) ? "Policy review" : "Unassessed");
+    return `<span class="${check ? "checkstate" : "manualstate"}" data-progress="${progress.marker}" title="${progress.label}">
+      <i aria-hidden="true"></i>${esc(label)}${record.conflict ? " · Review required" : ""}
+      ${detail ? `<small>${detail}</small>` : ""}</span>`;
   }
-  // Deduplicate optional evidence tabs by row identity. Legend keys stay stable.
-  function groupView() {
-    const selected = groups.find(g => g[0] === group);
-    const ids = selected && new Set(selected[2]);
-    const rows = drill ? all.filter(([id]) => drill.match(results.get(id)[targets.indexOf(drill.who)]))
-      : ids ? all.filter(([id]) => ids.has(id)) : all;
-    const choices = new Map([["all", rows]]);
-    for (const [key, [, match]] of Object.entries({ ...filters, ...legend })) {
-      const subset = rows.filter(([id]) => match(id));
-      if (Object.hasOwn(legend, key)) {
-        choices.set(key, subset);
-        if (scope === key && !subset.length) scope = "all";
-        continue;
-      }
-      const same = [...choices].find(([, prior]) =>
-        prior.length === subset.length && subset.every((row, i) => row === prior[i]));
-      if (!same && subset.length) choices.set(key, subset);
-      else if (scope === key) scope = same?.[0] || "all";
-    }
-    return { selected, choices };
-  }
-  let view = groupView();
   function draw() {
-    const { selected, choices } = view;
+    const selected = groups.find(g => g.id === group);
     for (const b of document.querySelectorAll("[data-group]"))
       b.setAttribute("aria-pressed", String(b.dataset.group === group));
-    for (const b of document.querySelectorAll("[data-scope]")) {
-      const key = b.dataset.scope;
-      b.setAttribute("aria-pressed", String(key === scope && (key !== "all" || (!group && !drill))));
-      if (key === "all") continue;
-      const count = choices.get(key)?.length;
-      b.hidden = count === undefined || (!count && !b.hasAttribute("data-progress"));
-      b.disabled = !count;
-      if (!b.hidden) b.querySelector("small").textContent = "(" + num(count) + ")";
-    }
     const q = search.value.trim().toLowerCase();
-    const visible = choices.get(scope).filter(row =>
-      row.join(" ").toLowerCase().includes(q)
-    ).sort((a,b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0])));
-    const status = $("reviewfilter");
-    status.hidden = !selected && !q && !drill;
-    status.textContent = [
+    allButton.setAttribute("aria-pressed", String(!group && !drill && !q && !scope));
+    const counts = {};
+    const visible = [];
+    for (const { row, state } of ordered) {
+      const id = row[0];
+      if (selected && !selected.ids.has(id)) continue;
+      if (drill && !drill.match(results.get(id)[targets.indexOf(drill.who)])) continue;
+      if (q && !row.join(" ").toLowerCase().includes(q)) continue;
+      counts[state] = (counts[state] || 0) + 1;
+      if (!scope || scope === state) visible.push(row);
+    }
+    for (const b of statusButtons) {
+      const key = b.dataset.scope, count = counts[key] || 0;
+      b.setAttribute("aria-pressed", String(key === scope));
+      b.disabled = !count && key !== scope;
+      const total = "(" + num(count) + ")";
+      b.querySelector("small").textContent = total;
+      b.setAttribute("aria-label", b.title + " " + total);
+    }
+    $("reviewfilter").textContent = [
       drill && assessmentLabel(bundle[drill.who]) + " · " + drill.label,
-      selected && groupProgress(selected).text,
-      (drill || q || scope !== "all") && num(visible.length) + " matching " + noun,
+      selected?.text, progressLabels[scope], num(visible.length) + " matching " + noun,
     ].filter(Boolean).join(" · ");
     const cell = (r, w) =>
       `<button class="choiceCell" data-review="${c.controls.indexOf(
@@ -360,30 +313,31 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
     for (const b of strip.children) {
       if (b.dataset.group === group) strip.scrollLeft = b.offsetLeft;
       b.onclick = () => {
-        drill = undefined;
-        group = b.dataset.group;
-        scope = "all";
-        view = groupView();
+        group = group === b.dataset.group ? "" : b.dataset.group;
         filterRows();
       };
     }
   }
-  for (const b of document.querySelectorAll("[data-scope]"))
-    b.onclick = () => {
-      if (b.dataset.scope === "all") {
-        drill = undefined;
-        group = search.value = "";
-        view = groupView();
-        if (strip) strip.scrollLeft = 0;
-      }
-      if (b.dataset.scope === "checks" || Object.hasOwn(legend, b.dataset.scope)) search.value = "";
-      scope = b.dataset.scope === scope ? "all" : b.dataset.scope;
-      filterRows();
-    };
-  search.oninput = () => {
-    if (scope === "checks" && search.value.trim()) scope = "all";
+  for (const b of statusButtons) b.onclick = () => {
+    scope = scope === b.dataset.scope ? "" : b.dataset.scope;
     filterRows();
   };
+  function clearMetric() {
+    drill = undefined;
+    $("clearmetric")?.remove();
+  }
+  if (drill) $("clearmetric").onclick = () => {
+    clearMetric();
+    filterRows();
+    allButton.focus();
+  };
+  allButton.onclick = () => {
+    clearMetric();
+    scope = group = search.value = "";
+    if (strip) strip.scrollLeft = 0;
+    filterRows();
+  };
+  search.oninput = filterRows;
   $("reviewrows").addEventListener("reviewchange", restore);
   draw();
 }
@@ -418,20 +372,19 @@ function reviewControl(c, [id, title], who) {
     <p>${esc(r.detail)}</p>${r.steps.length ? esc(r.steps.join(", ")) : ""}</div>`).join("")}
  ${!check && detail && !context?.evidence?.length ? `<p>${esc(detail)}</p>` : ""}
  ${!check ? `<small class="mono">${x.hash ? "Inventory SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"} ${esc(sourceId(who))}</small>` : ""}
- <form id="reviewform"><div class="review-fields">
- <fieldset><legend>Control decision</legend>
-   <label><input id="satisfied" type="checkbox" aria-describedby="reviewnotice" ${previous?.decision === satisfiedLabel ? "checked" : ""}>${satisfiedLabel}</label>
-   <select id="decision" aria-label="Other control decision">${opts(otherOutcomes, previous?.decision)}</select>
+ <form id="reviewform">
+ <fieldset aria-describedby="reviewnotice"><legend>Control decision</legend>
+   ${decisions.map(d => `<label data-tone="${decisionTone[d]}"><input name="decision" type="radio" required
+      value="${esc(d)}" ${previous?.decision === d ? "checked" : ""}>${esc(d)}</label>`).join("")}
  </fieldset>
- <label>Reviewer<input id="reviewer" required maxlength="180" value="${esc(
-      previous?.reviewer
-    )}" placeholder="Name or team"></label></div>
  <span id="reviewnotice" role="status"></span>
+ <div class="review-fields">
+ <label><span>Reviewer</span><input id="reviewer" required maxlength="180"
+    value="${esc(previous?.reviewer)}" placeholder="Name or team"></label>
  <label>Remediation owner (optional)<input id="remediationowner" maxlength="180"
-   value="${esc(previous?.remediationOwner)}" placeholder="Person or team responsible for follow-up"></label>
- <label>Rationale<textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(
-      previous?.rationale
-    )}</textarea></label>
+   value="${esc(previous?.remediationOwner)}" placeholder="Person or team"></label>
+ </div>
+ <label><span>Rationale</span><textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(previous?.rationale)}</textarea></label>
  ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, json: false,
     label: "Add evidence", hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
  <ul id="evidencelist" aria-live="polite"></ul>
@@ -439,19 +392,22 @@ function reviewControl(c, [id, title], who) {
  <div class="row spread"><small class="sub">Saved in this tab. Export the review ZIP to keep files.</small>
  <button type="submit" class="btn primary" id="savereview">Save review</button></div></form>`
   );
-  const satisfied = $("satisfied"), outcome = $("decision");
+  const radios = $("reviewform").elements.namedItem("decision");
   const steps = [...$("dcontent").querySelectorAll("[data-step]")];
-  const decision = () => satisfied.checked ? satisfiedLabel : outcome.value;
   function syncDecision() {
-    for (const field of [outcome, ...steps]) field.dataset.tone = decisionTone[field.value] || "";
-    outcome.hidden = satisfied.checked;
-    const pending = satisfied.checked && steps.find(s => needsFollowUp(s.value));
-    const message = pending ? `${pending.dataset.step} is marked “${pending.value}”. Resolve the step or clear Satisfied.` : "";
-    satisfied.setCustomValidity(message);
-    $("reviewnotice").textContent = message || (hasConflict(check, decision())
-      ? "Inventory evidence gap. Explain the supporting evidence in your rationale." : "");
+    for (const step of steps) step.dataset.tone = decisionTone[step.value] || "";
+    const pending = radios.value === satisfiedLabel && steps.find(s => needsFollowUp(s.value));
+    const message = pending ? `${pending.dataset.step} is marked “${pending.value}”. Resolve it or change the control decision.` : "";
+    for (const radio of radios) radio.setCustomValidity(radio.checked ? message : "");
+    const notice = $("reviewnotice");
+    notice.classList.toggle("required", Boolean(message || (!radios.value && check?.pass === false)));
+    notice.textContent = message || (hasConflict(check, radios.value)
+      ? "Inventory evidence gap. Explain the supporting evidence in your rationale."
+      : radios.value === "Needs evidence" ? "Pending review. Record what evidence you still need."
+      : radios.value === "Not satisfied" ? "Record the unmet requirement or why evidence was insufficient."
+      : !radios.value && check?.pass === false ? "Review required. The inventory check found an evidence gap." : "");
   }
-  for (const field of [satisfied, outcome, ...steps]) field.onchange = syncDecision;
+  for (const field of [...radios, ...steps]) field.onchange = syncDecision;
   syncDecision();
   const attachments = reviewFiles(key, previous);
   $("reviewform").onsubmit = (e) => {
@@ -471,7 +427,7 @@ function reviewControl(c, [id, title], who) {
       title,
       source: sourceId(who),
       subject: x.name,
-      decision: decision(),
+      decision: radios.value,
       reviewer,
       ...(remediationOwner && { remediationOwner }),
       rationale,

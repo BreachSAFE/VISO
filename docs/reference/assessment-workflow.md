@@ -26,7 +26,7 @@ In SCF reviews, **Assessment steps** comes from the assessment plan. The collaps
 
 ## Record a control decision
 
-Opening a control leaves it unreviewed. **Save review** records the displayed choice. **Satisfied** hides the other choices. Clearing the checkbox restores the prior selection in the open drawer. A new drawer defaults to **Needs evidence**. An untouched step stays **Unreviewed** and has no decision in the draft.
+A new control has no preselected decision. Choose one of the four options, enter the reviewer and rationale, and select **Save review**. Reopening the control shows the saved choice. An untouched assessment step stays **Unreviewed** and has no decision in the draft.
 
 | Choice | What it records |
 | --- | --- |
@@ -47,20 +47,25 @@ A control needs follow-up if it has an inventory gap or a manual decision of **N
 
 An optional **Remediation owner** identifies the person or team responsible for follow-up. A draft row stores the name in `remediationOwner` when supplied. No ticket or notification is sent. Manual decisions and the supporting files stay separate from automated field findings. See [Compliance administration](../explanation/compliance-administration.md).
 
-## Interpret the group strip
+## Filter the control list
 
-Group membership follows the catalog, including nested controls. Groups with inventory results appear first. Click a legend marker to filter controls within the current group or summary selection. Click it again to clear that filter. **All controls** resets the table. The four progress counts include each control once, even in Compare. The evidence tabs hide empty or duplicate subsets. Search and filters leave the exported assessment scope intact.
+1. Select **Not started**, **In progress**, **Complete** or **Needs attention** in the first row. Search by control ID or title on the right.
+2. Choose a catalog group in the second row. Hover over its name for the full title and manual review count. Group membership includes nested controls.
+3. Select a different status to switch directly, or select the current status again to clear it. **All controls** resets the group, search, status and summary filter. These filters leave the exported scope intact.
 
-**Needs remediation** selects explicit **Not satisfied** control decisions. **Unassigned owner** selects any follow-up without an owner on the same subject, including pending evidence requests. These filters appear when matching work exists and can overlap with progress counts.
+Status counts reflect the current group, search and summary filter. Each control counts once, including in Compare. For example, a group with 26 untouched controls and one passing inventory check shows **Not started (26)** and **In progress (1)** until a reviewer records a decision.
 
 | Marker | Meaning |
 | --- | --- |
-| Red ring · Not started | No linked inventory result or saved review on any selected control in this group. |
-| Amber semicircle · In progress | Evidence or review work exists. A pending decision, **Needs evidence** or **Not satisfied** keeps the group here. |
-| Amber exclamation · Needs attention | A reviewer chose **Satisfied** while an inventory field check for that same control and subject still reports a gap. Review the supporting evidence. |
-| Green check · Review complete | Every selected control has **Satisfied** or **Out of scope** recorded for each assessment under review with no outstanding disagreement. This is a viewer progress indicator. It is not an OSCAL status or a compliance certification. |
+| Red ring · Not started | No inventory result or saved decision. |
+| Amber semicircle · In progress | A field result awaits review, evidence is pending, a satisfied decision lacks a passing check or attachment, or only part of a group or comparison is complete. |
+| Green circle · Complete | Every applicable control and subject has a **Satisfied** decision supported by an attachment or passing field check, with no unresolved field gap. |
+| Gray dash · Out of scope | All subjects or controls here were excluded. These count under **Complete** and keep a separate marker. |
+| Red exclamation · Needs attention | A field gap awaits a decision, a gap conflicts with **Satisfied**, or the reviewer recorded **Not satisfied**. |
 
-**Fields present** means the linked field requirements were met. **Evidence gap** means at least one applicable check failed. **No inventory result** means the selected file provided no applicable check result for the control. **Unreviewed** tracks absent manual records independently. In Compare a control counts as manually reviewed only after both sides have records.
+Controls and groups use the same priority. Unresolved gaps come first, then **Not satisfied**, **Needs evidence**, other work in progress, untouched controls, completed reviews and exclusions. Ties follow catalog order. Group markers reflect the full group in the assessment scope. Review progress is a viewer indicator and carries no OSCAL determination.
+
+In **Review summary**, use **Inventory evidence** to distinguish passing fields, gaps and controls without a result. A control with **No inventory result** may already have a manual decision. **Unreviewed** means no manual decision has been recorded, even if field checks ran. In Compare a control counts as manually reviewed only after both sides have records.
 
 ## Keep the correct artifact
 

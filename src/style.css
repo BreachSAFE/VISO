@@ -3307,7 +3307,7 @@ button.rr:hover,
   gap: 6px;
   font-weight: 600;
 }
-#reviewform :where(select, input:not([type=checkbox]), textarea) {
+#reviewform :where(input:not([type=radio]), textarea) {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -3320,14 +3320,24 @@ button.rr:hover,
   background: var(--surface);
 }
 #reviewform fieldset {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px;
   margin: 0; padding: 0; border: none; min-width: 0;
 }
-#reviewform legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
-#reviewform fieldset label { display: flex; align-items: center; min-height: 42px; cursor: pointer; font-weight: 400; }
-#reviewform label:has(#satisfied:checked) { color: var(--accent); font-weight: 600; }
-#satisfied { margin: 0; width: 18px; height: 18px; accent-color: var(--teal); }
-#decision { flex: 1 1 142px; }
+#reviewform legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+#reviewform :is(legend, label:has(:required) > span)::after { content:" * Required"; font-size:12px; color:var(--red); font-weight:550; }
+#reviewform fieldset label {
+  display: flex; justify-content: center; align-items: center; min-height: 42px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 7px; font-size: 14px;
+}
+#reviewform fieldset input { margin: 0; width: 15px; height: 15px; accent-color: currentColor; }
+#reviewform fieldset label:not(:has(:checked)) { background: var(--surface); color:var(--sub); }
+#reviewform fieldset label:hover { border-color: var(--accent); }
+#reviewform fieldset label:has(:checked) { border-color: currentColor; }
+#reviewform :is(input, textarea):user-invalid { border-color:var(--red); }
+#reviewform fieldset:has(:user-invalid) legend { color:var(--red); }
+@media (max-width: 620px) {
+  #reviewform fieldset { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 #drawer select[data-tone]:not([data-tone=""]) {
   font-weight: 600;
   border-color: color-mix(in srgb, currentColor 44%, transparent);
@@ -3448,24 +3458,11 @@ button.rr:hover,
 .reviewtabs button:hover {
   color: var(--accent);
 }
-#reviewrows .manualstate {
-  color: var(--sub);
-}
-#reviewrows .checkstate {
-  min-width: 0;
-  max-width: 55%;
-}
-#reviewrows .choiceCell .checkstate {
-  max-width: 100%;
-}
-.checkstate .pill {
-  width: auto;
-}
-#reviewrows .pill .ico {
-  width: 15px;
-  height: 15px;
-}
-#reviewrows .checkstate small {
+#reviewrows [data-progress] { min-width: 0; overflow-wrap: anywhere; }
+#reviewrows .librow [data-progress] { width: min(34%, 315px); max-width: none; }
+@media (max-width: 740px) { #reviewrows .librow [data-progress] { width: 42%; } }
+#reviewrows [data-progress] small {
+  display: block;
   color: var(--sub);
   font-size: 13px;
   font-weight: 450;
@@ -3822,83 +3819,84 @@ button.rr:hover,
 }
 
 /* Keep review filters local to the table. Group membership comes from the catalog. */
-.groupbar, #groupstrip, .reviewlegend {
+.reviewbar, .reviewlegend, #groupstrip {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
-.groupbar {
-  padding: 12px 16px;
+.reviewbar {
+  container-type: inline-size;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--line2);
 }
-#groupstrip {
+.reviewlegend, #groupstrip {
   flex: 1;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   position: relative;
-  padding: 4px;
+  padding: 2px;
 }
-:is(.groupbar, .reviewlegend) button {
+.reviewbar button {
   flex: none;
   white-space: nowrap;
-  padding: 8px 10px;
+  padding: 8px 9px;
   color: var(--sub);
   border-radius: 7px;
   font-size: 14px;
   font-weight: 600;
 }
-:is(.groupbar, .reviewlegend) button:enabled:hover { background: var(--soft); }
-:is(.groupbar, .reviewlegend) button[aria-pressed="true"] { background: var(--mint); color: var(--accent); }
-:is(.groupbar, .reviewlegend) small { margin-left: 3px; font-weight: 400; }
+.reviewbar button:focus-visible { outline-offset: -2px; }
+.reviewbar button:enabled:hover { background: var(--soft); }
+.reviewbar button[aria-pressed="true"], #clearmetric { background: var(--mint); color: var(--accent); }
+.reviewbar button:disabled { cursor: default; }
+.reviewbar small { margin-left: 3px; font-weight: 400; font-size: 13px; }
+.reviewbar .search { flex: none; width: clamp(180px, 18vw, 230px); }
+.groupbar { background: var(--soft); }
+.groupbar button:enabled:hover { background: var(--surface); }
+#groupstrip { scroll-snap-type: x proximity; }
+#groupstrip button { scroll-snap-align: start; }
 .groupbar #prevgroup, .groupbar #nextgroup { font-size: 21px; padding: 2px 7px; }
-.reviewlegend { flex-wrap: wrap; padding: 6px 14px 0; gap: 2px; }
-.reviewlegend button { padding: 7px 8px; font-size: 13px; }
-.reviewlegend button:disabled { cursor: default; }
-.reviewlegend small { font-size: inherit; }
-.reviewlegend [data-scope="remediation"] { color: var(--red); }
-.reviewlegend [data-scope="remediation"], .reviewlegend [hidden] + [data-scope="unassigned"] { margin-left: auto; }
-.rules .panelhead.reviewtools { padding: 6px 18px 12px; }
-@media (max-width: 760px) {
-  .reviewlegend { padding-inline: 6px; }
-  .reviewlegend [data-scope="remediation"], .reviewlegend [hidden] + [data-scope="unassigned"] { margin-left: 0; }
-  .reviewlegend button { flex: 1 1 140px; white-space: normal; }
-}
-.reviewtools, .reviewtools .reviewtabs { flex-wrap: wrap; }
-.reviewtools .reviewtabs button { padding: 7px 9px; font-size: 13px; }
-.reviewtools .reviewtabs small { font-size: inherit; }
-#reviewfilter { padding: 9px 22px; border-bottom: 1px solid var(--line2); }
+#clearmetric { display: flex; align-items: center; gap: 6px; max-width: 30%; }
+#clearmetric span { overflow: hidden; text-overflow: ellipsis; }
+#clearmetric .ico { flex: none; width: 14px; height: 14px; }
 [data-progress] i {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  margin-right: 6px;
-  vertical-align: -1px;
-  border: 2px solid var(--red);
-  border-radius: 50%;
+  display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px;
+  border: 2px solid var(--red); border-radius: 50%;
 }
 [data-progress="active"] i {
-  border-color: var(--gold);
-  background: linear-gradient(90deg, var(--gold) 50%, transparent 50%);
+  color: var(--gold); border-color: currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
-[data-progress="complete"] i {
-  color: var(--accent);
-  border: 0;
-  height: 7px;
-  border-left: 3px solid;
-  border-bottom: 3px solid;
-  border-radius: 1px;
-  transform: translateY(-3px) rotate(-45deg);
+[data-progress="complete"] i { border-color: var(--accent); background: var(--accent); }
+[data-progress="excluded"] i { border: 0; background: var(--sub); height: 2px; vertical-align: middle; }
+[data-progress="attention"] i {
+  background: var(--red); border: none; color: var(--surface); width: 14px; height: 14px;
+  font: 800 12px/14px sans-serif; text-align: center;
 }
-
-.reviewtools .reviewtabs:not(:has(button:not([hidden]))) { display: none; }
-.reviewtools .search { margin-left: auto; }
-.reviewtools button:is([data-scope="gap"], [data-scope="needs"]) {
-  color: var(--gold);
-  background: var(--sand);
+[data-progress="attention"] i::before { content: "!"; }
+#reviewrows [data-progress] { font-weight: 600; color: var(--sub); }
+#reviewrows [data-progress="active"] { color: var(--gold); }
+#reviewrows [data-progress="complete"] { color: var(--accent); }
+#reviewrows [data-progress="attention"], #reviewnotice.required { color: var(--red); }
+@media(max-width: 1040px) {
+  .reviewbar { padding: 5px 8px; gap: 2px; }
+  .reviewbar button { padding-inline: 6px; font-size: 13px; }
 }
-.reviewtools button[data-scope="present"] { color: var(--accent); }
-.reviewtools .reviewtabs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+@container (max-width: 745px) {
+  .reviewlegend button { flex: 1; padding: 4px 2px; }
+  .reviewlegend button span { display: none; }
+  .reviewlegend button i { display: block; margin: 0 auto 2px; }
+  .reviewlegend small { display: block; margin: 0; font-size: 12px; }
+  .reviewbar .search { width: clamp(102px, 34cqi, 194px); padding-inline: 5px; }
+  .reviewbar .search input { font-size: 16px; }
+}
+@container (max-width: 360px) {
+  .groupbar button { padding-inline: 3px; }
+  .groupbar small { font-size: 12px; }
+  .groupbar:has(#clearmetric) [data-scope="all"] small { display: none; }
+  .groupbar #prevgroup, .groupbar #nextgroup { padding-inline: 2px; }
+}
 /* Source text and evidence use the viewer's existing review drawer. */
 #drawer:has(.source-review) { width: min(670px, 100%); }
 #drawer:has(.source-review) #dcontent { padding-top: 14px; overflow-wrap: anywhere; }
@@ -3948,7 +3946,7 @@ button.rr:hover,
     padding: 0; margin: 0 0 12px; gap: 5px 16px; background: none; color: var(--sub);
     min-height: 0; border: 0; box-shadow: none; overflow-wrap: anywhere;
   }
-  .review-overview :is(h2, .kicker, .meter, .summary strong) {
+  .sr-only, .review-overview :is(h2, .kicker, .meter, .summary strong) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0;
   }
   .review-overview :is(.hint, .summary) {
@@ -3962,15 +3960,10 @@ button.rr:hover,
     #reviewsummary { margin-left: auto; }
   }
 }
-[data-progress="attention"] i {
-  background: var(--gold); border: none; color: var(--surface); width: 15px; height: 15px;
-  font: 800 12px/15px sans-serif; text-align: center;
-}
-[data-progress="attention"] i::before { content: "!"; }
 .review-results { margin: 16px 0; overflow-wrap: anywhere; }
 .review-results h4 { margin: 18px 0 5px; color: var(--sub); font-size: 14px; }
 #dcontent .review-results .choice { padding: 9px 0; }
 .review-results .choice:disabled { color: var(--sub); cursor: default; background: none; }
 .review-results .choice b { display: inline-flex; align-items: center; gap: 6px; }
-.review-results .attention { color: var(--gold); font-weight: 650; }
+.review-results .attention { color: var(--red); font-weight: 650; }
 .review-results .choice:disabled b { padding-right: 22px; }
