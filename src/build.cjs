@@ -6,6 +6,7 @@ const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
 const { version, homepage } = require("../package.json");
+const contact = "gregg@breachsafe.io";
 const { h } = require("vue");
 const { renderToString } = require("vue/server-renderer");
 const {
@@ -177,12 +178,8 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
   const parts = {
     VERSION: version,
     STEPS: await launchGuide(),
-    WEBSITE: await renderToString(
-      h(
-        "a",
-        { href: homepage, target: "_blank", rel: "noopener noreferrer" },
-        new URL(homepage).hostname
-      )
+    CONTACT: await renderToString(
+      h("a", { href: "mailto:" + contact }, "Contact: " + contact)
     ),
     COMMUNITY: await community(),
     STYLE: read("style.css"),

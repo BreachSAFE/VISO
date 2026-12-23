@@ -107,12 +107,12 @@ test("open a clean standalone file offline", async ({ page }) => {
   for (const [width, height] of [[1440, 900], [1152, 510], [390, 844]]) {
     await page.setViewportSize({ width, height });
     const info = page.locator(".buildinfo:visible");
-    const site = info.getByRole("link", { name: "breachsafe.io" });
-    await expect(site).toHaveAttribute("href", "https://breachsafe.io");
-    await site.scrollIntoViewIfNeeded();
-    await expect(site).toBeInViewport();
+    const contact = info.getByRole("link", { name: "Contact: gregg@breachsafe.io", exact: true });
+    await expect(contact).toHaveAttribute("href", "mailto:gregg@breachsafe.io");
+    await contact.scrollIntoViewIfNeeded();
+    await expect(contact).toBeInViewport({ ratio: 1 });
     const label = await info.locator(".appversion").boundingBox();
-    const link = await site.boundingBox();
+    const link = await contact.boundingBox();
     expect(link.y).toBeGreaterThanOrEqual(label.y + label.height);
     expect(link.x).toBeCloseTo(label.x, 0);
   }
