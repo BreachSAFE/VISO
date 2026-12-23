@@ -196,7 +196,7 @@ test("compare local reports, inspect evidence and export without fetching import
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(380);
   await openExport(page);
-  await expect(page.locator(".unavailablepack")).toBeDisabled();
+  await expect(page.locator("#drawer")).not.toContainText("Download evidence pack");
   await expect(page.locator("[data-out=epack]")).toHaveCount(0);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -370,7 +370,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   await page.click("nav [data-page=proof]");
   await expect(page.locator("[data-doc]")).toHaveCount(5);
   await openExport(page);
-  await expect(page.locator(".unavailablepack")).toBeDisabled();
+  await expect(page.locator("#drawer")).not.toContainText("Download evidence pack");
   await expect(page.locator("[data-out=epack]")).toHaveCount(0);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -1242,7 +1242,7 @@ test("review actions stay together and follow the active page", async ({
   await expect(page.locator("#dialogtitle")).toHaveText("Export report");
 });
 
-test("framework export explains when no evidence pack is attached", async ({
+test("framework export offers only available downloads", async ({
   page,
 }) => {
   await page.goto(url);
@@ -1251,8 +1251,8 @@ test("framework export explains when no evidence pack is attached", async ({
   await openExport(page);
   await expect(
     page.getByRole("button", { name: /Download evidence pack/ })
-  ).toBeDisabled();
-  await expect(page.locator("#dcontent")).toContainText("No original .epack");
+  ).toHaveCount(0);
+  await expect(page.locator("#dcontent")).toContainText("Inventory only");
   await expect(page.locator("[data-scoped]")).toHaveCount(1);
 });
 
@@ -2569,7 +2569,9 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.locator("#drawer [data-choice]").filter({hasText:"Payroll"}).click();
   await expect(page.locator("#dialogtitle")).toHaveText("GOV-01");
   await page.keyboard.press("Escape");
-  await expect(page.locator("[data-bucket] strong")).toHaveText(["1", "1", "1", "0", "1"]);
+  await expect(page.locator("[data-bucket] strong")).toHaveText(["1", "1", "1", "0"]);
+  await page.selectOption("#reason", "Needs evidence");
+  await expect(page.locator("[data-review]")).toContainText("GOV-01");
   await page.click("[data-bucket=overdue]");
   await expect(page.locator("[data-review]")).toContainText("Overdue");
   await page.click("[data-review]");

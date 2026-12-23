@@ -69,6 +69,8 @@ function groupProgress(group, results, index) {
   return { id, name: groupLabel(group), title, ids: new Set(ids), text, reviewed, supported, ...progress };
 }
 const followUpFilter = { label: "Needs follow-up", match: r => r.followUp };
+const conflictFilter = r => r.conflict;
+const followUpReason = r => r.conflict ? "Evidence conflict" : r.status;
 const unassignedOwner = r => r.unassigned;
 function reviewTotals(rows) {
   const pending = rows.filter(followUpFilter.match);
@@ -101,6 +103,7 @@ function reviewSummary(c, targets, results, groups) {
         ${esc(label)}<b>${num(count)} ${count ? icon("chev") : ""}</b></button>`;
     }
     const { pending, reviewed, missing } = reviewTotals(rows);
+    const conflicts = pending.filter(conflictFilter).length;
     const tiles = summaryDecisions.map(label => {
       const match = r => r.decision === label;
       return [drill(label, match), label, rows.filter(match).length, decisionTone[label]];
@@ -131,13 +134,13 @@ function reviewSummary(c, targets, results, groups) {
       <div class="summary-head row spread">
         <div>${index === 0 ? '<h2 id="summarytitle" tabindex="-1">Review summary</h2>' : ""}${heading ? `<span class="muted">${esc(heading)}</span>` : ""}</div>
         <div class="summary-total">${totals}${progressTrack(reviewed,rows.length)}</div>
+        ${conflicts ? metric("Satisfied with an evidence gap", conflictFilter, "error", conflicts) : ""}
       </div>
       ${metricTiles("metric", tiles)}
       <section class="panel backlog"><h3>Review status</h3>
           ${metric("Unreviewed", r => !r.decision)}
           ${metric(followUpFilter.label, followUpFilter.match, "warning", pending.length)}
           ${metric("Without a remediation owner", unassignedOwner, "warning", missing)}
-          ${rows.some(r=>r.conflict) ? metric("Satisfied with an evidence gap",r=>r.conflict,"error") : ""}
       </section>
       ${checks.length ? `<details class="panel inventory-summary">
         <summary>Inventory evidence

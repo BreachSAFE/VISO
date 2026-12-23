@@ -237,22 +237,52 @@ test("New from Results ignores a previously inspected catalog", async ({ page })
   await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
 });
 
-test("Export makes room on desktop and restores the workspace when closed", async ({page}) => {
+test("open follow-ups explain a conflict without changing the reviewer decision", async ({page}) => {
+  await page.click("#reviewlink");
+  await page.fill("#reviewquery", "CRY-04");
+  await page.locator("[data-review]").first().click();
+  await page.getByRole("radio", {name:"Satisfied", exact:true}).check();
+  await page.fill("#reviewer","Internal audit");
+  await page.fill("#rationale","Separate records document the suites.");
+  await page.click("#savereview");
+  await page.click('nav [data-page="dashboard"]');
+  await page.click("[data-overview=pending]");
+  const item = page.locator("#drawer [data-choice]").filter({hasText:"CRY-04"});
+  await expect(item).toContainText("Evidence conflict");
+  await item.click();
+  await expect(page.getByRole("radio", {name:"Satisfied", exact:true})).toBeChecked();
+  await page.keyboard.press("Escape");
+  await page.click("[data-bucket=conflict]");
+  await expect(page.locator("[data-review]")).toHaveCount(1);
+  await expect(page.locator("[data-review]")).toContainText("CRY-04");
+  await page.selectOption("#reason","Evidence gap");
+  await expect(page.locator("[data-review]").first()).toContainText("Evidence gap");
+  await page.click("#reviewsummary");
+  await page.locator(".summary-head [data-metric]").click();
+  await expect(page.locator("[data-review]")).toHaveCount(1);
+  await expect(page.locator("[data-review]")).toContainText("CRY-04");
+});
+
+test("desktop panels reflow the workspace and restore its layout and focus", async ({page}) => {
   const main = page.locator("main");
   const drawer = page.locator("#drawer");
   await page.setViewportSize({width:1280, height:850});
   const before = await main.boundingBox();
-  await page.click('[data-act="export"]');
-  const fit = await main.boundingBox();
-  expect(fit.x + fit.width).toBeLessThanOrEqual((await drawer.boundingBox()).x + 1);
-  await page.setViewportSize({width:390, height:844});
-  await expect(drawer).toBeVisible();
-  expect((await main.boundingBox()).width).toBeGreaterThan(350);
-  await page.setViewportSize({width:1280, height:850});
-  await page.keyboard.press("Escape");
-  await expect(drawer).toBeHidden();
-  expect((await main.boundingBox()).width).toEqual(before.width);
-  await expect(page.locator('[data-act="export"]')).toBeFocused();
+  for (const trigger of ["#target", "#pack", '[data-act="export"]']) {
+    await page.click(trigger);
+    const fit = await main.boundingBox();
+    expect(fit.x + fit.width).toBeCloseTo((await drawer.boundingBox()).x, 0);
+    const cards = page.locator(".review-results .metric");
+    expect((await cards.nth(2).boundingBox()).y).toBeGreaterThan((await cards.first().boundingBox()).y);
+    await page.setViewportSize({width:390, height:844});
+    await expect(drawer).toBeVisible();
+    expect((await main.boundingBox()).width).toBeGreaterThan(350);
+    await page.setViewportSize({width:1280, height:850});
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    expect((await main.boundingBox()).width).toEqual(before.width);
+    await expect(page.locator(trigger)).toBeFocused();
+  }
 });
 
 test("Evidence links on save, preserves a draft during preview and restores the original bytes", async ({page}) => {
