@@ -49,7 +49,7 @@ Select either inventory name to replace that side, or use the arrows to swap col
 
 The viewer opens in dark mode. Use the sun icon at the top right to switch to light mode.
 
-To document a control, choose **Add evidence**, select files and click **Save review**. For a review started with **New**, choose **Export → Save assessment (.zip)** on Controls, Remediation or Summary. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Open saved assessment** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
+Open **Evidence** to search and preview files, inspect inventory mappings and link files to controls. To document a control, choose **Add evidence**, select files and click **Save & Exit**. For a review started with **New**, choose **Export → Save assessment (.zip)** on Controls, Evidence, Remediation or Results. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Open saved assessment** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
 
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
 
@@ -129,6 +129,8 @@ docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 1
 Open [localhost:5180](http://localhost:5180). The container serves one HTML file as an unprivileged user. Your browser reads the files you choose and creates downloads locally. No volume mount or `epack-core` installation is needed. Save drafts before closing the tab. Stop the server with Ctrl+C.
 
 ## Development
+
+For a local walkthrough, `npm run build -- --demo` writes `dist/demo.html` with editable demo reviewer and rationale values. Decisions still require a selection. The standard build and release package leave these fields blank for new decisions.
 
 Use Node.js 24 or later, npm and the [OPA 1.23.3 compiler](https://github.com/open-policy-agent/opa/releases/tag/v1.23.3) on PATH. The build embeds the compiled Rego policy in the HTML. Docker supplies the compiler in the build stage. The browser evaluates the policy in memory.
 

@@ -1741,9 +1741,16 @@ test("setup fits narrow screens and the header leaves the logo clear in both the
   }
 });
 
-test("two unnamed reviews of the same subject are distinguishable in the subject menu", async ({ page }) => {
+test("a review requires a name and repeated defaults are distinguishable", async ({ page }) => {
   await page.goto(url);
-  for (const expected of ["Billing", "Billing (2)"]) {
+  const field = page.locator("#assessmentname");
+  const suggested = await field.inputValue();
+  expect(suggested).toMatch(/^Review \d{4}-\d{2}-\d{2}$/);
+  await field.fill("   ");
+  await page.click("#setup [type=submit]");
+  await expect(field).toBeFocused();
+  await field.fill(suggested);
+  for (const expected of ["Billing · " + suggested, "Billing · " + suggested + " (2)"]) {
     await page.selectOption("#framework", "csf-2");
     await page.fill("#subject", "Billing");
     await page.click("#setup [type=submit]");
@@ -2382,10 +2389,11 @@ test("manual summary separates work from assignments and preserves the printed s
   await page.click("#removefiles");
   const subject = "Administration ".repeat(9).trim();
   await page.fill("#subject",subject);
+  const reviewName = await page.inputValue("#assessmentname");
   await page.selectOption("#selectionmode","groups");
   await page.check('#scopeoptions input[value="gov"]');
   await page.click("#setup [type=submit]");
-  await expect(page.locator("#target")).toHaveAttribute("title",subject);
+  await expect(page.locator("#target")).toHaveAttribute("title",subject + " · " + reviewName);
   for (const width of [1440,390]) {
     await page.setViewportSize({width,height:930});
     await page.locator("#reviewsummary").press("Enter");
@@ -2484,7 +2492,9 @@ test("save and resume a scoped review offline, reject damaged files without repl
   const [picker] = await Promise.all([page.waitForEvent("filechooser"),page.click("#resumezip")]);
   expect(picker.isMultiple()).toBe(false);
   await picker.setFiles({name:"review.zip",mimeType:"application/zip",buffer});
-  await expect(page.locator("#staged")).toContainText("Payroll");
+  await expect(page.locator("#staged")).toContainText("Payroll · Annual");
+  await expect(page.locator("#targetstep")).toBeHidden();
+  await expect(page.locator("#filekind")).toContainText("SCF");
   await page.getByRole("button",{name:"Resume assessment",exact:true}).click();
   await page.click("nav [data-page=library]");
   await page.locator("[data-catalog]", {hasText:"SCF 2026.4"}).click();
@@ -2540,6 +2550,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.fill("#drawer input[type=search]","SCF 2026.4");
   await page.locator("#drawer [data-choice]:visible").first().click();
   await page.fill("#subject", "Payroll");
+  const reviewName = await page.inputValue("#assessmentname");
   await page.selectOption("#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
@@ -2597,7 +2608,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(page.locator("[data-overview=pending]")).toBeDisabled();
   await page.click("#reviewlink");
   await expect(page.locator("[data-review]")).toHaveCount(1);
-  await expect(page.locator("#target")).toHaveAttribute("title","Payroll");
+  await expect(page.locator("#target")).toHaveAttribute("title","Payroll · " + reviewName);
   await page.setViewportSize({width:390,height:844});
   await page.click("#navmore");
   await expect(page.locator("#drawer h3 + [data-page=compare]")).toBeVisible();
@@ -2634,13 +2645,14 @@ test("saved assessment requires the exact local catalog, including its control t
   await page.setInputFiles("#file", source());
   await page.getByRole("button", {name:"Open in Catalogs"}).click();
   await page.click("#newassessment");
-  await page.setInputFiles("#savedfile", {name:"saved.zip",mimeType:"application/zip",buffer});
+  await page.locator("#resumezip").drop({files:{name:"saved.zip",mimeType:"application/zip",buffer}});
   await expect(page.locator("#error")).toContainText("original framework");
 });
 
 test("Dashboard archives only after confirmation and restores the same review in this tab", async ({page}) => {
   await page.goto(url);
   const dashboard = page.locator("nav [data-page=dashboard]");
+  const reviewName = await page.inputValue("#assessmentname");
   for (const name of ["First", "Second"]) {
     if (name === "Second") await page.click("#newassessment");
     await page.fill("#subject", name);
@@ -2652,7 +2664,7 @@ test("Dashboard archives only after confirmation and restores the same review in
   await page.fill("#rationale","Waiting for the owner");
   await page.click("#savereview");
   await dashboard.click();
-  const button = name => page.getByRole("button", {name:"Archive " + name, exact:true});
+  const button = name => page.getByRole("button", {name:"Archive " + name + " · " + reviewName, exact:true});
   await button("Second").click();
   await expect(page.locator("#dcontent")).toContainText("Second");
   await page.getByRole("button", {name:"Cancel"}).click();
@@ -2660,7 +2672,7 @@ test("Dashboard archives only after confirmation and restores the same review in
   await page.setViewportSize({width:390,height:844});
   await button("Second").click();
   await page.click("#confirmarchive");
-  await expect(page.locator(".dash-name strong")).toHaveText("First");
+  await expect(page.locator(".dash-name strong")).toHaveText("First · " + reviewName);
   await page.click("#reviewlink");
   await page.click("#target");
   await expect(page.locator("[data-choice]").filter({hasText:"Second"})).toHaveCount(0);
@@ -2670,7 +2682,7 @@ test("Dashboard archives only after confirmation and restores the same review in
   await page.click("#confirmarchive");
   await expect(page.locator("#reviewlink")).toBeHidden();
   await page.locator("[data-restore]").filter({hasText:"Second"}).click();
-  await expect(page.locator(".dash-name strong")).toHaveText("Second");
+  await expect(page.locator(".dash-name strong")).toHaveText("Second · " + reviewName);
   await page.click(".dash-name");
   await expect(page.locator(".summary-total")).toContainText("1 of 1,606");
 });

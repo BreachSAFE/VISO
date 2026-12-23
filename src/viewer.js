@@ -262,6 +262,7 @@ const dialog = $("drawer");
 function panel(h, s) {
   $("dialogtitle").textContent = h;
   $("dcontent").innerHTML = s;
+  dialog.querySelector("[data-act=close]").title = $("reviewform") ? "Close without saving" : "Close";
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   dialog.querySelector("button").focus({ preventScroll: true });
@@ -316,7 +317,7 @@ function top() {
   document.querySelector('[data-act="export"]').hidden = !showReport;
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
-    !hasReport || Boolean(applied);
+    !bundle[t] || (applied ? !bundle[t].reviewId : !hasReport);
   const route = reviewView.section || (starting ? "new" : page);
   markPage(route);
   rememberView(route, showReport && !uploaded() && !bundle[t].reviewId);
@@ -361,6 +362,7 @@ let filter = "",
 let reviewView = {};
 function render(view = {}) {
   reviewView = view;
+  if (view.section === "proof" && !bundle[t]?.reviewId) reviewView = {};
   if (page === "compare" && peers().length < 2) {
     page = "report";
     render();
@@ -607,6 +609,10 @@ function dump(o) {
     typeof o === "string" ? o : JSON.stringify(o, null, 2)
   )}</pre>`;
 }
+function inspectDocument(name, docs) {
+  panel(name, `<button class="btn" id="savedoc">${icon("download")} Download file</button>` + dump(docs[name]));
+  $("savedoc").onclick = () => save(name, JSON.stringify(docs[name], null, 2));
+}
 function evidence() {
   const a = data(),
     x = bundle[t],
@@ -805,7 +811,7 @@ document.addEventListener("click", (e) => {
     if (dialog.open) dialog.close();
     if (a.page === "new") return startFromCatalog(catalogForSetup());
     if (a.page === "compare" && peers().length < 2) return openFiles({ comparing: true });
-    if (a.page === "summary" || a.page === "remediation") {
+    if (reviewSection(a.page, bundle[t]?.reviewId)) {
       if (page !== "compare") page = "report";
       render({ ...reviewView, section: a.page, only: undefined, bucket: "" });
     } else if (b === $("reviewlink") && reviewView.section) {
@@ -835,15 +841,8 @@ document.addEventListener("click", (e) => {
   }
   if (a.doc !== undefined) {
     const name = data().docs[+a.doc].name;
-    panel(
-      name,
-      `<button class="btn" data-download="${esc(name)}">${icon(
-        "download"
-      )} Download file</button>` + dump(current().docs[name])
-    );
+    inspectDocument(name, current().docs);
   }
-  if (a.download)
-    save(a.download, JSON.stringify(current().docs[a.download], null, 2));
   if (a.out) {
     const prefix = t + "-" + k;
     if (a.out === "zip" && current().native)

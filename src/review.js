@@ -88,6 +88,7 @@ function framework({ query = "", group = "", scope = "", offset = 0, scrollTop =
   const results = new Map(all.map(([id]) => [id, targets.map(w => controlResult(c, id, w))]));
   const queue = [...results.values()].flat().filter(followUpFilter.match);
   $("remediationlink").querySelector("small").textContent = queue.length ? num(queue.length) : "";
+  if (section === "proof") return showEvidence(c, all, [...results.values()].flat());
   if (section === "remediation") return showRemediation(c, targets, queue);
   const groups = scopedGroups(c, all).map(g => groupProgress(g, results)).sort(byPriority);
   if (section === "summary") return reviewSummary(c, targets, results, groups);
@@ -312,7 +313,7 @@ function bindReviewRows(container, order) {
     if (b) reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for, order);
   };
 }
-function reviewControl(c, row, who, order) {
+function reviewControl(c, row, who, order, suggestedFile) {
   const [id, title] = row;
   const next = order?.[order.indexOf(row) + 1];
   const x = bundle[who];
@@ -360,12 +361,12 @@ function reviewControl(c, row, who, order) {
  <label>Due date (optional)<input id="duedate" type="date" max="9999-12-31" value="${esc(previous?.dueDate)}"></label>
  </div>
  <label><span>Rationale</span><textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(previous?.rationale)}</textarea></label>
- ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, json: false,
+ ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, accept: "",
     label: "Add evidence", hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
  <ul id="evidencelist" class="attachment-list" aria-live="polite"></ul>
  <span id="reviewerror" role="alert"></span>
  <div class="row spread"><small class="sub">Export a ZIP to keep your review.</small>
- <div class="row"><button type="submit" class="btn${next ? "" : " primary"}" id="savereview">Save review</button>
+ <div class="row"><button type="submit" class="btn${next ? "" : " primary"}" id="savereview">Save &amp; Exit</button>
  ${next ? `<button type="submit" class="btn primary" id="savenext" title="Next · ${esc(next[0].toUpperCase())}">Save &amp; Next ${icon("arrow")}</button>` : ""}</div></div></form>`
   );
   const radios = $("reviewform").elements.namedItem("decision");
@@ -386,7 +387,15 @@ function reviewControl(c, row, who, order) {
   }
   for (const field of [...radios, ...steps]) field.onchange = syncDecision;
   syncDecision();
-  const selectedFiles = reviewFiles(key, previous, x.attachments);
+  if (!previous && examples.review) {
+    for (const id of ["reviewer", "rationale"]) {
+      const input = $(id);
+      input.value = examples.review[id];
+      input.style.color = "var(--sub)";
+      input.addEventListener("input", () => input.style.removeProperty("color"), { once: true });
+    }
+  }
+  const selectedFiles = reviewFiles(key, previous, x.attachments, suggestedFile);
   $("reviewform").onsubmit = (e) => {
     e.preventDefault();
     if ($("savereview").disabled || applied !== c) return;
@@ -525,10 +534,9 @@ function exportReview() {
   for (const b of $("dcontent").querySelectorAll("[data-scoped]"))
     b.onclick = () => {
       const { w, checks } = exports[+b.dataset.scoped];
-      const { name, hash, evaluation } = bundle[w];
       const status = b.querySelector('[role="status"]');
       try {
-        const docs = makeResults(name, hash, { ...evaluation, checks }, c);
+        const docs = scopedDocuments(c, bundle[w], checks);
         save("BreachSAFE-" + w + "-evidence.zip", oscalZip(docs), "application/zip");
         status.textContent = "Assessment Results schema checked.";
       } catch (error) {

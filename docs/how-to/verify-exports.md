@@ -31,7 +31,7 @@ In Compare, confirm which file you are exporting. Framework review offers one OS
 
 ## Keep the files behind a decision
 
-1. Open a control. Check the relevant setup files or choose **Add evidence** to attach files directly to this control. Enter your decision, reviewer and rationale and select **Save review**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
+1. Open a control. Check the relevant setup files or choose **Add evidence** to attach files directly to this control. Enter your decision, reviewer and rationale and select **Save & Exit**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
 2. For an assessment started with **New**, choose **Export → Save assessment (.zip)** on **Controls**, **Remediation** or **Results**. Each framework ZIP includes the full scope for that framework and every setup file, including unlinked files. For a comparison or a directly opened report with attachments, use **Export → Review with evidence (.zip)**. Check both subjects before sharing.
 3. Extract the ZIP. Open `BreachSAFE-review.json` and find the source and control. `assessment.attachments` lists setup files. Each row’s `attachments` lists files linked to that control. Links to the same setup file share one path under `evidence/`. Each entry records the original name, path, byte count and SHA-256 digest. Compare the digest with the extracted file's SHA-256.
 

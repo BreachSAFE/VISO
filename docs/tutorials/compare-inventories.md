@@ -4,6 +4,11 @@ Follow one missing field through a pair of fictional service inventories. You wi
 
 [Documentation](../README.md) · [Tutorials](README.md)
 
+1. [Open the two files](#1-open-the-two-files)
+2. [Look at the evidence](#2-look-at-the-evidence)
+3. [Save one decision](#3-save-one-decision)
+4. [Change the view](#4-change-the-view)
+
 ## 1. Open the two files
 
 Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/VISO-OSS/releases). Open the HTML. Choose both inventories under **Add evidence** and select **Compare files**.
@@ -25,7 +30,7 @@ Select **Evidence gap** on PR.DS-02. The entry includes a version but has no rec
 
 ## 3. Save one decision
 
-Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save review**.
+Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save & Exit**.
 
 The count for both sources remains zero. Only one source has a decision. Select the framework, expand **Across catalogs** and choose **Rerun inventory checks**. The review stays in place and the gap remains.
 

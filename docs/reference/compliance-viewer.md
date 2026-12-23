@@ -13,12 +13,12 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 
 | Action | Input | Result |
 | --- | --- | --- |
-| Start assessment | Active framework and subject, optional name and CycloneDX 1.7 inventory | Independent review ID. Evidence checks run where the framework and inventory support them. Manual decisions and attachments stay in the review draft and evidence ZIP |
+| Start assessment | Framework, subject and assessment name, with an optional CycloneDX 1.7 inventory | Independent review ID. Evidence checks run where the framework and inventory support them. Manual decisions and attachments stay in the review draft and evidence ZIP |
 | Choose or drop files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Choose or drop files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
 | Catalogs | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
-| New assessment | A current catalog, scope, subject and optional inventory | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
+| New assessment | A current catalog, scope, subject, name and optional inventory | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 
 **Import catalogs** accepts a resolved profile expressed as an OSCAL catalog. A profile containing unresolved imports alone does not supply control definitions. The library indexes data structurally. It does not validate the full catalog model. Historical catalogs are for reference. CSF has 106 active outcomes after removing categories and withdrawn entries from the 219 indexed nodes.
@@ -59,6 +59,7 @@ breachsafe-compliance-viewer/
 │   ├── index-nist.cjs, nist-index.json     NIST extraction and index
 │   ├── bundled-catalogs.js, catalogs/      approved offline collections
 │   ├── oscal_assessment-results_schema.json
+│   ├── evidence.js                         evidence register, previews and control links
 │   ├── evidence-pack.js                    original pack selection and downloads
 │   ├── prepare.py                          private evidence preparation
 │   ├── brand/, fonts/                      embedded assets

@@ -25,7 +25,7 @@ Select **Recorded inventory**, then **View OSCAL record**. Compare the finding�
 
 1. Open the report selector beside the file name. Under **Framework review**, choose **NIST CSF 2.0**.
 2. Search for `PR.DS-02` and select its row. It concerns protecting data in transit. The example establishes only that a service identifier was recorded.
-3. Choose **Needs evidence**. Enter a reviewer and write “Request evidence of controls for the service’s data flows.” Select **Save review**.
+3. Choose **Needs evidence**. Enter a reviewer and write “Request evidence of controls for the service’s data flows.” Select **Save & Exit**.
 
 ![Manual review of PR.DS-02 in dark mode](../images/compliance-viewer-dark.png)
 

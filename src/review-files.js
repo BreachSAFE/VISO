@@ -23,15 +23,20 @@ async function readAttachments(selected, except, editing = []) {
   }
   return staged;
 }
+function previewButton(index, file) {
+  return `<button type="button" class="link" data-preview="${index}" aria-haspopup="dialog" aria-label="Preview ${esc(file.name)}">Preview</button>`;
+}
 const attachmentLabel = file => `<span>${esc(file.name)} <small>${num(file.size)} bytes</small></span>`;
 function attachmentList(list, files, changed) {
   function draw() {
     list.innerHTML = files.map((file, i) =>
-      `<li>${attachmentLabel(file)}
+      `<li>${attachmentLabel(file)}${previewButton(i, file)}
        <button type="button" class="link" data-remove="${i}" aria-label="Remove ${esc(file.name)}">Remove</button></li>`
     ).join("");
   }
   list.onclick = (event) => {
+    const preview = event.target.closest("[data-preview]");
+    if (preview) return previewFile(files[preview.dataset.preview]);
     const button = event.target.closest("[data-remove]");
     if (!button) return;
     files.splice(Number(button.dataset.remove), 1);
@@ -43,16 +48,21 @@ function attachmentList(list, files, changed) {
 }
 
 // Keep edits local to this drawer until the reviewer submits the form.
-function reviewFiles(key, previous, shared = []) {
+function reviewFiles(key, previous, shared = [], suggestedFile) {
   const linked = new Set(previous?.attachments);
+  if (suggestedFile) linked.add(suggestedFile);
   const files = [...linked].filter(file => !shared.includes(file));
   const add = $("addevidence"), input = $("evidencefiles"), list = $("evidencelist");
   const submits = $("reviewform").querySelectorAll('[type="submit"]'), error = $("reviewerror");
   if (shared.length) {
     add.insertAdjacentHTML("beforebegin", `<div class="shared-files" role="group" aria-label="Assessment files">
       <b>Link assessment files to this control</b>
-      ${shared.map((file, i) => `<label><input type="checkbox" data-link-file="${i}" ${linked.has(file) ? "checked" : ""}>${attachmentLabel(file)}</label>`).join("")}
+      ${shared.map((file, i) => `<div><label><input type="checkbox" data-link-file="${i}" ${linked.has(file) ? "checked" : ""}>${attachmentLabel(file)}</label>${previewButton(i, file)}</div>`).join("")}
     </div>`);
+    add.previousElementSibling.onclick = event => {
+      const button = event.target.closest("[data-preview]");
+      if (button) previewFile(shared[button.dataset.preview]);
+    };
   }
   function busy(value) {
     add.disabled = value;

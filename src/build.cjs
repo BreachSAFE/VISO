@@ -146,10 +146,14 @@ function viewerCatalogs(extra) {
   }
   return [...local, ...bundled];
 }
-async function viewerHTML(bundle = {}, extra = [], starter) {
+async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
   const examples = {
     services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
     software: [sample("example.sbom.json")],
+  };
+  if (demo) examples.review = {
+    reviewer: "Demo reviewer",
+    rationale: "Demo only · Replace with evidence and scope.",
   };
   if (starter) {
     const source = sample(path.resolve(starter));
@@ -180,7 +184,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       "\n" +
       read("library.js") +
       "\n" +
-      read("review-files.js") + "\n" + read("resume.js") +
+      read("review-files.js") + "\n" + read("resume.js") + "\n" + read("evidence.js") +
       "\n" +
       "const reviewPolicy = " + reviewPolicy + ";\n" +
       read("review-context.js") + "\n" + read("review-summary.js") + "\n" + read("dashboard.js") + "\n" + read("review.js") +
@@ -229,10 +233,12 @@ if (require.main === module) {
   } else {
     // Only an explicit local preview may carry a user-supplied inventory.
     const starter = process.argv[2] === "--preview" ? process.argv[3] : undefined;
-    viewerHTML({}, [], starter).then((html) => {
+    const demo = process.argv[2] === "--demo";
+    const output = demo ? "demo.html" : "index.html";
+    viewerHTML({}, [], starter, demo).then((html) => {
       fs.mkdirSync(file("../dist"), { recursive: true });
-      fs.writeFileSync(file("../dist/index.html"), html);
-      console.log("Built dist/index.html");
+      fs.writeFileSync(file("../dist/" + output), html);
+      console.log("Built dist/" + output);
     });
   }
 }

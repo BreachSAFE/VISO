@@ -13,10 +13,7 @@ async function readReviewZip(file) {
   try {
     // The setup drop zone also accepts ordinary ZIPs. Inspect names without extracting them.
     let saved = false;
-    fflate.unzipSync(buffer, { filter({ name }) {
-      if (name === "BreachSAFE-review.json") saved = true;
-      return false;
-    } });
+    visitZip(buffer, name => { if (name === "BreachSAFE-review.json") saved = true; });
     if (!saved) return;
     files = fflate.unzipSync(buffer, {
       filter({ name, size, originalSize, compression }) {
@@ -52,7 +49,7 @@ async function readReviewZip(file) {
     inventory.name = a.inventoryName;
   }
   const shared = new Map();
-  async function restoreFiles(entries = [], assessment = false) {
+  async function restoreFiles(entries = []) {
     if (!Array.isArray(entries)) invalid();
     const seen = new Set(), restored = [];
     for (const entry of entries) {
@@ -68,13 +65,13 @@ async function readReviewZip(file) {
         if (bytes > attachmentBudgetMiB * 1024 * 1024 || data.length !== size || await fileDigest(data) !== sha256)
           throw Error("Attachment size or digest does not match the saved review.");
         file = { name, size, sha256, bytes: data };
-        if (assessment) shared.set(path, file);
+        shared.set(path, file);
       }
       restored.push(file);
     }
     return restored;
   }
-  const attachments = await restoreFiles(a.attachments, true);
+  const attachments = await restoreFiles(a.attachments);
   // Re-evaluate the inventory locally. Only explicit, validated human input is restored.
   const records = [];
   for (const row of draft.rows) {

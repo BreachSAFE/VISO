@@ -90,7 +90,7 @@ function reviewSummary(c, targets, results, groups) {
     const checks = rows.flatMap(row => individualChecks(row.check));
     const passed = checks.filter(r => r.pass).length;
     const checkTone = passed === checks.length ? "pass" : "warning";
-    const files = new Set([...(subject.attachments || []), ...rows.flatMap(r => r.review?.attachments || [])]).size;
+    const files = evidenceRegister(subject, rows).size;
     const name = assessmentLabel(subject);
     const drill = (label, match) => navigateTo({ drill: { who, label, match } });
     function metric(label, match, tone = "", count = rows.filter(match).length) {

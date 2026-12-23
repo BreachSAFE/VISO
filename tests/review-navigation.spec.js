@@ -76,7 +76,7 @@ test("returning from Frameworks retains setup, selected group and local inventor
   await page.click("#setup [type=submit]");
   await expect(page.locator("#target")).toContainText("Vendor");
   await page.click("#newassessment");
-  await expect(page.locator("#assessmentname")).toHaveValue("");
+  await expect(page.locator("#assessmentname")).toHaveValue(/^Review \d{4}-\d{2}-\d{2}$/);
   await expect(page.locator("#staged")).not.toContainText("example.sbom.json");
 });
 
@@ -235,4 +235,117 @@ test("New from Results ignores a previously inspected catalog", async ({ page })
   await expect(page.locator("#pack")).toContainText("SCF 2026.4");
   await page.click("#newassessment");
   await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+});
+
+test("Evidence links on save, preserves a draft during preview and restores the original bytes", async ({page}) => {
+  const contents = Buffer.from("<b>Quarterly minutes</b>");
+  const file = {name:"minutes.txt", mimeType:"text/plain", buffer:contents};
+  const hash = require("node:crypto").createHash("sha256").update(contents).digest("hex");
+  const navigate = () => page.click("nav [data-page=proof]");
+  const row = page.locator("[data-file]", {hasText:file.name});
+  const download = async selector => {
+    const [item] = await Promise.all([page.waitForEvent("download"),page.click(selector)]);
+    return require("node:fs").readFileSync(await item.path());
+  };
+  await navigate();
+  await page.locator("#addproof").drop({files:file});
+  await expect(row).toContainText("Unlinked");
+  await page.click('[data-bucket=unlinked]');
+  await expect(page.locator("[data-file]")).toHaveCount(1);
+  const link = async () => {
+    await row.click();
+    await expect(page.locator(".file-content pre")).toHaveText(contents.toString());
+    expect(await download("[data-original]")).toEqual(contents);
+    await page.click("#linkproof");
+    await page.fill(".choices input", "GOV-01");
+    await page.click('[data-choice="gov-01"]');
+    await expect(page.locator("[data-link-file]")).toBeChecked();
+  };
+  await link();
+  await page.keyboard.press("Escape");
+  await expect(row).toContainText("Unlinked");
+  await link();
+  await page.fill("#rationale","Request the signed minutes.");
+  await page.click("#reviewform [data-preview]");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#rationale")).toHaveValue("Request the signed minutes.");
+  await expect(page.locator("[name=decision]:checked")).toHaveCount(0);
+  await page.getByRole("radio",{name:"Needs evidence",exact:true}).check();
+  await page.fill("#reviewer","Internal audit");
+  await page.click("#savereview");
+  await expect(row).toHaveCount(0);
+  await page.click("[data-bucket=linked]");
+  for (const query of [hash, "gov-01", "audit", "minutes.txt"]) {
+    await page.fill("#proofquery",query);
+    await expect(page.locator("[data-file]")).toHaveCount(1);
+    await expect(row).toContainText("GOV-01");
+  }
+  await page.click("[data-act=export]");
+  const buffer = await download("#reviewzip");
+  await page.reload();
+  await page.setInputFiles("#savedfile",{name:"review.zip",mimeType:"application/zip",buffer});
+  await page.getByRole("button",{name:"Resume assessment"}).click();
+  await navigate();
+  await row.click();
+  expect(await download("[data-original]")).toEqual(contents);
+  await page.click('#filepreview [data-choice="gov-01"]');
+  await expect(page.locator("#reviewer")).toHaveValue("Internal audit");
+});
+
+test("Evidence uses scoped OSCAL export and keeps files separate between reviews", async ({page}) => {
+  await page.click("nav [data-page=proof]");
+  await page.click("#proofdocs summary");
+  await expect(page.locator("#proofdocs button")).toHaveCount(5);
+  await page.click('#proofdocs [data-choice="assessment-results.json"]');
+  const doc = JSON.parse(await page.locator("#dcontent .dump").textContent());
+  await page.keyboard.press("Escape");
+  await page.click("[data-act=export]");
+  const [item] = await Promise.all([page.waitForEvent("download"),page.click("[data-scoped]")]);
+  const files = require("fflate").unzipSync(require("node:fs").readFileSync(await item.path()));
+  expect(JSON.parse(Buffer.from(files["assessment-results.json"]))).toEqual(doc);
+  await page.keyboard.press("Escape");
+  const archive = { name:"records.zip", mimeType:"application/zip", buffer:Buffer.from(
+    require("fflate").zipSync({"access/list.csv":Buffer.from("Approved")})
+  ) };
+  await page.setInputFiles("#prooffiles",archive);
+  const row = page.locator("[data-file]",{hasText:"records.zip"});
+  await row.click();
+  await expect(page.locator(".file-content")).toContainText("access/list.csv");
+  await page.keyboard.press("Escape");
+  await page.click("#newassessment");
+  await page.fill("#subject","Finance");
+  await page.click("#setup [type=submit]");
+  await page.click("nav [data-page=proof]");
+  await expect(row).toHaveCount(0);
+  await page.goBack();
+  await page.goBack();
+  await page.goBack();
+  await expect(page.locator("#target")).toContainText("Payments");
+  await expect(row).toBeVisible();
+});
+
+test("Manual review lists a control attachment once and previews the screenshot on mobile", async ({page}) => {
+  await page.click("#newassessment");
+  await page.click("#removefiles");
+  await page.click("#setup [type=submit]");
+  await page.click("nav [data-page=proof]");
+  await expect(page.locator("#proofrows")).toContainText("Add a supporting file");
+  await expect(page.locator("#proofdocs")).toHaveCount(0);
+  const image = {name:"screen.png", mimeType:"image/png", buffer:await page.screenshot()};
+  await page.click("#reviewlink");
+  await page.locator("[data-review]").first().click();
+  await page.setInputFiles("#evidencefiles",image);
+  await expect(page.locator("#evidencelist li")).toHaveCount(1);
+  await page.getByRole("radio",{name:"Needs evidence",exact:true}).check();
+  await page.fill("#reviewer","Audit");
+  await page.fill("#rationale","Screenshot requires review.");
+  await page.click("#savereview");
+  await page.setViewportSize({width:375, height:800});
+  await page.click("nav [data-page=proof]");
+  await expect(page.locator("[data-file]")).toHaveCount(1);
+  await page.click("[data-file]");
+  await expect.poll(()=>page.locator("#filepreview img").evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#filepreview")).toHaveCount(0);
 });

@@ -14,18 +14,22 @@ The starter is ready to run with sample evidence. For a real review, confirm all
 
 1. **Choose a framework.** Select a control catalog or resolved baseline.
 2. **Choose controls.** Include all active controls, select groups, select individual controls or import explicit control IDs from one OSCAL profile. The viewer does not fetch external imports or apply tailoring.
-3. **Identify the target.** Replace the suggested subject with the system, service or organization you are assessing. An assessment name distinguishes repeated reviews.
+3. **Identify the target.** Replace the suggested subject with the system, service or organization you are assessing. Keep the suggested date-based assessment name or enter your own. Each review requires a name.
 4. **Add evidence.** Choose a PDF, screenshot, ZIP or other supporting file for manual review. Add a CycloneDX 1.7 SBOM or CBOM in JSON for automated field checks. Your first selection replaces the sample. Use **Remove** to start with no files.
 
-Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control, check the files that support it, enter your decision, reviewer and rationale, then choose **Save review**. You can link the same file to several controls. A field check alone cannot establish compliance.
+Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control, check the files that support it, enter your decision, reviewer and rationale, then choose **Save & Exit**. You can link the same file to several controls. A field check alone cannot establish compliance.
 
 **Controls** returns to the active assessment. Choose **New** to return to your unfinished setup in this tab. After starting, use the subject menu to switch between reviews. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
 
+Open **Evidence** to see the files for this assessment. Search by file name, SHA-256, control or reviewer. Choose **Add evidence** to store a supporting file of any type. Open its row to preview or download it, then choose **Link to control**. Select the control, record the decision and choose **Save & Exit**. Closing the drawer cancels the edit. **Save & Next** continues through a filtered queue when another item follows.
+
+The browser can preview common images and text, list ZIP entries and display PDFs when the built-in PDF reader is enabled. The original download keeps all bytes. Each assessment ZIP includes unlinked assessment files as well as the files linked to controls in the exported scope.
+
 ## Track assessments in this tab
 
-Open **Dashboard**. Select a subject or its progress bar to open **Results**. Select the open count to see **Remediation**. Select **Overdue** or **Unassigned** to narrow the queue. Open a row, set the owner and due date, then select **Save review**. The open count stays the same until you resolve the issue.
+Open **Dashboard**. Select a subject or its progress bar to open **Results**. Select the open count to see **Remediation**. Select **Overdue** or **Unassigned** to narrow the queue. Open a row, set the owner and due date, then select **Save & Exit**. The open count stays the same until you resolve the issue.
 
-Use **Export → Save assessment (.zip)** on **Controls**, **Remediation** or **Results** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
+Use **Export → Save assessment (.zip)** on **Controls**, **Evidence**, **Remediation** or **Results** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
 
 ## Open existing work
 

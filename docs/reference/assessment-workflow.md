@@ -15,11 +15,12 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | --- | --- | --- |
 | Choose a framework | [Catalog](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/catalog/) | A catalog defines controls. A resolved baseline can also be represented as a catalog. The viewer indexes them for lookup. |
 | Choose controls | [Profile](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/profile/) and reviewed controls | A profile selects and can tailor a baseline. Setup chooses the assessment scope. An imported profile must specify one untailored import and explicit IDs from this catalog. The viewer checks ID membership and leaves the source URL unopened. Confirm the source yourself. |
-| Identify the target | [Assessment subject](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-plan/) | The subject identifies what you assess. The optional name identifies this review. Naming a subject alone does not author an OSCAL System Security Plan or Assessment Plan. |
+| Identify the target | [Assessment subject](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-plan/) | The subject identifies what you assess. The required assessment name identifies the review. Naming a subject alone does not author an OSCAL System Security Plan or Assessment Plan. |
 | Add evidence | Inventory and supporting files | A CycloneDX 1.7 inventory supplies fields for automated checks. Reviewers can link setup files to controls or attach files directly during review. A PDF, screenshot or ordinary ZIP supplies no automatic verdict. Existing OSCAL results and catalogs open separately. |
 | Controls | Evidence, observations and reviewer decisions | The review table links field checks to controls. The manual decision is a local review record. |
 | Analysis → Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
-| Analysis → Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
+| Assessment → Evidence | Supporting files and mapped checks | The register counts each file once in the selected assessment. Linked means a control references the file or a mapped inventory check ran. The reviewer determines satisfaction. |
+| Evidence for standalone reports | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
 | Learn → Frameworks | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
 | OSCAL | Practice and reference | These are viewer features. Practice uses independent state. |
 
@@ -35,7 +36,7 @@ In SCF reviews, **Assessment steps** comes from the assessment plan. The collaps
 
 ## Record a control decision
 
-A new control has no preselected decision. Choose one of the four options, enter the reviewer and rationale, and select **Save review**. Reopening the control shows the saved choice. An untouched assessment step stays **Unreviewed** and has no decision in the draft.
+A new control has no preselected decision. Choose one of the four options, enter the reviewer and rationale, and select **Save & Exit**. Reopening the control shows the saved choice. An untouched assessment step stays **Unreviewed** and has no decision in the draft.
 
 | Choice | What it records |
 | --- | --- |
@@ -60,7 +61,7 @@ A control needs follow-up if it has an inventory gap or a manual decision of **N
 
 Dashboard cards open searchable lists. **Available frameworks** starts a new assessment with the chosen framework and leaves existing reviews intact. **Active assessments** opens a review summary. **Open follow-ups** counts individual open items across active assessments and opens the selected control. Two assessments with three and two open items show five follow-ups.
 
-**Save & Next** saves the decision and opens the next control in the filtered order you started with. In Compare, it stays on the same side. The last match offers **Save review**. **Complete** includes out-of-scope reviews and shows their count separately. Use **Summary → Satisfied** for controls the reviewer marked satisfied.
+**Save & Next** saves the decision and opens the next control in the filtered order you started with. In Compare, it stays on the same side. The last match offers **Save & Exit**. **Complete** includes out-of-scope reviews and shows their count separately. Use **Results → Satisfied** for controls the reviewer marked satisfied.
 
 **Remediation** counts open items, one per subject and control. An item can appear under both **Overdue** and **Unassigned**. The date is due through the end of that day in the reviewer’s local time zone. Items without a due date never count as overdue. An inventory gap without a decision appears under **Open items**. Open a row to review evidence or change the owner. Assigning the item leaves it open. The source inventory still needs to support a satisfied decision for a field gap to clear.
 
@@ -88,7 +89,7 @@ In **Review summary**, use **Inventory evidence** to distinguish passing fields,
 
 ## Keep the correct artifact
 
-For an assessment started with **New**, choose **Export → Save assessment (.zip)** on Controls, Remediation or Results. Each framework ZIP holds the selected control records, all setup files, attachments saved to those controls and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare exports are records of work only.
+For an assessment started with **New**, choose **Export → Save assessment (.zip)** on Controls, Evidence, Remediation or Results. Each framework ZIP holds the selected control records, all setup files, attachments saved to those controls and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare exports are records of work only.
 
 The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
 

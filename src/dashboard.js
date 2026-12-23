@@ -145,6 +145,8 @@ function showRemediation(c, targets, pending) {
   </section>`;
   if (only) $("cleartarget").onclick = () => render({ ...reviewView, only: undefined });
   bindWorklist();
-  bindReviewRows(document.querySelector(".remediation-list"));
+  // Keep the queue on the same subject when two assessments are compared.
+  const order = targets.length === 1 || only ? visible.map(r => c.controls[byId.get(r.id).index]) : undefined;
+  bindReviewRows(document.querySelector(".remediation-list"), order);
   $("queueheading").focus({ preventScroll: true });
 }

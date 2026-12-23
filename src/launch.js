@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // History holds navigation keys only. Never serialize evidence, searches or subject names.
+function reviewSection(route, review) {
+  return route === "remediation" || route === "summary" || (route === "proof" && review);
+}
 function rememberView(route, prepared) {
   const review = bundle[t]?.reviewId;
   const state = { route, review, catalog: review && applied && catalogKey(applied),
@@ -16,9 +19,10 @@ function rememberView(route, prepared) {
 }
 window.addEventListener("popstate", ({state}) => {
   if (!state?.route) return;
+  $("filepreview")?.close();
   if (dialog.open) dialog.close();
   const {route, review, catalog, bucket} = state;
-  const section = route === "remediation" || route === "summary" ? route : undefined;
+  const section = reviewSection(route, review) ? route : undefined;
   page = section ? "report" : route;
   if (review && page === "report") {
     const c = availableCatalogs().find(item => catalogKey(item) === catalog);

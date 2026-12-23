@@ -28,7 +28,7 @@ To inspect a crosswalk, choose **Mapped references** and search for **FFIEC**. T
 
 ## Attach supporting evidence
 
-Open a control and choose the source you are reviewing. Record the decision, reviewer and rationale. Choose **Add evidence** and select the supporting files. Check the file list and choose **Save review**. To keep the files after closing the tab, [export the review with evidence](verify-exports.md#keep-the-files-behind-a-decision).
+Open a control and choose the source you are reviewing. Record the decision, reviewer and rationale. Choose **Add evidence** and select the supporting files. Check the file list and choose **Save & Exit**. To keep the files after closing the tab, [export the review with evidence](verify-exports.md#keep-the-files-behind-a-decision).
 
 ## Find a collection
 

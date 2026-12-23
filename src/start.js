@@ -36,17 +36,18 @@ function showAssessmentForm() {
     return;
   }
   const reviewId = globalThis.crypto?.randomUUID?.();
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
+  const today = new Date().toISOString();
+  const stamp = today.slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
   const defaultFramework = reviewView.starterCatalog || availableCatalogs().find(scfName);
   $("screen").innerHTML = `
     <div class="summary-head spread setup-heading">
       <h2>New assessment</h2>
-      <input type="file" id="savedfile" accept=".zip,application/zip" hidden>
-      <button class="link" id="resumezip" title="Choose a ZIP from Export → Save assessment">${icon("upload")}Open saved assessment <small>.zip</small></button>
+      ${fileBox({ button: "resumezip", input: "savedfile", label: "Open saved assessment",
+        hint: "Choose or drop a VISO ZIP", accept: ".zip,application/zip" })}
     </div>
     <form id="setup" class="panel">
-      <section>
+      <section id="frameworkstep">
         <h3><span>1</span><label for="framework">Choose a framework</label>
           <small>Control catalog or resolved profile</small>
         </h3>
@@ -58,24 +59,24 @@ function showAssessmentForm() {
         </div>
       </section>
       <section id="controlscope" hidden></section>
-      <section>
+      <section id="targetstep">
         <h3><span id="subjectstep">2</span>Identify the target<small>Assessment subject</small></h3>
         <div class="scope-fields">
           <label>System, service or organization
             <input id="subject" maxlength="240" required pattern=".*\\S.*" placeholder="Payments service">
           </label>
-          <label>Assessment name (optional)
-            <input id="assessmentname" maxlength="120" placeholder="Quarterly review">
+          <label>Assessment name
+            <input id="assessmentname" maxlength="120" required pattern=".*\\S.*" value="Review ${today.slice(0, 10)}">
           </label>
         </div>
       </section>
       <section>
-        <h3><span id="filestep">3</span>Add evidence<small id="filekind"></small></h3>
+        <h3><span id="filestep">3</span><b id="filestitle">Add evidence</b><small id="filekind"></small></h3>
         <div>
           ${fileStatus("staged", "removefiles")}
           <ul id="setupfiles" class="attachment-list" aria-live="polite"></ul>
           <div id="filepicker">
-            ${fileBox({ label: "Choose or drop files", multiple: true, json: false, hint: "" })}
+            ${fileBox({ label: "Choose or drop files", multiple: true, accept: "", hint: "" })}
             <p class="sub"><span id="supportlimit">Supporting files · ${attachmentBudgetMiB} MiB per tab · </span>JSON imports · ${inputLimitMiB} MiB each · Files stay on this device</p>
           </div>
           <p role="alert" id="error"></p>
@@ -102,19 +103,23 @@ function showAssessmentForm() {
   function describe() {
     const inventory = sources.length === 1 && sources[0].cbom ? sources[0] : undefined;
     const separate = sources.length > 0 && !inventory;
+    const resumed = sources[0]?.resume;
+    $("frameworkstep").hidden = $("targetstep").hidden = $("filestep").hidden = Boolean(resumed);
+    $("filestitle").textContent = resumed ? "Saved assessment" : "Add evidence";
     const c = selected();
     const action = fileAction(sources, c);
     $("controlscope").hidden = separate || !c;
     $("subjectstep").textContent = separate || !c ? "2" : "3";
     $("filestep").textContent = separate || !c ? "3" : "4";
     framework.options[0].disabled = Boolean(attachments.length);
-    $("filekind").textContent = separate ? "Open separately" : c ? "Optional · Inventory or supporting files" : "Inventory checks only";
+    $("filekind").textContent = resumed ? caption(resumed.catalog) : separate ? "Open separately" : c ? "Optional · Inventory or supporting files" : "Inventory checks only";
     drop.querySelector("span").textContent = (c ? "PDFs, screenshots, ZIPs and other files · " : "") + importHint();
     $("supportlimit").hidden = !c;
     $("file").accept = c ? "" : ".json,application/json,.zip,application/zip";
     start.formNoValidate = Boolean(action);
     start.querySelector("span").textContent = action || "Start assessment";
-    framework.disabled = subject.disabled = $("assessmentname").disabled = separate;
+    framework.disabled = subject.disabled = separate;
+    $("assessmentname").disabled = $("assessmentname").parentElement.hidden = separate || !c;
     $("filehint").textContent = sources[0]?.resume
       ? "Resume in a separate assessment. Inventory checks run again on this device."
       : separate
@@ -180,7 +185,7 @@ function showAssessmentForm() {
     staged.querySelector("strong").textContent = sources.map(s => {
       if (s.sample) return ["Loaded", "Sample " + s.evaluation.kind, s.cbom.metadata.component.name, s.filename]
         .filter(Boolean).join(" · ");
-      const kind = s.resume ? "Saved assessment · " + s.resume.subject : s.cbom ? s.evaluation.kind + " · " + s.name
+      const kind = s.resume ? [s.resume.subject, s.resume.name].filter(Boolean).join(" · ") : s.cbom ? s.evaluation.kind + " · " + s.name
         : s.catalog ? "OSCAL catalog" : "OSCAL results";
       return s.filename + " · " + kind;
     }).join(" / ");
@@ -251,7 +256,7 @@ function showAssessmentForm() {
       error.textContent = "Open the viewer as a local file, on localhost or over HTTPS to start an assessment.";
       return;
     }
-    const assessmentName = $("assessmentname").value.trim() || undefined;
+    const assessmentName = $("assessmentname").value.trim();
     startReview(reviewId, { catalog: c, subject: name, name: assessmentName, inventory, attachments });
   };
 }

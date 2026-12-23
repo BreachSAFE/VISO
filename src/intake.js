@@ -77,11 +77,11 @@ async function readInput(file, supporting) {
 }
 
 function fileBox({ prefix = "", label, hint, multiple = false, suffix = "",
-  button = prefix + "drop" + suffix, input = prefix + "file" + suffix, json = true }) {
+  button = prefix + "drop" + suffix, input = prefix + "file" + suffix, accept = ".json,application/json" }) {
   return `<button type="button" class="drop" id="${button}">${icon("upload")}
     <b>${label}</b><span>${hint}</span></button>
     <input type="file" id="${input}" ${multiple ? "multiple" : ""}
-      ${json ? 'accept=".json,application/json"' : ""} hidden>`;
+      ${accept ? `accept="${accept}"` : ""} hidden>`;
 }
 function fileLimit(limitMiB) {
   return `<p class="sub">JSON · Up to ${limitMiB} MiB per file · Files stay on this device</p>`;
