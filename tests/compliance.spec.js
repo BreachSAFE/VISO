@@ -29,7 +29,7 @@ async function openFiles(page, files) {
     await page.click("#setup [type=submit]");
     return;
   }
-  if (await page.locator("#newassessment").isVisible())
+  if (!(await page.locator("#openfiles").isVisible()))
     await choose(page, "#target", "open");
   else await page.getByRole("button", { name: "Open files", exact: true }).click();
   await expect(page.locator("#drawer")).toBeVisible();
@@ -216,7 +216,7 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   await expect(page.locator("#libcount")).toContainText("Unassessed");
   await expect(page.locator("[data-ref]")).toContainText("3.1");
   await expect(page.locator("[data-act=export]")).toBeHidden();
-  await page.click("nav [data-page=report]");
+  await page.click("#newassessment");
   await expect(page.locator("#drop")).toBeVisible();
 });
 test("apply CSF to two files, save an isolated review and export the draft", async ({
@@ -250,7 +250,7 @@ test("apply CSF to two files, save an isolated review and export the draft", asy
   await expect(pair).toHaveCount(2);
   await expect(pair.locator("[data-metric]", {hasText:"Unreviewed"}).locator("b")).toHaveText(["105", "106"]);
   await expect(pair.locator("[data-metric]", {hasText:"Without a remediation owner"}).locator("b")).toHaveText(["1","0"]);
-  await page.click("#reviewsummary");
+  await page.click("#reviewlink");
   await expect(page.locator("[data-review][data-for=previous]")).toHaveText(
     "Unassessed"
   );
@@ -498,7 +498,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   ]);
   await expect(page.locator("#catalogstatus")).toContainText("test-other.json");
   await page.keyboard.press("Escape");
-  await page.click("nav [data-page=report]");
+  await page.click("#newassessment");
   const doc = JSON.parse(
     require("node:fs").readFileSync(
       require.resolve("../docs/tutorials/example.cdx.json")
@@ -583,7 +583,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
     },
   });
   await page.keyboard.press("Escape");
-  await page.click("#reviewsummary");
+  await page.click("#reviewlink");
   await page.click("[data-scope=all]");
   await expect(page.locator(".choiceCell .checkstate")).toHaveCount(10);
 });
@@ -1150,18 +1150,21 @@ test("review actions stay together and follow the active page", async ({
   await expect(actions.locator("button:visible")).toHaveText(["Reassess all", "Export"]);
   for (const width of [1480, 815, 580, 411, 390, 320]) {
     await page.setViewportSize({ width, height: 920 });
+    await expect(page.locator(width > 1130 ? "#nav #newassessment" : ".tools #newassessment")).toBeVisible();
     const controls = [page.locator("#newassessment"), theme, page.locator("#target")];
     controls.push(...await actions.locator("button:visible").all());
     const [files, mode, selector, ...buttons] = await Promise.all(
       controls.map((el) => el.boundingBox())
     );
     expect(mode.x).toBeGreaterThan(files.x + files.width);
-    expect(mode.y).toBe(files.y);
+    if (width <= 1130) expect(mode.y).toBe(files.y);
     expect(mode.x + mode.width).toBeLessThanOrEqual(width);
     if (width > 960) expect(buttons[0].y).toBe(selector.y);
     const [reassess, exported] = buttons;
-    expect(exported.width).toBeGreaterThanOrEqual(files.width);
-    expect(exported.height).toBeGreaterThanOrEqual(files.height);
+    if (width <= 1130) {
+      expect(exported.width).toBeGreaterThanOrEqual(files.width);
+      expect(exported.height).toBeGreaterThanOrEqual(files.height);
+    }
     expect(reassess.y).toBe(exported.y);
     for (const button of buttons) {
       expect(button.height).toBe(selector.height);
@@ -1366,7 +1369,7 @@ test("control evidence stays with its source and exports as a separate review ZI
   expect(Object.keys(oscal)).toHaveLength(5);
   expect(Object.keys(oscal).every((name) => name.endsWith(".json"))).toBe(true);
   await page.keyboard.press("Escape");
-  await page.click("#reviewsummary");
+  await page.click("#reviewlink");
   await first.click();
   await page.locator("[data-remove]").first().click();
   await page.locator("[data-remove]").first().click();
@@ -1733,9 +1736,11 @@ test("setup fits narrow screens and the header leaves the logo clear in both the
     await page.selectOption("#framework", "csf-2");
     await page.fill("#subject", "Service " + width);
     await page.click("#setup [type=submit]");
+    await expect(page.locator(width > 1130 ? "#nav #newassessment" : ".tools #newassessment")).toBeVisible();
     const logo = await page.locator(".rail .logo").boundingBox();
     const action = await page.locator("#newassessment").boundingBox();
-    expect(logo.x + logo.width).toBeLessThan(action.x);
+    if (width > 1130) expect(logo.y + logo.height).toBeLessThan(action.y);
+    else expect(logo.x + logo.width).toBeLessThan(action.x);
     await page.click("#newassessment");
   }
 });
@@ -2006,7 +2011,7 @@ test("group tabs intersect with review status without shrinking the exported ass
   const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
   expect(JSON.parse(require("node:fs").readFileSync(await draft.path())).rows).toHaveLength(1606);
   await page.keyboard.press("Escape");
-  await page.click("#reviewsummary");
+  await page.click("#reviewlink");
   await page.click("[data-scope=all]");
   await expect(page.locator("#reviewquery")).toHaveValue("");
   await page.click('[data-group="gov"]');
@@ -2107,6 +2112,7 @@ test("evidence filters live in Review summary and drill into distinct controls",
   await page.click("#setup [type=submit]");
   for (const [filter, id] of [["Controls with evidence gaps","PR.DS-02"],["Fields present","ID.AM-02"]]) {
     await page.click("#reviewsummary");
+    await page.click(".inventory-summary > summary");
     const metric = page.locator("[data-metric]", {hasText:filter});
     await expect(metric.locator("b")).toHaveText("1");
     await metric.click();
@@ -2301,7 +2307,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await expect(page.locator("[data-scope=remediation]")).toBeHidden();
   await page.click("#reviewsummary");
   await expect(metric("Without a remediation owner")).toBeDisabled();
-  await expect(metric("Controls needing follow-up").locator("b")).toHaveText("1");
+  await expect(metric("Needs follow-up").locator("b")).toHaveText("1");
   await openExport(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
   const files = require("fflate").unzipSync(require("node:fs").readFileSync(await download.path()));
@@ -2328,9 +2334,9 @@ test("manual summary separates work from assignments and preserves the printed s
     await page.locator("#reviewsummary").press("Enter");
     await expect(page.locator(".review-results")).toContainText("No inventory supplied.");
     await expect(page.locator("[data-metric]",{hasText:"Unreviewed"}).locator("b")).toHaveText("37");
-    await expect(page.locator("[data-metric]",{hasText:"Controls needing follow-up"})).toBeDisabled();
+    await expect(page.locator("[data-metric]",{hasText:"Needs follow-up"})).toBeDisabled();
     expect(await page.locator(".summary-page").evaluate(e=>e.scrollWidth<=e.clientWidth)).toBeTruthy();
-    await page.click("#reviewsummary");
+    await page.click("#reviewlink");
     await page.click("#theme");
   }
   await page.emulateMedia({media:"print"});
@@ -2357,7 +2363,7 @@ test("selector drawer searches mapped IDs and returns to the same filtered contr
   await page.click("#reviewsummary");
   await expect(page.getByRole("heading",{name:"Review summary"})).toBeVisible();
   await expect(page.locator("[data-act=export]")).toBeVisible();
-  await page.click("#reviewsummary");
+  await page.click("#reviewlink");
   await expect(page.locator("#reviewquery")).toHaveValue("sc-13");
 });
 
@@ -2429,4 +2435,50 @@ test("manual assessment resumes without inventory or attachments", async ({page}
   await page.click("#setup [type=submit]");
   await expect(page.locator(".review-overview")).toContainText("Manual review only");
   await expect(page.locator("#reassess")).toBeHidden();
+});
+
+test("dashboard keeps the scoped assessment, follow-up list and owner counts in sync", async ({page}) => {
+  await page.goto(url);
+  const dashboard = page.locator("nav [data-page=dashboard]");
+  await dashboard.click();
+  await expect(page.locator("#dashboard")).toContainText("No assessments in this tab");
+  await page.click("#newassessment");
+  await page.fill("#subject", "Payroll");
+  await page.selectOption("#selectionmode", "custom");
+  await page.check('#scopeoptions input[value="gov-01"]');
+  await page.click("#setup [type=submit]");
+  await page.click("[data-review]");
+  await decisionChoice(page, "Needs evidence").check();
+  await page.fill("#reviewer", "Security");
+  await page.fill("#rationale", "Request approval record");
+  await page.click("#savereview");
+  await page.click("#newassessment");
+  await page.fill("#subject", "Benefits");
+  await page.click("#setup [type=submit]");
+  await dashboard.click();
+  const payroll = page.locator(".dash-row").filter({hasText:"Payroll"});
+  await expect(page.locator(".dash-name")).toHaveCount(2);
+  await expect(payroll).toContainText("1 / 1");
+  await expect(page.locator(".dash-row").filter({hasText:"Benefits"})).toContainText("0 / 1,606");
+  await expect(payroll.locator("[data-backlog]")).toContainText("1 unassigned");
+  await payroll.locator("[data-backlog]").click();
+  await expect(page.locator("[data-review]")).toContainText("GOV-01");
+  await page.click("[data-review]");
+  await page.fill("#remediationowner","IT Operations");
+  await page.click("#savereview");
+  await dashboard.click();
+  await expect(payroll.locator("[data-backlog]")).toHaveText("1 open");
+  await payroll.locator(".dash-name").click();
+  await expect(page.locator("#reviewsummary")).toHaveAttribute("aria-current","page");
+  await expect(page.locator(".remediation-list")).toContainText("IT Operations");
+  await page.click(".remediation-list button");
+  await expect(page.locator("[data-review]")).toHaveCount(1);
+  await expect(page.locator("#target")).toHaveAttribute("title","Payroll");
+  await page.setViewportSize({width:390,height:844});
+  await page.click("#navmore");
+  await page.click("#drawer [data-page=workbook]");
+  await expect(page.locator("#launch")).toBeVisible();
+  await dashboard.click();
+  await expect(page.locator(".dash-name")).toHaveCount(2);
+  await expect(page.locator("#launch")).toBeHidden();
 });

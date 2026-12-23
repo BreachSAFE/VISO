@@ -198,7 +198,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       read("review-files.js") + "\n" + read("resume.js") +
       "\n" +
       "const reviewPolicy = " + reviewPolicy + ";\n" +
-      read("review-context.js") + "\n" + read("review-summary.js") + "\n" + read("review.js") +
+      read("review-context.js") + "\n" + read("review-summary.js") + "\n" + read("dashboard.js") + "\n" + read("review.js") +
       "\n" +
       read("scf.js") +
       "\n" +

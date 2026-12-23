@@ -24,7 +24,7 @@ function controlResult(c, id, who) {
   const followUp = decision !== "Out of scope" && (gap || needsFollowUp(decision));
   const unassigned = followUp && !review?.remediationOwner;
   const status = decision || (check ? fieldStatus(check.pass) : "Unassessed");
-  return { key, rules, check, review, decision, status, gap, conflict, followUp, unassigned, reviewRequired, supported };
+  return { id, key, rules, check, review, decision, status, gap, conflict, followUp, unassigned, reviewRequired, supported };
 }
 
 // A group and a comparison use the same priority as a single control.
@@ -51,72 +51,111 @@ function reviewProgress(records) {
   return { priority, marker, state, label };
 }
 
+const byPriority = (a, b) => a.priority - b.priority;
+const allReviewed = rows => rows.every(r => r.decision);
+function groupProgress(group, results, index) {
+  const [id, title, ids] = group;
+  const rows = ids.map(key => index === undefined ? results.get(key) : [results.get(key)[index]]);
+  const progress = reviewProgress(rows.flat());
+  const reviewed = rows.filter(allReviewed).length;
+  const supported = rows.filter(records => records.some(r => r.supported && r.decision !== "Out of scope")).length;
+  const text = `${title} · ${progress.label} · ${num(supported)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
+  return { id, name: groupLabel(group), title, ids: new Set(ids), text, reviewed, ...progress };
+}
+const followUpFilter = { label: "Needs follow-up", match: r => r.followUp };
+const unassignedOwner = r => r.unassigned;
+function reviewTotals(rows) {
+  const pending = rows.filter(followUpFilter.match);
+  return { count: rows.length, reviewed: rows.filter(r => r.decision).length, pending,
+    missing: pending.filter(unassignedOwner).length };
+}
+function progressTrack(value, total, extra = 0) {
+  const segment = n => `<i style="width:${100 * n / (total || 1)}%"></i>`;
+  return `<span class="review-track" aria-hidden="true">${segment(value)}${extra ? segment(extra) : ""}</span>`;
+}
+
 // Table filters never reduce the assessment scope. Reuse each predicate when
 // drilling into the table so a new decision or reassessment updates the subset.
-function reviewSummary(c, targets, results, groups, reviewedCount, controls) {
+function reviewSummary(c, targets, results, groups) {
   const actions = [];
   const sections = targets.map((who, index) => {
     const subject = bundle[who], rows = [...results.values()].map(records => records[index]);
     const checks = rows.flatMap(row => individualChecks(row.check));
     const files = rows.reduce((sum, r) => sum + (r.review?.attachments?.length || 0), 0);
     const name = assessmentLabel(subject);
-    function metric(label, match, tone = "") {
-      const count = rows.filter(match).length;
+    function metric(label, match, tone = "", count = rows.filter(match).length) {
       const action = actions.push({ who, label, match }) - 1;
       return `<button class="choice ${count ? tone : ""}" data-metric="${action}" ${count ? "" : "disabled"}>
         ${esc(label)}<b>${num(count)} ${count ? icon("chev") : ""}</b></button>`;
     }
-    const reviewed = rows.filter(r => r.decision).length;
-    return `<section class="panel review-results">
-      <div class="summary-title"><h3>${esc(name)}</h3>
-        <span>${num(reviewed)} of ${num(rows.length)} manually reviewed · ${quantity(files, "attached file")}</span></div>
-      <div class="summary-grid"><div><h4>Follow-up</h4>
-      ${metric("Review required", r => r.reviewRequired, "attention")}
-      ${rows.some(r => r.conflict) ? metric("Satisfied with an evidence gap", r => r.conflict, "attention") : ""}
-      ${metric("Controls needing follow-up", r => r.followUp)}
-      ${metric("Without a remediation owner", r => r.unassigned)}
-      </div><div><h4>Manual decisions</h4>
-      ${metric("Unreviewed", r => !r.decision)}
-      ${decisions.map(d => metric(d, r => r.decision === d)).join("")}
-      </div><div><h4>Inventory evidence</h4>
-      ${checks.length ? `<p>${checks.filter(r => r.pass).length} of ${quantity(checks.length, "field check")} passed</p>
+    const { pending, reviewed, missing } = reviewTotals(rows);
+    function list(title, headings, items, kind) {
+      if (!items.length) return "";
+      return `<details class="panel ${kind}" ${matchMedia("(max-width:740px)").matches ? "" : "open"}>
+        <summary>${title}<span class="badge">${num(items.length)}</span>${icon("chev")}</summary>
+        <div class="list-row list-labels">${headings.map(h => `<span>${h}</span>`).join("")}</div>
+        ${items.slice(0,5).join("")}
+        ${items.length > 5 ? `<details><summary>${icon("chev")}${num(items.length-5)} more</summary>${items.slice(5).join("")}</details>` : ""}
+      </details>`;
+    }
+    const groupList = groups.map(g => {
+      const { id, title, ids, name: label, reviewed, text } = targets.length === 1 ? g :
+        groupProgress([g.id, g.title, [...g.ids]], results, index);
+      const action = actions.push({ group: id }) - 1;
+      return `<button class="list-row" data-metric="${action}" title="${esc(text)}" aria-label="${esc(text)}">
+        <span class="group-name"><b>${esc(label)}</b>${label === title ? "" : esc(title)}</span>
+        <span class="tally">${num(reviewed)} / ${num(ids.size)}${progressTrack(reviewed, ids.size)}</span>
+        ${icon("chev")}</button>`;
+    });
+    const remediation = pending.map(r => {
+      const id = r.id.toUpperCase(), owner = r.review?.remediationOwner;
+      const action = actions.push({ who, label: id, match: x => x.id === r.id }) - 1;
+      return `<button class="list-row" data-metric="${action}">
+        <b>${esc(id)}</b><span class="pill ${r.conflict ? "warning" : decisionTone[r.decision] || "warning"}">${esc(r.conflict ? "Conflict" : r.status)}</span>
+        <span class="${owner ? "" : "unassigned"}">${esc(owner || "Unassigned")}</span>
+        <span>${esc(r.review?.reviewer || "—")}</span>${icon("chev")}</button>`;
+    });
+    const heading = [targets.length > 1 && name,c.scope,files && quantity(files,"attached file")].filter(Boolean).join(" · ");
+    const totals = `${num(reviewed)} of ${num(rows.length)} manually reviewed`;
+    return `<section class="review-results">
+      <div class="summary-head row spread">
+        <div>${index === 0 ? '<h2 id="summarytitle" tabindex="-1">Review summary</h2>' : ""}${heading ? `<span class="muted">${esc(heading)}</span>` : ""}</div>
+        <div class="summary-total">${totals}${progressTrack(reviewed,rows.length)}</div>
+      </div>
+      ${reviewed ? `<div class="panel decision-strip">
+        ${decisions.map(d => metric(d,r=>r.decision===d,decisionTone[d])).join("")}
+      </div>` : ""}
+      <section class="panel backlog"><h3>Review backlog</h3>
+          ${metric("Unreviewed", r => !r.decision)}
+          ${metric(followUpFilter.label, followUpFilter.match, "warning", pending.length)}
+          ${metric("Without a remediation owner", unassignedOwner, "warning", missing)}
+          ${rows.some(r=>r.conflict) ? metric("Satisfied with an evidence gap",r=>r.conflict,"error") : ""}
+      </section>
+      ${checks.length ? `<details class="panel inventory-summary">
+        <summary>Inventory evidence · ${num(checks.filter(r => r.pass).length)} of ${quantity(checks.length, "field check")} passed ${icon("chev")}</summary>
         ${metric("Controls with inventory results", r => r.check)}
         ${metric("Fields present", r => r.check?.pass)}
-        ${metric("Controls with evidence gaps", r => r.gap, "attention")}
-        ${metric("No inventory result", r => !r.check)}` :
-        `<p>${esc(subject.evaluation?.error || (subject.cbom ? "No linked inventory results in this scope." : "No inventory supplied."))}</p>`}
-      </div></div>
+        ${metric("Controls with evidence gaps", r => r.gap, "warning")}
+        ${metric("No inventory result", r => !r.check)}
+        ${rows.some(r => r.reviewRequired) ? metric("Review required", r => r.reviewRequired, "error") : ""}
+      </details>` : `<p class="sub">${esc(subject.evaluation?.error || (subject.cbom ? "No linked inventory results in this scope." : "No inventory supplied."))}</p>`}
+      <div class="summary-grid summary-lists">
+        ${list("Framework progress",["Group","Reviewed"],groupList,"group-list")}
+        ${list("Remediation",["Control","Decision","Owner","Reviewer"],remediation,"remediation-list")}
+      </div>
     </section>`;
   });
-  const back = $("reviewsummary");
-  back.classList.add("summary-back");
-  back.innerHTML = `${icon("chev")} Controls`;
-  back.onclick = () => controls();
-  $("reassess").hidden = true;
-  document.querySelector('[data-act="export"]').hidden = false;
-  const screen = $("screen");
-  screen.innerHTML = `<div class="summary-page">
-    <section class="overview"><div>
-      <div class="kicker">${scfName(c) ? "SCF development copy · " : ""}${esc(caption(c))}${c.scope ? " · " + esc(c.scope) : ""}</div>
-      <h2 tabindex="-1">Review summary</h2>
-      <div class="hint">${num(results.size)} in scope · Inventory checks and manual decisions are counted separately.</div>
-    </div><div class="summary">
-      <strong>${num(reviewedCount)} of ${num(results.size)} manually reviewed${targets.length > 1 ? " for both" : ""}</strong>
-      <div class="meter" aria-hidden="true"><i class="coveragebar" style="width:${100 * reviewedCount / (results.size || 1)}%"></i></div>
-      ${num(results.size - reviewedCount)} remaining
-    </div></section>
+  const host = $("screen");
+  host.innerHTML = `<div id="summaryview" class="summary-page">
+    <div class="print-only">${esc(caption(c))} · ${esc(targets.map(w => assessmentLabel(bundle[w])).join(" / "))}</div>
     ${sections.join("")}
-    ${groups.length ? `<section class="panel summary-groups"><h3>Framework progress</h3>
-      ${groups.map((g, i) => `<button class="choice" data-summary-group="${i}" data-progress="${g.marker}" title="${esc(g.text)}">
-        <b><i aria-hidden="true"></i>${esc(g.name)}</b><div>${esc(g.title)}</div>
-        <div>${esc(g.label)}</div><div>${num(g.supported)} with evidence</div>
-        <div>${num(g.reviewed)} / ${num(g.ids.size)} reviewed</div>${icon("chev")}</button>`).join("")}
-      </section>` : ""}
-    </div>`;
-  screen.querySelector("h2").focus({ preventScroll: true });
-  scrollTo(0, 0);
-  for (const button of screen.querySelectorAll("[data-metric]"))
-    button.onclick = () => controls({ drill: actions[button.dataset.metric] });
-  for (const button of screen.querySelectorAll("[data-summary-group]"))
-    button.onclick = () => controls({ group: groups[button.dataset.summaryGroup].id });
+    <div class="row endnote">${icon("info")}<span>Export your work before closing or reloading this tab.</span></div>
+  </div>`;
+  $("summarytitle").focus({ preventScroll: true });
+  for (const button of host.querySelectorAll("[data-metric]")) button.onclick = () => {
+    const action = actions[button.dataset.metric];
+    render(action.group ? action : { drill: action });
+    $("reviewquery").focus({ preventScroll: true });
+    scrollTo(0, 0);
+  };
 }

@@ -90,7 +90,7 @@ function linkedControls(c, targets) {
     return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
   });
 }
-function framework({ query = "", group = "", scope = "", limit = 40, drill } = {}) {
+function framework({ query = "", group = "", scope = "", limit = 40, drill, summaryPage = false } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
@@ -100,24 +100,14 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
   const kind = inventoryKind(sources);
   // One result per in-scope control and target, in displayed target order.
   const results = new Map(all.map(([id]) => [id, targets.map(w => controlResult(c, id, w))]));
+  const groups = scopedGroups(c, all).map(g => groupProgress(g, results)).sort(byPriority);
+  if (summaryPage) return reviewSummary(c, targets, results, groups);
+  const ordered = all.map(row => ({ row, ...reviewProgress(results.get(row[0])) })).sort(byPriority);
+  const reviewed = [...results.values()].filter(allReviewed).length;
   const mapped = new Set([...results.values()].flatMap(([r]) => Object.keys(r.rules || {})));
   const checks = [...results.values()].flatMap(records => records.flatMap(r => individualChecks(r.check)));
   const gaps = checks.filter(r => !r.pass).length;
   const highlighted = new Set(checks.map(r => r.control));
-  // Rank once per assessment change. Stable sorting preserves catalog order for ties.
-  const byPriority = (a, b) => a.priority - b.priority;
-  const ordered = all.map(row => ({ row, ...reviewProgress(results.get(row[0])) })).sort(byPriority);
-  const reviewedByAll = id => results.get(id).every(r => r.decision);
-  const groups = scopedGroups(c, all).map(g => {
-    const [id, title, ids] = g;
-    const records = ids.flatMap(key => results.get(key));
-    const progress = reviewProgress(records);
-    const reviewed = ids.filter(reviewedByAll).length;
-    const supported = ids.filter(id => results.get(id).some(r => r.supported && r.decision !== "Out of scope")).length;
-    const text = `${title} · ${progress.label} · ${num(supported)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
-    return { id, name: groupLabel(g), title, ids: new Set(ids), text, reviewed, supported, ...progress };
-  }).sort(byPriority);
-  const reviewed = all.filter(([id]) => reviewedByAll(id)).length;
   const name = (w) => bundle[w].name;
   const skipped =
     mapped.has("tls-inventory") &&
@@ -199,19 +189,9 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
     <div id="reviewrows"></div>
     <div class="row endnote">${icon("info")}<span>${
     highlighted.size ? "Field checks do not determine control satisfaction. " : ""
-  }Export your review draft before closing this tab.</span></div></article>`;
-  $("reviewsummary").onclick = () => reviewSummary(c, targets, results, groups, reviewed, view => {
-    top();
-    if (view) framework(view);
-    else restore();
-    $("reviewquery").focus({ preventScroll: true });
-    scrollTo(0, 0);
-  });
+  }Use Summary to export before closing this tab.</span></div></article>`;
   const search = $("reviewquery");
   search.value = query;
-  function restore() {
-    framework({ query: search.value, group, scope, limit, drill });
-  }
   const allButton = document.querySelector('[data-scope="all"]');
   const statusButtons = document.querySelectorAll(".reviewlegend button");
   function label(id, w) {
@@ -228,6 +208,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
       ${detail ? `<small>${detail}</small>` : ""}</span>`;
   }
   function draw() {
+    reviewView = { query: search.value, group, scope, limit, drill };
     const selected = groups.find(g => g.id === group);
     for (const b of document.querySelectorAll("[data-group]"))
       b.setAttribute("aria-pressed", String(b.dataset.group === group));
@@ -336,7 +317,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill } = {
     filterRows();
   };
   search.oninput = filterRows;
-  $("reviewrows").addEventListener("reviewchange", restore);
+  $("reviewrows").addEventListener("reviewchange", () => framework(reviewView));
   draw();
 }
 function reviewControl(c, [id, title], who) {
@@ -492,7 +473,7 @@ function exportReview() {
       quantity(rows.filter((r) => r.decision).length, "manual review")
     }</p>${reviewId || downloads.count
       ? `<button class="choice" id="reviewzip"><div>${zipLabel}
-          <span>${zipContents}${reviewId ? " · Reopen in Assess" : ""}</span></div>${icon("download")}</button>`
+          <span>${zipContents}${reviewId ? " · Resume from ZIP in New" : ""}</span></div>${icon("download")}</button>`
       : ""}
     ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"

@@ -2,7 +2,7 @@
 
 ## Assess your own subject
 
-Open **Assess**. If a review is open, choose **+ New assessment** beside the theme button.
+Choose **Assess → New**. On smaller screens, **+ New** sits beside the theme button.
 
 The starter is ready to run with sample evidence. For a real review, confirm all four steps.
 
@@ -14,6 +14,12 @@ The starter is ready to run with sample evidence. For a real review, confirm all
 Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control to record a decision, reviewer, rationale and supporting files. A field check alone cannot establish compliance.
 
 **Return to assessment** discards the unfinished setup. After starting, use the subject menu to switch between reviews. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
+
+## Track assessments in this tab
+
+Open **Dashboard**. Select a subject or its progress bar to open **Summary**. Select the follow-up count to open the matching controls in **Review**. Assign the remediation owner and save. The open count stays the same until you resolve the issue.
+
+Use **Summary → Export → Save assessment (.zip)** for each assessment you want to keep. Reloading clears the dashboard. Choose **New → Resume from ZIP** to bring a saved assessment back.
 
 ## Open existing work
 
@@ -42,6 +48,6 @@ The first service inventory is missing a cipher suite name. The second records a
 
 **Clear examples** removes practice decisions and opens the workbook drop area. **Load examples** restores the samples. A successful file import in Workbook replaces the examples and removes their practice notes. Export any practice work you want to keep first.
 
-Choose **Back to Assess** to return to your real assessment. Compare, Evidence and Library use the active workspace while the Workbook banner is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
+Choose **Back to Review** to return to your real assessment. Compare, Evidence and Library use the active workspace while the Workbook banner is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
 
 [File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)

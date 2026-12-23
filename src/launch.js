@@ -25,7 +25,7 @@ function navigate(destination) {
     if (!inWorkbook) switchWorkspace();
     page = "report";
   } else {
-    if (inWorkbook && (destination === "report" || destination === "learn"))
+    if (inWorkbook && ["report", "learn", "dashboard", "new"].includes(destination))
       switchWorkspace();
     page = destination;
   }

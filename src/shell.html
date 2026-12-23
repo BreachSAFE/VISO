@@ -5,16 +5,22 @@
 @@STYLE@@
 </style></head><body>
 <aside class="rail">
-<a class="logo" href="#report" data-page="report"><img class="day" src="data:image/svg+xml;base64,@@LOGO@@" alt="BreachSAFE"><img class="night" src="data:image/svg+xml;base64,@@NIGHT@@" alt="BreachSAFE"></a>
-<div class="kicker railtitle">Compliance</div>
-<nav id="nav">
-<a href="#report" data-page="report"><i data-i="grid"></i>Assess</a>
+<a class="logo" href="#dashboard" data-page="dashboard"><img class="day" src="data:image/svg+xml;base64,@@LOGO@@" alt="BreachSAFE"><img class="night" src="data:image/svg+xml;base64,@@NIGHT@@" alt="BreachSAFE"></a>
+<nav id="nav" aria-label="Workspace">
+<a href="#dashboard" data-page="dashboard"><i data-i="grid"></i>Dashboard</a>
+<div class="kicker railtitle">Assess</div>
+<button class="btn" id="newassessment" data-page="new" aria-label="New assessment" title="New assessment"><i data-i="plus"></i>New</button>
+<a href="#summary" data-page="summary" id="reviewsummary" hidden><i data-i="coverage"></i>Summary</a>
+<a href="#report" data-page="report" id="reviewlink"><i data-i="review"></i>Review</a>
+<div class="kicker railtitle">Tools</div>
 <a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a>
 <a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a>
 <a href="#library" data-page="library"><i data-i="shield"></i>Library</a>
-<div class="kicker railtitle learnlabel">Learn</div>
+<div class="kicker railtitle">Learn</div>
 <a href="#workbook" data-page="workbook"><i data-i="workbook"></i>Workbook</a>
-<a href="#learn" data-page="learn"><i data-i="book"></i>OSCAL</a></nav>
+<a href="#learn" data-page="learn"><i data-i="book"></i>OSCAL</a>
+<button class="plain" id="navmore" aria-haspopup="dialog">More</button>
+</nav>
 <div class="railfooter"><button class="plain railaction" data-act="notices"><i data-i="info"></i>About &amp; licenses</button>
 <div class="buildinfo"><span id="appversion" class="appversion">@@VERSION@@</span>@@WEBSITE@@</div></div>
 </aside><main>
@@ -22,7 +28,6 @@
   <h1>BreachSAFE Compliance Viewer</h1>
   <span id="asof" class="muted" role="status"></span>
   <div class="row tools">
-    <button class="btn" id="newassessment" data-page="new" hidden><i data-i="plus"></i>New assessment</button>
     <button class="btn" id="openfiles" data-act="open"><i data-i="upload"></i>Open files</button>
     <button class="btn square" id="theme" data-act="mode" aria-label="Light mode" title="Light mode"><i data-i="sun"></i></button>
   </div>
@@ -30,8 +35,8 @@
 <div id="launch" hidden>
   <div class="row spread workbookbar">
     <strong>Workbook</strong>
-    <span>Practice stays separate from your assessment.</span>
-    <button class="link" data-page="report">Back to Assess <i data-i="arrow"></i></button>
+    <span>Changes stay separate from assessments.</span>
+    <button class="link" data-page="report">Back to Review <i data-i="arrow"></i></button>
   </div>
   <div class="row spread" id="practice" hidden>
     <label>Example data <select id="sampletopic" aria-label="Example inventory"><option value="services">Service comparison</option><option value="software">Software inventory</option></select></label>
@@ -50,7 +55,6 @@
   <div class="row checktools">
     <button class="btn" id="coverage" hidden><i data-i="coverage"></i>Coverage</button>
     <button class="btn" id="reassess" hidden><i data-i="refresh"></i><span></span></button>
-    <button class="btn primary" id="reviewsummary" hidden>Summary <i data-i="arrow"></i></button>
     <button class="btn" data-act="export"><i data-i="download"></i>Export</button>
   </div>
 </div>
