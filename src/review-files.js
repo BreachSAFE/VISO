@@ -14,7 +14,11 @@ function attachmentBytes(except) {
 function reviewFiles(key, previous) {
   const files = [...(previous?.attachments || [])];
   const add = $("addevidence"), input = $("evidencefiles"), list = $("evidencelist");
-  const submit = $("savereview"), error = $("reviewerror");
+  const submits = $("reviewform").querySelectorAll('[type="submit"]'), error = $("reviewerror");
+  function busy(value) {
+    add.disabled = value;
+    for (const button of submits) button.disabled = value;
+  }
   const total = (items) => items.reduce((sum, f) => sum + f.size, 0);
   const otherBytes = attachmentBytes(key);
 
@@ -39,7 +43,7 @@ function reviewFiles(key, previous) {
       error.textContent = `Evidence exceeds ${attachmentBudgetMiB} MiB in this tab. Choose smaller files or remove an attachment.`;
       return;
     }
-    add.disabled = submit.disabled = true;
+    busy(true);
     try {
       const staged = [];
       for (const file of selected) {
@@ -53,7 +57,7 @@ function reviewFiles(key, previous) {
     } catch {
       error.textContent = "Could not read the selected evidence. Try again from a local file, localhost or HTTPS.";
     } finally {
-      add.disabled = submit.disabled = false;
+      busy(false);
     }
   });
   return files;

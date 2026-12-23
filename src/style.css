@@ -3113,7 +3113,19 @@ button.rr:hover,
 #drawer [data-tone="other"] { color: var(--sub); background: var(--subtle); }
 #reviewnotice { font-size: 14px; color: var(--gold); }
 #reviewnotice:empty, #evidencelist:empty { display: none; }
-.review-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr)); gap: 16px; }
+#reviewform label:has(#duedate:disabled) { display:none; }
+.review-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:end; }
+.review-fields label { min-width:0; }
+.review-fields:has(#duedate:enabled) { grid-template-columns:1fr 1.3fr 1fr; }
+#reviewform .review-fields input { height:44px; min-width:0; }
+@media (max-width:630px) {
+  .review-fields, .review-fields:has(#duedate:enabled) { grid-template-columns:1fr; }
+}
+.reviewlegend [data-excluded] { flex-wrap:wrap; row-gap:3px; }
+.reviewlegend [data-excluded]:not([data-excluded=""])::after {
+  content:attr(data-excluded); color:var(--sub); font-weight:500; font-size:12px;
+}
+#reviewform .spread, #reviewform .spread .row { flex-wrap:wrap; }
 #addevidence { margin: 0; padding: 13px; }
 #reviewzip {
   border-color: var(--teal);
@@ -3674,7 +3686,7 @@ button.rr:hover,
 @media (max-width: 530px) {
   .source-review summary .badge { max-width: 47%; }
   .step-heading select { min-height: 40px; }
-  #reviewform .spread { flex-wrap: wrap; }
+
   #reviewform .spread small { order: 1; }
 }
 .source-review .pass { color: var(--accent); }
@@ -3738,8 +3750,9 @@ button.list-row:hover { background:var(--soft); }
 .group-name b { min-width:28px; }
 .group-list .list-row > span:nth-child(n+2) { text-align:right; }
 .group-list .review-track { margin:3px 0 1px auto; width:100%; height:3px; }
-.remediation-list .list-row { grid-template-columns:minmax(0,2fr) 138px 1fr 1fr 14px; text-align:left; }
+.remediation-list .list-row { grid-template-columns:minmax(0,2fr) 138px 1fr 105px 1fr 14px; text-align:left; }
 .remediation-list .list-row b { display:block; color:var(--brand); }
+.remediation-list .list-row b.late, .dash-row [data-backlog] b.late { color:var(--red); }
 .remediation-list .list-row small { display:block; color:var(--sub); }
 .remediation-list button.list-row { padding-block:12px; }
 #queueheading { outline:none; }
@@ -3763,12 +3776,16 @@ button.list-row:hover { background:var(--soft); }
   #summaryview .choice, .list-row { min-height:44px; }
   .review-track { width:78px; }
 }
-@media (max-width:690px) {
+@media (max-width:790px) {
+  .review-results .metrics:has([data-bucket]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  [data-bucket=""] { grid-column:1 / -1; }
   .remediation-list .list-row { grid-template-columns:1fr auto 14px; gap:4px 8px; padding:10px 0; }
-  .remediation-list .list-row .ico { grid-area:1/3/3/4; }
+  .remediation-list .list-row .ico { grid-area:1/3/4/4; }
   .remediation-list .list-labels { display:none; }
   .remediation-list .list-row span:nth-child(3)::before { content:"Owner · "; color:var(--sub); }
-  .remediation-list .list-row span:nth-child(4)::before { content:"Reviewer · "; color:var(--sub); }
+  .remediation-list .list-row span:nth-child(4):not(:has(.late))::before { content:"Due · "; color:var(--sub); }
+  .remediation-list .list-row span:nth-child(5)::before { content:"Reviewer · "; color:var(--sub); }
+  .remediation-list .list-row b.late { display:inline; margin-right:4px; }
   .remediation-list .list-row span:nth-child(n+3) { font-size:12px; }
 }
 @media (max-width:540px) {
@@ -3845,7 +3862,7 @@ button.list-row:hover { background:var(--soft); }
 .dash-row .dash-value { font-size:14px; color:var(--sub); }
 .dash-name strong { color:var(--brand); }
 .dash-row .dash-value b { color:var(--accent); }
-.dash-row [data-backlog] b { color:var(--gold); }
+.dash-row [data-backlog] b { display:inline-block; color:var(--gold); }
 .dash-row [data-backlog] i:first-child { background:var(--blue); }
 .dash-row [data-backlog] i + i { background:var(--gold); }
 .dash-row button:disabled { cursor:default; }
@@ -3856,7 +3873,7 @@ button.list-row:hover { background:var(--soft); }
   .dash-key + .dash-row { border:0; }
   .dash-name { grid-column:1/-1; grid-row:1; padding-right:44px; }
   .dash-row [data-archive] { grid-area:1/2; align-self:center; }
-  .dash-row .dash-value { font-size:13px; }
+  .dash-row .dash-value { align-content:end; font-size:13px; }
   .dash-value:not([data-backlog]) span:first-child::after { content:" reviewed"; }
 }
 
@@ -3905,3 +3922,41 @@ button.list-row:hover { background:var(--soft); }
   #drawer:has(.choices) #dcontent { padding: 16px; }
 }
 .choices > .choice-group:not(details) { margin-top: 18px; }
+
+/* Dashboard totals and their breakdowns. */
+#dashboard .metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#dashboard .metric {
+  grid-template-columns:auto 1fr auto;
+  grid-template-rows:auto 1fr;
+  gap:10px 16px;
+  --rest:color-mix(in srgb,var(--sub) 40%,var(--surface));
+}
+#dashboard .metric > span { grid-column:1 / 3; }
+#dashboard .metric > .ico { grid-area:1 / 3; }
+#dashboard .metric strong {
+  display:grid; place-items:center; width:84px; aspect-ratio:1; border-radius:50%; font-size:32px;
+  background:radial-gradient(closest-side,var(--surface) 78%,transparent 80%),
+             conic-gradient(var(--tone) var(--fill),var(--rest) 0);
+}
+#dashboard .metric small {
+  grid-column:2 / -1; display:grid; gap:6px; line-height:1.25; font-size:14px; color:var(--ink);
+}
+#dashboard .metric small span { display:flex; align-items:center; gap:7px; }
+#dashboard .metric small span::before {
+  content:""; width:9px; height:9px; border-radius:50%; flex:none; background:var(--tone);
+}
+#dashboard .metric small span + span::before { background:var(--rest); }
+@media (max-width:930px) {
+  #dashboard .metric { gap:8px; padding:12px; }
+  #dashboard .metric strong { width:66px; font-size:25px; }
+  #dashboard .metric small { font-size:13px; }
+}
+@media (max-width:740px) {
+  #dashboard .metrics { grid-template-columns:1fr; gap:8px; }
+  #dashboard .metric { gap:4px 14px; padding:11px 14px; grid-template-rows:auto auto; }
+  #dashboard .metric strong { grid-area:1/1/3; width:62px; }
+  #dashboard .metric > span { grid-area:1/2; align-self:end; }
+  #dashboard .metric > .ico { grid-area:1/3/3; }
+  #dashboard .metric small { grid-area:2/2; gap:3px 12px; display:flex; flex-wrap:wrap; align-self:start; }
+  #dashboard .metric span .ico { display:none; }
+}

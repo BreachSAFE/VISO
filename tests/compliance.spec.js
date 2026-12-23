@@ -2082,6 +2082,33 @@ test("catalog containment defines the group even when IDs have unrelated prefixe
   expect(indexCatalog({ catalog }).groups).toEqual([["Access", "Access", ["one", "unrelated"]]]);
 });
 
+test("Save and next follows the filtered order through status changes and stops at the last match", async ({page}) => {
+  await page.goto(url);
+  await page.selectOption("#selectionmode", "custom");
+  for (const id of ["ast-01","gov-01","gov-02"])
+    await page.check(`#scopeoptions input[value="${id}"]`);
+  await page.click("#setup [type=submit]");
+  await page.click("[data-scope=idle]");
+  await page.fill("#reviewquery", "GOV-");
+  const rows = page.locator("[data-review]");
+  await expect(rows).toHaveCount(2);
+  await rows.first().click();
+  await page.click("#savenext");
+  await expect(page.locator("#dialogtitle")).toHaveText("GOV-01");
+  await decisionChoice(page,"Needs evidence").check();
+  await page.fill("#reviewer","Operations");
+  await page.fill("#rationale","Awaiting evidence");
+  await page.click("#savenext");
+  await expect(page.locator("#dialogtitle")).toHaveText("GOV-02");
+  await expect(page.locator("#rationale")).toBeEmpty();
+  await expect(page.locator("#savenext")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("GOV-02");
+  await page.click("#remediationlink");
+  await expect(rows).toContainText("GOV-01");
+});
+
 test("group progress distinguishes inventory, pending review and final decisions", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
@@ -2124,21 +2151,16 @@ test("group progress distinguishes inventory, pending review and final decisions
     await expect(gov).toHaveAttribute("data-progress", expected);
     await page.click("#reviewsummary");
     const tiles = page.locator(".review-results .metric");
-    await expect(tiles.locator("strong")).toHaveText(["2", ...["Not satisfied", "Needs evidence", "Satisfied"].map(d => d === decision ? "1" : "0")]);
+    await expect(tiles.locator("strong")).toHaveText(["Not satisfied", "Needs evidence", "Satisfied", "Out of scope"].map(d => d === decision ? "1" : "0"));
     await expect(page.locator(".group-list button").filter({hasText:"GOV"}).locator(".pill")).toHaveAttribute("data-progress", expected);
-    if (decision === "Out of scope") {
-      await expect(page.getByRole("button", {name:/Out of scope 1/})).toBeVisible();
-      await page.click("#reviewlink");
-    } else {
-      await tiles.filter({has:page.getByText(decision, {exact:true})}).click();
-      await expect(page.locator("[data-review]")).toContainText("GOV-01");
-      await page.click("#clearmetric");
-      await gov.click();
-    }
+    await tiles.filter({has:page.getByText(decision, {exact:true})}).click();
+    await expect(page.locator("[data-review]")).toContainText("GOV-01");
+    await page.click("#clearmetric");
+    await gov.click();
     const filter = expected === "excluded" ? "complete" : expected;
     const selected = page.locator(`[data-scope=${filter}]`);
     await expect(selected.locator("strong")).toHaveText("1");
-    await expect(selected).toHaveAccessibleName(/\(1\)$/);
+    await expect(selected).toHaveAccessibleName(expected === "excluded" ? /including 1 out of scope/ : /\(1\)$/);
   }
   await rerunInventory(page);
   await expect(gov).toHaveAttribute("aria-label", /Out of scope.*1 of 1 manually reviewed/);
@@ -2424,6 +2446,7 @@ test("save and resume a scoped review offline, reject damaged files without repl
   await decisionChoice(page,"Needs evidence").check();
   await page.fill("#reviewer","Reviewer");
   await page.fill("#remediationowner","Owner");
+  await page.fill("#duedate","2028-02-29");
   await page.fill("#rationale","Request the policy");
   await page.setInputFiles("#evidencefiles",{name:"memo.txt",mimeType:"text/plain",buffer:Buffer.from("signed memo")});
   await expect(page.locator("#evidencelist li")).toHaveCount(1);
@@ -2436,6 +2459,10 @@ test("save and resume a scoped review offline, reject damaged files without repl
   const upload = data => page.setInputFiles("#file",{name:"review.zip",mimeType:"application/zip",buffer:Buffer.from(data)});
   await page.keyboard.press("Escape");
   await page.click("#newassessment");
+  expect(draft.rows[0].dueDate).toBe("2028-02-29");
+  draft.rows[0].dueDate = "2027-02-29";
+  await upload(zipSync({...files,"BreachSAFE-review.json":Buffer.from(JSON.stringify(draft))},{level:0}));
+  await expect(page.locator("#error")).toContainText("Invalid assessment ZIP");
   for (const key of [draft.rows[0].attachments[0].path, "inventory.cdx.json"]) {
     await upload(zipSync({...files,[key]:Buffer.from("invalid")},{level:0}));
     await expect(page.locator("#error")).toContainText(/does not match/);
@@ -2464,6 +2491,7 @@ test("save and resume a scoped review offline, reject damaged files without repl
   await page.click("[data-review]");
   await expect(page.locator("#reviewer")).toHaveValue("Reviewer");
   await expect(page.locator("#remediationowner")).toHaveValue("Owner");
+  await expect(page.locator("#duedate")).toHaveValue("2028-02-29");
   await expect(page.locator("#rationale")).toHaveValue("Request the policy");
   await expect(page.locator("#evidencelist li")).toContainText("memo.txt");
   await expect(page.locator("[data-step]").first()).toHaveValue("Needs evidence");
@@ -2492,7 +2520,11 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   const dashboard = page.locator("nav [data-page=dashboard]");
   await dashboard.click();
   await expect(page.locator("#dashboard")).toContainText("No assessments in this tab");
-  await page.click("#newassessment");
+  const cards = page.locator("[data-overview] strong");
+  await expect(cards).toHaveText(["43","0","0"]);
+  await page.click("[data-overview=frameworks]");
+  await page.fill("#drawer input[type=search]","SCF 2026.4");
+  await page.locator("#drawer [data-choice]:visible").first().click();
   await page.fill("#subject", "Payroll");
   await page.selectOption("#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
@@ -2501,6 +2533,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Security");
   await page.fill("#rationale", "Request approval record");
+  await page.fill("#duedate","2000-01-01");
   await page.click("#savereview");
   await page.click("#newassessment");
   await page.fill("#subject", "Benefits");
@@ -2512,18 +2545,27 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(payroll).toContainText("1 / 1");
   await expect(page.locator(".dash-row").filter({hasText:"Benefits"})).toContainText("0 / 1,606");
   await expect(payroll.locator("[data-backlog]")).toContainText("1 unassigned");
-  await expect(page.locator("[data-bucket] strong")).toHaveText(["2", "1", "1", "0"]);
-  await page.click("[data-bucket=owner]");
-  await expect(page.locator(".dash-name strong")).toHaveText("Payroll");
-  await payroll.locator("[data-backlog]").click();
-  await expect(page.locator("[data-bucket] strong")).toHaveText(["1", "0", "1", "1"]);
-  await expect(page.locator("[data-review]")).toContainText("GOV-01");
+  await expect(payroll.locator("[data-backlog]")).toContainText("1 overdue");
+  await expect(cards).toHaveText(["43","2","1"]);
+  await page.click("[data-overview=pending]");
+  await page.locator("#drawer [data-choice]").filter({hasText:"Payroll"}).click();
+  await expect(page.locator("#dialogtitle")).toHaveText("GOV-01");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-bucket] strong")).toHaveText(["1", "1", "1", "0", "1"]);
+  await page.click("[data-bucket=overdue]");
+  await expect(page.locator("[data-review]")).toContainText("Overdue");
   await page.click("[data-review]");
+  await page.fill("#duedate",await page.evaluate(() => {
+    const now = new Date();
+    return new Date(+now - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }));
   await page.fill("#remediationowner","IT Operations");
   await page.click("#savereview");
+  await expect(page.locator(".remediation-list")).toContainText("No overdue items");
   await dashboard.click();
   await expect(payroll.locator("[data-backlog]")).toHaveText("1 open");
-  await payroll.locator(".dash-name").click();
+  await page.click("[data-overview=assessments]");
+  await page.locator("#drawer [data-choice]").filter({hasText:"Payroll"}).click();
   await expect(page.locator("#reviewsummary")).toHaveAttribute("aria-current","page");
   await expect(page.locator(".metric[data-tone=pass]")).toBeDisabled();
   await page.click("#remediationlink");
@@ -2538,7 +2580,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(page.locator(".remediation-list")).toContainText("No open items");
   await expect(page.locator("#remediationlink .openitems")).toBeEmpty();
   await dashboard.click();
-  await expect(page.locator("[data-bucket=done] strong")).toHaveText("0");
+  await expect(page.locator("[data-overview=pending]")).toBeDisabled();
   await page.click("#reviewlink");
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("#target")).toHaveAttribute("title","Payroll");

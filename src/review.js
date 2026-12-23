@@ -107,7 +107,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
   $("remediationlink").querySelector("small").textContent = queue.length ? num(queue.length) : "";
   if (section === "remediation") return showRemediation(c, targets, queue);
   const groups = scopedGroups(c, all).map(g => groupProgress(g, results)).sort(byPriority);
-  if (section === "summary") return reviewSummary(c, targets, results, groups, noun);
+  if (section === "summary") return reviewSummary(c, targets, results, groups);
   const ordered = all.map(row => ({ row, ...reviewProgress(results.get(row[0])) })).sort(byPriority);
   const reviewed = [...results.values()].filter(allReviewed).length;
   const mapped = new Set([...results.values()].flatMap(([r]) => Object.keys(r.rules || {})));
@@ -220,11 +220,13 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
     allButton.setAttribute("aria-pressed", String(!group && !drill && !q && !scope));
     const counts = {};
     const visible = [];
-    for (const { row, state } of ordered) {
+    let excluded = 0;
+    for (const { row, state, marker } of ordered) {
       const id = row[0];
       if (selected && !selected.ids.has(id)) continue;
       if (drill && !drill.match(results.get(id)[targets.indexOf(drill.who)])) continue;
       if (q && !row.join(" ").toLowerCase().includes(q)) continue;
+      if (marker === "excluded") excluded++;
       counts[state] = (counts[state] || 0) + 1;
       if (!scope || scope === state) visible.push(row);
     }
@@ -233,7 +235,9 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
       b.setAttribute("aria-pressed", String(key === scope));
       b.disabled = !count && key !== scope;
       b.querySelector("strong").textContent = num(count);
-      b.setAttribute("aria-label", reviewStates[key].label + " (" + num(count) + ")");
+      const note = key === "complete" && excluded ? num(excluded) + " out of scope" : "";
+      if (key === "complete") b.querySelector("span").dataset.excluded = note;
+      b.setAttribute("aria-label", reviewStates[key].label + " (" + num(count) + ")" + (note ? ", including " + note : ""));
     }
     $("reviewfilter").textContent = [
       drill && assessmentLabel(bundle[drill.who]) + " · " + drill.label,
@@ -277,6 +281,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
       (!visible.length
         ? '<div class="empty">No matching active controls.</div>'
         : "");
+    bindReviewRows($("reviewrows"), visible);
     if ($("morelib"))
       $("morelib").onclick = () => {
         limit += 60;
@@ -322,7 +327,16 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
   search.oninput = filterRows;
   draw();
 }
-function reviewControl(c, [id, title], who) {
+// Preserve the filtered order and comparison side even when a save re-sorts the table.
+function bindReviewRows(container, order) {
+  container.onclick = event => {
+    const b = event.target.closest("[data-review]");
+    if (b) reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for, order);
+  };
+}
+function reviewControl(c, row, who, order) {
+  const [id, title] = row;
+  const next = order?.[order.indexOf(row) + 1];
   const x = bundle[who];
   const { key, check, rules, review: previous } = controlResult(c, id, who);
   const context = reviewContext(c, id, rules);
@@ -363,19 +377,22 @@ function reviewControl(c, [id, title], who) {
     value="${esc(previous?.reviewer)}" placeholder="Name or team"></label>
  <label>Remediation owner (optional)<input id="remediationowner" maxlength="180"
    value="${esc(previous?.remediationOwner)}" placeholder="Person or team"></label>
+ <label>Due date (optional)<input id="duedate" type="date" max="9999-12-31" value="${esc(previous?.dueDate)}"></label>
  </div>
  <label><span>Rationale</span><textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(previous?.rationale)}</textarea></label>
  ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, json: false,
     label: "Add evidence", hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
  <ul id="evidencelist" aria-live="polite"></ul>
  <span id="reviewerror" role="alert"></span>
- <div class="row spread"><small class="sub">Saved in this tab. Export the review ZIP to keep files.</small>
- <button type="submit" class="btn primary" id="savereview">Save review</button></div></form>`
+ <div class="row spread"><small class="sub">Export a ZIP to keep your review.</small>
+ <div class="row"><button type="submit" class="btn${next ? "" : " primary"}" id="savereview">Save review</button>
+ ${next ? `<button type="submit" class="btn primary" id="savenext" title="Next · ${esc(next[0].toUpperCase())}">Save &amp; Next ${icon("arrow")}</button>` : ""}</div></div></form>`
   );
   const radios = $("reviewform").elements.namedItem("decision");
   const steps = [...$("dcontent").querySelectorAll("[data-step]")];
   function syncDecision() {
     for (const step of steps) step.dataset.tone = decisionTone[step.value] || "";
+    $("duedate").disabled = !requiresFollowUp(radios.value, check?.pass === false);
     const pending = radios.value === satisfiedLabel && steps.find(s => needsFollowUp(s.value));
     const message = pending ? `${pending.dataset.step} is marked “${pending.value}”. Resolve it or change the control decision.` : "";
     for (const radio of radios) radio.setCustomValidity(radio.checked ? message : "");
@@ -401,6 +418,7 @@ function reviewControl(c, [id, title], who) {
       return;
     }
     const remediationOwner = $("remediationowner").value.trim();
+    const dueDate = !$("duedate").disabled && $("duedate").value;
     reviews.set(key, {
       stepDecisions: new Map(steps.filter(s => s.value).map(s => [s.dataset.step, s.value])),
       control: id,
@@ -410,12 +428,15 @@ function reviewControl(c, [id, title], who) {
       decision: radios.value,
       reviewer,
       ...(remediationOwner && { remediationOwner }),
+      ...(dueDate && { dueDate }),
       rationale,
       attachments,
       time: new Date().toISOString(),
     });
-    dialog.close();
+    const advance = next && e.submitter?.id === "savenext";
+    if (!advance) dialog.close();
     framework(reviewView);
+    if (advance) reviewControl(c, next, who, order);
   };
 }
 function exportReview() {
@@ -511,13 +532,6 @@ function exportReview() {
   if ($("reviewzip")) $("reviewzip").onclick = downloads.zip;
 }
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-review],[data-apply]");
-  if (!b) return;
-  if (b.dataset.apply !== undefined)
-    applyCatalog(
-      selectedCatalog,
-      b.dataset.apply === "" ? null : selectedCatalog.controls[+b.dataset.apply]
-    );
-  else
-    reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for);
+  const b = e.target.closest("[data-apply]");
+  if (b) applyCatalog(selectedCatalog, b.dataset.apply === "" ? null : selectedCatalog.controls[+b.dataset.apply]);
 });

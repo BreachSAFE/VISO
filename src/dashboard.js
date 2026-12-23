@@ -18,6 +18,9 @@ function bindWorklist() {
   };
 }
 
+// Due through the end of the local calendar day. Only applied to open items.
+const overdue = r => r.review?.dueDate && Date.parse(r.review.dueDate + "T00:00") < new Date().setHours(0, 0, 0, 0);
+
 // Use the selected framework of each assessment in this workspace only.
 function showDashboard() {
   const assessments = Object.entries(bundle).filter(([, x]) => x.reviewId && x.framework);
@@ -26,34 +29,38 @@ function showDashboard() {
     .map(([who, subject]) => {
       const c = subject.framework;
       const rows = activeRows(c).map(([id]) => controlResult(c, id, who));
-      const { count, reviewed, pending, missing } = reviewTotals(rows);
-      const complete = reviewProgress(rows).marker === "complete";
-      return { who, subject, count, reviewed, open: pending.length, missing, complete };
+      return { who, subject, ...reviewTotals(rows) };
     });
-  const maxOpen = Math.max(1, ...items.map(x => x.open));
-  const { tiles, visible } = worklist(items, [
-    ["", archived.length ? "Active assessments" : "All assessments"],
-    ["open", "Needs follow-up", "error", item => item.open],
-    ["owner", "Missing owners", "warning", item => item.missing],
-    ["done", "Review complete", "pass", item => item.complete],
+  const maxOpen = Math.max(1, ...items.map(x => x.pending.length));
+  const frameworks = availableCatalogs().map(c => ({ c, linked: hasInventoryChecks(c) }));
+  const pending = items.flatMap(x => x.pending).sort((a,b) => Number(b.unassigned) - Number(a.unassigned));
+  const tiles = metricTiles("overview", [
+    ["frameworks", "Available frameworks", frameworks.length, "", "book",
+      [frameworks.filter(x => x.linked).length, "with checks", "manual only"]],
+    ["assessments", "Active assessments", items.length, "pass", "review",
+      [items.filter(x => x.reviewed).length, "with decisions", "awaiting review"]],
+    ["pending", "Open follow-ups", pending.length, "warning", "alert",
+      [pending.filter(unassignedOwner).length, "unassigned", "assigned"]],
   ]);
-  const body = visible.map(({subject, reviewed, count, open, missing},i) => {
+  const body = items.map(({subject, reviewed, count, pending, missing}, i) => {
+    const open = pending.length, late = pending.filter(overdue).length;
     const c = subject.framework, name = esc(assessmentLabel(subject));
     return `<div class="dash-row">
       <button class="dash-name" data-assessment="${i}"><strong>${name}</strong>
         <small>${esc([caption(c),c.scope].filter(Boolean).join(" · "))}</small></button>
       <button class="dash-value" data-assessment="${i}" aria-label="${reviewed} of ${count} reviewed · ${name}">
         <span><b>${num(reviewed)}</b> / ${num(count)}</span>${progressTrack(reviewed,count)}</button>
-      <button class="dash-value" data-assessment="${i}" data-backlog aria-label="${num(open)} open · ${num(missing)} unassigned · ${name}" ${open ? "" : "disabled"}>
-        <span>${num(open)} open${missing ? ` <b>· ${num(missing)} unassigned</b>` : ""}</span>
+      <button class="dash-value" data-assessment="${i}" data-backlog aria-label="${num(open)} open · ${num(missing)} unassigned · ${num(late)} overdue · ${name}" ${open ? "" : "disabled"}>
+        <span>${num(open)} open${missing ? ` <b>· ${num(missing)} unassigned</b>` : ""}${late ? ` <b class="late">· ${num(late)} overdue</b>` : ""}</span>
         ${progressTrack(open-missing,maxOpen,missing)}</button>
       <button class="iconbtn" data-archive="${i}" title="Archive in this tab" aria-label="Archive ${name}">${icon("archive")}</button>
     </div>`;
   }).join("");
   $("screen").innerHTML = `<section id="dashboard">
     <div class="summary-head"><h2>Dashboard</h2></div>
-    ${items.length ? `${tiles}<article class="panel">
-      <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body || '<p class="empty">No matching assessments.</p>'}
+    ${tiles}
+    ${items.length ? `<article class="panel">
+      <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body}
     </article><div class="row endnote">${icon("info")}<span>Save each assessment from Summary → Export before closing or reloading this tab.</span></div>` : archived.length ? "" : '<p class="panel">No assessments in this tab. Choose <b>New</b> to start or open a saved assessment.</p>'}
     ${archived.length ? `<details class="panel archived" ${items.length ? "" : "open"}>
       <summary>Archived in this tab (${num(archived.length)})</summary>
@@ -61,15 +68,35 @@ function showDashboard() {
       ${archived.map(([id, x]) => `<button class="choice" data-restore="${esc(id)}"><div>${esc(assessmentLabel(x))}<span>${esc(caption(x.framework))}</span></div><b>Restore</b></button>`).join("")}
     </details>` : ""}
   </section>`;
-  bindWorklist();
+  function bindPicker(key, title, placeholder, records, describe, choose) {
+    $("dashboard").querySelector(`[data-overview="${key}"]`).onclick = () =>
+      choicePanel(title, placeholder, records.map((r,i) => choiceRow(i, ...describe(r))).join(""), i => choose(records[i]));
+  }
+  bindPicker("frameworks", "Choose a framework", "Search frameworks", frameworks,
+    ({c, linked}) => [caption(c), num(activeRows(c).length) + " controls · " + inventoryCoverage(linked)],
+    ({c}) => {
+      navigate("new");
+      render({ starterCatalog: c });
+      $("framework").focus({preventScroll:true});
+      scrollTo(0,0);
+    });
+  bindPicker("assessments", "Resume assessment", "Search assessments", items,
+    x => [assessmentLabel(x.subject), `${caption(x.subject.framework)} · ${num(x.reviewed)} of ${num(x.count)} reviewed`],
+    x => target(x.who, { section: "summary" }));
+  bindPicker("pending", "Open follow-ups", "Search control, assessment or owner", pending,
+    r => [r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]), [r.status, r.review?.remediationOwner || "Unassigned", overdue(r) && "Overdue", r.review?.dueDate].filter(Boolean).join(" · ")],
+    r => {
+      target(r.who, { section: "remediation" });
+      reviewControl(applied, activeRows(applied).find(([id]) => id === r.id), r.who);
+    });
   function archive(who, hidden) {
     bundle[who].archived = hidden;
     if (hidden && who === t) selectSubject(items.find(item => item.who !== who)?.who || "");
     if (!hidden && !bundle[t]) selectSubject(who);
-    render(hidden ? reviewView : {});
+    render();
   }
   for (const button of $("dashboard").querySelectorAll("[data-archive]")) button.onclick = () => {
-    const { who, subject } = visible[button.dataset.archive];
+    const { who, subject } = items[button.dataset.archive];
     panel("Archive assessment?", `<h3>${esc(assessmentLabel(subject))}</h3>
       <p>You can restore this assessment from Archived in this tab. Closing or reloading the tab clears it, including attachments.</p>
       <div class="row"><button class="btn" data-act="close">Cancel</button>
@@ -79,7 +106,7 @@ function showDashboard() {
   for (const button of $("dashboard").querySelectorAll("[data-restore]"))
     button.onclick = () => archive(button.dataset.restore, false);
   for (const button of $("dashboard").querySelectorAll("[data-assessment]")) button.onclick = () => {
-    const { who } = visible[button.dataset.assessment];
+    const { who } = items[button.dataset.assessment];
     const backlog = button.hasAttribute("data-backlog");
     target(who, { section: backlog ? "remediation" : "summary" });
     scrollTo(0, 0);
@@ -92,11 +119,13 @@ function showRemediation(c, targets, pending) {
   const open = only ? pending.filter(r => r.who === only) : pending;
   const { tiles, visible } = worklist(open, [
     ["", "Open items"],
+    ["overdue", "Overdue", "error", overdue, "calendar"],
+    ["owner", "Unassigned", "warning", unassignedOwner, "review"],
     ...summaryDecisions.filter(needsFollowUp).map(label => [label, label, decisionTone[label], r => r.decision === label]),
-    ["owner", "Unassigned", "info", unassignedOwner, "review"],
   ]);
   const byId = new Map(c.controls.map(([id, title], index) => [id, { title, index }]));
   const empty = !open.length ? "No open items. Evidence gaps, Needs evidence and Not satisfied decisions appear here."
+    : reviewView.bucket === "overdue" ? "No overdue items."
     : reviewView.bucket === "owner" ? "All open items have an owner." : "No matching open items.";
   const rows = visible.map(r => {
     const { title, index } = byId.get(r.id);
@@ -106,6 +135,7 @@ function showRemediation(c, targets, pending) {
       <span><b>${esc(r.id.toUpperCase())}</b> ${esc(title)}${targets.length > 1 ? `<small>${esc(assessmentLabel(bundle[r.who]))}</small>` : ""}</span>
       <span class="pill ${r.conflict ? "warning" : decisionTone[r.decision] || "warning"}">${esc(label)}</span>
       <span class="${owner ? "" : "unassigned"}">${esc(owner || "Unassigned")}</span>
+      <span>${overdue(r) ? '<b class="late">Overdue</b>' : ""}${esc(r.review?.dueDate || "—")}</span>
       <span>${esc(r.review?.reviewer || "—")}</span>${icon("chev")}</button>`;
   });
   $("screen").innerHTML = `<section class="review-results">
@@ -114,11 +144,12 @@ function showRemediation(c, targets, pending) {
     </div>
     ${tiles}
     <article class="panel remediation-list">${visible.length ? `<div class="list-row list-labels">
-      <span>Control</span><span>Reason</span><span>Owner</span><span>Reviewer</span></div>${rows.join("")}` :
+      <span>Control</span><span>Reason</span><span>Owner</span><span>Due date</span><span>Reviewer</span></div>${rows.join("")}` :
       `<p class="empty">${empty}</p>`}
     </article>
   </section>`;
   if (only) $("cleartarget").onclick = () => render({ ...reviewView, only: undefined });
   bindWorklist();
+  bindReviewRows(document.querySelector(".remediation-list"));
   $("queueheading").focus({ preventScroll: true });
 }

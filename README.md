@@ -20,8 +20,8 @@ Review controls, link evidence to decisions and assign remediation owners in one
 
 1. Open the HTML. Click **Start assessment** to explore the included SCF example.
 2. For your own work, select **+ New**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
-3. In **Controls**, filter the table by group or review status. Open a control, record your decision and name a remediation owner if follow-up is needed.
-4. Open **Remediation** to assign open items. Select **Unassigned** to see which controls still need an owner.
+3. In **Controls**, filter the table by group or review status. Record your decision and rationale. Use **Save & Next** to continue in the filtered order.
+4. In **Remediation**, check **Overdue** and **Unassigned**. Open a control to set an owner and due date.
 5. Open **Summary** to see the decisions and evidence checks across the full scope. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
 **Dashboard** lists the assessments you started or resumed in this tab. Choose an assessment to see its summary, or select its open count to see the remediation queue. Save each assessment you need before reloading.

@@ -17,7 +17,7 @@ If you already have an assessment, **Controls** returns to it and discards unfin
 
 ## Track assessments in this tab
 
-Open **Dashboard**. Select a subject or its progress bar to open **Summary**. Select the open count to see **Remediation**. Select **Unassigned** to narrow the queue, then open a row. Assign the remediation owner and save. The open count stays the same until you resolve the issue.
+Open **Dashboard**. Select a subject or its progress bar to open **Summary**. Select the open count to see **Remediation**. Select **Overdue** or **Unassigned** to narrow the queue. Open a row, set the owner and due date, then select **Save review**. The open count stays the same until you resolve the issue.
 
 Use **Summary → Export → Save assessment (.zip)** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
 

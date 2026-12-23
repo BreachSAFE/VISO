@@ -24,12 +24,12 @@ function groupedCatalogs(catalogs) {
   }
   return groups;
 }
+const hasInventoryChecks = c => activeRows(c).some(([id]) => rulesFor(c, id));
+const inventoryCoverage = linked => linked ? "Inventory checks available" : "Manual review";
 function catalogDetail(c) {
   if (c.historical) return "Historical reference";
   if (c.refs.length) return num(c.refs.length) + " mapped references";
-  return activeRows(c).some(([id]) => rulesFor(c, id))
-    ? "Inventory checks available"
-    : "Manual review";
+  return inventoryCoverage(hasInventoryChecks(c));
 }
 function showLibrary() {
   const active = library.filter((x) => !x.historical);

@@ -47,10 +47,13 @@ async function readReviewZip(file) {
   // Re-evaluate the inventory locally. Only explicit, validated human input is restored.
   const records = [];
   for (const row of draft.rows) {
-    const { control, decision, reviewer, rationale, remediationOwner, time } = row;
+    const { control, decision, reviewer, rationale, remediationOwner, dueDate, time } = row;
     if (selected.has(control) || !titles.has(control) || titles.get(control) !== row.title ||
         row.source !== (a.sha256 || a.id) || row.subject !== a.subject) invalid();
     selected.add(control);
+    if (dueDate !== undefined && (!decision || typeof dueDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || !Number.isFinite(Date.parse(dueDate)) ||
+        new Date(dueDate).toISOString().slice(0, 10) !== dueDate)) invalid();
     if (decision === undefined) {
       if (row.attachments || row.steps?.some(step => step.decision)) invalid();
       continue;
@@ -78,7 +81,7 @@ async function readReviewZip(file) {
       attachments.push({ name, size, sha256, bytes: data });
     }
     records.push({ control, title: row.title, subject: a.subject, decision, reviewer, rationale,
-      remediationOwner, time, stepDecisions, attachments });
+      remediationOwner, dueDate, time, stepDecisions, attachments });
   }
   if (paths.size || (!draft.scope && selected.size !== titles.size)) invalid();
   const catalog = draft.scope ? { ...base, scope: draft.scope,

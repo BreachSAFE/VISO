@@ -115,13 +115,19 @@ const pretty = {
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 const palette = ["error", "warning", "info", "pass", "other"];
+// A ring is always a partition of the total on its own button.
+function splitMetric(total, first, label, rest) {
+  const share = total ? 100 * first / total : 0;
+  return `<strong style="--fill:${share}%">${num(total)}</strong>
+    <small><span>${num(first)} ${esc(label)}</span><span>${num(total - first)} ${esc(rest)}</span></small>`;
+}
 // Filters toggle in place. Summary tiles navigate to the matching controls.
 function metricTiles(action, tiles, selected) {
-  const buttons = tiles.map(([value, label, count, tone = "", glyph]) => {
+  const buttons = tiles.map(([value, label, count, tone = "", glyph, split]) => {
     const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${value === selected}"`;
     return `<button class="metric" data-${action}="${esc(value)}" data-tone="${tone}" ${state}>
       <span>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
-      <strong>${num(count)}</strong>${icon("arrow")}</button>`;
+      ${split ? splitMetric(count, ...split) : `<strong>${num(count)}</strong>`}${icon("arrow")}</button>`;
   });
   return `<div class="metrics" style="--n:${buttons.length}">${buttons.join("")}</div>`;
 }

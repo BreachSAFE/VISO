@@ -4,12 +4,13 @@ const decisionTone = {
   "Satisfied": "pass", "Not satisfied": "error", "Needs evidence": "warning", "Out of scope": "other",
 };
 const decisions = Object.keys(decisionTone);
-const summaryDecisions = decisions.filter(d => decisionTone[d] !== "other")
+const summaryDecisions = decisions.slice()
   .sort((a, b) => palette.indexOf(decisionTone[a]) - palette.indexOf(decisionTone[b]));
 const outcomes = Object.fromEntries(decisions.map(d => [d, d]));
 const satisfiedLabel = outcomes.Satisfied;
 const stepOutcomes = { "": "Unreviewed", ...outcomes };
 const needsFollowUp = d => d === "Needs evidence" || d === "Not satisfied";
+const requiresFollowUp = (decision, gap) => decision !== "Out of scope" && (gap || needsFollowUp(decision));
 const fieldStatus = pass => pass ? "Fields present" : "Evidence gap";
 const hasConflict = (check, decision) => check?.pass === false && decision === satisfiedLabel;
 // Keep the manual decision and the field result independent for each subject.
@@ -23,7 +24,7 @@ function controlResult(c, id, who) {
   const conflict = hasConflict(check, decision);
   const reviewRequired = gap && (!decision || conflict);
   const supported = Boolean(review?.attachments?.length || individualChecks(check).some(r => r.pass));
-  const followUp = decision !== "Out of scope" && (gap || needsFollowUp(decision));
+  const followUp = requiresFollowUp(decision, gap);
   const unassigned = followUp && !review?.remediationOwner;
   const status = decision || (check ? fieldStatus(check.pass) : "Unassessed");
   return { id, who, key, rules, check, review, decision, status, gap, conflict, followUp, unassigned, reviewRequired, supported };
@@ -81,7 +82,7 @@ function progressTrack(value, total, extra = 0) {
 
 // Table filters never reduce the assessment scope. Reuse each predicate when
 // drilling into the table so a new decision or reassessment updates the subset.
-function reviewSummary(c, targets, results, groups, noun) {
+function reviewSummary(c, targets, results, groups) {
   const actions = [];
   const navigateTo = view => actions.push(view) - 1;
   const sections = targets.map((who, index) => {
@@ -104,7 +105,6 @@ function reviewSummary(c, targets, results, groups, noun) {
       const match = r => r.decision === label;
       return [drill(label, match), label, rows.filter(match).length, decisionTone[label]];
     });
-    tiles.unshift([navigateTo({}), "All " + noun, rows.length]);
     function groupTable(items) {
       if (!items.length) return "";
       return `<details class="panel group-list" ${matchMedia("(max-width:740px)").matches ? "" : "open"}>
@@ -137,7 +137,6 @@ function reviewSummary(c, targets, results, groups, noun) {
           ${metric("Unreviewed", r => !r.decision)}
           ${metric(followUpFilter.label, followUpFilter.match, "warning", pending.length)}
           ${metric("Without a remediation owner", unassignedOwner, "warning", missing)}
-          ${rows.some(r => r.decision === "Out of scope") ? metric("Out of scope", r => r.decision === "Out of scope") : ""}
           ${rows.some(r=>r.conflict) ? metric("Satisfied with an evidence gap",r=>r.conflict,"error") : ""}
       </section>
       ${checks.length ? `<details class="panel inventory-summary">
