@@ -75,7 +75,10 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("[data-act=export]")).toBeHidden();
   const payload = JSON.parse(await page.locator("#payload").textContent());
   expect(payload.bundle).toEqual({});
-  expect(payload.library).toHaveLength(14);
+  expect(payload.library).toHaveLength(45);
+  expect(payload.library.filter(c => c.source)).toHaveLength(14);
+  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(45);
+  expect(payload.licenses).toContain("CC BY-SA 4.0");
   await page.setInputFiles("#file", {
     name: "wrong.json",
     mimeType: "application/json",
@@ -128,9 +131,9 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   page,
 }) => {
   await page.goto(url + "#library");
-  await expect(page.locator("[data-catalog]")).toHaveCount(10);
+  await expect(page.locator("[data-catalog]")).toHaveCount(40);
   await page.click("[data-lib=archive]");
-  await expect(page.locator("[data-catalog]")).toHaveCount(4);
+  await expect(page.locator("[data-catalog]")).toHaveCount(5);
   await page.click("[data-lib=catalogs]");
   await page.fill("#libquery", "rev. 5");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
@@ -572,10 +575,10 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
     "2 CBOMs · 4 checks · 1 gap"
   );
   await expect(page.locator("#dcontent")).toContainText(
-    "7 of 10 catalogs with evidence"
+    "7 of 40 catalogs with evidence"
   );
   await expect(page.locator(".sourcechecks")).toHaveCount(2);
-  await expect(page.locator("[data-coverage]")).toHaveCount(10);
+  await expect(page.locator("[data-coverage]")).toHaveCount(40);
   await expect(
     page.locator("[data-coverage]").filter({ hasText: "PRIVACY" })
   ).toContainText("No linked evidence");
@@ -1060,4 +1063,62 @@ test("the offline OSCAL lesson runs the actual check without changing the review
     "1 of 106 manually reviewed"
   );
   await expect(page.locator(".overview")).toContainText("Existing review");
+});
+
+test("inspect published and community indexes offline, with the previous ISM kept historical", async ({ page }) => {
+  const requests = [];
+  page.on("request", r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
+  await page.goto(url + "#library");
+  const rows = page.locator("[data-catalog]");
+  for (const [label, count] of [
+    ["NIST", 10], ["Australia · ISM", 6], ["Australia · E4EIT", 9],
+    ["Germany · BSI", 10], ["Community", 5],
+  ]) {
+    await page.selectOption("#libgroup", label);
+    await expect(rows).toHaveCount(count);
+  }
+  await page.fill("#libquery", "DORA");
+  await expect(rows).toHaveCount(2);
+  await rows.first().click();
+  await expect(page.locator(".overview")).toContainText("Draft");
+  await page.click("#catalogsource");
+  await expect(page.locator("#dcontent a")).toHaveAttribute(
+    "href", /^https:\/\/raw\.githubusercontent\.com\/Archimera\/dora-oscal\//
+  );
+  await expect(page.locator("#dcontent pre")).toHaveText(/^[a-f0-9]{64}$/);
+  await page.keyboard.press("Escape");
+  await page.click("[data-lib=archive]");
+  await page.fill("#libquery", "ISM");
+  await expect(rows).toHaveCount(1);
+  await rows.click();
+  await expect(page.locator(".overview")).toContainText("Historical reference");
+  await expect(page.locator("[data-apply]")).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
+test("additional catalogs support manual comparison without inheriting NIST credit", async ({ page }) => {
+  await page.goto(url);
+  await page.setInputFiles("#file", [cbomFile("One"), cbomFile("Two")]);
+  await expect(page.locator("#pack option")).toHaveCount(41);
+  const picker = page.locator("#pack");
+  await expect(picker).not.toContainText("September 2026");
+  await expect(picker).not.toContainText("AWS Security Hub");
+  await expect(picker).not.toContainText("cusp_fedora");
+  for (const [label, count] of [
+    ["Australian ISM", "1,228"], ["BSI TLS minimum standard · Draft", "17"],
+    ["E4EIT · Governance and culture", "9"], ["EU AI Act · Community", "50"],
+    ["DORA implementation · Draft", "12"],
+  ]) {
+    await page.selectOption("#pack", { label });
+    await expect(page.locator(".overview")).toContainText(count + " active controls");
+    await expect(page.locator(".overview")).toContainText("Manual review only");
+    await expect(page.locator(".overview")).toContainText("manually reviewed for both");
+    await expect(page.locator("#reviewrows .checkstate")).toHaveCount(0);
+  }
+  await page.click("[data-act=export]");
+  await expect(page.locator("[data-scoped]")).toHaveCount(0);
+  await expect(page.locator("#reviewdownload")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", "csf-2");
+  await expect(page.locator(".overview")).toContainText("2 of 106 outcomes with CBOM evidence");
 });
