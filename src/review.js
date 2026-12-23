@@ -111,18 +111,19 @@ function packOptions() {
           : "Local OSCAL report",
       }
     : packs;
-  const frameworks = Object.fromEntries(
-    availableCatalogs().map((c) => [catalogKey(c), caption(c)])
-  );
+  const groups = groupedCatalogs(availableCatalogs());
   return `<optgroup label="Assessment results">${opts(
     auto,
     applied ? "" : k
-  )}</optgroup><optgroup label="Framework review">${opts(
-    frameworks,
-    applied ? catalogKey(applied) : ""
-  )}</optgroup>`;
+  )}</optgroup>` + [...groups].map(([label, catalogs]) =>
+    `<optgroup label="${esc(label)}">${opts(
+      Object.fromEntries(catalogs.map((c) => [catalogKey(c), caption(c)])),
+      applied ? catalogKey(applied) : ""
+    )}</optgroup>`
+  ).join("");
 }
 function applyCatalog(c, selected) {
+  if (c.historical) return;
   if (!bundle[t]) {
     openFiles({ catalog: c, selected });
     return;
@@ -217,7 +218,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
     : manual;
   const progress = hasEvidence ? matched.length : reviewed;
   $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
-    scfName(c) ? "SCF development copy" : "Framework review"
+    scfName(c) ? "SCF development copy" : c.collection ? esc(c.collection) + " · Framework review" : "Framework review"
   } · ${esc(targets.map(name).join(" / "))}</div><h2>${esc(caption(c))}</h2>
     <div class="hint">${esc(summary.join(" · "))}</div></div>
     <div class="summary"><strong>${headline}</strong>

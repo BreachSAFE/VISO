@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const path = require("node:path");
+const { bundledCatalogs } = require("./bundled-catalogs.js");
 const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
@@ -20,6 +21,8 @@ const file = (f) => path.join(__dirname, f);
 const read = (f) => fs.readFileSync(file(f), "utf8");
 const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
 const notices = [
+  ["OSCAL catalog sources and licenses", "notices/catalogs.txt"],
+  ["Apache License 2.0 · community catalog structures", "../LICENSE.txt"],
   ["fflate · browser ZIP export", "../node_modules/fflate/LICENSE"],
   [
     "IBM Carbon icons · BreachSAFE community links",
@@ -116,16 +119,36 @@ function sample(name) {
   const bytes = fs.readFileSync(file("../docs/tutorials/" + name));
   return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
 }
+function viewerCatalogs(extra) {
+  const { indexCatalog } = require("./catalog.js");
+  const bundled = bundledCatalogs();
+  const key = (c) => JSON.stringify([c.uuid, c.version]);
+  const hashes = new Map();
+  for (const c of bundled) {
+    if (hashes.has(key(c))) throw Error("Duplicate catalog and version: " + c.title);
+    hashes.set(key(c), c.sha256);
+  }
+  const local = [];
+  for (const name of extra) {
+    const bytes = fs.readFileSync(name);
+    const c = indexCatalog(JSON.parse(bytes.toString("utf8")));
+    const id = key(c);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    // Older private builds also supply bundled sources. Keep the verified
+    // index (including its attribution and historical status) for exact copies.
+    if (hashes.get(id) === digest) continue;
+    if (hashes.has(id)) throw Error("Conflicting catalog and version: " + c.title);
+    hashes.set(id, digest);
+    local.push(c);
+  }
+  return [...local, ...bundled];
+}
 async function viewerHTML(bundle = {}, extra = []) {
   const examples = Object.keys(bundle).length ? null : {
     services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
     software: [sample("example.sbom.json")],
   };
-  const { indexCatalog } = require("./catalog.js");
-  const library = [
-    ...extra.map((f) => indexCatalog(JSON.parse(fs.readFileSync(f, "utf8")))),
-    ...JSON.parse(read("nist-index.json")),
-  ];
+  const library = viewerCatalogs(extra);
   const licenses = notices
     .map(([title, src]) => title + "\n\n" + read(src))
     .join("\n\n");

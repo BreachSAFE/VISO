@@ -6,7 +6,21 @@
 
 ## Included in the download
 
-The `0.9.2-dev` release includes **14 indexes** from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). The [indexer](../../src/index-nist.cjs) reads the JSON catalogs under `nist.gov/`. It skips examples, alternate encodings and unresolved profiles.
+This build includes **40 selectable entries** and **five historical references**. In **Pack library**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
+
+| Collection | Selectable | Historical | What it covers |
+| --- | ---: | ---: | --- |
+| NIST | 10 | 4 | Six catalog families and four current SP 800-53 baselines |
+| Australia · ISM | 6 | 1 | December 2026 manual and five illustrative classifications. September 2026 is archived |
+| Germany · BSI | 10 | 0 | German-language controls including Grundschutz++, web server, supply chain and draft TLS material |
+| Australia · E4EIT | 9 | 0 | [Enterprise IT evidence guide](https://www.cyber.gov.au/e4eit/oscal/v2026.10.15) and eight resolved domains |
+| Community | 5 | 0 | DORA requirements and implementation drafts, EU AI Act, CIRMP Rules and SOCI Act interpretations |
+
+All 30 additional selectable indexes support manual review. The publisher, original source URL and hash in the [audit](oscal-catalog-audit.csv) identify the underlying files. Some copies came through a community mirror. See [credits and licenses](../../src/notices/catalogs.txt) for attribution. Always check the authoritative text before relying on a draft or interpretation.
+
+### NIST coverage
+
+The [NIST indexer](../../src/index-nist.cjs) reads 14 indexes from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). It skips examples, alternate encodings and unresolved profiles.
 
 | Inventory evidence links | Selectable indexes | Count |
 | --- | --- | ---: |
@@ -18,7 +32,7 @@ Low, Moderate and High can share controls. Adding their row counts would count s
 
 ## External sources checked on 22 December 2026
 
-The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Pack library → Load catalogs** in Chromium, Firefox and WebKit. The download includes none of these external files.
+The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Pack library → Load catalogs** in Chromium, Firefox and WebKit. This build carries 31 derived indexes. The AWS catalog with warnings and the CUSP Fedora test data remain available for separate import. Original external JSON files stay outside the build.
 
 | Source | Files checked | Distinct passes | What a reviewer should know |
 | --- | ---: | ---: | --- |
@@ -32,7 +46,15 @@ The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine 
 | [Archimera DORA](https://github.com/Archimera/dora-oscal) | 2 | 2 | Separate draft requirements and implementation catalogs. |
 | [Olon EU AI Act](https://github.com/olon-standards/eu-ai-act-oscal) | 1 | 1 | Community interpretation. Confirm scope against the legislative text. |
 
-The private development preview adds the 16 Australian and German entries plus two local SCF indexes to the 10 current NIST entries. That gives **28 selectable entries** and four historical ones. The 16 additions start in manual review. For example, a CBOM containing TLS records supplies no automatic decision against the BSI draft.
+## Rebuild the indexes
+
+Ordinary builds use the checked-in indexes and need no catalog downloads. To regenerate the same version, obtain the original JSON files from the URLs in the audit. Keep the original bytes in a dedicated directory. Filenames and subdirectories may vary.
+
+- Run `python3 scripts/index-catalogs.py /path/to/catalogs` from the project root. The [index generator](../../scripts/index-catalogs.py) uses a publisher and filename allowlist, checks the input digests and passes approved bytes to the same reader as the browser. Unknown inputs stay out. A missing or changed source stops regeneration.
+- Regenerate the NIST data separately with `node src/index-nist.cjs /path/to/generated-content.zip` using the inner archive from the linked NIST release.
+- Run `npm test` and `npm run package`. Inspect changes to the indexes, source credits, draft labels and counts before shipping a new revision.
+
+To adopt a newer publisher revision, first repeat the validation checks below, review the license and update the audit record. Each snapshot stays traceable to its original files.
 
 ## Financial services
 

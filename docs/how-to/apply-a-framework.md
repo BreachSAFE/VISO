@@ -12,6 +12,16 @@ Select the control population for a review and keep it tied to the appropriate s
 4. Check the active control count. The bundled SP 800-53 Rev. 5 High baseline has 370 active controls. An inventory with identity and TLS evidence can link to CM-8 and SC-13. The Privacy baseline has neither link.
 5. Open **All controls** to review the remaining scope. Search by ID or title.
 
+## Attach supporting evidence
+
+Open a control and choose the source you are reviewing. Record the decision, reviewer and rationale. Choose **Add evidence** and select the supporting files. Check the file list and choose **Save review**. To keep the files after closing the tab, [export the review with evidence](verify-exports.md#keep-the-files-behind-a-decision).
+
+## Find a collection
+
+1. Choose **Pack library → Catalogs & baselines**. Set **Collection** to **Germany · BSI**.
+2. Search for **TLS** and select **BSI TLS minimum standard · Draft**. The index has 17 active controls. Open **Source details** for the original title, release, checksum and source link.
+3. Choose **Apply catalog** and open an inventory if needed. This draft starts in manual review. Select a control to record a decision. **Historical** entries are read-only.
+
 ## Use an external catalog
 
 The [catalog source register](../reference/oscal-sources.md) lists publishers, versions and validation results.

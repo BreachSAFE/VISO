@@ -29,7 +29,7 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
 | OSCAL catalog or resolved profile in catalog form | Controls in Pack library, ready to apply |
 
-The standard build includes 14 NIST reference indexes. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
+This build includes **40 selectable catalogs and baselines** plus **five historical references**. See the [source register](docs/reference/oscal-sources.md) for the NIST, Australian, German and community collections. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
 
 ## Compare two sources
 
@@ -41,6 +41,8 @@ Select either inventory name to replace that side, or use the arrows to swap col
 
 The viewer opens in dark mode. Choose **Light mode** on the left or use the sun icon on mobile.
 
+To document a control, choose **Add evidence**, select files and click **Save review**. Before closing the tab, choose **Export → Review with evidence (.zip)** to keep both the decision and its files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
+
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
 
 Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. Compare aligns rule IDs or control target IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
@@ -51,9 +53,11 @@ The reviewer can download the selected source file, save the individual finding 
 
 [Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
 
-Choose **Framework review** in the report selector or open **Pack library** and apply a catalog. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+Choose a framework from the grouped report selector, or open **Pack library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
-The library includes ten current and four historical catalog indexes from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). Indexes contain IDs and labels. Regenerate with `node src/index-nist.cjs /path/to/inner/generated-content.zip` using the archive inside the release ZIP. The script checks the inner file hash and records the hash of each source catalog. **Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
+The viewer bundles searchable indexes of control IDs and labels. Seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
+
+**Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
 Select **Reassess all** to rerun the local field checks once per inventory in the comparison across all active catalogs. With a single inventory the button reads **Reassess**. **Coverage** shows the checks per file and the linked controls per catalog. The draft includes each linked check, rule version, run time and source digest alongside any reviewer decision.
 
@@ -91,17 +95,17 @@ python3 src/prepare.py /private/path/viewer.html \
   --second b/pqc.epack b/pci.epack b/ntia.epack
 ```
 
-Optionally append one or more `--catalog /path/to/catalog.json` arguments to embed local reference indexes in that private copy. The helper checks the CBOM digest against the JSON report, enforces the five relative references, compares selected findings with the original OSCAL export, and embeds the supplied packs and PDFs unchanged. The separate OSCAL ZIP includes only the five linked documents, with the Assessment Results file at its root. A single imported file cannot reproduce a full evidence pack.
+Optionally append one or more `--catalog /path/to/catalog.json` arguments to embed local reference indexes in that private copy. If a supplied catalog repeats a bundled UUID and version, an exact SHA-256 match keeps the bundled attribution and historical status. A different digest stops the build. The helper checks the CBOM digest against the JSON report, enforces the five relative references, compares selected findings with the original OSCAL export, and embeds the supplied packs and PDFs unchanged. The separate OSCAL ZIP includes only the five linked documents, with the Assessment Results file at its root. A single imported file cannot reproduce a full evidence pack.
 
 ## Run with Docker
 
-Run the published example below on Linux AMD64 or ARM64, or choose another version from [Docker Hub](https://hub.docker.com/r/breachsafe/compliance-viewer/tags).
+The published example below predates the expanded library and review attachments. For those features, build from source on Linux AMD64 or ARM64, or select a release that includes them from [Docker Hub](https://hub.docker.com/r/breachsafe/compliance-viewer/tags).
 
 ```sh
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
 ```
 
-To build from source, run these commands from the repository root. The build checks the three example inventories, 14 reference indexes and empty private evidence bundle.
+To build from source, run these commands from the repository root. The build checks the three example inventories, 45 reference indexes and an empty private evidence bundle.
 
 ```sh
 version=$(node -p "require('./package.json').version")

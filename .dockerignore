@@ -16,6 +16,10 @@
 !src/shell.html
 !src/style.css
 !src/nist-index.json
+!src/catalogs/bsi.json
+!src/catalogs/community.json
+!src/catalogs/e4eit.json
+!src/catalogs/ism.json
 !src/oscal_assessment-results_schema.json
 !src/brand/*.svg
 !src/fonts/*.woff2

@@ -82,7 +82,7 @@ The [complete example](../tutorials/example.cdx.json) has a named suite. Its obj
 
 An inventory cannot establish who makes security decisions. Ask for a charter naming the executive, then check the minutes for evidence of decisions during the review period. If the minutes are missing, record **Needs evidence**, identify the reviewer and explain what to request.
 
-**Save review** keeps this decision in the current tab. Download **Export → Review draft JSON** before closing it. The OSCAL ZIP covers applicable automated checks. An attached `.epack` preserves its original report. Neither download includes a later manual decision.
+**Save review** keeps this decision in the current tab. If you have the charter, attach it with **Add evidence** before saving. Use **Export → Review with evidence (.zip)** to keep the files with the decision. **Review draft JSON** alone saves only the decision and file metadata. The OSCAL ZIP covers applicable automated checks. An attached `.epack` preserves its original report. Neither download includes a later manual decision.
 
 ## How a control mapping works
 

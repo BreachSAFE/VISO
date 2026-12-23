@@ -3039,6 +3039,18 @@ button.rr:hover,
   color: var(--sub);
   margin-top: 4px;
 }
+.catalogsource {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+  border: none;
+}
+.librow, .reviewtitle {
+  overflow-wrap: anywhere;
+}
 .libselect {
   display: flex;
   align-items: center;

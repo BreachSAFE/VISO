@@ -2,7 +2,7 @@
 
 1. **Choose an inventory** Explore the loaded data or choose Open files to review your own JSON.
 2. **Inspect a finding** Select a result to see the evidence. Use Compare to check two inventories side by side.
-3. **Save your work** Use Export for an OSCAL ZIP. Save manual decisions separately as Review draft JSON.
+3. **Save your work** Export checks as an OSCAL ZIP. Choose Review with evidence (.zip) to keep attachments.
 
 ## Try it with the included examples
 

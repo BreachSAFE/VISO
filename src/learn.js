@@ -70,7 +70,7 @@ function showLearn() {
       <div class="learnmap">
         <div><b>Control</b><p>A governance review asks which executive owns cybersecurity decisions. A software inventory cannot answer that question.</p></div>
         <div><b>Evidence</b><p>Request the approved charter naming the executive. Check meeting minutes from the review period for decisions they made.</p></div>
-        <div><b>Reviewer decision</b><p>If the minutes are missing, choose <b>Needs evidence</b> and record what to request. Save the review and export the draft JSON before closing the tab.</p></div>
+        <div><b>Reviewer decision</b><p>If minutes are missing, choose <b>Needs evidence</b>. Attach the charter, save the review and export <b>Review with evidence (.zip)</b>.</p></div>
       </div>
     </article>
   </div>`;
