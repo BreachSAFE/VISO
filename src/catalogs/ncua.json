@@ -1,0 +1,18 @@
+{
+  "repo": "BreachSAFE/breachsafe-oscal-ncua",
+  "revision": "2cdb0763dc2d9a05007fd5fd87b0eed4d3ab9dd7",
+  "edition": "2026-12-21",
+  "oscal": "1.2.3",
+  "catalogs": {
+    "full": {
+      "file": "NCUA Part 748 - English (en-US)/JSON/oscal-catalog-2026.12.21.json",
+      "sha256": "5d585bf6769f40a5217bb3abdc6f65523296abbfeed8104dbcf2cfd76e58793b",
+      "controls": 61
+    },
+    "cyber": {
+      "file": "NCUA Part 748 - English (en-US)/JSON/oscal-cyber-resolved-catalog-2026.12.21.json",
+      "sha256": "1495c9458ade611cba78d3d5cf993b78668b0fc3f6b17600e5ba17f4eaae3ff2",
+      "controls": 42
+    }
+  }
+}

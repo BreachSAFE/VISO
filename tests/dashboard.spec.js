@@ -71,14 +71,14 @@ test("archiving the active subject on mobile selects the remaining framework", a
 test("framework drawer starts a fresh assessment without changing the selected review", async ({ page }) => {
   await page.click(dashboard);
   const cards = page.locator("#dashboard .metric");
-  await expect(cards.locator("strong")).toHaveText(["43", "1", "0"]);
+  await expect(cards.locator("strong")).toHaveText(["45", "1", "0"]);
   await expect(cards.locator("small span")).toHaveText([
-    "8 with checks", "35 manual only", "0 with decisions", "1 awaiting review",
+    "8 with checks", "37 manual only", "0 with decisions", "1 awaiting review",
   ]);
   await expect(page.locator("[data-kickoff=open]")).toBeDisabled();
   await page.click("[data-kickoff=frameworks]");
   const choices = page.locator("#drawer [data-choice]");
-  await expect(choices).toHaveCount(43);
+  await expect(choices).toHaveCount(45);
   await expect(page.locator("#drawer .choice-group").first().locator("[data-choice]")).toHaveCount(8);
   await expect(page.locator("#drawer [aria-current]")).toHaveCount(0);
   await page.fill("#drawer input", "SCF 2026.4");
@@ -98,7 +98,7 @@ test("empty Dashboard accepts OSCAL results and custom catalogs update the picke
   await page.reload();
   await page.click(dashboard);
   const cards = page.locator("#dashboard .metric");
-  await expect(cards.locator("strong")).toHaveText(["43", "0", "0"]);
+  await expect(cards.locator("strong")).toHaveText(["45", "0", "0"]);
   await expect(cards.locator(".metric-ring")).toHaveCount(1);
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example-assessment.json"));
   await expect(page.locator("#resultlist")).toBeVisible();
@@ -113,8 +113,8 @@ test("empty Dashboard accepts OSCAL results and custom catalogs update the picke
   });
   await expect(page.locator(".framework-head")).toContainText("Local checklist");
   await page.click(dashboard);
-  await expect(cards.locator("strong")).toHaveText(["44", "0", "0"]);
-  await expect(cards.first().locator("small span")).toHaveText(["8 with checks", "36 manual only"]);
+  await expect(cards.locator("strong")).toHaveText(["46", "0", "0"]);
+  await expect(cards.first().locator("small span")).toHaveText(["8 with checks", "38 manual only"]);
   await page.click("[data-kickoff=frameworks]");
   await page.locator("#drawer [data-choice]", {hasText:"Local checklist"}).click();
   await expect(page.locator("#scopeinfo")).toContainText("1 selected · 0 with linked inventory evidence");
@@ -127,7 +127,7 @@ test("follow-ups select the right subject and archived work drops out of totals"
   await page.click("#savereview");
   await page.click(dashboard);
   const totals = page.locator("[data-kickoff] strong");
-  await expect(totals).toHaveText(["43", "1", "1"]);
+  await expect(totals).toHaveText(["45", "1", "1"]);
   await expect(page.locator("[data-kickoff=open] small span")).toHaveText(["1 unassigned", "0 assigned"]);
   const unassigned = await page.locator("[data-kickoff=open] strong").evaluate(el => getComputedStyle(el).color);
   await expect(page.locator("[data-backlog] .review-track i").last()).toHaveCSS("background-color", unassigned);
@@ -140,10 +140,10 @@ test("follow-ups select the right subject and archived work drops out of totals"
   await page.click(dashboard);
   await page.click("[data-archive]");
   await page.click("#confirmarchive");
-  await expect(totals).toHaveText(["43", "0", "0"]);
+  await expect(totals).toHaveText(["45", "0", "0"]);
   await page.click(".dash-archived summary");
   await page.click("[data-restore]");
-  await expect(totals).toHaveText(["43", "1", "1"]);
+  await expect(totals).toHaveText(["45", "1", "1"]);
   await expect(page.locator("#remediationlink + .railtitle")).toHaveText("Analysis");
   await expect(page.locator("#remediationlink + .railtitle + [data-page=compare]")).toBeVisible();
   await expect(page.locator(".railtitle:has(+ [data-page=library])")).toHaveText("Learn");

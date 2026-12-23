@@ -32,3 +32,6 @@
 !src/brand/*.svg
 !src/fonts/*.woff2
 !src/notices/*.txt
+!src/catalogs/ncua.json
+!docs/tutorials/ncua-part-748.json
+!docs/tutorials/ncua-cyber.json

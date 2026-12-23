@@ -12,11 +12,11 @@ Learn by following a complete example with a known result. [All documentation](.
 ## Review NCUA Part 748
 
 Use the [Part 748 catalog](ncua-part-748.json) with a fictional credit union.
-In a fresh viewer, choose the JSON file and select **Open in Frameworks**.
-Choose **Apply catalog** and then **New assessment**. Remove the sample inventory,
+In **New assessment**, select **NCUA · 12 CFR Part 748** or the
+[42-item cyber selection](ncua-cyber.json). Remove the sample inventory,
 enter a subject and start the assessment.
 
-Expect 61 unreviewed items. Open **§ 748.1(c)** and compare the two timing
+The full catalog starts with 61 unreviewed items. Open **§ 748.1(c)** and compare the two timing
 triggers in **Control statement**. Try the two manual steps with invented
 timestamps. Never enter member details or confidential filing information.
 

@@ -6,6 +6,7 @@
   "homepage": "https://breachsafe.io",
   "repository": "github:BreachSAFE/BreachSAFE-Compliance-Viewer",
   "scripts": {
+    "sync:ncua": "node scripts/sync-ncua.cjs",
     "build": "node src/build.cjs",
     "start": "npm run build && python3 -m http.server 5180 --bind 127.0.0.1 --directory dist",
     "test": "npm run build && playwright test",
