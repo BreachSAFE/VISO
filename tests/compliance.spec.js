@@ -1788,8 +1788,18 @@ test("TDA-21 exports separate field results and provenance for the same control"
   await page.click("[data-review]");
   await expect(page.locator("#dcontent")).toContainText("TDA-21_A03 · Fields present");
   await expect(page.locator("#dcontent")).toContainText("TDA-21_A04 · Evidence gap");
+  await expect(page.locator(".review-step")).toHaveCount(5);
+  await expect(page.locator(".review-step", {hasText:"No linked check"})).toHaveCount(3);
+  await expect(page.locator(".source-question")).toContainText("component versions and supplier information?");
+  await page.locator("summary", {hasText:"Evidence requests"}).click();
+  await expect(page.getByText("E-TDA-12", {exact:true})).toBeVisible();
+  await expect(page.getByText("E-TDA-19", {exact:true})).toBeVisible();
   await page.keyboard.press("Escape");
   await page.click("[data-act=export]");
+  const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
+  const { rows } = JSON.parse(require("node:fs").readFileSync(await draft.path()));
+  expect(rows[0].steps.map(s => s.rules)).toEqual([[], [], ["software-version"], ["software-supplier"], []]);
+  expect(rows[0].evidenceRequests).toEqual(["E-TDA-12", "E-TDA-19"]);
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("[data-scoped]")]);
   const fs = require("node:fs"), { unzipSync } = require("fflate");
   const docs = unzipSync(fs.readFileSync(await download.path()));
@@ -1834,6 +1844,11 @@ test("mixed inventory retains the software identity gap on the same CSF outcome"
   await expect(page.locator(".summary")).toContainText("2 of 106 outcomes");
   await page.locator("[data-review]").filter({hasText:"ID.AM-02"}).click();
   await expect(page.locator("#dcontent")).toContainText("Software component identity · Evidence gap");
+  await expect(page.locator(".source-question")).toHaveCount(0);
+  await page.locator("summary", {hasText:"Related controls"}).click();
+  await expect(page.locator(".source-review")).toContainText("AST-04");
+  await expect(page.locator(".source-review")).toContainText("Each control requires a separate assessment.");
+  await expect(page.locator(".review-step")).toHaveCount(0);
 });
 
 test("profile and inventory share the drop zone without mixing their files", async ({ page }) => {
@@ -1986,4 +2001,25 @@ test("equal counts keep distinct filters and identical result sets share one act
   await present.click();
   await expect(page.locator("[data-review]")).toContainText("ID.AM-02");
   await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
+});
+
+test("manual review preserves multiline source text and unlinked steps on mobile", async ({page}) => {
+  await page.context().setOffline(true);
+  await page.setViewportSize({width:390, height:844});
+  await page.goto(url);
+  await page.click("#removefiles");
+  await page.fill("#subject", "Governance");
+  await page.click("#setup [type=submit]");
+  await page.fill("#reviewquery", "gov-01");
+  await page.locator("[data-review]").first().click();
+  await expect(page.locator(".source-question .source-prose")).toContainText("(3) Is reviewed at least annually");
+  await expect(page.locator(".review-step", {hasText:"No linked check"})).toHaveCount(5);
+  await page.locator("summary", {hasText:"Control statement"}).press("Enter");
+  await expect(page.locator(".source-review details[open] > .source-prose").first()).toBeVisible();
+  expect(await page.locator("#dcontent").evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await page.keyboard.press("Escape");
+  await page.fill("#reviewquery", "tda-21");
+  await page.locator("[data-review]").first().click();
+  await expect(page.locator(".review-step", {hasText:"No inventory result"})).toHaveCount(2);
+  await expect(page.locator(".review-step", {hasText:"No linked check"})).toHaveCount(3);
 });

@@ -1,5 +1,21 @@
-// Derive a reference index only. An OSCAL catalog cannot supply a finding.
-function indexCatalog(doc) {
+// Keep nested clauses and source labels. Catalog text cannot supply a finding.
+function controlText(rule) {
+  function collect(name) {
+    const lines = [];
+    function walk(p) {
+      if (typeof p.prose === "string" && p.prose.trim()) {
+        const label = p.props?.find(x => x.name === "label")?.value;
+        lines.push([p.id || "", label || "", p.prose]);
+      }
+      for (const child of p.parts || []) walk(child);
+    }
+    (rule.parts || []).filter(p => p.name === name).forEach(walk);
+    return lines;
+  }
+  return { statement: collect("statement"), guidance: collect("guidance"),
+    steps: collect("assessment-objective") };
+}
+function indexCatalog(doc, options = {}) {
   const c = doc.catalog,
     meta = c?.metadata;
   if (
@@ -12,6 +28,7 @@ function indexCatalog(doc) {
     throw Error(
       "Select a catalog or an already resolved profile in OSCAL JSON."
     );
+  const context = Object.create(null);
   const refs = new Map(),
     controls = [],
     groups = [],
@@ -33,6 +50,8 @@ function indexCatalog(doc) {
       )
         throw Error("Missing or duplicate control in catalog.");
       seen.add(rule.id);
+      if (options.text) context[rule.id] = controlText(rule);
+      if (options.visit) options.visit(rule);
       const retired = rule.props?.some(
         (p) => p.name === "status" && p.value === "withdrawn"
       );
@@ -75,7 +94,8 @@ function indexCatalog(doc) {
     oscal: meta["oscal-version"],
     controls,
     groups,
+    ...(options.text ? { context } : {}),
     refs: [...refs.values()],
   };
 }
-if (typeof module !== "undefined") module.exports = { indexCatalog };
+if (typeof module !== "undefined") module.exports = { indexCatalog, controlText };

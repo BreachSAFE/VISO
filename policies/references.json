@@ -1,0 +1,70 @@
+{
+  "crosswalks": {
+    "nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json": "general-nist-csf-2-0",
+    "nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json": "general-nist-800-53-r5-2"
+  },
+  "bindings": [
+    {
+      "prefix": "nist.gov/CSF/v2.0/",
+      "rules": {
+        "ID.AM-02": {
+          "asset-identity": [],
+          "software-identity": []
+        },
+        "PR.DS-02": {
+          "tls-inventory": []
+        }
+      }
+    },
+    {
+      "prefix": "nist.gov/SP800-53/rev5/",
+      "rules": {
+        "cm-8": {
+          "asset-identity": [],
+          "software-identity": []
+        },
+        "sc-13": {
+          "tls-inventory": []
+        }
+      }
+    },
+    {
+      "prefix": "nist.gov/SP800-171/rev3/",
+      "rules": {
+        "SP_800_171_03.04.10": {
+          "asset-identity": []
+        },
+        "SP_800_171_03.13.11": {
+          "tls-inventory": []
+        }
+      }
+    },
+    {
+      "prefix": "nist.gov/SP800-172/rev3/",
+      "rules": {
+        "SP_800_172_03.04.03E": {
+          "asset-identity": []
+        }
+      }
+    }
+  ],
+  "notes": {
+    "cm-8": "Reconcile these records with the full system inventory. Verify completeness, ownership and updates after changes.",
+    "sc-13": "Compare the recorded TLS versions and suites with the required uses of cryptography. Verify what is actually enforced for each use.",
+    "SP_800_171_03.04.10": "Reconcile these records with the full system inventory. Verify completeness, ownership and updates after changes.",
+    "SP_800_171_03.13.11": "Identify the flows carrying CUI and confirm the required protection is enforced on those flows. This inventory only records TLS fields.",
+    "SP_800_172_03.04.03E": "Inspect the automated inventory process and its update history. A single file cannot establish ongoing maintenance.",
+    "ID.AM-02": "Reconcile the service with the managed inventory. Verify ownership, coverage and update history.",
+    "PR.DS-02": "Check the scope of protected data flows, enforcement, integrity and availability evidence. A protocol inventory alone cannot establish protection.",
+    "ast-04": "Reconcile these entries with the authorized asset inventory. Confirm ownership, coverage and currency.",
+    "cry-04": "Confirm the inventory covers deployed protocols and suites and is kept up to date. This check covers recorded TLS fields only.",
+    "qts-07": "Verify the documented discovery process, scope and manual review records. Tool attribution alone covers only the automated part.",
+    "qts-07.1": "Confirm key lengths, libraries, algorithm coverage, validation records and update history. An asset link alone cannot establish completeness.",
+    "qts-07.2": "Apply the organization's lifetime policy to these dates. Review key lifetimes, the exposure register and upgrade constraints separately.",
+    "tda-21.1": "Check hardware, firmware and software coverage and how the CBOM is maintained. This check covers recorded protocols only."
+  },
+  "requests": {
+    "qts-09.3": "Attach the approved algorithm policy and its required validation levels. A CBOM records use, not approval.",
+    "qts-09.5": "Attach the prohibition policy and evidence of enforcement. A single inventory cannot establish that use is blocked."
+  }
+}
