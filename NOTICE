@@ -5,3 +5,9 @@ The original repository license is preserved in LICENSE.txt. Files bearing
 specific SPDX notices retain those terms. Additional license texts are in
 LICENSES/ and src/notices/. The built viewer includes dependency notices
 under About & licenses. BreachSAFE marks belong to their respective owner.
+
+The standalone HTML includes separate third-party reference indexes.
+See About & licenses in the viewer and src/notices/catalogs.txt for credits,
+source links, modifications and terms. The Australian ISM and E4EIT indexes
+are CC BY 4.0. The BSI index is CC BY-SA 4.0. These terms apply to the
+respective data independently of the application license.
