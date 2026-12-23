@@ -36,3 +36,5 @@ One outcome now has a recorded review. A review can request more evidence. Its p
 Choose **Export → Review draft JSON** before closing or refreshing. Open the download and locate `PR.DS-02`. It includes your decision, source identifier, rationale and timestamp. Return to the original report through the same selector. The source still has one satisfied finding.
 
 For input formats, tool versions and download contents, see the [viewer reference](../reference/compliance-viewer.md).
+
+[Tutorials](README.md) · [Documentation](../README.md)

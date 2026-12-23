@@ -64,3 +64,5 @@ done
 ```
 
 Compare the SHA-256 of the original CBOM with the `sha256` property on the observation. The digest identifies the exact file bytes, including whitespace. The ZIP contains no signer attestation. A verified, prepared `.epack` is a separate artifact available in [private prepared copies](../../README.md#prepare-a-private-portable-copy).
+
+[How-to guides](README.md) · [Documentation](../README.md)

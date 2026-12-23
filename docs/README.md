@@ -1,0 +1,68 @@
+# BreachSAFE Compliance Viewer documentation
+
+**[Start with the OSCAL overview](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [Project home](../README.md)
+
+Follow a finding from a CycloneDX inventory to a reviewer’s decision. All practice files use fictional records. You can complete the lessons offline after downloading the viewer and examples.
+
+[![Interactive explanation of a recorded field and an OSCAL finding](images/oscal-overview.png)](explanation/oscal-overview.md)
+
+## Find your starting point
+
+| If you are… | Start here | Then |
+| --- | --- | --- |
+| Briefing a security leader | [What the counts mean](explanation/oscal-overview.md#what-the-counts-mean) | [How SCF and NIST fit together](explanation/frameworks-and-scf.md) |
+| Reviewing an assessment | [Trace a finding](tutorials/compliance-viewer.md) | [Verify the export](how-to/verify-exports.md) |
+| Comparing inventories | [Two CBOMs](tutorials/compare-inventories.md) | [One SBOM](tutorials/software-inventory.md) |
+| Integrating the viewer | [Architecture and stack](reference/compliance-viewer.md) | [File contracts](reference/oscal-models.md) |
+
+## Contents
+
+This handbook follows [Diátaxis](https://diataxis.fr/). Choose by the question you need answered.
+
+| | Learning | Working |
+| --- | --- | --- |
+| Practical | [Tutorials](tutorials/README.md) | [How-to guides](how-to/README.md) |
+| Conceptual | [Explanation](explanation/README.md) | [Reference](reference/README.md) |
+
+### [Tutorials](tutorials/README.md)
+
+Learn by following a complete example with a known result.
+
+1. [Review your first OSCAL assessment](tutorials/compliance-viewer.md)
+2. [Compare two inventories](tutorials/compare-inventories.md)
+3. [Read a software inventory](tutorials/software-inventory.md)
+
+### [How-to guides](how-to/README.md)
+
+Complete a specific review or export task.
+
+1. [Check CycloneDX inventories](how-to/assess-cbom.md)
+2. [Apply a framework or resolved baseline](how-to/apply-a-framework.md)
+3. [Export and verify assessment evidence](how-to/verify-exports.md)
+4. [Troubleshoot a review](how-to/troubleshoot.md)
+
+### [Reference](reference/README.md)
+
+Look up accepted files, check definitions, output fields and limits.
+
+1. [OSCAL models and file support](reference/oscal-models.md)
+2. [Evidence rules and coverage](reference/evidence-rules.md)
+3. [BreachSAFE Compliance Viewer reference](reference/compliance-viewer.md)
+4. [Known limits](reference/limitations.md)
+
+### [Explanation](explanation/README.md)
+
+Understand how controls, evidence and decisions relate.
+
+1. [OSCAL overview](explanation/oscal-overview.md)
+2. [How SCF and NIST fit together](explanation/frameworks-and-scf.md)
+3. [How a CBOM becomes assessment evidence](explanation/cbom-to-oscal.md)
+4. [Trace a control from baseline to evidence](explanation/assessment-trace.md)
+
+## Example files
+
+[Complete TLS inventory](tutorials/example.cdx.json) · [Missing field](tutorials/example-gap.cdx.json) · [Software inventory](tutorials/example.sbom.json) · [OSCAL report](tutorials/example-assessment.json)
+
+## Contributing
+
+Each page answers one kind of question. Start with the reader’s outcome, use only synthetic examples and record the exact expected result. Update both indexes, verify the local links and run the browser tests after any workflow change. [Build and test](../README.md#development).

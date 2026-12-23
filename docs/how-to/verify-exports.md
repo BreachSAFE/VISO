@@ -1,0 +1,42 @@
+# Export and verify assessment evidence
+
+Preserve a review, check its OSCAL links and distinguish current work from previously prepared evidence.
+
+[Documentation](../README.md) · [How-to guides](README.md)
+
+## Choose the artifact
+
+| You need | Export action | What to keep alongside it |
+| --- | --- | --- |
+| Manual judgments and rationale | Review draft JSON | The exact source and framework revision |
+| Tested objectives for one framework | OSCAL evidence (.zip) for the selected source | The original inventory |
+| All general inventory checks | Full OSCAL bundle (.zip) in the inventory report | The original inventory |
+| The historical report and its supporting artifacts | Download evidence pack | The recorded source, profile and any independent signer verification |
+| A readable view | Print current view, then save as PDF | The machine-readable export |
+
+In Compare, confirm which file you are exporting. Framework review offers one OSCAL ZIP per source with applicable tests. Draft JSON covers the selected review. An imported report alone cannot recreate the original assessment plan or evidence pack.
+
+## Validate the linked documents
+
+Extract a generated ZIP into a new directory. Keep the five filenames unchanged. With [NIST OSCAL CLI](https://github.com/usnistgov/oscal-cli) on your path, run the following there.
+
+```sh
+for file in catalog.json profile.json ssp.json assessment-plan.json assessment-results.json
+do
+    oscal-cli validate --no-color "$file" || exit 1
+done
+```
+
+Expect five valid documents. For a finding, locate its target ID in the catalog objectives, then match its observation UUID inside the same result. Check the [reference chain](../reference/oscal-models.md#exported-references). Preserve the original bytes. On macOS, run `shasum -a 256 source.cdx.json` and compare the value to the observation’s `sha256` property. A mismatch calls for the exact original input, including whitespace.
+
+## Verify an original evidence pack
+
+Select **Export → Download evidence pack** in a prepared viewer. In framework review, choose the saved profile and source. In the report view the button downloads that profile directly. The control is disabled if the selected source has no attached original.
+
+```sh
+epack-core verify original.epack --integrity-only --json
+```
+
+Substitute the actual filename. The prepared viewer format expects `verified` to be true and `artifact_count` to equal nine. This checks artifact integrity. Signer identity requires separate verification. Keep the new draft and any newly generated ZIP separate from that historical pack.
+
+[What a finding proves](../explanation/oscal-overview.md) · [Troubleshooting](troubleshoot.md)

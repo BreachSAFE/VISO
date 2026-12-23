@@ -85,3 +85,5 @@ observation.props              -> rule, review control, step IDs, source SHA-256
 In a framework review, **Export → OSCAL evidence** creates five linked documents per selected inventory with applicable checks. The generated plan describes the local field tests. It does not recreate the source framework's assessment plan. For QTS-07 the target is `discovery-record_obj`. The observation records `qts-07` and `QTS-07_A02` as context. The manual decision stays in **Review draft JSON** alongside supporting evidence.
 
 **CBOM evidence checks** on the standalone assessment screen exports the general inventory checks. A prepared **.epack** remains the original artifact from the saved report. Reassessment never rewrites it. The browser validates the Assessment Results schema. Use [the CLI verification steps](../how-to/assess-cbom.md#export-and-verify) to check the other documents. Schema validation verifies structure. It cannot establish compliance or provenance.
+
+[Explanation](README.md) · [Documentation](../README.md)

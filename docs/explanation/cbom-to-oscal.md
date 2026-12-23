@@ -47,3 +47,5 @@ If the file contains no TLS entries, the viewer skips the TLS check and records 
 The proposed enterprise workflow selects authorized saved CBOM revisions, runs the same checks per source and preserves each revision, time, rule version and result. PostgreSQL belongs behind that service. Browser releases contain no database connection. Raw scanner JSON and JSONL require a separate, explicit conversion to the supported inventory model.
 
 [Viewer reference](../reference/compliance-viewer.md) · [First review](../tutorials/compliance-viewer.md) · [NIST OSCAL models](https://pages.nist.gov/OSCAL/learn/concepts/layer/)
+
+[Explanation](README.md) · [Documentation](../README.md)

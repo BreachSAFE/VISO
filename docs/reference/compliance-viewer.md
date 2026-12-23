@@ -66,3 +66,5 @@ The browser checks JSON structure and leaves external references closed. A stand
 A prepared .epack contains a manifest and nine artifacts. Five are the linked results, plan, SSP, profile and catalog. Four are the source CBOM, two original tool reports and the PDF. The OSCAL ZIP contains just the five linked documents. The private HTML holds both source sets in full, including files hidden by filters. Anyone who receives the HTML can access them.
 
 [Build and preparation instructions](../../README.md) · [Assessment design](../explanation/cbom-to-oscal.md)
+
+[Reference](README.md) · [Documentation](../README.md)
