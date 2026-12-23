@@ -14,6 +14,8 @@ Select the control population for a review and keep it tied to the appropriate s
 
 ## Use an external catalog
 
+The [catalog source register](../reference/oscal-sources.md) lists publishers, versions and validation results.
+
 1. Obtain an authorized OSCAL JSON catalog. For a profile, resolve the profile against its imports with your supported OSCAL tooling first.
 2. Choose **Pack library → Load catalogs**. Select the resolved catalog, then check the title, revision and identifiers. The library accepts multiple catalogs up to 100 MiB each.
 3. Select **Apply catalog**. If there is no open file, choose a source.

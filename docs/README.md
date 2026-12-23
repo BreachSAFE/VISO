@@ -49,6 +49,7 @@ Look up accepted files, check definitions, output fields and limits.
 2. [Evidence rules and coverage](reference/evidence-rules.md)
 3. [BreachSAFE Compliance Viewer reference](reference/compliance-viewer.md)
 4. [Known limits](reference/limitations.md)
+5. [OSCAL catalog sources and validation results](reference/oscal-sources.md)
 
 ### [Explanation](explanation/README.md)
 
