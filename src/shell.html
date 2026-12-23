@@ -12,12 +12,12 @@
 <button class="plain railaction" data-act="mode"><i data-i="moon"></i><span id="mode">Dark mode</span></button>
 <div id="appversion" class="appversion">@@VERSION@@</div></div>
 </aside><main>
-<header class="row pagehead"><h1>BreachSAFE Compliance Viewer</h1><div class="row tools"><button class="btn square" id="mobiletheme" data-act="mode" aria-label="Appearance"><i data-i="moon"></i></button><button class="btn" data-act="assess"><i data-i="shield"></i><span id="assesslabel">Assess CBOM</span></button><button class="btn" data-act="open"><i data-i="upload"></i>Open OSCAL</button><button class="btn primary" data-act="export"><i data-i="download"></i>Export</button></div></header>
+<header class="row pagehead"><h1>BreachSAFE Compliance Viewer</h1><div class="row tools"><button class="btn square" id="mobiletheme" data-act="mode" aria-label="Appearance"><i data-i="moon"></i></button><button class="btn" data-act="assess"><i data-i="upload"></i>Open files</button><button class="btn primary" data-act="export"><i data-i="download"></i>Export</button></div></header>
 <div class="row filters"><div class="row selects">
 <div id="pairinputs" hidden>
-<label><i data-i="globe"></i><select id="leftsource" aria-label="Left CBOM"></select></label>
+<label><i data-i="globe"></i><select id="leftsource" aria-label="Left inventory"></select></label>
 <button class="iconbtn" id="swapsources" aria-label="Swap sources" title="Swap sources"><i data-i="swap"></i></button>
-<label><i data-i="globe"></i><select id="rightsource" aria-label="Right CBOM"></select></label>
+<label><i data-i="globe"></i><select id="rightsource" aria-label="Right inventory"></select></label>
 </div>
 <label id="singleinput"><i data-i="globe"></i><select aria-label="Report source" id="target"></select></label><label><i data-i="shield"></i><select aria-label="Compliance pack" id="pack"></select></label></div><div class="row checktools"><span id="asof" class="muted" role="status"></span><button class="link" id="coverage" hidden>Coverage</button><button class="btn" id="reassess" hidden><i data-i="refresh"></i><span></span></button></div></div>
 <div id="screen"></div><footer class="foot row"><button data-act="notices">About &amp; licenses</button><span class="appversion">@@VERSION@@</span>@@COMMUNITY@@</footer></main>

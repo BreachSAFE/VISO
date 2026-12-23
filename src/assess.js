@@ -351,7 +351,6 @@ function showReassess() {
   const sources = loadedInventories(),
     button = $("reassess");
   button.hidden = $("coverage").hidden = !sources.length;
-  $("assesslabel").textContent = sources.length ? "Load CBOM" : "Assess CBOM";
   if (!sources.length) return;
   for (const w of sources) {
     if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
@@ -471,12 +470,7 @@ function showCoverage() {
       scrollTo(0, 0);
     };
 }
-async function readInventory(file) {
-  if (file.size > 20 * 1024 * 1024) throw Error("Choose a CBOM up to 20 MiB.");
-  const bytes = await file.arrayBuffer();
-  const doc = JSON.parse(
-    new TextDecoder("utf-8", { fatal: true }).decode(bytes)
-  );
+async function readInventory(file, bytes, doc) {
   const summary = inventoryChecks(doc);
   if (!globalThis.crypto?.subtle || !globalThis.crypto?.randomUUID)
     throw Error(
@@ -489,111 +483,4 @@ async function readInventory(file) {
   const subject = doc.metadata?.component?.name;
   const name = (hasText(subject) ? subject : file.name).trim().slice(0, 240);
   return assessedSource(name, hash, doc, summary);
-}
-function assessPicker(catalog, selected, comparing = page === "compare", side) {
-  const replacing = side !== undefined;
-  const addSecond =
-    comparing && uploaded() && current().native && peers().length === 1;
-  const prompt = replacing
-    ? "Choose or drop a CBOM"
-    : addSecond
-    ? "Add a second CBOM or choose two"
-    : comparing
-    ? "Choose or drop two CBOMs"
-    : "Choose or drop one or two CBOMs";
-  const hint = replacing
-    ? "Keep " +
-      esc(bundle[peers()[1 - side]].name) +
-      " on the " +
-      (side ? "left" : "right") +
-      "." +
-      (!uploaded() && !applied
-        ? " Both files will use CBOM evidence checks. Saved reports stay unchanged."
-        : "")
-    : addSecond
-    ? "Compare with " + esc(bundle[t].name) + "."
-    : comparing
-    ? "Compare inventory evidence side by side."
-    : "Choose one inventory to assess or two to compare.";
-  panel(
-    replacing
-      ? side
-        ? "Replace right CBOM"
-        : "Replace left CBOM"
-      : comparing
-      ? "Compare CBOMs"
-      : catalog
-      ? "Assess CBOM · " + caption(catalog)
-      : "Assess CBOM",
-    `<p>${hint}</p><button class="drop" id="cbomdrop">${icon(
-      "upload"
-    )}<b>${prompt}</b><span>CycloneDX 1.7 JSON · up to 20 MiB each</span></button><input type="file" id="cbomfile" ${
-      replacing ? "" : "multiple"
-    } accept=".json,application/json" hidden><p role="alert" id="cbomerror"></p><p>Inventory checks run locally. Files stay on your device.</p>${
-      comparing && !replacing
-        ? '<button class="link" data-act="compare-oscal">Compare OSCAL results</button>'
-        : ""
-    }`
-  );
-  const drop = $("cbomdrop"),
-    input = $("cbomfile"),
-    err = $("cbomerror");
-  async function assess(files) {
-    if (drop.disabled || !files.length) return;
-    drop.disabled = true;
-    try {
-      if (files.length > 2) throw Error("Select at most two CBOMs.");
-      if (replacing && files.length !== 1) throw Error("Choose one CBOM.");
-      if (comparing && !replacing && !addSecond && files.length !== 2)
-        throw Error("Select two CBOMs to compare.");
-      // Drop events lose their FileList after the first await. Stage the complete
-      // selection before replacing either side of the current comparison.
-      const staged = [];
-      for (const file of Array.from(files)) {
-        try {
-          staged.push(await readInventory(file));
-        } catch (e) {
-          throw Error(
-            file.name +
-              " · " +
-              (e instanceof SyntaxError ? "Invalid JSON." : e.message)
-          );
-        }
-      }
-      if (!drop.isConnected || !dialog.open) return;
-      const pair = comparing || staged.length === 2;
-      if (
-        !replacing &&
-        staged.length === 1 &&
-        uploaded() &&
-        current().native &&
-        (pair || staged[0].hash !== bundle[t].hash)
-      )
-        staged.push(bundle[t]);
-      if (replacing) replaceComparedSource(side, staged[0]);
-      else setInventorySources(staged);
-      if (page === "library") applied = undefined;
-      page = pair ? "compare" : "report";
-      dialog.close();
-      if (catalog && !pair) return applyCatalog(catalog, selected);
-      if (catalog) selectedCatalog = applied = catalog;
-      render();
-      scrollTo(0, 0);
-    } catch (e) {
-      err.textContent =
-        e instanceof SyntaxError
-          ? "Invalid JSON. Choose a single CycloneDX document."
-          : e.message;
-    } finally {
-      drop.disabled = false;
-      input.value = "";
-    }
-  }
-  drop.onclick = () => input.click();
-  input.onchange = (e) => assess(e.target.files);
-  drop.ondragover = (e) => e.preventDefault();
-  drop.ondrop = (e) => {
-    e.preventDefault();
-    assess(e.dataTransfer.files);
-  };
 }

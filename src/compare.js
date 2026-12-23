@@ -51,7 +51,6 @@ function showPairInputs() {
     ids.every((id) => bundle[id].cbom);
   $("singleinput").hidden = active;
   $("pairinputs").hidden = !active;
-  $("assesslabel").closest("button").hidden = active;
   if (!active) return;
   const sources = new Map();
   for (const id of [...ids, ...loadedInventories()]) {
@@ -74,9 +73,8 @@ function showPairInputs() {
     select.onchange = () => {
       const choice = select.value;
       select.value = here.hash;
-      if (choice === "file")
-        return assessPicker(undefined, undefined, true, side);
-      if (choice === "pair") return assessPicker(undefined, undefined, true);
+      if (choice === "file") return openFiles({ comparing: true, side });
+      if (choice === "pair") return openFiles({ comparing: true });
       if (!sources.has(choice)) return;
       replaceComparedSource(side, sources.get(choice));
       render();

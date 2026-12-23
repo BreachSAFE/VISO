@@ -52,7 +52,6 @@ function manualEvidence(c, id) {
   if (id === "qts-09.5")
     return "Attach the prohibition policy and evidence of enforcement. A single inventory cannot establish that use is blocked.";
 }
-let queuedSelection;
 // Explicit links to evidence. No verdicts are inferred from catalog crosswalks.
 function ruleFor(c, id) {
   // Only the pinned NIST indexes have a source path. Evaluate existing active
@@ -119,12 +118,7 @@ function packOptions() {
 }
 function applyCatalog(c, selected) {
   if (!bundle[t]) {
-    if (activeRows(c).some(([id]) => ruleFor(c, id))) {
-      assessPicker(c, selected);
-      return;
-    }
-    pick();
-    queuedSelection = { c, selected };
+    openFiles({ catalog: c, selected });
     return;
   }
   applied = c;
@@ -203,7 +197,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
         "Checked at " + new Date(times[0]).toLocaleTimeString("en-GB");
   }
   const both = targets.length === 2;
-  const manual = `${num(reviewed)} of ${num(all.length)} manually reviewed${both ? " for both" : ""}`;
+  const manual = `${num(reviewed)} of ${num(all.length)} manually reviewed${
+    both ? " for both" : ""
+  }`;
   // Count each mapped control once, even when both inventories have a result.
   // A gap is evidence too. Neither the meter nor the reviewer count is a score.
   const hasEvidence = matched.length > 0;
@@ -219,7 +215,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
     <div class="meter" aria-hidden="true"><i class="coveragebar" style="width:${
       (100 * progress) / (all.length || 1)
     }%"></i></div>
-    <span>${hasEvidence ? manual : num(all.length - reviewed) + " remaining"}</span></div></section>
+    <span>${
+      hasEvidence ? manual : num(all.length - reviewed) + " remaining"
+    }</span></div></section>
     <article class="panel rules"><div class="panelhead row">
     ${
       matched.length

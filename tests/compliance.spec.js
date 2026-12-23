@@ -789,7 +789,7 @@ test("Compare accepts a pair from an empty viewer and keeps both files on error"
 }) => {
   await page.goto(url);
   await page.click("nav [data-page=compare]");
-  await expect(page.locator("#dialogtitle")).toHaveText("Compare CBOMs");
+  await expect(page.locator("#dialogtitle")).toHaveText("Compare files");
   const picker = page.locator("#cbomfile");
   await picker.setInputFiles([cbomFile("West"), cbomFile("East")]);
   const titles = page.locator(".peer h2");
@@ -836,8 +836,7 @@ test("Compare adds a second CBOM to an open inventory and retains the framework"
 test("Compare also accepts two OSCAL files", async ({ page }) => {
   await page.goto(url);
   await page.click("nav [data-page=compare]");
-  await page.click("[data-act=compare-oscal]");
-  await page.setInputFiles("#drawer #pair-file", [
+  await page.setInputFiles("#drawer #cbomfile", [
     assessment("A", "satisfied"),
     assessment("B", "not-satisfied"),
   ]);
@@ -854,7 +853,9 @@ test("swap, replace one side and export the chosen inventory", async ({
   await page.getByRole("button", { name: "Swap sources" }).click();
   await expect(titles).toHaveText(["East", "West"]);
   await page.selectOption("#rightsource", "file");
-  await expect(page.locator("#dialogtitle")).toHaveText("Replace right CBOM");
+  await expect(page.locator("#dialogtitle")).toHaveText(
+    "Replace right inventory"
+  );
   await page.setInputFiles("#cbomfile", cbomFile("North"));
   await expect(titles).toHaveText(["East", "North"]);
   await page.click("[data-act=export]");
@@ -875,4 +876,50 @@ test("swap, replace one side and export the chosen inventory", async ({
     "South / North"
   );
   await expect(page.locator(".choiceCell")).toHaveCount(4);
+});
+
+test("Open files routes by content and explains incompatible OSCAL models", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.getByRole("button", { name: "Open files" }).click();
+  const file = (data) => ({
+    name: "unknown.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  const input = page.locator("#cbomfile");
+  await input.setInputFiles(file({ profile: {} }));
+  await expect(page.locator("#cbomerror")).toContainText("resolved catalog");
+  await input.setInputFiles(file({ "assessment-plan": {} }));
+  await expect(page.locator("#cbomerror")).toContainText(
+    "Open Assessment Results"
+  );
+  await input.setInputFiles([
+    cbomFile("Test"),
+    assessment("Report", "satisfied"),
+  ]);
+  await expect(page.locator("#cbomerror")).toContainText(
+    "two inventories or two Assessment Results"
+  );
+  await input.setInputFiles(
+    file({
+      catalog: {
+        uuid: randomUUID(),
+        metadata: {
+          title: "Example baseline",
+          version: "1",
+          "oscal-version": "1.2.3",
+        },
+        controls: [{ id: "example-1", title: "One example" }],
+      },
+    })
+  );
+  await expect(page.locator(".overview h2")).toHaveText("Example baseline");
+  await page.getByRole("button", { name: "Open files" }).click();
+  await page.setInputFiles(
+    "#cbomfile",
+    assessment("Example report", "satisfied")
+  );
+  await expect(page.locator(".overview h2")).toHaveText("Example report");
 });

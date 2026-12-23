@@ -260,7 +260,7 @@ function top() {
       history.replaceState(null, "", "#report");
     $(
       "screen"
-    ).innerHTML = `<section class="overview welcome"><div><span class="kicker">Local review</span><h2>Assess a CBOM or open a report</h2><div class="hint">Choose Assess CBOM for a CycloneDX inventory. Drop completed OSCAL reports below.</div></div>${icon(
+    ).innerHTML = `<section class="overview welcome"><div><span class="kicker">Local review</span><h2>Review an inventory or assessment</h2><div class="hint">Open one file to get started or two to compare.</div></div>${icon(
       "shield"
     )}</section><article class="panel welcome-panel">${picker()}</article>`;
     wirePicker();
@@ -309,8 +309,7 @@ function render() {
   if (page === "compare" && peers().length < 2) {
     page = "report";
     render();
-    if (uploaded() && !current().native) pick(true);
-    else assessPicker(undefined, undefined, true);
+    openFiles({ comparing: true });
     return;
   }
   filter = "";
@@ -604,99 +603,6 @@ function save(name, content, mime = "application/json") {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-function picker(comparing = false) {
-  const prefix = comparing ? "pair-" : "";
-  const prompt =
-    comparing && (!uploaded() || current().native)
-      ? "Choose two Assessment Results files"
-      : "Drop one or two Assessment Results files";
-  return `<button id="${prefix}drop" class="drop">${icon(
-    "upload"
-  )}<b>${prompt}</b><span>Choose OSCAL 1.2.3 JSON · up to 20 MiB each</span></button><input type="file" id="${prefix}file" multiple accept=".json,application/json" hidden><p id="${prefix}error" role="alert"></p><p class="sub">Schema checks run in this tab. Files stay local. External references stay closed.</p>`;
-}
-function wirePicker(comparing = false) {
-  const prefix = comparing ? "pair-" : "";
-  const drop = $(prefix + "drop"),
-    input = $(prefix + "file"),
-    err = $(prefix + "error");
-  async function read(files) {
-    if (!files.length || drop.disabled) return;
-    drop.disabled = true;
-    try {
-      if (files.length > 2) throw Error("Select at most two files.");
-      const pair = comparing || files.length === 2;
-      const filesToOpen = [];
-      for (const f of Array.from(files)) {
-        if (f.size > 20 * 1024 * 1024)
-          throw Error("Choose a file under 20 MiB.");
-        const raw = await f.text(),
-          doc = JSON.parse(raw.replace(/^\uFEFF/, ""));
-        if (
-          doc?.["assessment-results"]?.metadata?.["oscal-version"] !== "1.2.3"
-        )
-          throw Error("Expected OSCAL 1.2.3 Assessment Results.");
-        if (!validateOSCAL(doc)) {
-          let e = validateOSCAL.errors[0];
-          throw Error((e.instancePath || "Document") + " " + e.message);
-        }
-        const p = {
-          docs: { "assessment-results.json": doc },
-          rawname: "imported",
-        };
-        p.parsed = build(p);
-        filesToOpen.push({
-          name: p.parsed.doc.metadata.title + " · " + f.name,
-          at: p.parsed.doc.metadata["last-modified"],
-          raw: { imported: raw },
-          packs: { imported: p },
-        });
-      }
-      if (!drop.isConnected || (drop.closest("dialog") && !dialog.open)) return;
-      if (filesToOpen.length === 1 && uploaded() && !current().native)
-        filesToOpen.push(bundle[t]);
-      if (comparing && filesToOpen.length !== 2)
-        throw Error("Choose two OSCAL Assessment Results files to compare.");
-      reversed = false;
-      bundle.upload = filesToOpen[0];
-      if (filesToOpen[1]) bundle.previous = filesToOpen[1];
-      else delete bundle.previous;
-      applied = undefined;
-      t = "upload";
-      k = "imported";
-      page = pair ? "compare" : "report";
-      dialog.close();
-      const next = queuedSelection;
-      queuedSelection = undefined;
-      if (next) applyCatalog(next.c, next.selected);
-      else render();
-    } catch (e) {
-      err.textContent =
-        e instanceof SyntaxError ? "Invalid JSON document." : e.message;
-    } finally {
-      drop.disabled = false;
-      input.value = "";
-    }
-  }
-  drop.onclick = () => input.click();
-  drop.ondragover = (e) => e.preventDefault();
-  drop.ondrop = (e) => {
-    e.preventDefault();
-    read(e.dataTransfer.files);
-  };
-  input.onchange = (e) => read(e.target.files);
-}
-function pick(comparing = false) {
-  queuedSelection = undefined;
-  if (!comparing && !bundle[t] && page === "report") {
-    $("file").click();
-    return;
-  }
-  panel(
-    comparing ? "Compare OSCAL results" : "Open OSCAL results",
-    picker(comparing)
-  );
-  wirePicker(comparing);
-}
 function target(v) {
   t = v;
   if (uploaded()) k = "imported";
@@ -712,9 +618,7 @@ $("pack").onchange = (e) => {
   render();
 };
 function act(v) {
-  if (v === "assess") assessPicker();
-  if (v === "open") pick();
-  if (v === "compare-oscal") pick(true);
+  if (v === "assess") openFiles();
   if (v === "close") dialog.close();
   if (v === "reset") render();
   if (v === "mode") {
@@ -931,9 +835,6 @@ document.addEventListener("click", (e) => {
       );
     }
   }
-});
-dialog.addEventListener("close", () => {
-  if (!dialog.open) queuedSelection = undefined;
 });
 dialog.onclick = (e) => {
   if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
