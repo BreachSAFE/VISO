@@ -262,7 +262,7 @@ test("apply CSF to two files, save an isolated review and export the draft", asy
   await page.fill("#rationale", "Waiting for evidence of full scope");
   await page.click("#savereview");
   await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText(
-    "Needs evidence · Owner unassigned"
+    "Needs evidence Owner · Unassigned"
   );
   await page.click("#reviewsummary");
   const pair = page.locator(".review-results");
@@ -1301,6 +1301,8 @@ test("the launch guide and assessed examples work offline without mixing with a 
   await page.click('nav [data-page=compare]');
   await expect(page.locator(".peer")).toHaveCount(2);
   await expect(page.locator('#leftsource [value=file]')).toHaveCount(0);
+  await expect(page.locator("#launch")).toBeHidden();
+  await page.click('nav [data-page=workbook]');
   await page.selectOption("#sampletopic", "software");
   await expect(page.locator(".result-caption")).toContainText("2 software components");
   await choose(page, "#pack", "csf-2");
@@ -1613,8 +1615,8 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
   await expect(page.locator("#setup")).not.toContainText(/Workbook|Example data|Review a file/);
-  const suggestion = await page.inputValue("#subject");
   await page.click("#removefiles");
+  await expect(page.locator("#subject")).toHaveValue("");
   await page.selectOption("#framework", "");
   await start.click();
   await expect(page.locator("#framework")).toBeFocused();
@@ -1634,7 +1636,7 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.locator("#subject")).toHaveValue("Imported service");
   await expect(page.locator("#staged")).toContainText("CBOM");
   await page.click("#removefiles");
-  await expect(page.locator("#subject")).toHaveValue(suggestion);
+  await expect(page.locator("#subject")).toHaveValue("");
   await page.fill("#subject", "Payments");
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#staged")).toContainText("SBOM");
@@ -1777,7 +1779,7 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   const subject = page.locator("#subject");
   const start = page.getByRole("button", { name: "Start assessment" });
   async function expectSample() {
-    await expect(subject).toHaveValue(/^cv-sample-subject-\d{8}-\d{6}-[0-9a-f]{6}$/);
+    await expect(subject).toHaveValue(/^Sample · .+/);
     await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
     await expect(page.locator("#staged")).toContainText("Loaded · Sample CBOM");
     await expect(page.locator("#filehint")).toContainText("multiple files");
@@ -1789,7 +1791,7 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   await expect(page.locator(".overview")).toContainText(first);
   await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("Evidence gap");
   await page.reload();
-  await expect(subject).not.toHaveValue(first);
+  await expect(subject).toHaveValue(first);
   await expectSample();
   await page.setInputFiles("#file", cbomFile("Actual inventory"));
   await expect(subject).toHaveValue("Actual inventory");
@@ -2286,7 +2288,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   const metric = text => page.locator("#summaryview button[data-metric]", {hasText:text});
   await metric("Without a remediation owner").click();
   await expect(page.locator("[data-queue=unassigned]")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "1", "0"]);
+  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "0", "1"]);
   const item = page.locator("#remediationview [data-review]");
   await expect(item).toBeVisible();
   await expect(item).toContainText("CRY-04");
@@ -2296,7 +2298,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await page.fill("#reviewquery","gov-01");
   await page.locator("#reviewsummary").press("Enter");
   const cards = page.locator("#summaryview .metrics [data-metric]");
-  await expect(cards.locator("strong")).toHaveText(["1", "0", "0", "0"]);
+  await expect(cards.locator("strong")).toHaveText(["0", "0", "1", "0"]);
   await expect(cards.filter({hasText:/^\s*Satisfied/})).toBeEnabled();
   await expect(page.locator("#summaryview .metrics [data-metric]:disabled")).toHaveCount(3);
   await expect(metric("Unreviewed").locator("b")).toHaveText("1");
@@ -2324,11 +2326,11 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await expect(item).toContainText("Platform & Ops");
   await expect(item).toContainText("Compliance");
   await expect(item).toContainText("Conflict");
-  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "1"]);
+  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "0", "0"]);
   await page.click("[data-queue=unassigned]");
   await expect(item).toBeHidden();
   await expect(page.locator('#remediationview [role="status"]')).toContainText("No unassigned items");
-  await page.click("[data-queue=assigned]");
+  await page.click("[data-queue=all]");
   await expect(item).toBeVisible();
   await page.click("#reviewsummary");
   await expect(metric("Without a remediation owner")).toBeDisabled();

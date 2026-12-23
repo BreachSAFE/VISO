@@ -20,7 +20,7 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 1. Choose **Start assessment** to explore the SCF sample. For your own review, use **Dashboard → OSCAL frameworks** to choose a framework. Set the scope and subject, then replace the sample or **Remove** it for a manual review.
 2. In **Controls**, search by ID or title. Open a control to record your decision, reviewer and rationale.
-3. Open **Remediation** to assign follow-up. Filter by **All open**, **Unassigned** or **Assigned**.
+3. Open **Remediation** to assign follow-up. Filter by **All open**, **Not satisfied**, **Needs evidence** or **Unassigned**.
 4. In **Summary**, select a decision count to open matching **Controls**. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. Drop saved results into **Evidence** on the setup form. To check an inventory independently, select **Inventory checks only**.

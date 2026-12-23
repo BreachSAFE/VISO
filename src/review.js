@@ -94,7 +94,7 @@ function linkedControls(c, targets) {
   });
 }
 const decisionTone = {
-  "Needs evidence": "warning", Satisfied: "pass", "Not satisfied": "error", "Out of scope": "neutral",
+  "Not satisfied": "error", "Needs evidence": "warning", Satisfied: "pass", "Out of scope": "neutral",
 };
 const decisions = Object.keys(decisionTone);
 const outcomes = Object.fromEntries(decisions.map(value => [value, value]));
@@ -220,15 +220,14 @@ function framework({ query = "", group = "", offset = 0, drill, subset = "all" }
   function label(id, w) {
     const { check, review, status: outcome, followUp } = results.get(id)[targets.indexOf(w)];
     const count = review?.attachments?.length;
-    const owner = followUp ? " · Owner " + esc(review?.remediationOwner || "unassigned") : "";
+    const owner = followUp ? "Owner · " + esc(review?.remediationOwner || "Unassigned") : "";
     const saved = review ? `<span class="pill ${decisionTone[review.decision]}">${esc(outcome)}${count ? " · " + quantity(count, "file") : ""}</span>` : "";
-    if (!check)
-      return saved ? saved + owner : `<span class="manualstate">${manualEvidence(c, id) ? "Policy review" : esc(outcome)}</span>`;
-    return `<span class="checkstate"><span class="pill ${
-      check.pass ? "pass" : "warning"
-    }">${
-      check.pass ? icon("check") : icon("alert")
-    }${fieldStatus(check.pass)}</span><small>${esc(check.summary)}${saved ? " · Review: " + saved : ""}${owner}</small></span>`;
+    const fields = check ? `<span class="pill ${check.pass ? "pass" : "warning"}">${icon(check.pass ? "check" : "alert")}${fieldStatus(check.pass)}</span>` : "";
+    const detail = [check && esc(check.summary), owner].filter(Boolean).join(" · ");
+    const status = saved + fields || (manualEvidence(c, id) ? "Policy review" : esc(outcome));
+    return `<span class="${check ? "checkstate" : "manualstate"}">
+      ${status}
+      ${detail ? `<small>${detail}</small>` : ""}</span>`;
   }
   const reset = document.querySelector('[data-scope="all"]');
   function draw() {
@@ -362,7 +361,7 @@ function reviewControl(c, [id, title], who) {
  <form id="reviewform"><div class="review-fields">
  <fieldset><legend>Control decision</legend>
    <label><input id="satisfied" type="checkbox" aria-describedby="reviewnotice" ${previous?.decision === satisfiedLabel ? "checked" : ""}>${satisfiedLabel}</label>
-   <select id="decision" aria-label="Other control outcome">${opts(otherOutcomes, previous?.decision)}</select>
+   <select id="decision" aria-label="Other control outcome">${opts(otherOutcomes, otherOutcomes[previous?.decision] || "Needs evidence")}</select>
  </fieldset><label>Reviewer<input id="reviewer" required maxlength="180" value="${esc(
       previous?.reviewer
     )}" placeholder="Name or team"></label></div>

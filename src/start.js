@@ -22,8 +22,6 @@ function startFromCatalog(key) {
 
 function showAssessmentForm() {
   const reviewId = globalThis.crypto?.randomUUID?.();
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
-  const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
   const defaultFramework = availableCatalogs().find(scfName);
   $("screen").innerHTML = `
     <div class="summary-head setup-heading"><h2>New assessment</h2></div>
@@ -72,7 +70,6 @@ function showAssessmentForm() {
   let selected = () => undefined;
   // Only this form owns the selection until the reviewer confirms the action.
   let sources = [], suggested = true;
-  subject.value = suggestedName;
   function describe() {
     const inventory = sources.length === 1 && sources[0].cbom ? sources[0] : undefined;
     const separate = sources.length > 0 && !inventory;
@@ -118,7 +115,7 @@ function showAssessmentForm() {
   framework.onchange();
   subject.oninput = () => { suggested = false; };
   skip.onclick = $("removefiles").onclick = () => {
-    if (suggested) subject.value = suggestedName;
+    if (suggested) subject.value = "";
     sources = [];
     start.disabled = false;
     staged.hidden = skip.hidden = true;
@@ -130,7 +127,7 @@ function showAssessmentForm() {
   function stageFiles(ready, files) {
     sources = ready;
     const [source] = sources;
-    if (files && sources.length === 1 && source.cbom && (suggested || !subject.value.trim())) {
+    if (sources.length === 1 && source.cbom && (suggested || !subject.value.trim())) {
       subject.value = source.name;
       suggested = true;
     }

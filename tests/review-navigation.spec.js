@@ -12,6 +12,47 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#summarytitle")).toBeVisible();
 });
 
+test("Cancel Compare preserves a New assessment draft and discards the first comparison file", async ({ page }) => {
+  await page.click("#newassessment");
+  await page.fill("#subject", "Portal");
+  await page.fill("#assessmentname", "Quarterly review");
+  await page.selectOption("#framework", "csf-2");
+  await page.selectOption("#selectionmode", "groups");
+  const group = page.locator('#scopeoptions input[value="GV"]');
+  await group.check();
+  for (const stageFile of [true, false]) {
+    await page.click('#nav [data-page="compare"]');
+    const first = page.locator("#cbomdrop");
+    await expect(first).toContainText("Choose or drop a file");
+    if (stageFile) {
+      await page.setInputFiles("#cbomfile", resolve(__dirname, "../docs/tutorials/example.sbom.json"));
+      await expect(first).toContainText("example.sbom.json");
+      await page.keyboard.press("Escape");
+    } else await page.click("#drawer [data-act=close]");
+    await expect(page.locator("#drawer")).toBeHidden();
+    await expect(page.locator("#subject")).toHaveValue("Portal");
+    await expect(page.locator("#assessmentname")).toHaveValue("Quarterly review");
+    await expect(page.locator("#framework")).toHaveValue("csf-2");
+    await expect(page.locator("#selectionmode")).toHaveValue("groups");
+    await expect(group).toBeChecked();
+    await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  }
+});
+
+test("Cancel Compare from More keeps the active Summary on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const summary = page.url();
+  await page.click("#navmore");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.locator("#cbomdrop2")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#drawer")).toBeHidden();
+  await expect(page).toHaveURL(summary);
+  await expect(page.locator("#reviewsummary")).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#summarytitle")).toBeVisible();
+  await expect(page.locator("#target")).toContainText("Payments");
+});
+
 test("Summary and Controls keep the same page and scroll position", async ({ page }) => {
   const range = page.locator("#pagerange");
   const list = page.locator("#reviewrows");
@@ -71,7 +112,7 @@ test("cards follow the group, search, assignment and resolution of a manual revi
   const items = page.locator("#remediationview [data-review]:visible");
   await expect(totals).toHaveText(["1,606", "1,606", "0", "0"]);
   await page.click("#remediationlink");
-  await expect(queue).toHaveText(["0", "0", "0"]);
+  await expect(queue).toHaveText(["0", "0", "0", "0"]);
   await expect(items).toHaveCount(0);
   await page.click("#reviewlink");
   await page.click("[data-group=gov]");
@@ -87,21 +128,25 @@ test("cards follow the group, search, assignment and resolution of a manual revi
   await expect(totals).toHaveText(["37", "36", "1", "1"]);
   await page.click("[data-subset=pending]");
   await expect(row).toBeVisible();
+  await expect(page.locator("#navtotal")).toHaveText("1");
+  await expect(page.locator("#controlsview")).toBeVisible();
   await expect(page.locator("#reviewrows [data-review]")).toHaveCount(1);
   await page.click("#reviewsummary");
   await page.locator("#summaryview .metric", { hasText: "Needs evidence" }).click();
   await expect(row).toBeVisible();
   await page.click("#remediationlink");
-  await expect(queue).toHaveText(["1", "1", "0"]);
+  await expect(queue).toHaveText(["1", "0", "1", "1"]);
+  await page.click('[data-queue="Not satisfied"]');
+  await expect(items).toHaveCount(0);
   await page.click("[data-queue=unassigned]");
   await expect(items).toContainText("GOV-01");
   await items.click();
   await page.fill("#remediationowner", "Policy team");
   await page.click("#savereview");
-  await expect(queue).toHaveText(["1", "0", "1"]);
+  await expect(queue).toHaveText(["1", "0", "1", "0"]);
   await expect(page.locator("[data-queue=unassigned]")).toHaveAttribute("aria-pressed", "true");
   await expect(items).toHaveCount(0);
-  await page.click("[data-queue=assigned]");
+  await page.click('[data-queue="Needs evidence"]');
   await expect(items).toContainText("Policy team");
   await page.click("#target");
   await page.locator("#drawer [data-choice]", { hasText: "Payments" }).click();
@@ -119,7 +164,7 @@ test("cards follow the group, search, assignment and resolution of a manual revi
   await page.check("#satisfied");
   await page.fill("#rationale", "Policy approved");
   await page.click("#savereview");
-  await expect(queue).toHaveText(["0", "0", "0"]);
+  await expect(queue).toHaveText(["0", "0", "0", "0"]);
   await page.click('#nav [data-page="dashboard"]');
   await expect(followUp).toBeDisabled();
   await expect(followUp).toHaveText("0 open");

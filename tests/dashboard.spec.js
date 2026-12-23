@@ -125,7 +125,10 @@ test("follow-ups select the right subject and archived work drops out of totals"
   await expect(totals).toHaveText(["43", "1", "1"]);
   await expect(page.locator("[data-kickoff=open] small")).toHaveText("1 unassigned");
   await page.click("[data-kickoff=open]");
+  await expect(page.locator("#drawer [data-choice]")).toHaveCount(1);
   await page.locator("#drawer [data-choice]", {hasText:"Payments & records"}).click();
+  await expect(page.locator("#reviewer")).toHaveValue("Audit");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#remediationview [data-review]")).toHaveCount(1);
   await page.click(dashboard);
   await page.click("[data-archive]");

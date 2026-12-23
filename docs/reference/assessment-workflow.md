@@ -41,26 +41,26 @@ An explicit **Needs evidence** or **Not satisfied** step blocks saving the contr
 
 ## Review summary and follow-up
 
-Open **Review summary** beside the review counts. The drawer uses the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Select a nonzero count to show matching rows. Choose **All controls** to clear that view. **Coverage** shows inventory applicability across catalogs and respects the selected subset for its own catalog.
+**Summary** covers the entire assessment, including controls hidden by a group or search. A decision card opens the matching controls. **Needs follow-up** opens Remediation for a single assessment. **Without a remediation owner** opens its unassigned items.
 
-A control needs follow-up if it has an inventory gap or a manual decision of **Needs evidence** or **Not satisfied**. **Out of scope** excludes it from follow-up. A control without a decision is unreviewed. Missing a linked check alone does not imply failure. A control can have several field checks but counts once in each matching control category. Follow-up categories overlap.
+**Controls** filters the current list in place. Select **Needs follow-up** to see inventory gaps, **Needs evidence** and **Not satisfied** decisions. **Out of scope** excludes a control from follow-up. A control can be both reviewed and open. Missing a linked check alone does not imply failure.
 
-An optional **Remediation owner** identifies the person or team responsible for follow-up. A draft row stores the name in `remediationOwner` when supplied. No ticket or notification is sent. Manual decisions and the supporting files stay separate from automated field findings. See [Compliance administration](../explanation/compliance-administration.md).
+**Remediation** shows the reason, owner and reviewer for each open item. The two decision filters cover explicit reviewer decisions. **All open** also includes unresolved field gaps. **Unassigned** can overlap either decision. Assigning an owner keeps the item open and records `remediationOwner` in the draft. No ticket or notification is sent.
 
 ## Interpret the group strip
 
-Group membership follows the catalog, including nested controls. Groups with inventory results appear first. Click a legend marker to filter controls within the current group or summary selection. Click it again to clear that filter. **All controls** resets the table. The four progress counts include each control once, even in Compare. The evidence tabs hide empty or duplicate subsets. Search and filters leave the exported assessment scope intact.
-
-**Needs remediation** selects explicit **Not satisfied** control decisions. **Unassigned owner** selects any follow-up without an owner on the same subject, including pending evidence requests. These filters appear when matching work exists and can overlap with progress counts.
+Choose a group to filter the current view or **All groups** to reset the list. Search and filters leave the exported scope intact. In Compare both subjects need decisions for a control to count as reviewed.
 
 | Marker | Meaning |
 | --- | --- |
-| Red ring · Not started | No linked inventory result or saved review on any selected control in this group. |
-| Amber semicircle · In progress | Evidence or review work exists. A pending decision, **Needs evidence** or **Not satisfied** keeps the group here. |
-| Amber exclamation · Needs attention | A reviewer chose **Satisfied** while an inventory field check for that same control and subject still reports a gap. Review the supporting evidence. |
-| Green check · Review complete | Every selected control has **Satisfied** or **Out of scope** recorded for each assessment under review with no outstanding disagreement. This is a viewer progress indicator. It is not an OSCAL status or a compliance certification. |
+| Red ring | No linked check or saved decision |
+| Green semicircle | Some supporting evidence |
+| Amber semicircle | Evidence needed |
+| Amber exclamation | A negative decision, an unreviewed field gap or a gap alongside a satisfied decision |
+| Green circle | Each applicable control is satisfied with supporting evidence |
+| Gray dash | All controls in the group are out of scope |
 
-**Fields present** means the linked field requirements were met. **Evidence gap** means at least one applicable check failed. **No inventory result** means the selected file provided no applicable check result for the control. **Unreviewed** tracks absent manual records independently. In Compare a control counts as manually reviewed only after both sides have records.
+**Fields present** and **Evidence gap** describe the inventory checks. The reviewer records a separate control decision.
 
 ## Keep the correct artifact
 

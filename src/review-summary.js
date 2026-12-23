@@ -3,6 +3,7 @@
 // Keep the manual decision and the field result independent for each subject.
 const needsFollowUp = decision => decision === "Needs evidence" || decision === "Not satisfied";
 const noOwner = r => r.followUp && !r.review?.remediationOwner;
+const followUpReason = r => r.conflict ? "Conflict" : r.status;
 function controlResult(c, id, who) {
   const key = reviewKey(c, id, who);
   const review = reviews.get(key);
@@ -47,6 +48,8 @@ function openReviewPage(view, queueFilter) {
 }
 function reviewPages(c, targets, results, groups, groupProgress) {
   const controls = $("controlsview"), summary = $("summaryview"), queue = $("remediationview");
+  const { pending } = reviewTotals([...results.values()].flat());
+  $("navtotal").textContent = pending.length ? num(pending.length) : "";
   const download = document.querySelector('[data-act="export"]');
   function show({ view = "report", queueFilter }) {
     controls.hidden = view !== "report";
@@ -61,7 +64,7 @@ function reviewPages(c, targets, results, groups, groupProgress) {
         $("reviewquery").focus({ preventScroll: true });
       });
     }
-    if (!queue.hidden) remediation(c, targets, results, queueFilter);
+    if (!queue.hidden) remediation(c, targets, pending, queueFilter);
     else queue.replaceChildren();
     const focus = controls.hidden ? (summary.hidden ? queue : summary).querySelector("h2") : controls;
     focus.focus({ preventScroll: true });
@@ -80,26 +83,26 @@ function reviewPages(c, targets, results, groups, groupProgress) {
   };
 }
 
-function remediation(c, targets, results, selected = "all") {
+function remediation(c, targets, pending, selected = "all") {
   const host = $("remediationview");
-  const { pending, missing } = reviewTotals([...results.values()].flat());
+  const filters = [
+    ["all", "All open", "", () => true],
+    ...decisions.filter(needsFollowUp).map(d => [d, d, decisionTone[d], r => r.decision === d]),
+    ["unassigned", "Unassigned", "info", noOwner, "review"],
+  ];
   const ids = new Map(c.controls.map(([id], i) => [id, i]));
   host.innerHTML = `<section class="review-results">
     <h2 tabindex="-1">Remediation</h2>
-    ${metricCards("queue", [
-      ["all", "All open", pending.length],
-      ["unassigned", "Unassigned", missing, "warning"],
-      ["assigned", "Assigned", pending.length - missing, "info", "review"],
-    ], selected)}
+    ${metricCards("queue", filters.map(([key, label, tone, match, glyph]) =>
+      [key, label, pending.filter(match).length, tone, glyph]), selected)}
     <div class="panel remediation-list">
       <div class="list-row list-labels"><span>Control</span><span>Reason</span><span>Owner</span><span>Reviewer</span></div>
       ${pending.map(r => {
         const i = ids.get(r.id), owner = r.review?.remediationOwner;
-        const reason = r.conflict ? "Conflict" : r.status;
         const subject = targets.length > 1 ? esc(assessmentLabel(bundle[r.who])) + " · " : "";
         return `<button class="list-row" data-review="${i}" data-for="${esc(r.who)}">
           <span>${subject}<b>${esc(r.id.toUpperCase())}</b> ${esc(c.controls[i][1])}</span>
-          <span class="pill ${r.conflict ? "warning" : decisionTone[r.decision] || "warning"}">${esc(reason)}</span>
+          <span class="pill ${r.conflict ? "warning" : decisionTone[r.decision] || "warning"}">${esc(followUpReason(r))}</span>
           <span class="${owner ? "" : "unassigned"}">${esc(owner || "Unassigned")}</span>
           <span>${esc(r.review?.reviewer || "—")}</span>${icon("chev")}</button>`;
       }).join("")}
@@ -110,11 +113,13 @@ function remediation(c, targets, results, selected = "all") {
   const rows = host.querySelectorAll("[data-review]");
   const empty = host.querySelector('[role="status"]');
   function filter(key) {
+    const [, label, , match] = filters.find(([id]) => id === key);
     for (const b of cards) b.setAttribute("aria-pressed", b.dataset.queue === key);
-    rows.forEach((row, i) => row.hidden = key !== "all" && noOwner(pending[i]) !== (key === "unassigned"));
+    rows.forEach((row, i) => row.hidden = !match(pending[i]));
     empty.hidden = Boolean(host.querySelector("[data-review]:not([hidden])"));
     host.querySelector(".remediation-list").hidden = !empty.hidden;
-    empty.textContent = key === "all" ? "No open items in this scope." : `No ${key} items in this scope.`;
+    empty.textContent = key === "all" ? "No open items in this scope."
+      : key === "unassigned" ? "No unassigned items in this scope." : `No items marked “${label}”.`;
   }
   for (const b of cards) b.onclick = () => filter(b.dataset.queue);
   filter(selected);
@@ -135,7 +140,7 @@ function reviewSummary(c, targets, results, groups, groupProgress, drillDown) {
         ${esc(label)}<b>${num(count)} ${count ? icon("chev") : ""}</b></button>`;
     }
     const conflicts = pending.filter(r => r.conflict).length;
-    const cards = [satisfiedLabel, ...decisions.filter(d => d !== satisfiedLabel)].map(label => {
+    const cards = decisions.map(label => {
       const match = r => r.decision === label;
       return [actionFor(label, match), label, rows.filter(match).length, decisionTone[label], label === "Out of scope" ? "missing" : undefined];
     });

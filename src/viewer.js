@@ -352,10 +352,11 @@ function peers() {
   const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
   return reversed ? ids.reverse() : ids;
 }
+const needsPair = destination => destination === "compare" && peers().length < 2;
 let filter = "",
   term = "";
 function render() {
-  if (page === "compare" && peers().length < 2) {
+  if (needsPair(page)) {
     page = "report";
     render();
     openFiles({ comparing: true });
@@ -762,6 +763,8 @@ document.addEventListener("click", (e) => {
   if (a.page) {
     e.preventDefault();
     if (dialog.open) dialog.close();
+    // Preserve the current form and filters until openSources accepts a pair.
+    if (needsPair(a.page)) return openFiles({ comparing: true });
     if (a.page === "summary" || a.page === "remediation") {
       if (!$("controlsview")) { navigate("report"); render(); }
       openReviewPage(a.page);

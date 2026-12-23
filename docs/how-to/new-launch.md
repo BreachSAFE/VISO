@@ -4,7 +4,7 @@
 
 Choose **New** or open **Dashboard → OSCAL frameworks** to search available catalogs and start a new assessment. The picker separates frameworks with inventory checks from those requiring manual review. It leaves existing assessments unchanged.
 
-Choose **Active assessments** to open a summary or **Open follow-ups** to select an assessment for remediation. Archived assessments are excluded. When the dashboard is empty, drop an inventory, catalog or OSCAL Assessment Results file on **Evidence**.
+Choose **Active assessments** to open a summary or **Open follow-ups** to open an individual control for remediation. Unassigned items appear first. Archived assessments are excluded. When the dashboard is empty, drop an inventory, catalog or OSCAL Assessment Results file on **Evidence**.
 
 1. **Choose a framework.** Select a control catalog or resolved baseline.
 2. **Choose controls.** Include all active controls, select groups, select individual controls or import explicit control IDs from one OSCAL profile. The viewer does not fetch external imports or apply tailoring.
@@ -14,7 +14,7 @@ Choose **Active assessments** to open a summary or **Open follow-ups** to select
 Choose **Start assessment**. Inventory checks run automatically and open **Summary**. Manual reviews open **Controls**. Each assessment has its own ID, even when the inventory digest matches.
 
 - **Controls** lets you filter by review status, group or search without changing scope. **Needs follow-up** can include reviewed and unreviewed controls. Open a control, record a decision, reviewer and rationale, then **Save review**.
-- **Remediation** lists gaps and follow-ups. Filter by **All open**, **Unassigned** or **Assigned**. Open a row to set **Remediation owner**.
+- **Remediation** lists gaps and follow-ups. Filter by **All open**, **Not satisfied**, **Needs evidence** or **Unassigned**. Open a row to set **Remediation owner**.
 - **Summary** shows progress. Select a decision count to open matching **Controls**. Use **Export** to save your work.
 
 **Archive** asks for confirmation and hides an assessment from the active list and subject picker. Expand **Archived** on Dashboard to **Restore** it. Archived work stays in the same tab. Export before reloading or closing.

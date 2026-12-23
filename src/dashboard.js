@@ -10,7 +10,7 @@ function showDashboard() {
       const label = assessmentLabel(subject);
       const rows = activeRows(c).map(([id]) => controlResult(c, id, who));
       const { count, reviewed, pending, missing } = reviewTotals(rows);
-      return { who, c, label, count, reviewed, open: pending.length, missing };
+      return { who, c, label, count, reviewed, pending, open: pending.length, missing };
     });
   const catalogs = availableCatalogs().map(c => {
     const rows = activeRows(c);
@@ -18,14 +18,14 @@ function showDashboard() {
   }).filter(x => x.count);
   const supported = catalogs.filter(x => x.linked).length;
   const started = items.filter(x => x.reviewed).length;
-  const totalOpen = items.reduce((n, x) => n + x.open, 0);
-  const unassigned = items.reduce((n, x) => n + x.missing, 0);
+  const pending = items.flatMap(x => x.pending).sort((a, b) => noOwner(b) - noOwner(a));
+  const unassigned = pending.filter(noOwner).length;
   const cards = [
     ["frameworks", "OSCAL frameworks", catalogs.length, "", "shield",
       { part: supported, label: num(supported) + " with inventory checks" }],
-    ["active", "Active assessments", items.length, "pass", "review",
+    ["active", "Active assessments", items.length, "info", "review",
       { part: started, label: num(started) + " with reviews" }],
-    ["open", "Open follow-ups", totalOpen, "warning", "repair",
+    ["open", "Open follow-ups", pending.length, "warning", "repair",
       { part: unassigned, label: num(unassigned) + " unassigned" }],
   ];
   const maxOpen = Math.max(1, ...items.map(x => x.open));
@@ -42,7 +42,7 @@ function showDashboard() {
     </div>`;
   }).join("");
   $("screen").innerHTML = `<section id="dashboard">
-    <div class="summary-head"><h2>Dashboard</h2></div>
+    <div class="summary-head spread"><h2>Dashboard</h2>${items.length ? '<span class="muted">Export from Summary before closing or reloading.</span>' : ""}</div>
     ${metricCards("kickoff", cards)}
     ${items.length ? `<article class="panel">
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Follow-up</h3></div>${body}
@@ -57,13 +57,13 @@ function showDashboard() {
     </details>` : ""}
   </section>`;
   if (!items.length) wirePicker();
-  function openAssessment(i, backlog) {
+  function openAssessment(who, backlog) {
     page = "report";
-    target(items[i].who);
+    target(who);
     openReviewPage(backlog ? "remediation" : "summary");
   }
   for (const button of $("dashboard").querySelectorAll("[data-assessment]"))
-    button.onclick = () => openAssessment(button.dataset.assessment, button.hasAttribute("data-backlog"));
+    button.onclick = () => openAssessment(items[button.dataset.assessment].who, button.hasAttribute("data-backlog"));
   for (const button of $("dashboard").querySelectorAll("[data-kickoff]")) button.onclick = () => {
     const action = button.dataset.kickoff;
     if (action === "frameworks") {
@@ -74,14 +74,18 @@ function showDashboard() {
       });
       return choicePanel("Start an assessment", "Search frameworks", choices.join(""), startFromCatalog);
     }
-    const backlog = action === "open";
-    const choices = items.map(({label, c, open, missing, reviewed, count}, i) => {
-      if (backlog && !open) return "";
-      const detail = backlog ? `${num(open)} open · ${num(missing)} unassigned` : `${num(reviewed)} of ${num(count)} reviewed`;
-      return choiceRow(i, label, caption(c) + " · " + detail);
-    });
-    choicePanel(backlog ? "Open follow-ups" : "Active assessments", "Search assessments",
-      choices.join(""), i => openAssessment(i, backlog));
+    if (action === "open") {
+      const rows = pending.map((r, i) => choiceRow(i, r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]),
+        [caption(bundle[r.who].framework), followUpReason(r), r.review?.remediationOwner || "Unassigned"].join(" · ")));
+      return choicePanel("Open follow-ups", "Search controls, assessments or owners", rows.join(""), i => {
+        const { who, id } = pending[i];
+        openAssessment(who, true);
+        reviewControl(applied, applied.controls.find(row => row[0] === id), who);
+      });
+    }
+    const rows = items.map(({label, c, who, reviewed, count}) =>
+      choiceRow(who, label, `${caption(c)} · ${num(reviewed)} of ${num(count)} reviewed`));
+    choicePanel("Active assessments", "Search assessments", rows.join(""), who => openAssessment(who, false));
   };
   for (const button of $("dashboard").querySelectorAll("[data-archive]")) button.onclick = () => {
     const { who, label } = items[button.dataset.archive];

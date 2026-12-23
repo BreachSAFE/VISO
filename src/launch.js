@@ -45,7 +45,7 @@ function endPractice() {
   practicing = false;
 }
 function showLaunch(hasReport) {
-  $("launch").hidden = !inWorkbook;
+  $("launch").hidden = !inWorkbook || page !== "report";
   $("startguide").hidden = page !== "report" || Boolean(applied);
   $("restorepractice").hidden = hasReport || !globalThis.crypto?.randomUUID;
   $("practice").hidden = !practicing;
