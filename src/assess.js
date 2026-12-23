@@ -434,6 +434,9 @@ function choiceRow(value, label, hint, current) {
   return `<button class="choice" data-choice="${esc(value)}"${current ? ' aria-current="true"' : ''}>
     <div>${esc(label)}${hint ? "<span>" + esc(hint) + "</span>" : ""}</div>${icon(current ? "check" : "chev")}</button>`;
 }
+function choiceGroup(label, body) {
+  return `<section class="choice-group"><h3>${esc(label)}</h3>${body}</section>`;
+}
 function choicePanel(title, placeholder, content, choose) {
   const search = placeholder ? `<label class="search">${icon("search")}<input type="search" aria-label="${placeholder}" placeholder="${placeholder}"></label>` : "";
   panel(title, `<section class="choices">${search}${content}<p role="status" hidden>No matches</p></section>`);
@@ -513,7 +516,6 @@ function showFrameworks(selecting = false) {
     [caption(c), scope.scope].filter(Boolean).join(" · "),
     rows.map(([id]) => id.toUpperCase()).join(" · "),
     selecting && applied && catalogKey(c) === catalogKey(applied));
-  const heading = (label, body) => `<section class="choice-group"><h3>${esc(label)}</h3>${body}</section>`;
   const other = catalogs.filter(x => !x.rows.length);
   const more = other.length ? `<details class="choice-group" ${!linked.length || other.some(({c}) => applied && catalogKey(c) === catalogKey(applied)) ? "open" : ""}>
     <summary>${icon("chev")}No linked evidence (${num(other.length)})</summary>${other.map(catalogButton).join("")}</details>` : "";
@@ -522,11 +524,11 @@ function showFrameworks(selecting = false) {
   const evidence = sources.length ? `<details class="sourcechecks"${selecting ? "" : " open"}>
     <summary>${icon("chev")}${esc(summary)}</summary>${details}</details>` : "";
   const groups = sources.length ?
-    (linked.length ? heading(linked.length + " of " + catalogs.length + " with linked evidence", linked.map(catalogButton).join("")) : "") + more :
+    (linked.length ? choiceGroup(linked.length + " of " + catalogs.length + " with linked evidence", linked.map(catalogButton).join("")) : "") + more :
     [...groupedCatalogs(catalogs.map(x => x.c))].map(([name, items]) =>
-      heading(name, items.map(c => catalogButton(catalogs.find(x => x.c === c))).join(""))).join("");
+      choiceGroup(name, items.map(c => catalogButton(catalogs.find(x => x.c === c))).join(""))).join("");
   choicePanel(selecting ? "Select framework" : inventoryKind(sources) + " coverage", "Search frameworks",
-    evidence + (reportRows ? heading("Assessment results", reportRows) : "") + groups, value => {
+    evidence + (reportRows ? choiceGroup("Assessment results", reportRows) : "") + groups, value => {
       if (selecting) return selectReport(value);
       const c = availableCatalogs().find(c => catalogKey(c) === value);
       const scope = scopedCatalog(c);

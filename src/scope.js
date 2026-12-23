@@ -16,10 +16,10 @@ function chooseControls(c, update) {
   if (!c) return () => undefined;
   const rows = activeRows(c);
   const groups = scopedGroups(c, rows);
-  host.innerHTML = `<h3><span>2</span><label for="selectionmode">Choose controls</label><small>Controls in scope</small></h3>
+  host.innerHTML = `<h3><span>2</span><label for="selectionmode">Choose ${controlNoun(c)}</label><small>Assessment scope</small></h3>
     <div class="selection">
       <select id="selectionmode">
-        <option value="all">All active controls (${num(rows.length)})</option>
+        <option value="all">All active ${controlNoun(c)} (${num(rows.length)})</option>
         ${groups.length ? '<option value="groups">Selected control groups</option>' : ""}
         <option value="custom">Custom selection</option>
         <option value="profile">Import OSCAL profile · explicit IDs only</option>

@@ -121,11 +121,7 @@ function openFiles({ catalog, selected, comparing = false, side } = {}) {
     (canStart ? '<button class="btn" id="startfromcatalog">New assessment</button>' : ""));
   if (canStart) $("startfromcatalog").onclick = () => {
     dialog.close();
-    page = "report";
-    render();
-    $("framework").value = catalogKey(catalog);
-    $("framework").dispatchEvent(new Event("change"));
-    $("subject").focus();
+    startFromCatalog(catalogKey(catalog));
   };
   wirePicker(options);
 }

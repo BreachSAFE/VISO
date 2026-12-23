@@ -18,7 +18,7 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 ## Quick start
 
-1. Choose **Start assessment** to explore the SCF sample. For your own review, choose **New**, set the framework, scope and subject, then replace the sample or **Remove** it for a manual review.
+1. Choose **Start assessment** to explore the SCF sample. For your own review, use **Dashboard → OSCAL frameworks** to choose a framework. Set the scope and subject, then replace the sample or **Remove** it for a manual review.
 2. In **Controls**, search by ID or title. Open a control to record your decision, reviewer and rationale.
 3. Open **Remediation** to assign follow-up. Filter by **All open**, **Unassigned** or **Assigned**.
 4. In **Summary**, select a decision count to open matching **Controls**. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
@@ -38,7 +38,7 @@ This build includes **43 selectable catalogs and baselines** plus **five histori
 
 ## Compare two sources
 
-Choose **Compare**. Put [the incomplete inventory](docs/tutorials/example-gap.cdx.json) in **File 1** and [the complete example](docs/tutorials/example.cdx.json) in **File 2**. Comparison starts when both are ready. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
+Choose **Analysis → Compare**. Put [the incomplete inventory](docs/tutorials/example-gap.cdx.json) in **File 1** and [the complete example](docs/tutorials/example.cdx.json) in **File 2**. Comparison starts when both are ready. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
 
 Select either inventory name to replace that side, or use the arrows to swap columns. **Open files** also accepts two Assessment Results files. A report and a raw inventory require different workflows. The standalone app reads files and prepared copies. It has no access to an enterprise inventory database.
 

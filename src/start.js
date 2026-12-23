@@ -9,6 +9,17 @@ function fileAction(sources, framework) {
   if (!sources[0].cbom) return "Open assessment results";
   if (!framework) return "View inventory checks";
 }
+// Create a new draft without applying the chosen catalog to the current assessment.
+function startFromCatalog(key) {
+  navigate("new");
+  render();
+  const select = $("framework");
+  select.value = key;
+  select.dispatchEvent(new Event("change"));
+  $("subject").focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+
 function showAssessmentForm() {
   const reviewId = globalThis.crypto?.randomUUID?.();
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
@@ -92,9 +103,7 @@ function showAssessmentForm() {
       const rules = rulesFor(c, id);
       return rules && (!inventory || evidenceCheck(id, rules, inventory.evaluation));
     }).length;
-    hint.textContent = c.short === "NIST CSF 2.0" ? "In scope · " + num(rows.length) + " outcomes · " +
-      (count ? quantity(count, "inventory check") + (inventory ? " linked" : " available")
-             : inventory ? "No checks linked to this inventory" : "Manual review only") : "";
+    hint.textContent = "";
     $("scopeinfo").textContent = !rows.length ? "Select at least one control." :
       num(rows.length) + " selected" + (inventory
         ? " · " + num(count) + " with linked inventory evidence · " + num(rows.length - count) + " requiring other evidence"

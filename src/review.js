@@ -1,5 +1,7 @@
+const isCsf = c => c.short === "NIST CSF 2.0";
+const controlNoun = (c, count) => (isCsf(c) ? "outcome" : "control") + (count === 1 ? "" : "s");
 const catalogKey = (c) =>
-  c.short === "NIST CSF 2.0" ? "csf-2" : "catalog-" + c.uuid + "@" + c.version;
+  isCsf(c) ? "csf-2" : "catalog-" + c.uuid + "@" + c.version;
 const availableCatalogs = () => library.filter((c) => !c.historical);
 let applied = availableCatalogs().find(
   (c) => catalogKey(c) === query.get("pack")
@@ -101,8 +103,7 @@ function framework({ query = "", group = "", offset = 0, drill, subset = "all" }
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
-  const csf = c.short === "NIST CSF 2.0";
-  const noun = csf ? "outcomes" : "controls";
+  const noun = controlNoun(c);
   const sources = targets.filter((w) => bundle[w].cbom);
   const kind = inventoryKind(sources);
   // One result per in-scope control and target, in displayed target order.
@@ -273,7 +274,7 @@ function framework({ query = "", group = "", offset = 0, drill, subset = "all" }
     list.innerHTML =
       (both
         ? `<div class="cr hdr"><span>${
-            csf ? "Outcome" : "Control"
+            isCsf(c) ? "Outcome" : "Control"
           }</span>${targets
             .map((w) => `<span>${esc(name(w))}</span>`)
             .join("")}</div>`

@@ -108,10 +108,14 @@ const pretty = {
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 // Filters stay on this page. Cards without a selection open a matching list.
 function metricCards(action, cards, selected) {
-  const buttons = cards.map(([key, label, count, tone = "", glyph = resultIcons[tone] || "grid"]) => {
+  const buttons = cards.map(([key, label, count, tone = "", glyph = resultIcons[tone] || "grid", share]) => {
     const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${key === selected}"`;
+    const arrow = icon("arrow");
+    const indicator = share && count ? `<i class="metric-ring" aria-hidden="true"
+      style="--share:${100 * share.part / count}%">${arrow}</i>` : arrow;
     return `<button class="metric" data-${action}="${esc(key)}" data-tone="${tone}" ${state}>
-      <span>${icon(glyph)}${esc(label)}</span><strong>${num(count)}</strong>${icon("arrow")}</button>`;
+      <span>${icon(glyph)}${esc(label)}</span><strong>${num(count)}</strong>${indicator}
+      ${share ? `<small>${esc(share.label)}</small>` : ""}</button>`;
   });
   return `<div class="metrics" style="--n:${cards.length}">${buttons.join("")}</div>`;
 }

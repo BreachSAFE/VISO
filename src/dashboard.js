@@ -7,29 +7,46 @@ function showDashboard() {
   const items = assessments.filter(([, x]) => !x.archived)
     .map(([who, subject]) => {
       const c = subject.framework;
-      const label = esc(assessmentLabel(subject));
+      const label = assessmentLabel(subject);
       const rows = activeRows(c).map(([id]) => controlResult(c, id, who));
       const { count, reviewed, pending, missing } = reviewTotals(rows);
       return { who, c, label, count, reviewed, open: pending.length, missing };
     });
+  const catalogs = availableCatalogs().map(c => {
+    const rows = activeRows(c);
+    return { c, count: rows.length, linked: hasInventoryChecks(c, rows) };
+  }).filter(x => x.count);
+  const supported = catalogs.filter(x => x.linked).length;
+  const started = items.filter(x => x.reviewed).length;
+  const totalOpen = items.reduce((n, x) => n + x.open, 0);
+  const unassigned = items.reduce((n, x) => n + x.missing, 0);
+  const cards = [
+    ["frameworks", "OSCAL frameworks", catalogs.length, "", "shield",
+      { part: supported, label: num(supported) + " with inventory checks" }],
+    ["active", "Active assessments", items.length, "pass", "review",
+      { part: started, label: num(started) + " with reviews" }],
+    ["open", "Open follow-ups", totalOpen, "warning", "repair",
+      { part: unassigned, label: num(unassigned) + " unassigned" }],
+  ];
   const maxOpen = Math.max(1, ...items.map(x => x.open));
   const body = items.map(({c, label, reviewed, count, open, missing}, i) => {
     return `<div class="dash-row">
-      <button class="dash-name" data-assessment="${i}"><strong>${label}</strong>
+      <button class="dash-name" data-assessment="${i}"><strong>${esc(label)}</strong>
         <small>${esc([caption(c),c.scope].filter(Boolean).join(" · "))}</small></button>
-      <button class="dash-value" data-assessment="${i}" aria-label="${reviewed} of ${count} reviewed · ${label}">
+      <button class="dash-value" data-assessment="${i}" aria-label="${reviewed} of ${count} reviewed · ${esc(label)}">
         <span><b>${num(reviewed)}</b> / ${num(count)}</span>${progressTrack(reviewed,count)}</button>
-      <button class="dash-value" data-assessment="${i}" data-backlog aria-label="${num(open)} open · ${num(missing)} unassigned · ${label}" ${open ? "" : "disabled"}>
+      <button class="dash-value" data-assessment="${i}" data-backlog aria-label="${num(open)} open · ${num(missing)} unassigned · ${esc(label)}" ${open ? "" : "disabled"}>
         <span>${num(open)} open${missing ? ` <b>· ${num(missing)} unassigned</b>` : ""}</span>
         ${progressTrack(open-missing,maxOpen,missing)}</button>
-      <button class="btn" data-archive="${i}" aria-label="Archive ${label}">Archive</button>
+      <button class="btn" data-archive="${i}" aria-label="Archive ${esc(label)}">Archive</button>
     </div>`;
   }).join("");
   $("screen").innerHTML = `<section id="dashboard">
-    <div class="summary-head"><h2>Dashboard</h2><span class="muted">${quantity(items.length, archived.length ? "active assessment" : "assessment")} in this tab</span></div>
+    <div class="summary-head"><h2>Dashboard</h2></div>
+    ${metricCards("kickoff", cards)}
     ${items.length ? `<article class="panel">
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Follow-up</h3></div>${body}
-    </article>` : '<p class="panel">Choose <b>+ New</b> to start an assessment.</p>'}
+    </article>` : `<article class="panel welcome-panel">${picker()}</article>`}
     ${archived.length ? `<details class="panel dash-archived">
       <summary>${icon("folder")}Archived (${num(archived.length)})${icon("chev")}</summary>
       ${archived.map(([who, subject]) => {
@@ -39,15 +56,36 @@ function showDashboard() {
       }).join("")}
     </details>` : ""}
   </section>`;
-  for (const button of $("dashboard").querySelectorAll("[data-assessment]")) button.onclick = () => {
+  if (!items.length) wirePicker();
+  function openAssessment(i, backlog) {
     page = "report";
-    const item = items[button.dataset.assessment];
-    target(item.who);
-    openReviewPage(button.hasAttribute("data-backlog") ? "remediation" : "summary");
+    target(items[i].who);
+    openReviewPage(backlog ? "remediation" : "summary");
+  }
+  for (const button of $("dashboard").querySelectorAll("[data-assessment]"))
+    button.onclick = () => openAssessment(button.dataset.assessment, button.hasAttribute("data-backlog"));
+  for (const button of $("dashboard").querySelectorAll("[data-kickoff]")) button.onclick = () => {
+    const action = button.dataset.kickoff;
+    if (action === "frameworks") {
+      const choices = [true, false].map(linked => {
+        const rows = catalogs.filter(x => x.linked === linked).map(({c, count}) =>
+          choiceRow(catalogKey(c), caption(c), collectionName(c) + " · " + num(count) + " " + controlNoun(c, count)));
+        return rows.length ? choiceGroup(linked ? "With inventory checks" : "Manual review", rows.join("")) : "";
+      });
+      return choicePanel("Start an assessment", "Search frameworks", choices.join(""), startFromCatalog);
+    }
+    const backlog = action === "open";
+    const choices = items.map(({label, c, open, missing, reviewed, count}, i) => {
+      if (backlog && !open) return "";
+      const detail = backlog ? `${num(open)} open · ${num(missing)} unassigned` : `${num(reviewed)} of ${num(count)} reviewed`;
+      return choiceRow(i, label, caption(c) + " · " + detail);
+    });
+    choicePanel(backlog ? "Open follow-ups" : "Active assessments", "Search assessments",
+      choices.join(""), i => openAssessment(i, backlog));
   };
   for (const button of $("dashboard").querySelectorAll("[data-archive]")) button.onclick = () => {
     const { who, label } = items[button.dataset.archive];
-    panel("Archive assessment?", `<p>Move <strong>${label}</strong> to Archived?
+    panel("Archive assessment?", `<p>Move <strong>${esc(label)}</strong> to Archived?
       You can restore it from Dashboard until you close or reload this tab.</p>
       <div class="row confirm"><button class="btn" data-act="close">Cancel</button>
       <button class="btn" id="confirmarchive">Archive</button></div>`);

@@ -2,7 +2,9 @@
 
 ## Assess your own subject
 
-Choose **New** to start a review. On **Dashboard**, select an assessment name for **Summary** or a nonzero follow-up count for **Remediation**.
+Choose **New** or open **Dashboard → OSCAL frameworks** to search available catalogs and start a new assessment. The picker separates frameworks with inventory checks from those requiring manual review. It leaves existing assessments unchanged.
+
+Choose **Active assessments** to open a summary or **Open follow-ups** to select an assessment for remediation. Archived assessments are excluded. When the dashboard is empty, drop an inventory, catalog or OSCAL Assessment Results file on **Evidence**.
 
 1. **Choose a framework.** Select a control catalog or resolved baseline.
 2. **Choose controls.** Include all active controls, select groups, select individual controls or import explicit control IDs from one OSCAL profile. The viewer does not fetch external imports or apply tailoring.
@@ -34,7 +36,7 @@ Under **Source files**, drop up to two JSON files on **Evidence** (20 MiB each).
 
 Use **Export** before you refresh or close the tab. Choose **Review with evidence (.zip)** to keep attachments. A review draft records decisions. The viewer cannot reopen a draft to resume editing.
 
-## Frameworks
+## Learn → Frameworks
 
 **Load catalogs** indexes OSCAL JSON files in this tab. **Apply catalog** uses the selected framework with the current subject. If no subject is open, choose a file or start a new assessment.
 

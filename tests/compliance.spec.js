@@ -1608,7 +1608,7 @@ test("framework first setup checks the selected file, supports removal and never
   const start = page.getByRole("button", { name: "Start assessment" });
   await expect(page.locator("#setup h3 span")).toHaveText(["1", "2", "3", "4"]);
   await expect(page.locator("#setup h3 small")).toHaveText([
-    "Control catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · CycloneDX inventory",
+    "Control catalog or resolved profile", "Assessment scope", "Assessment subject", "Optional · CycloneDX inventory",
   ]);
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
@@ -1619,7 +1619,9 @@ test("framework first setup checks the selected file, supports removal and never
   await start.click();
   await expect(page.locator("#framework")).toBeFocused();
   await page.selectOption("#framework", "csf-2");
-  await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 2 inventory checks available");
+  await expect(page.locator("#frameworkhint")).toBeEmpty();
+  await expect(page.locator("#selectionmode option:checked")).toHaveText("All active outcomes (106)");
+  await expect(page.locator("#scopeinfo")).toHaveText("106 selected · 2 with inventory checks available");
   await page.setInputFiles("#file", [cbomFile("One"), assessment("Old review", "satisfied")]);
   await expect(page.locator("#error")).toContainText("Compare two inventories");
   await expect(start).toBeDisabled();
@@ -1636,7 +1638,7 @@ test("framework first setup checks the selected file, supports removal and never
   await page.fill("#subject", "Payments");
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#staged")).toContainText("SBOM");
-  await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 1 inventory check linked");
+  await expect(page.locator("#scopeinfo")).toHaveText("106 selected · 1 with linked inventory evidence · 105 requiring other evidence");
   await page.selectOption("#framework", { label: "SCF 2026.4" });
   await expect(page.locator("#scopeinfo")).toContainText("1 with linked inventory evidence");
   await page.click("#removefiles");

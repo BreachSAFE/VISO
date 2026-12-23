@@ -25,10 +25,13 @@ function groupedCatalogs(catalogs) {
   }
   return groups;
 }
+function hasInventoryChecks(c, rows = activeRows(c)) {
+  return rows.some(([id]) => rulesFor(c, id));
+}
 function catalogDetail(c) {
   if (c.historical) return "Historical reference";
   if (c.refs.length) return num(c.refs.length) + " mapped references";
-  return activeRows(c).some(([id]) => rulesFor(c, id))
+  return hasInventoryChecks(c)
     ? "Inventory checks available"
     : "Manual review";
 }
@@ -62,7 +65,7 @@ function paginate(list, draw, offset = 0) {
   };
 }
 function showLibrary() {
-  const active = library.filter((x) => !x.historical);
+  const active = availableCatalogs();
   const archived = library.filter((x) => x.historical);
   const refs = selectedCatalog.refs;
   const total = refs.reduce((sum, r) => sum + r.rows.length, 0);
