@@ -33,6 +33,9 @@ The NCUA subset shares controls with the full selection. No totals here represen
 
 ## What to build next
 
+[Check existing OSCAL sources](reuse.md) before authoring controls. The [88-file audit](sources.csv) includes
+coverage, licenses, checksums, resolved profiles and VISO import results.
+
 | Order | Audience | Deliverable | First acceptance test |
 | --- | --- | --- | --- |
 | 1 | [AI and privacy](europe.md#check-us-state-changes) | Dated California and Colorado profiles, plus role and evidence prompts for existing AI selections | A fictional lending decision yields separate California and Colorado duties. Switching the assessment date changes only applicable rules. |
