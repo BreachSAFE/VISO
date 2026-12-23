@@ -149,6 +149,44 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("#error")).toContainText("required");
   await expect(page.locator("[data-act=export]")).toBeHidden();
 });
+test("Part 748 starts unassessed with source conditions, manual steps and a limited SCF link", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await openFiles(page, resolve(__dirname, "../docs/tutorials/ncua-part-748.json"));
+  await page.click(".addpack[data-apply]");
+  await page.click("#startfromcatalog");
+  await expect(page.locator("#framework option:checked")).toHaveText("NCUA · 12 CFR Part 748");
+  await page.click("#removefiles");
+  await page.fill("#subject", "Example credit union");
+  await startReview(page);
+  await expect(page.locator('[data-subset="unreviewed"]')).toContainText("61");
+  await page.locator("[data-review]").filter({ hasText: "72-hour limit" }).click();
+  const source = page.locator(".source-review");
+  await expect(source).toContainText("earlier applicable trigger");
+  await expect(source).toContainText("performed in good faith");
+  await expect(source).toContainText("Notification timeline");
+  await expect(source).toContainText("SCF 2026.4 · partial · IRO-16.3");
+  await expect(source.locator(".review-step", { hasText: "No linked check" })).toHaveCount(2);
+});
+test("an observation-only report stays searchable without implying any decisions", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  const input = assessment("Readiness check", "satisfied");
+  const doc = JSON.parse(input.buffer);
+  const result = doc["assessment-results"].results[0];
+  delete result.findings;
+  result.observations[0].title = "Source match <img>";
+  input.buffer = Buffer.from(JSON.stringify(doc));
+  await openFiles(page, input);
+  await expect(page.locator("#ctx")).toContainText("1 observation");
+  await expect(page.locator("#resultlist")).toContainText("Source match <img>");
+  await expect(page.locator("#resultlist img, [data-filter], [data-row]")).toHaveCount(0);
+  await page.fill("#search", "unrelated");
+  await expect(page.locator("#resultlist")).not.toContainText("Example observation");
+  await page.fill("#search", "MATCH");
+  await expect(page.locator("#resultlist")).toContainText("Example observation");
+  await expect(page.locator("#screen")).toContainText("0 findings");
+});
 test("compare local reports, inspect evidence and export without fetching imports", async ({
   page,
 }) => {
@@ -2244,11 +2282,18 @@ test.describe("offline catalog review", () => {
     await openFiles(page, resolve(__dirname, "fixtures/review-catalog.json"));
     await page.click(".addpack[data-apply]");
     const supplied = await openControl(page, "XX-1");
+    await expect(supplied.locator(".source-question .source-prose")).toHaveText([
+      "Who verifies the log?", "Assign a backup <reviewer>.",
+    ]);
+    await expect(supplied.locator("reviewer")).toHaveCount(0);
+    await expect(supplied).toContainText("Use a synthetic entry.");
+    await expect(supplied).toContainText("Example framework · EX-01");
     await expect(supplied.locator(".param-value")).toHaveText("Every 17 days");
     await expect(supplied).toContainText("Review Every 17 days.");
     await expect(supplied.locator(".review-method")).toContainText("Origin logbook");
     await page.keyboard.press("Escape");
     const plain = await openControl(page, "XX-2");
+    await expect(plain).not.toContainText("Unrelated extension?");
     await expect(plain).toContainText("Record the owner.");
     await expect(plain.locator("summary")).toHaveText(["Control statement"]);
   });

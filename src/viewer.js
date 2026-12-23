@@ -208,6 +208,7 @@ function build(p) {
     items,
     totals,
     fcount,
+    details: items.length ? [] : [...totals, ...doc.results.flatMap(r => r.observations || [])],
     docs,
     obs: doc.results.reduce((n, r) => n + (r.observations || []).length, 0),
     risks: doc.results.reduce((n, r) => n + (r.risks || []).length, 0),
@@ -381,6 +382,8 @@ function render() {
   if (page === "compare") return compare();
   if (page === "proof") return evidence();
   const title = upload ? d.doc.metadata.title : x.name;
+  const detail = d.details.length > 0;
+  const heading = detail ? (d.obs ? "Observations" : "Report summary") : "Results by rule";
   const checks = palette.filter(
     (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
   );
@@ -409,13 +412,13 @@ function render() {
     : "Software inventory checks · Applicability requires review for a TLS endpoint";
   $("screen").innerHTML = `<div class="result-caption">
     <h2${current().native ? ' class="visually-hidden"' : ""}>${esc(title)}</h2><span>${esc(msg)}</span></div>
- ${metricCards("filter", [
+ ${detail ? "" : metricCards("filter", [
     ["", "All results", a.length],
     ...checks.map(c => [c, pretty[c], count(a, c), c]),
   ], filter)}
- <article class="panel rules"><div class="panelhead row"><div><h2>Results by rule</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
+ <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
- )}<input type="search" id="search" aria-label="Search results" placeholder="Search rule or component"></label></div><div id="resultlist"></div>
+ )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label></div><div id="resultlist"></div>
  <div class="row endnote">${icon("info")}<span>${
     d.totals.length
       ? `${d.fcount} OSCAL findings include ${
@@ -450,7 +453,18 @@ const matched = () =>
           .toLowerCase()
           .includes(term))
   );
+// OSCAL observations can stand alone. Only individual findings count as rule results.
+function drawReportDetails(d) {
+  const matches = d.details.filter(x => [x.title, x.description].join(" ").toLowerCase().includes(term));
+  $("ctx").textContent = term ? quantity(matches.length, "record") + " matching your search" :
+    quantity(d.obs, "observation") + " · " + quantity(d.fcount, "finding");
+  $("resultlist").innerHTML = matches.map(x =>
+    `<section class="panelhead"><b>${esc(x.title || x.collected)}</b><p class="sub">${esc(x.description)}</p></section>`
+  ).join("") || '<div class="empty">No matching records.</div>';
+}
 function drawRows() {
+  const d = data();
+  if (d.details.length) return drawReportDetails(d);
   const a = matched(),
     rows = grouping(a),
     max = Math.max(1, ...rows.map((g) => g.length));

@@ -20,7 +20,7 @@ function reviewContext(c, id, rules) {
 // Render source references locally. Follow nested choices once per ID, even in a cycle.
 function sourcePanel(record, checks, title, previous, proof) {
   if (!record) return { heading: esc(title), body: proof };
-  const { statement, question, guidance, steps, methods, parameters, evidence = [], related = [],
+  const { statement, question, suggestion, guidance, steps, methods, parameters, evidence = [], related = [],
     cadence, implementation = [], maturity = [], objectives = [] } = record;
   const ids = new Set(record.parameterIds);
   const parameter = id => Object.hasOwn(parameters, id) ? parameters[id] : undefined;
@@ -44,7 +44,8 @@ function sourcePanel(record, checks, title, previous, proof) {
   const heading = text(title);
   const inTitle = statement.length === 1 && statement[0][2] === title;
   const requirement = inTitle ? "" : section("Control statement", prose(statement), cadence ? "Review · " + esc(cadence) : "");
-  const prompt = question ? `<div class="source-question"><b class="kicker">Control question</b><div class="source-prose">${text(question)}</div></div>` : "";
+  const prompt = (label, value) => value ?
+    `<div class="source-question"><b class="kicker">${label}</b><div class="source-prose">${text(value)}</div></div>` : "";
   let present = 0, gaps = 0;
   const stepRows = steps.map((s, i) => {
     const matches = checks.filter(r => s.rules.includes(r.id));
@@ -90,7 +91,8 @@ function sourcePanel(record, checks, title, previous, proof) {
       <span class="${assigned ? "param-value" : "param-gap"}">${value}</span></div>${choices}</li>`);
   }
   const body = `<section class="source-review">
-    ${prompt}${requirement}
+    ${prompt("Control question", question)}${prompt("Suggested improvement", suggestion)}
+    ${requirement}
     ${section("Parameters", ids.size && `<ul>${parameterRows.join("")}</ul>`, ids.size)}
     ${proof}
     ${section(question ? "Assessment steps" : "Assessment objectives", stepRows && `
