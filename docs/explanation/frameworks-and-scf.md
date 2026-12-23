@@ -16,7 +16,7 @@ A framework mapping says where to look. The test says which field was present. T
 
 ## The local SCF profiles
 
-The local development catalog and the seven-control cryptography preview are separate inputs. The preview can supply evidence for CRY-04, QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 when their necessary records are present. The preview excludes AST-04. The larger catalog includes it. These are development mappings, with no bundled SCF content in the standard download.
+The build includes the SCF 2026.4 development index. The seven-control cryptography preview is an optional separate input. The preview can supply evidence for CRY-04, QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 when their necessary records are present. The preview excludes AST-04. The larger catalog includes it. Open **Pack library → SCF 2026.4 → Mapped references** to explore the development mappings.
 
 QTS-09.3 and QTS-09.5 need policy and enforcement records. A list of algorithms cannot supply an approval decision or establish that prohibited use was prevented. The [trace](assessment-trace.md) identifies the exact fields and remaining questions for each control.
 
@@ -24,6 +24,6 @@ QTS-09.3 and QTS-09.5 need policy and enforcement records. A list of algorithms 
 
 A control ID may persist across revisions even when its text or scope changes. The reviewer needs the catalog identity, version and applicable baseline alongside the evidence. A mapping from a development copy needs separate verification against the authorized source. A matching UUID and version alone cannot authenticate a catalog.
 
-[OSCAL overview](oscal-overview.md) · [Evidence rules](../reference/evidence-rules.md) · [Load a framework](../how-to/apply-a-framework.md)
+[Learn OSCAL](oscal-overview.md) · [Evidence rules](../reference/evidence-rules.md) · [Load a framework](../how-to/apply-a-framework.md)
 
 [Explanation](README.md) · [Documentation](../README.md)

@@ -1,0 +1,78 @@
+OSCAL reference indexes
+
+BreachSAFE extracted identifiers and titles from the original catalog JSON.
+Indexes omit the remaining control text, imports and publisher logos. Some
+display names are shortened or translated. Publishers do not endorse the
+viewer, its evidence mappings or any decisions made with it. Each collection
+retains its own terms. The indexes are provided without warranty.
+
+The source register identifies the catalogs and their publishers. Bundled
+indexes include a SHA-256 digest of the catalog file used for indexing.
+
+Secure Controls Framework® (SCF) 2026.4
+© Secure Controls Framework Council, LLC · https://securecontrolsframework.com/
+Creative Commons Attribution-NoDerivatives 4.0 International
+https://creativecommons.org/licenses/by-nd/4.0/
+https://securecontrolsframework.com/terms-and-conditions
+This local build indexes SCF control IDs, titles and crosswalks. The development
+copy has its own metadata and moves two non-URL notes to resource remarks.
+The indexed controls and crosswalks match the source. BreachSAFE supplies the
+evidence checks independently.
+
+AWS Security Hub · Apache License 2.0
+https://github.com/awslabs/oscal-content-for-aws-services
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+CUSP Fedora · ComplianceAsCode test data · Apache License 2.0
+https://github.com/ComplianceAsCode/oscal-content
+https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/blob/main/docs/reference/oscal-catalog-audit.csv
+
+Australian ISM and Assessment evidence guide for enterprise IT (E4EIT)
+Australian Signals Directorate, Australian Cyber Security Centre
+© Commonwealth of Australia 2026. ISM mirror notice © Commonwealth of Australia 2024.
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.cyber.gov.au/copyright
+https://www.cyber.gov.au/ism/oscal
+https://github.com/AustralianCyberSecurityCentre/ism-oscal
+https://www.cyber.gov.au/e4eit/oscal/v2026.10.15
+E4EIT and historical ISM files via https://github.com/monch1962/oscal-control-layer-registry
+The classification baselines are illustrative. Confirm applicability with ASD.
+The Commonwealth excludes liability for reliance on this general information.
+
+German BSI Stand der Technik Bibliothek
+Bundesamt für Sicherheit in der Informationstechnik and contributors
+https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek
+The original material and the adapted BSI index in src/catalogs/bsi.json
+are available under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+The TLS minimum standard is a draft.
+
+Community interpretations
+DORA requirements and implementation controls, Archimera contributors
+https://github.com/Archimera/dora-oscal
+Code and structure under Apache-2.0. Implementation controls under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+DORA text © European Union. Source EUR-Lex, Publications Office of the EU.
+https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+
+CIRMP Rules and SOCI Act indexes from the OSCAL Control Layer Registry
+https://github.com/monch1962/oscal-control-layer-registry
+Unofficial control summaries under CC0 https://creativecommons.org/publicdomain/zero/1.0/
+Underlying legislation © Commonwealth of Australia under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/ · https://www.legislation.gov.au/
+
+EU AI Act index from https://github.com/olon-standards/eu-ai-act-oscal
+Upstream notice follows.
+
+eu-ai-act-oscal
+Copyright the eu-ai-act-oscal contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This work contains condensed restatements of Regulation (EU) 2024/1689 (the Artificial
+Intelligence Act) as amended by Regulation (EU) 2026/1744, prepared for use in automated
+compliance tooling. They are NOT quotations and NOT authoritative. The authoritative text
+is the Official Journal version published by the Publications Office of the European
+Union: https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
+
+Reuse of European Union legislative texts is permitted; the Publications Office is the
+source. Nothing in this repository is legal advice.

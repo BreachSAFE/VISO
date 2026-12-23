@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer reference
 
-The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments.
+The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer runs its field checks on the bundled practice inventories when opened. The first three steps come from [Get started](../how-to/new-launch.md) at build time. A prepared copy omits the practice inventories.
 
 ## Contents
 
@@ -16,8 +16,8 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Open files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Open files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
-| Pack library | Ten current NIST indexes, four historical indexes, or local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
-| Apply catalog | A selected source and an active catalog | Manual review by source and control. Export the draft as JSON before reloading |
+| Pack library | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
+| Apply catalog | A selected source and an active catalog | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 
 **Load catalogs** accepts a resolved profile expressed as an OSCAL catalog. A profile containing unresolved imports alone does not supply control definitions. The library indexes data structurally. It does not validate the full catalog model. Historical catalogs are for reference. CSF has 106 active outcomes after removing categories and withdrawn entries from the 219 indexed nodes.
@@ -30,13 +30,13 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Packaging | fflate | Compress the five linked OSCAL documents |
 | Browser | HTML, CSS, JavaScript, native File and Blob APIs | Local import, search, comparison, review, downloads and print |
 | Build | Node.js, Ajv 8.20.0, ajv-formats 3.0.1 | Compile the [NIST OSCAL 1.2.3 schema](https://github.com/usnistgov/OSCAL/releases/tag/v1.2.3) into the page |
-| Reference data | [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0) | Versioned catalog and resolved baseline indexes |
+| Reference data | [SCF, NIST, AWS, ComplianceAsCode, Australian, German and community collections](oscal-sources.md) | Versioned catalog and resolved baseline indexes |
 | Optional preparation | Python 3, Node.js, Go epack-core 0.14.3 | Verify trusted prepared packs and embed their original bytes |
 | External evaluation used in the examples | CycloneDX 1.7 CBOM, sbom-tools 0.4.0, OSCAL CLI 3.2.0 | Evaluate a saved file and check linked OSCAL documents |
 | Separate policy experiment | Lula 0.16.0, embedded OPA, Rego | Evaluate a narrow inventory evidence rule |
 | Tests | Playwright | Chromium, Firefox and WebKit viewer tests |
 
-No database, scanner, policy server or Go executable runs inside the HTML. The local SCF development copy and customer evidence stay outside the standard release.
+No database, scanner, policy server or Go executable runs inside the HTML. The standard build includes the SCF 2026.4 reference index. Customer evidence stays outside the build.
 
 ## Source tree
 
@@ -45,15 +45,19 @@ breachsafe-compliance-viewer/
 ├── src/
 │   ├── build.cjs                          compiler and packaging
 │   ├── shell.html, style.css, viewer.js    page and report reader
+│   ├── launch.js                           practice inventories and first launch
+│   ├── review-files.js                     in-memory attachments and review ZIP
 │   ├── intake.js, compare.js               file detection and source selection
 │   ├── catalog.js, library.js, review.js   controls and draft decisions
 │   ├── assess.js, scf.js                   evidence checks and OSCAL output
-│   ├── index-nist.cjs, nist-index.json     reference extraction and index
+│   ├── index-nist.cjs, nist-index.json     NIST extraction and index
+│   ├── bundled-catalogs.js, catalogs/      approved offline collections
 │   ├── oscal_assessment-results_schema.json
 │   ├── evidence-pack.js                    original pack selection and downloads
 │   ├── prepare.py                          private evidence preparation
 │   ├── brand/, fonts/                      embedded assets
 │   └── notices/                            upstream acknowledgments
+├── scripts/index-catalogs.py               audited catalog regeneration
 ├── scripts/package.cjs                     clean release verification
 ├── docs/                                   guides and synthetic examples
 └── tests/compliance.spec.js                browser regression tests

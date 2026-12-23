@@ -1,8 +1,8 @@
 # BreachSAFE Compliance Viewer
 
-Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build starts empty and needs no server or database.
+Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens with fictional examples and needs no server or database.
 
-[Documentation](docs/README.md) · [OSCAL overview](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
+[Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
 ![Two sample inventories with one gap across four checks and two linked outcomes](docs/images/compliance-viewer-compare.png)
 
@@ -13,12 +13,13 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 3. [Review](#review)
 4. [Apply a framework](#apply-a-framework)
 5. [Prepare a private, portable copy](#prepare-a-private-portable-copy)
-6. [Development](#development)
+6. [Run with Docker](#run-with-docker)
+7. [Development](#development)
 
 ## Quick start
 
 1. Download **BreachSAFE-Compliance-Viewer.html** and the examples from the newest [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases), including prereleases during development.
-2. Open the HTML and choose **Open files**. The viewer identifies the JSON by its contents.
+2. Follow [Get started](docs/how-to/new-launch.md) in the app. Choose **Open files** to replace the examples with your own files, or **Clear examples** for the drop area.
 3. Choose a finding to see its observation. Choose a framework to see how that evidence relates to a control. Export a review draft before leaving the tab.
 
 | Open | What you get |
@@ -28,17 +29,19 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
 | OSCAL catalog or resolved profile in catalog form | Controls in Pack library, ready to apply |
 
-The standard build includes 14 NIST reference indexes. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
+This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Pack library** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
 
 ## Compare two sources
 
-Open [the incomplete inventory](docs/tutorials/example-gap.cdx.json) and [the complete example](docs/tutorials/example.cdx.json) together. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
+Choose **Compare → Open files**. Put [the incomplete inventory](docs/tutorials/example-gap.cdx.json) in **File 1** and [the complete example](docs/tutorials/example.cdx.json) in **File 2**. Comparison starts when both are ready. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
 
 Select either inventory name to replace that side, or use the arrows to swap columns. **Open files** also accepts two Assessment Results files. A report and a raw inventory require different workflows. The standalone app reads files and prepared copies. It has no access to an enterprise inventory database.
 
 ## Review
 
 The viewer opens in dark mode. Choose **Light mode** on the left or use the sun icon on mobile.
+
+To document a control, choose **Add evidence**, select files and click **Save review**. Before closing the tab, choose **Export → Review with evidence (.zip)** to keep both the decision and its files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
 
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
 
@@ -50,9 +53,11 @@ The reviewer can download the selected source file, save the individual finding 
 
 [Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
 
-Choose **Framework review** in the report selector or open **Pack library** and apply a catalog. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+Choose a framework from the grouped report selector, or open **Pack library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
-The library includes ten current and four historical catalog indexes from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). Indexes contain IDs and labels. Regenerate with `node src/index-nist.cjs /path/to/inner/generated-content.zip` using the archive inside the release ZIP. The script checks the inner file hash and records the hash of each source catalog. **Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
+The viewer bundles searchable indexes of control IDs and labels. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
+
+**Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
 Select **Reassess all** to rerun the local field checks once per inventory in the comparison across all active catalogs. With a single inventory the button reads **Reassess**. **Coverage** shows the checks per file and the linked controls per catalog. The draft includes each linked check, rule version, run time and source digest alongside any reviewer decision.
 
@@ -64,12 +69,12 @@ Selecting a saved PQC, PCI DSS or NTIA report leaves the original report and evi
 | NIST SP 800-53 Rev. 5, full catalog and Low, Moderate and High baselines | CM-8 | SC-13 |
 | NIST SP 800-171 Rev. 3 | 03.04.10 | 03.13.11 |
 | NIST SP 800-172 Rev. 3 | 03.04.03E | No link |
-| Local SCF 2026.4 development copy | AST-04 | CRY-04 |
+| Bundled SCF 2026.4 development copy | AST-04 | CRY-04 |
 | Local SCF 2026.4 cryptographic preview | Outside profile | CRY-04 |
 
-Both supported local SCF copies also link tool attribution, subject associations, certificate dates and protocol records to QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 respectively. Approval and enforcement require separate records.
+Both supported SCF copies also link tool attribution, subject associations, certificate dates and protocol records to QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 respectively. Approval and enforcement require separate records.
 
-These are BreachSAFE evidence links. A field check cannot establish whether protection is enforced or inventories are maintained. The NIST indexes use the recorded catalog revision and active baseline controls. The Privacy baseline, AI RMF and SSDF currently have no linked checks. The local SCF copies are selected by UUID and version. These identifiers do not authenticate the source. A crosswalk never grants credit. Other catalogs support manual review. SCF content stays outside the repository.
+These are BreachSAFE evidence links. A field check cannot establish whether protection is enforced or inventories are maintained. The NIST indexes use the recorded catalog revision and active baseline controls. The Privacy baseline, AI RMF and SSDF currently have no linked checks. The SCF copies are selected by UUID and version. These identifiers do not authenticate the source. A crosswalk never grants credit. Other catalogs support manual review. Review [SCF terms](https://securecontrolsframework.com/terms-and-conditions) before redistributing this local build.
 
 ## Prepare a private, portable copy
 
@@ -90,7 +95,26 @@ python3 src/prepare.py /private/path/viewer.html \
   --second b/pqc.epack b/pci.epack b/ntia.epack
 ```
 
-Optionally append one or more `--catalog /path/to/catalog.json` arguments to embed local reference indexes in that private copy. The helper checks the CBOM digest against the JSON report, enforces the five relative references, compares selected findings with the original OSCAL export, and embeds the supplied packs and PDFs unchanged. The separate OSCAL ZIP includes only the five linked documents, with the Assessment Results file at its root. A single imported file cannot reproduce a full evidence pack.
+Optionally append one or more `--catalog /path/to/catalog.json` arguments to embed local reference indexes in that private copy. If a supplied catalog repeats a bundled UUID and version, an exact SHA-256 match keeps the bundled attribution and historical status. A different digest stops the build. The helper checks the CBOM digest against the JSON report, enforces the five relative references, compares selected findings with the original OSCAL export, and embeds the supplied packs and PDFs unchanged. The separate OSCAL ZIP includes only the five linked documents, with the Assessment Results file at its root. A single imported file cannot reproduce a full evidence pack.
+
+## Run with Docker
+
+The published example below predates the expanded library and review attachments. For those features, build from source on Linux AMD64 or ARM64, or select a release that includes them from [Docker Hub](https://hub.docker.com/r/breachsafe/compliance-viewer/tags).
+
+```sh
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
+```
+
+To build from source, run these commands from the repository root. The build checks the three example inventories, 48 reference indexes and an empty private evidence bundle.
+
+```sh
+version=$(node -p "require('./package.json').version")
+image="breachsafe/compliance-viewer:$version"
+docker build --label "org.opencontainers.image.version=$version" -t "$image" .
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 "$image"
+```
+
+Open [localhost:5180](http://localhost:5180). The container serves one HTML file as an unprivileged user. Your browser reads the files you choose and creates downloads locally. No volume mount or `epack-core` installation is needed. Save drafts before closing the tab. Stop the server with Ctrl+C.
 
 ## Development
 

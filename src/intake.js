@@ -51,33 +51,26 @@ async function readInput(file) {
   };
 }
 
-function picker({ prefix = "", comparing, side, addSecond } = {}) {
-  const prompt =
-    side !== undefined
-      ? "Choose or drop an inventory"
-      : addSecond
-      ? "Add a second file or choose two"
-      : comparing
-      ? "Choose or drop two files"
-      : "Choose or drop files";
-  const formats =
-    side !== undefined
-      ? "CycloneDX JSON"
-      : comparing
-      ? "Two inventories or two OSCAL Assessment Results"
-      : "CycloneDX inventory · OSCAL Assessment Results · OSCAL catalog";
-  return `<button class="drop" id="${prefix}drop">${icon(
-    "upload"
-  )}<b>${prompt}</b>
-    <span>${formats}</span></button>
-    <input type="file" id="${prefix}file" ${
-    side === undefined ? "multiple" : ""
-  } accept=".json,application/json" hidden>
-    <p role="alert" id="${prefix}error"></p><p class="sub">JSON · Up to 20 MiB per file · Files stay on this device</p>`;
+function picker({ prefix = "", comparing, side } = {}) {
+  const split = comparing && side === undefined;
+  function box(suffix, label, hint) {
+    return `<button class="drop" id="${prefix}drop${suffix}">${icon("upload")}
+      <b>${label}</b><span>${hint}</span></button>
+      <input type="file" id="${prefix}file${suffix}" ${side === undefined ? "multiple" : ""}
+        accept=".json,application/json" hidden>`;
+  }
+  const fields = split
+    ? `<div class="comparefiles">${box("", "File 1", "Choose or drop a file")}
+        ${box("2", "File 2", "Choose or drop a file")}</div>`
+    : side !== undefined
+    ? box("", "Choose or drop an inventory", "CycloneDX JSON")
+    : box("", "Choose or drop files", "CycloneDX inventory · OSCAL Assessment Results · OSCAL catalog");
+  return `${fields}<p role="alert" id="${prefix}error"></p>
+    <p class="sub">JSON · Up to 20 MiB per file · Files stay on this device</p>`;
 }
 
 function openFiles({ catalog, selected, comparing = false, side } = {}) {
-  const addSecond = comparing && uploaded() && peers().length === 1;
+  const addSecond = comparing && !practicing && uploaded() && peers().length === 1;
   const options = {
     prefix: "cbom",
     comparing,
@@ -106,10 +99,8 @@ function openFiles({ catalog, selected, comparing = false, side } = {}) {
         (!uploaded() && !applied
           ? " Both files will use inventory checks. Saved reports stay unchanged."
           : "")
-      : addSecond
-      ? "Compare with " + esc(bundle[t].name) + "."
       : comparing
-      ? "Choose two files of the same kind."
+      ? "Choose two CycloneDX inventories or two OSCAL Assessment Results. Comparison starts when both files are ready."
       : "Open one file to review it or two to compare.";
   panel(title, "<p>" + hint + "</p>" + picker(options));
   wirePicker(options);
@@ -123,21 +114,37 @@ function wirePicker({
   catalog,
   selected,
 } = {}) {
-  const drop = $(prefix + "drop"),
-    input = $(prefix + "file"),
-    err = $(prefix + "error");
-  async function read(list) {
-    const files = Array.from(list);
-    if (!files.length || drop.disabled) return;
+  const split = comparing && side === undefined;
+  const drops = split ? [$(prefix + "drop"), $(prefix + "drop2")] : [$(prefix + "drop")];
+  const err = $(prefix + "error");
+  // Only commit the pair once both sides validate. The user can fill either side first.
+  const pending = [];
+  function stage(index, source, filename) {
+    pending[index] = source;
+    const button = drops[index];
+    button.classList.add("ready");
+    button.innerHTML = `${icon("check")}<b>File ${index + 1}</b>
+      <span>${esc(filename)}</span><small>Choose another file</small>`;
+  }
+  if (addSecond) stage(0, bundle[t], bundle[t].name);
+  if (split) {
+    dialog.addEventListener("close", function discardPair() {
+      // A queued close from an earlier picker can arrive after this one opens.
+      if (dialog.open && drops[0].isConnected) return;
+      pending.length = 0;
+      dialog.removeEventListener("close", discardPair);
+    });
+  }
+  async function read(files, index) {
+    const drop = drops[index];
+    if (!drop.isConnected || (prefix && !dialog.open)) return;
     drop.disabled = true;
     err.textContent = "";
     try {
       if (files.length > 2) throw Error("Select at most two files.");
       if (side !== undefined && files.length !== 1)
         throw Error("Select one inventory.");
-      if (comparing && side === undefined && !addSecond && files.length !== 2)
-        throw Error("Choose two files to compare.");
-      const staged = [];
+      let staged = [];
       for (const file of files) {
         try {
           staged.push(await readInput(file));
@@ -166,6 +173,15 @@ function wirePicker({
         render();
         return;
       }
+      if (split && staged.length === 1) {
+        const other = pending[1 - index];
+        if (!other) {
+          stage(index, staged[0], files[0].name);
+          drops[1 - index].focus();
+          return;
+        }
+        staged = index === 0 ? [staged[0], other] : [other, staged[0]];
+      }
       const inventory = Boolean(staged[0].cbom);
       const pair = comparing || staged.length === 2;
       if (side !== undefined) {
@@ -174,10 +190,11 @@ function wirePicker({
         replaceComparedSource(side, staged[0]);
       } else {
         if (
+          !practicing &&
           staged.length === 1 &&
           uploaded() &&
           Boolean(bundle[t].cbom) === inventory &&
-          (pair || !inventory || staged[0].hash !== bundle[t].hash)
+          (!inventory || staged[0].hash !== bundle[t].hash)
         )
           staged.push(bundle[t]);
         if (
@@ -197,6 +214,7 @@ function wirePicker({
           k = "imported";
         }
       }
+      if (practicing) endPractice();
       if (page === "library" || !inventory) applied = undefined;
       page = pair ? "compare" : "report";
       dialog.close();
@@ -208,14 +226,22 @@ function wirePicker({
       err.textContent = e.message;
     } finally {
       drop.disabled = false;
-      input.value = "";
     }
   }
-  drop.onclick = () => input.click();
-  input.onchange = () => read(input.files);
-  drop.ondragover = (e) => e.preventDefault();
-  drop.ondrop = (e) => {
-    e.preventDefault();
-    read(e.dataTransfer.files);
-  };
+  let queue = Promise.resolve();
+  drops.forEach((drop, index) => {
+    const input = $(prefix + "file" + (index ? "2" : ""));
+    function accept(list) {
+      const files = Array.from(list);
+      input.value = "";
+      if (files.length) queue = queue.then(() => read(files, index));
+    }
+    drop.onclick = () => input.click();
+    input.onchange = () => accept(input.files);
+    drop.ondragover = (e) => e.preventDefault();
+    drop.ondrop = (e) => {
+      e.preventDefault();
+      accept(e.dataTransfer.files);
+    };
+  });
 }

@@ -3,8 +3,8 @@ let selectedCatalog =
   library.find((x) => x.refs.length) ||
   library.find((x) => x.short === "NIST SP 800-53 Rev. 5") ||
   library[0];
-let view = selectedCatalog.refs.length ? "mappings" : "catalogs";
-// These two local development catalogs have different scopes.
+let view = "catalogs";
+// The bundled development catalog and the optional crypto preview have different scopes.
 const scfCopies = new Map([
   ["3dff4331-a5b4-4fad-b830-bbcec18ff84d@2026.4", "SCF 2026.4"],
   [
@@ -14,27 +14,43 @@ const scfCopies = new Map([
 ]);
 const scfName = (c) => scfCopies.get(c.uuid + "@" + c.version);
 const caption = (c) => c.short || scfName(c) || c.title;
+const collectionName = (c) =>
+  c.collection || (c.source ? "NIST" : "Local catalogs");
+function groupedCatalogs(catalogs) {
+  const groups = new Map();
+  for (const c of catalogs) {
+    const name = collectionName(c);
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(c);
+  }
+  return groups;
+}
+function catalogDetail(c) {
+  if (c.historical) return "Historical reference";
+  if (c.refs.length) return num(c.refs.length) + " mapped references";
+  return activeRows(c).some(([id]) => ruleFor(c, id))
+    ? "Inventory checks available"
+    : "Manual review";
+}
 function showLibrary() {
   const active = library.filter((x) => !x.historical);
   const archived = library.filter((x) => x.historical);
   const refs = selectedCatalog.refs;
   const total = refs.reduce((sum, r) => sum + r.rows.length, 0);
   const cards = [
-    ["catalogs", "Catalogs & baselines", active.length],
-    ["archive", "Historical", archived.length],
-    ["controls", "Active controls", activeRows(selectedCatalog).length],
-    ["mappings", "Mapped references", refs.length],
+    ["catalogs", "Catalogs & baselines", active.length, "book"],
+    ["archive", "Historical", archived.length, "calendar"],
+    ["controls", "Active controls", activeRows(selectedCatalog).length, "shield"],
+    ["mappings", "Mapped references", refs.length, "swap"],
   ];
   $(
     "screen"
-  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Pack library</div><h2>${esc(
-    selectedCatalog.short || selectedCatalog.title
-  )}</h2><div class="hint">Version ${esc(
-    selectedCatalog.version
-  )} · OSCAL ${esc(selectedCatalog.oscal)} · ${num(
-    total
-  )} mappings</div></div><div class="row libraryactions">${
-    !selectedCatalog.historical
+  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Selected catalog · ${esc(
+    collectionName(selectedCatalog)
+  )}</div><h2>${esc(caption(selectedCatalog))}</h2><div class="hint">${esc(
+    catalogDetail(selectedCatalog)
+  )} · ${num(activeRows(selectedCatalog).length)} active controls · <button class="catalogsource" id="catalogsource">Source details</button></div></div><div class="row libraryactions">${
+    !selectedCatalog.historical && view !== "archive"
       ? '<button class="btn addpack" data-apply="">Apply catalog</button>'
       : ""
   }<button class="btn addpack" id="addpack">${icon(
@@ -42,11 +58,11 @@ function showLibrary() {
   )} Load catalogs</button></div></section>
  <div class="metrics" style="--n:4">${cards
    .map(
-     ([key, title, n]) =>
+     ([key, title, n, glyph]) =>
        `<button data-lib="${key}" class="metric" aria-pressed="${
          key === view
-       }"><span>${title}</span><strong>${num(n)}</strong>${icon(
-         "chev"
+       }"><span>${icon(glyph)}${title}</span><strong>${num(n)}</strong>${icon(
+         "arrow"
        )}</button>`
    )
    .join("")}</div>
@@ -70,7 +86,31 @@ function showLibrary() {
    "info"
  )}<span>Mappings identify related requirements. Each needs its own scope and evidence review.</span></div></article>`;
   $("addpack").onclick = loadCatalogs;
-  let limit = 40;
+  $("catalogsource").onclick = () => {
+    const c = selectedCatalog;
+    panel("Catalog source", `<h3>${esc(c.title)}</h3>
+      <p>${esc(collectionName(c))} · ${esc(catalogDetail(c))}</p>
+      <p>Version ${esc(c.version)} · OSCAL ${esc(c.oscal)}</p>
+      ${c.source ? "<p>NIST OSCAL Content 1.6.0</p>" + dump(c.source) : ""}
+      ${c.collection === "AWS" ? "<p>Validation reported 452 missing method properties. Manual review only.</p>" : ""}
+      ${c.collection === "ComplianceAsCode" ? "<p>Test data for ComplyTime. Manual review only.</p>" : ""}
+      ${c.sha256 ? "<p>SHA-256 of the indexed catalog file</p>" + dump(c.sha256) : ""}
+      ${c.sourceUrl ? `<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(c.sourceUrl)}">${scfName(c) ? "Secure Controls Framework" : "View original JSON on GitHub"} ↗</a>` : ""}`);
+  };
+  const pageSize = view === "catalogs" ? 50 : 40;
+  let limit = pageSize;
+  const collection = view === "archive" ? archived : active;
+  if (view === "catalogs" || view === "archive") {
+    const groups = groupedCatalogs(collection);
+    $("libselector").innerHTML = `<label class="libselect">Collection<select id="libgroup">
+      <option value="">All collections</option>${[...groups].map(([label, list]) =>
+        `<option value="${esc(label)}">${esc(label)} (${list.length})</option>`
+      ).join("")}</select></label>`;
+    $("libgroup").onchange = () => {
+      limit = pageSize;
+      draw();
+    };
+  }
   if (view === "mappings" && total) {
     const initial =
       selectedCatalog.controls.find(([id]) => id === "cry-04")?.[0] || "";
@@ -85,7 +125,7 @@ function showLibrary() {
       )
       .join("")}</select></label>`;
     $("sourcecontrol").onchange = () => {
-      limit = 40;
+      limit = pageSize;
       draw();
     };
   }
@@ -157,16 +197,15 @@ function showLibrary() {
       $("libcount").textContent =
         num(rows.length) + " active controls · " + caption(selectedCatalog);
     } else {
-      const collection = view === "archive" ? archived : active;
+      const group = $("libgroup").value;
       rows = collection
-        .filter((c) => match(caption(c) + " " + c.title + " " + c.version))
+        .filter((c) => !group || group === collectionName(c))
+        .filter((c) => match([collectionName(c), caption(c), c.title, c.version].join(" ")))
         .map(
           (c) => () =>
             row(
               caption(c),
-              `Version ${c.version} · ${
-                c.source ? "NIST OSCAL Content 1.6.0" : "Local catalog"
-              } · ${c.refs.length} references`,
+              `${collectionName(c)} · ${catalogDetail(c)}${c.collection ? "" : " · " + c.version}`,
               num(activeRows(c).length) + " active",
               `data-catalog="${library.indexOf(c)}"`
             )
@@ -195,7 +234,7 @@ function showLibrary() {
       };
   }
   $("libquery").oninput = () => {
-    limit = 40;
+    limit = pageSize;
     draw();
   };
   draw();

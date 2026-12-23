@@ -8,6 +8,7 @@ Preserve a review, check its OSCAL links and distinguish current work from previ
 
 | You need | Export action | What to keep alongside it |
 | --- | --- | --- |
+| Decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |
 | Manual judgments and rationale | Review draft JSON | The exact source and framework revision |
 | Tested objectives for one framework | OSCAL evidence (.zip) for the selected source | The original inventory |
 | All general inventory checks | Full OSCAL bundle (.zip) in the inventory report | The original inventory |
@@ -15,6 +16,20 @@ Preserve a review, check its OSCAL links and distinguish current work from previ
 | A readable view | Print current view, then save as PDF | The machine-readable export |
 
 In Compare, confirm which file you are exporting. Framework review offers one OSCAL ZIP per source with applicable tests. Draft JSON covers the selected review. An imported report alone cannot recreate the original assessment plan or evidence pack.
+
+## Keep the files behind a decision
+
+1. Open a control, select **Add evidence**, choose the files and select **Save review**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
+2. With the same framework and source selected, choose **Export → Review with evidence (.zip)**. This choice appears when the selection includes saved attachments. In Compare, check both subjects before sharing.
+3. Extract the ZIP. Open `BreachSAFE-review.json` and find the source and control. Each attachment records its original name, path under `evidence/`, byte count and SHA-256 digest. Compare the digest with the extracted file's SHA-256.
+
+**Review draft JSON** saves the decisions and file metadata only. The OSCAL ZIP covers field checks. The original prepared `.epack` stays unchanged.
+
+## Share evidence with someone who has no pack tools
+
+Send the OSCAL ZIP for the chosen source. The recipient can extract it with a regular ZIP utility and open `assessment-results.json` in the viewer. Keep all five files together for independent validation. Include the original `.epack` separately if the recipient needs to verify the historical artifacts later.
+
+The browser can download an attached pack without installing anything. **Open files** accepts JSON. It cannot open a standalone `.epack` or ZIP directly. A prepared HTML file contains every attached report and pack, including other sources.
 
 ## Validate the linked documents
 
@@ -36,6 +51,8 @@ Select **Export → Download evidence pack** in a prepared viewer. In framework 
 ```sh
 epack-core verify original.epack --integrity-only --json
 ```
+
+A pack can pass integrity checks even if the OSCAL inside fails validation. Validate its five linked documents together before distribution.
 
 Substitute the actual filename. The prepared viewer format expects `verified` to be true and `artifact_count` to equal nine. This checks artifact integrity. Signer identity requires separate verification. Keep the new draft and any newly generated ZIP separate from that historical pack.
 

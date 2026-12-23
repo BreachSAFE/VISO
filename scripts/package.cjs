@@ -5,8 +5,9 @@ const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const { join, basename } = require("node:path");
 const { viewerHTML } = require("../src/build.cjs");
+const { bundledCatalogs } = require("../src/bundled-catalogs.js");
 
-// Only distribute an empty build and the named synthetic examples.
+// Only distribute the named synthetic examples and an empty private evidence bundle.
 // Never walk a working directory for assessments, local catalogs or packs.
 async function main() {
   const html = fs.readFileSync("dist/index.html", "utf8");
@@ -14,7 +15,18 @@ async function main() {
   const json = html.match(/<script type="application\/json" id="payload">([\s\S]*?)<\/script>/);
   const payload = JSON.parse(json[1]);
   assert.deepEqual(payload.bundle, {});
-  assert.deepEqual(payload.library, require("../src/nist-index.json"));
+  function expectedSample(name) {
+    const bytes = fs.readFileSync(join("docs/tutorials", name));
+    return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
+  }
+  assert.deepEqual(payload.examples, {
+    services: [expectedSample("example-gap.cdx.json"), expectedSample("example.cdx.json")],
+    software: [expectedSample("example.sbom.json")],
+  });
+  assert.deepEqual(payload.library, bundledCatalogs());
+  assert.equal(payload.library.length, 48);
+  assert.equal(payload.library.filter(c => !c.historical).length, 43);
+  assert.equal(payload.library.filter(c => c.sourceUrl).length, 34);
 
   const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
   for (const path of [

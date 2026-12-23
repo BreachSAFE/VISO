@@ -1,10 +1,10 @@
 # BreachSAFE Compliance Viewer documentation
 
-**[Start with the OSCAL overview](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [Project home](../README.md)
+**[Learn OSCAL](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [Project home](../README.md)
 
 Follow a finding from a CycloneDX inventory to a reviewer’s decision. All practice files use fictional records. You can complete the lessons offline after downloading the viewer and examples.
 
-[![Interactive explanation of a recorded field and an OSCAL finding](images/oscal-overview.png)](explanation/oscal-overview.md)
+[![Learn OSCAL with software, cryptography and governance examples](images/oscal-overview.png)](explanation/oscal-overview.md)
 
 ## Find your starting point
 
@@ -36,10 +36,11 @@ Learn by following a complete example with a known result.
 
 Complete a specific review or export task.
 
-1. [Check CycloneDX inventories](how-to/assess-cbom.md)
-2. [Apply a framework or resolved baseline](how-to/apply-a-framework.md)
-3. [Export and verify assessment evidence](how-to/verify-exports.md)
-4. [Troubleshoot a review](how-to/troubleshoot.md)
+1. [Get started](how-to/new-launch.md)
+2. [Check CycloneDX inventories](how-to/assess-cbom.md)
+3. [Apply a framework or resolved baseline](how-to/apply-a-framework.md)
+4. [Export and verify assessment evidence](how-to/verify-exports.md)
+5. [Troubleshoot a review](how-to/troubleshoot.md)
 
 ### [Reference](reference/README.md)
 
@@ -55,7 +56,7 @@ Look up accepted files, check definitions, output fields and limits.
 
 Understand how controls, evidence and decisions relate.
 
-1. [OSCAL overview](explanation/oscal-overview.md)
+1. [Learn OSCAL](explanation/oscal-overview.md)
 2. [How SCF and NIST fit together](explanation/frameworks-and-scf.md)
 3. [How a CBOM becomes assessment evidence](explanation/cbom-to-oscal.md)
 4. [Trace a control from baseline to evidence](explanation/assessment-trace.md)

@@ -13,6 +13,7 @@ The standalone viewer reads local files and works in a browser tab. The boundari
 | Identity | Review decisions use source SHA-256 or assessment UUID together with catalog UUID, revision and control ID. Identifiers alone do not prove provenance |
 | Mapping | Only explicit links on compatible active controls produce evidence. Historical indexes are reference only |
 | Comparison | Two inventories or two reports at a time. Reports align by identifier. Identical identifiers can have different scope or versions |
+| Attachments | 20 MiB across the tab. Export **Review with evidence (.zip)** to retain file contents. Draft JSON includes metadata only |
 | Evidence | A prepared download contains the original saved bytes. Native assessment creates an OSCAL ZIP. There is no in-browser pack signer or pack builder |
 | Connectivity | No database connection, live collection, automatic updates or remote rule engine. Opening a documentation or community link navigates to an external site |
 | Distribution | A private prepared HTML copy exposes all embedded reports and artifacts to anyone who receives it, including items hidden by filters |

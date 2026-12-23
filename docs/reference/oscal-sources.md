@@ -6,7 +6,24 @@
 
 ## Included in the download
 
-The `0.9.2-dev` release includes **14 indexes** from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). The [indexer](../../src/index-nist.cjs) reads the JSON catalogs under `nist.gov/`. It skips examples, alternate encodings and unresolved profiles.
+This build includes **43 selectable entries** and **five historical references**. In **Pack library**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
+
+| Collection | Selectable | Historical | What it covers |
+| --- | ---: | ---: | --- |
+| Secure Controls Framework | 1 | 0 | SCF 2026.4 development copy with 1,606 controls and 275 mapped references |
+| AWS | 1 | 0 | Security Hub, 452 controls. The source has 452 validation warnings about missing method properties |
+| ComplianceAsCode | 1 | 0 | CUSP Fedora, 25 controls. Test data only |
+| NIST | 10 | 4 | Six catalog families and four current SP 800-53 baselines |
+| Australia · ISM | 6 | 1 | December 2026 manual and five illustrative classifications. September 2026 is archived |
+| Germany · BSI | 10 | 0 | German-language controls including Grundschutz++, web server, supply chain and draft TLS material |
+| Australia · E4EIT | 9 | 0 | [Enterprise IT evidence guide](https://www.cyber.gov.au/e4eit/oscal/v2026.10.15) and eight resolved domains |
+| Community | 5 | 0 | DORA requirements and implementation drafts, EU AI Act, CIRMP Rules and SOCI Act interpretations |
+
+SCF and seven NIST selections support automatic inventory links. The other 35 selectable indexes support manual review. The publisher, original source URL and hash in the [audit](oscal-catalog-audit.csv) identify the underlying files. Some copies came through a community mirror. See [credits and licenses](../../src/notices/catalogs.txt) for attribution. Always check the authoritative text before relying on a draft or interpretation.
+
+### NIST coverage
+
+The [NIST indexer](../../src/index-nist.cjs) reads 14 indexes from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). It skips examples, alternate encodings and unresolved profiles.
 
 | Inventory evidence links | Selectable indexes | Count |
 | --- | --- | ---: |
@@ -18,7 +35,7 @@ Low, Moderate and High can share controls. Adding their row counts would count s
 
 ## External sources checked on 22 December 2026
 
-The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Pack library → Load catalogs** in Chromium, Firefox and WebKit. The download includes none of these external files.
+The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Pack library → Load catalogs** in Chromium, Firefox and WebKit. This build carries all 33 distinct passing indexes, including the flagged AWS catalog and Fedora test data. NIST and SCF are separate inputs. Original external JSON files stay outside the build.
 
 | Source | Files checked | Distinct passes | What a reviewer should know |
 | --- | ---: | ---: | --- |
@@ -32,11 +49,28 @@ The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine 
 | [Archimera DORA](https://github.com/Archimera/dora-oscal) | 2 | 2 | Separate draft requirements and implementation catalogs. |
 | [Olon EU AI Act](https://github.com/olon-standards/eu-ai-act-oscal) | 1 | 1 | Community interpretation. Confirm scope against the legislative text. |
 
-The private development preview adds the 16 Australian and German entries plus two local SCF indexes to the 10 current NIST entries. That gives **28 selectable entries** and four historical ones. The 16 additions start in manual review. For example, a CBOM containing TLS records supplies no automatic decision against the BSI draft.
+## Rebuild the indexes
+
+Ordinary builds use the checked-in indexes and need no catalog downloads. To regenerate the same version, obtain the original JSON files from the URLs in the audit. Keep the original bytes in a dedicated directory. Filenames and subdirectories may vary.
+
+- Run `python3 scripts/index-catalogs.py /path/to/catalogs --scf /path/to/validated/scf/catalog.json` from the project root. The [index generator](../../scripts/index-catalogs.py) uses a publisher and filename allowlist, checks the input digests and passes approved bytes to the same reader as the browser. Unknown inputs stay out. A missing or changed source stops regeneration.
+- Regenerate the NIST data separately with `node src/index-nist.cjs /path/to/generated-content.zip` using the inner archive from the linked NIST release.
+- Run `npm test` and `npm run package`. Inspect changes to the indexes, source credits, draft labels and counts before shipping a new revision.
+
+To adopt a newer publisher revision, first repeat the validation checks below, review the license and update the audit record. Each snapshot stays traceable to its original files.
+
+## SCF 2026.4 source
+
+The bundled [Secure Controls Framework](https://securecontrolsframework.com/) index uses the validated BreachSAFE development copy. The copy changes the metadata and moves two non-URL notes from links to resource remarks. All 1,606 indexed controls and 81,216 mapping rows match the original. The [publisher terms](https://securecontrolsframework.com/terms-and-conditions) and [credits](../../src/notices/catalogs.txt) apply to the SCF content.
+
+| File | SHA-256 |
+| --- | --- |
+| Publisher’s oscal-catalog-2026.4.json | `a5f743ac8b4e1348b27e54db41daf00dc6f164097b3f6bc7db19e7fd05884f46` |
+| Development catalog used by the indexer | `4b5d413784578057c00e610131a54ad011d8977ce82d60a29f40ffb69007e7b1` |
 
 ## Financial services
 
-The local SCF 2026.4 development catalog has **275 mapped references**. To inspect a crosswalk, select the full SCF catalog in the development copy, open **Mapped references**, set **Source control** to **All controls** and search by name.
+Open **Pack library → SCF 2026.4 → Mapped references**. Set **Source control** to **All controls** and search the 275 references by name.
 
 | Search | Local crosswalk result | Interpretation |
 | --- | --- | --- |

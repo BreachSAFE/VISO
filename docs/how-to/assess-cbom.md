@@ -44,7 +44,7 @@ Open **Coverage** and select **NIST SP 800-53 Rev. 5 · HIGH**. The viewer links
 
 ![The copy missing cipher suites shows one evidence gap. The original file has both fields present. Neither file has a reviewer decision.](../images/compliance-viewer-compare.png)
 
-In a private copy with the SCF 2026.4 cryptographic preview, open **QTS-07 → How this was checked** for the tool and annotation fields. Inspect **QTS-09.3** and **QTS-09.5** for policy evidence requests. The larger development catalog also maps asset identity to **AST-04**.
+Select **SCF 2026.4** and open **QTS-07 → How this was checked** for the tool and annotation fields. Inspect **QTS-09.3** and **QTS-09.5** for policy evidence requests. The bundled catalog also maps asset identity to **AST-04**.
 
 Record a reviewer, decision and rationale for each control you review. **Export → Review draft JSON** saves the evidence checks and manual decisions separately in one file. Export before leaving the tab.
 
