@@ -5,72 +5,16 @@ let applied = availableCatalogs().find(
   (c) => catalogKey(c) === query.get("pack")
 );
 let reviews = new Map();
-const inventoryScope =
-  "Reconcile these records with the full system inventory. Verify completeness, ownership and updates after changes.";
-const cryptoScope =
-  "Compare the recorded TLS versions and suites with the required uses of cryptography. Verify what is actually enforced for each use.";
-const signals = {
-  "cm-8": inventoryScope,
-  "sc-13": cryptoScope,
-  "SP_800_171_03.04.10": inventoryScope,
-  "SP_800_171_03.13.11":
-    "Identify the flows carrying CUI and confirm the required protection is enforced on those flows. This inventory only records TLS fields.",
-  "SP_800_172_03.04.03E":
-    "Inspect the automated inventory process and its update history. A single file cannot establish ongoing maintenance.",
-  "ID.AM-02":
-    "Reconcile the service with the managed inventory. Verify ownership, coverage and update history.",
-  "PR.DS-02":
-    "Check the scope of protected data flows, enforcement, integrity and availability evidence. A protocol inventory alone cannot establish protection.",
-  "ast-04":
-    "Reconcile these entries with the authorized asset inventory. Confirm ownership, coverage and currency.",
-  "cry-04":
-    "Confirm the inventory covers deployed protocols and suites and is kept up to date. This check covers recorded TLS fields only.",
-  "qts-07":
-    "Verify the documented discovery process, scope and manual review records. Tool attribution alone covers only the automated part.",
-  "qts-07.1":
-    "Confirm key lengths, libraries, algorithm coverage, validation records and update history. An asset link alone cannot establish completeness.",
-  "qts-07.2":
-    "Apply the organization's lifetime policy to these dates. Review key lifetimes, the exposure register and upgrade constraints separately.",
-  "tda-21.1":
-    "Check hardware, firmware and software coverage and how the CBOM is maintained. This check covers recorded protocols only.",
-};
-// Only link evidence through the selected framework's explicit rule map.
-const identities = { "asset-identity": [], "software-identity": [] };
+// Only link evidence through the selected catalog's explicit rule map.
 function rulesFor(c, id) {
-  if (scfName(c)) return scfIndex.rules[id];
-  if ((c.short === "NIST CSF 2.0" && id === "ID.AM-02") ||
-      (c.source?.startsWith("nist.gov/SP800-53/rev5/") && id === "cm-8"))
-    return identities;
-  const rule = nistRule(c, id);
-  if (rule) return { [rule]: [] };
+  const rules = scfName(c) ? reviewPolicy.rules :
+    reviewPolicy.bindings.find(p => c.source?.startsWith(p.prefix))?.rules;
+  if (rules && Object.hasOwn(rules, id)) return rules[id];
 }
 const ruleFor = (c, id) => Object.keys(rulesFor(c, id) || {})[0];
 function manualEvidence(c, id) {
-  if (!scfName(c)) return;
-  if (id === "qts-09.3")
-    return "Attach the approved algorithm policy and its required validation levels. A CBOM records use, not approval.";
-  if (id === "qts-09.5")
-    return "Attach the prohibition policy and evidence of enforcement. A single inventory cannot establish that use is blocked.";
-}
-// Explicit links to evidence. No verdicts are inferred from catalog crosswalks.
-function nistRule(c, id) {
-  // Only the pinned NIST indexes have a source path. Evaluate existing active
-  // controls in the selected baseline, never the parent catalog by default.
-  if (c.source?.startsWith("nist.gov/SP800-53/rev5/")) {
-    if (id === "sc-13") return "tls-inventory";
-  }
-  if (c.source?.startsWith("nist.gov/SP800-171/rev3/")) {
-    if (id === "SP_800_171_03.04.10") return "asset-identity";
-    if (id === "SP_800_171_03.13.11") return "tls-inventory";
-  }
-  if (
-    c.source?.startsWith("nist.gov/SP800-172/rev3/") &&
-    id === "SP_800_172_03.04.03E"
-  )
-    return "asset-identity";
-  if (c.short === "NIST CSF 2.0") {
-    if (id === "PR.DS-02") return "tls-inventory";
-  }
+  if (scfName(c) && Object.hasOwn(reviewPolicy.requests, id))
+    return reviewPolicy.requests[id];
 }
 function evidenceCheck(c, id, who) {
   return checkForEvaluation(c, id, bundle[who].evaluation);
@@ -435,55 +379,34 @@ function reviewControl(c, [id, title], who) {
   const x = bundle[who],
     key = reviewKey(c, id, who),
     previous = reviews.get(key);
-  const csf = c.short === "NIST CSF 2.0",
-    check = evidenceCheck(c, id, who);
-  const detail =
-    manualEvidence(c, id) ||
-    (check
-      ? (check.pass ? "Fields present · " : "Evidence gap · ") +
-        check.detail
-      : x.evaluation?.tls === 0 && ruleFor(c, id) === "tls-inventory"
-      ? "TLS check skipped. No TLS records in this CBOM."
-      : x.evaluation?.kind === "SBOM"
-      ? "Software inventory only. No linked check for this control."
-      : x.evaluation && ruleFor(c, id) === "certificate-dates"
-      ? "Check skipped. No certificate records in this CBOM."
-      : x.evaluation && ruleFor(c, id) === "cbom-protocols"
-      ? "Check skipped. No protocol records in this CBOM."
-      : "No automatic evidence match. Review the source and document supporting evidence.");
-  const refs = csf
-    ? library
-        .map((q) => q.refs.find((r) => r.id === "general-nist-csf-2-0"))
-        .find(Boolean)
-        ?.rows.filter((row) => row[1] === id)
-        .map((row) => row[0].toUpperCase())
-    : [];
+  const check = evidenceCheck(c, id, who);
+  const context = reviewContext(c, id);
+  const { heading, body } = sourcePanel(context, check, title);
+  const general = individualChecks(check).filter(r =>
+    !context?.steps.some(s => s.rules.includes(r.id)));
+  const rule = ruleFor(c, id);
+  const detail = manualEvidence(c, id) || (!rule ? "No linked inventory check."
+    : !x.evaluation ? "No inventory supplied for this review."
+    : x.evaluation.kind === "SBOM" ? "Software inventory only. No linked result for this control."
+    : reviewPolicy.skipped[rule] || "No inventory result for this control.");
   panel(
     id.toUpperCase(),
-    `<span class="drawerbadge">${esc(caption(c))}</span><h2>${esc(
-      title
-    )}</h2><p>${esc(assessmentLabel(x))} · ${date(x.at)}</p>
+    `<span class="drawerbadge">${esc(caption(c))}</span><h2>${heading}</h2><p>${esc(assessmentLabel(x))} · ${date(x.at)}</p>
  ${x.inventoryName && x.inventoryName !== x.name ? "<p>Inventory · " + esc(x.inventoryName) + "</p>" : ""}
- <div class="factcard">${
-   check
-     ? `<p>${esc(check.title)}${
-         check.steps.length ? " · " + esc(check.steps.join(", ")) : ""
-       }</p>`
-     : ""
- }${check?.matches ? check.matches.map(r =>
-   `<p><b>${esc(r.steps.join(", ") || r.title)} · ${r.pass ? "Fields present" : "Evidence gap"}</b><br>${esc(r.detail)}</p>`
- ).join("") : `<b>${esc(detail)}</b>`}${check ? `<p>${esc(check.objective)}</p>` : ""}<p>${esc(
-      (ruleFor(c, id) && signals[id]) ||
-        "Confirm applicability, evidence scope and review period."
-    )}</p>
- ${refs?.length ? `<p>SCF references · ${esc(refs.join(", "))}</p>` : ""}${
-    check ? `<details><summary>${icon("chev")}How this was checked</summary>
-      <div class="linehint"><p>OPA · WebAssembly · ${date(x.evaluation.checkedAt)}</p>
-      ${individualChecks(check).map(r => `<p>Rule ${esc(r.id)} · v${checkVersion}</p><p class="mono">${r.paths.map(esc).join("<br>")}</p>`).join("")}
-      <small class="mono">Policy SHA-256 ${esc(policySha256)}</small><br>` : ""
-    }<small class="mono">${
-      x.hash ? inventoryKind([who]) + " SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"
-    } ${esc(sourceId(who))}</small>${check ? "</div></details>" : ""}</div>
+ ${body}
+ <h3>Evidence</h3>
+ ${general.map(r => `<div class="factcard">
+    <b>${esc(r.title)} · ${r.pass ? "Fields present" : "Evidence gap"}</b>
+    <p>${esc(r.detail)}</p>${r.steps.length ? esc(r.steps.join(", ")) : ""}</div>`).join("")}
+ ${!check && detail ? `<p>${esc(detail)}</p>` : ""}
+ ${check ? `<details class="field-proof"><summary>${icon("chev")}How this was checked</summary>
+   <div class="linehint"><p>OPA · WebAssembly · ${date(x.evaluation.checkedAt)}</p>
+   ${individualChecks(check).map(r => `<p><b>${esc(r.title)}</b> · ${esc(r.id)} · v${checkVersion}</p>
+   <p>${esc(r.objective)}</p><p class="mono">${r.paths.map(esc).join("<br>")}</p>`).join("")}
+   ${reviewPolicy.notes[id] ? `<p><b>Reviewer guidance</b> · ${esc(reviewPolicy.notes[id])}</p>` : ""}
+   <small class="mono">Policy SHA-256 ${esc(policySha256)}</small><br>
+   <small class="mono">Inventory SHA-256 ${esc(sourceId(who))}</small></div></details>` : ""}
+ ${!check ? `<small class="mono">${x.hash ? "Inventory SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"} ${esc(sourceId(who))}</small>` : ""}
  <form id="reviewform"><label>Manual decision<select id="decision">${opts(
    choices,
    previous?.decision
@@ -534,13 +457,18 @@ function exportReview() {
   const rows = targets.flatMap((w) =>
     activeRows(c).map(([id, title]) => {
       const check = evidenceCheck(c, id, w);
-      const row = reviews.get(reviewKey(c, id, w)) || {
+      const context = reviewContext(c, id);
+      const row = { ...(reviews.get(reviewKey(c, id, w)) || {
         control: id,
         title,
         source: sourceId(w),
         subject: bundle[w].name,
         status: state(c, id, w),
-      };
+      }) };
+      if (context) {
+        row.steps = context.steps.map(({ id, rules }) => ({ id, rules }));
+        row.evidenceRequests = (context.evidence || []).map(([id]) => id);
+      }
       const evidence = individualChecks(check).map(check => ({
               rule: check.id,
               engine: check.engine,

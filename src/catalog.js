@@ -1,5 +1,27 @@
-// Derive a reference index only. An OSCAL catalog cannot supply a finding.
-function indexCatalog(doc) {
+// SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Preserve source clauses separately from observations and decisions.
+function controlText(rule) {
+  const property = (part, name) => part.props?.find(x => x.name === name)?.value;
+  const statement = [], guidance = [], steps = [], methods = [];
+  const sections = new Map([["statement", statement], ["guidance", guidance], ["assessment-objective", steps]]);
+  function walk(part, lines) {
+    if (part.name === "assessment-method") {
+      lines = [];
+      methods.push({ name: property(part, "method") || part.title || part.id || "Method", objects: lines });
+    } else {
+      lines = sections.get(part.name) || lines;
+    }
+    if (lines && typeof part.prose === "string" && part.prose.trim())
+      lines.push([part.id || "", property(part, "label") || "", part.prose]);
+    for (const child of part.parts || []) walk(child, lines);
+  }
+  for (const part of rule.parts || []) walk(part);
+  const parameterIds = (rule.params || []).map(p => p.id);
+  return { statement, guidance, steps, methods, parameterIds };
+}
+
+function indexCatalog(doc, options = {}) {
   const c = doc.catalog,
     meta = c?.metadata;
   if (
@@ -12,6 +34,7 @@ function indexCatalog(doc) {
     throw Error(
       "Select a catalog or an already resolved profile in OSCAL JSON."
     );
+  const records = Object.create(null), parameters = Object.create(null);
   const refs = new Map(),
     controls = [],
     groups = [],
@@ -23,7 +46,18 @@ function indexCatalog(doc) {
     if (id && typeof id === "string")
       refs.set(id, { id, title: String(resource.title || id), rows: [] });
   }
+  const strings = a => Array.isArray(a) && a.every(s => typeof s === "string" && s.trim());
   function walk(node) {
+    // Declarations can live on a catalog, group, parent control or sibling.
+    // Resolve references only after every definition in this catalog is indexed.
+    if (options.text) for (const {id, label, values, select} of node.params || []) {
+      if (typeof id !== "string" || !id || Object.hasOwn(parameters, id))
+        throw Error("Missing or duplicate parameter in catalog.");
+      if ((values && !strings(values)) || (select && !strings(select.choice)) ||
+          (label != null && typeof label !== "string"))
+        throw Error("Invalid parameter definition for " + id);
+      parameters[id] = { label, values, select };
+    }
     for (const rule of node.controls || []) {
       if (
         !rule.id ||
@@ -33,6 +67,8 @@ function indexCatalog(doc) {
       )
         throw Error("Missing or duplicate control in catalog.");
       seen.add(rule.id);
+      if (options.text) records[rule.id] = controlText(rule);
+      if (options.visit) options.visit(rule);
       const retired = rule.props?.some(
         (p) => p.name === "status" && p.value === "withdrawn"
       );
@@ -75,6 +111,7 @@ function indexCatalog(doc) {
     oscal: meta["oscal-version"],
     controls,
     groups,
+    ...(options.text ? { context: { records, parameters } } : {}),
     refs: [...refs.values()],
   };
 }

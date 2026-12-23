@@ -1792,8 +1792,18 @@ test("TDA-21 exports separate field results and provenance for the same control"
   await page.click("[data-review]");
   await expect(page.locator("#dcontent")).toContainText("TDA-21_A03 · Fields present");
   await expect(page.locator("#dcontent")).toContainText("TDA-21_A04 · Evidence gap");
+  await expect(page.locator(".review-step")).toHaveCount(5);
+  await expect(page.locator(".review-step", {hasText:"No linked check"})).toHaveCount(3);
+  await expect(page.locator(".source-question")).toContainText("component versions and supplier information?");
+  await page.locator("summary", {hasText:"Evidence requests"}).click();
+  await expect(page.getByText("E-TDA-12", {exact:true})).toBeVisible();
+  await expect(page.getByText("E-TDA-19", {exact:true})).toBeVisible();
   await page.keyboard.press("Escape");
   await page.click("[data-act=export]");
+  const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
+  const { rows } = JSON.parse(require("node:fs").readFileSync(await draft.path()));
+  expect(rows[0].steps.map(s => s.rules)).toEqual([[], [], ["software-version"], ["software-supplier"], []]);
+  expect(rows[0].evidenceRequests).toEqual(["E-TDA-12", "E-TDA-19"]);
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("[data-scoped]")]);
   const fs = require("node:fs"), { unzipSync } = require("fflate");
   const docs = unzipSync(fs.readFileSync(await download.path()));
@@ -1838,6 +1848,11 @@ test("mixed inventory retains the software identity gap on the same CSF outcome"
   await expect(page.locator(".summary")).toContainText("2 of 106 outcomes");
   await page.locator("[data-review]").filter({hasText:"ID.AM-02"}).click();
   await expect(page.locator("#dcontent")).toContainText("Software component identity · Evidence gap");
+  await expect(page.locator(".source-question")).toHaveCount(0);
+  await page.locator("summary", {hasText:"Related controls"}).click();
+  await expect(page.locator(".source-review")).toContainText("AST-04");
+  await expect(page.locator(".source-review")).toContainText("Each control requires a separate assessment.");
+  await expect(page.locator(".review-step")).toHaveCount(0);
 });
 
 test("profile and inventory share the drop zone without mixing their files", async ({ page }) => {
@@ -1990,4 +2005,107 @@ test("equal counts keep distinct filters and identical result sets share one act
   await present.click();
   await expect(page.locator("[data-review]")).toContainText("ID.AM-02");
   await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
+});
+
+test("manual review preserves multiline source text and unlinked steps on mobile", async ({page}) => {
+  await page.context().setOffline(true);
+  await page.setViewportSize({width:390, height:844});
+  await page.goto(url);
+  await page.click("#removefiles");
+  await page.fill("#subject", "Governance");
+  await page.click("#setup [type=submit]");
+  await page.fill("#reviewquery", "gov-01");
+  await page.locator("[data-review]").first().click();
+  await expect(page.locator(".source-question .source-prose")).toContainText("(3) Is reviewed at least annually");
+  await expect(page.locator(".review-step", {hasText:"No linked check"})).toHaveCount(5);
+  await page.locator("summary", {hasText:"Control statement"}).press("Enter");
+  await expect(page.locator(".source-review details[open] > .source-prose").first()).toBeVisible();
+  expect(await page.locator("#dcontent").evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await page.keyboard.press("Escape");
+  await page.fill("#reviewquery", "tda-21");
+  await page.locator("[data-review]").first().click();
+  await expect(page.locator(".review-step", {hasText:"No inventory result"})).toHaveCount(2);
+  await expect(page.locator(".review-step", {hasText:"No linked check"})).toHaveCount(3);
+});
+
+test.describe("offline catalog review", () => {
+  async function startManual(page) {
+    await page.context().setOffline(true);
+    await page.goto(url);
+    await page.selectOption("#framework", { label: "NIST SP 800-53 Rev. 5" });
+    await page.click("#removefiles");
+    await page.fill("#subject", "Inventory review");
+    await page.click("#setup [type=submit]");
+  }
+
+  async function openControl(page, id) {
+    await page.fill("#reviewquery", id);
+    await page.locator("[data-review]").filter({ has: page.getByText(id, { exact: true }) }).click();
+    await expect(page.locator("#dialogtitle")).toHaveText(id);
+    const source = page.locator(".source-review");
+    await expect(source).not.toContainText("{{ insert:");
+    return source;
+  }
+
+  test("CM-8 distinguishes catalog instructions from performed checks in the drawer and draft", async ({ page }) => {
+    await startManual(page);
+    const source = await openControl(page, "CM-8");
+    const params = source.locator(".review-param");
+    await expect(params).toHaveCount(2);
+    await expect(params.locator(".param-gap")).toHaveText(["Unassigned", "Unassigned"]);
+    await expect(params.locator(".mono")).toHaveText(["cm-08_odp.01", "cm-08_odp.02"]);
+    await expect(params.locator("b")).toHaveText(["information", "frequency"]);
+    await expect(source.locator(".review-step")).toHaveCount(6);
+    await source.locator("summary", { hasText: "Assessment methods" }).click();
+    await expect(source.locator(".review-method > b")).toHaveText(["EXAMINE", "INTERVIEW", "TEST"]);
+    await expect(source.locator(".review-method")).toContainText([
+      "inventory reviews and update records", "component inventory management responsibilities",
+      "processes for managing the system component inventory",
+    ]);
+    await expect(page.locator(".field-proof")).toHaveCount(0);
+    await page.selectOption("#decision", "Needs evidence");
+    await page.fill("#reviewer", "Team");
+    await page.fill("#rationale", "Confirm the review frequency");
+    await page.click("#savereview");
+    await page.click("[data-act=export]");
+    await expect(page.locator("[data-scoped]")).toHaveCount(0);
+    const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
+    const { rows } = JSON.parse(require("node:fs").readFileSync(await draft.path()));
+    const cm8 = rows.find(row => row.control === "cm-8");
+    expect(cm8.decision).toBe("Needs evidence");
+    expect(cm8.steps).toHaveLength(6);
+    expect(cm8.steps.every(step => !step.rules.length)).toBe(true);
+    expect(cm8.evidence).toBeUndefined();
+  });
+
+  test("a sibling control can define parameters and nested choices remain unassigned", async ({page}) => {
+    await page.setViewportSize({width:390, height:844});
+    await startManual(page);
+    const sibling = await openControl(page, "SC-42.2");
+    await expect(sibling.locator(".review-param", {hasText: "sc-42.01_odp"})).toContainText("sensors");
+    await page.keyboard.press("Escape");
+    const choice = await openControl(page, "AC-7");
+    await choice.locator("summary", { hasText: "Parameters" }).click();
+    const options = choice.locator(".review-param", {hasText:"ac-07_odp.03"});
+    await expect(options).toContainText("One or more choices");
+    await expect(options.locator("li")).toHaveCount(5);
+    await expect(options).toContainText("notify system administrator");
+    await expect(choice.locator(".param-value")).toHaveCount(0);
+    expect(await choice.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  });
+
+  test("an imported catalog supplies an explicit value and leaves plain controls uncluttered", async ({page}) => {
+    await startManual(page);
+    await page.click("#newassessment");
+    await openFiles(page, resolve(__dirname, "fixtures/review-catalog.json"));
+    await page.click(".addpack[data-apply]");
+    const supplied = await openControl(page, "XX-1");
+    await expect(supplied.locator(".param-value")).toHaveText("Every 17 days");
+    await expect(supplied).toContainText("Review Every 17 days.");
+    await expect(supplied.locator(".review-method")).toContainText("Origin logbook");
+    await page.keyboard.press("Escape");
+    const plain = await openControl(page, "XX-2");
+    await expect(plain).toContainText("Record the owner.");
+    await expect(plain.locator("summary")).toHaveText(["Control statement"]);
+  });
 });

@@ -14,6 +14,16 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | Library | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
 | Workbook and Learn OSCAL | Practice and reference | These are viewer features. Workbook uses independent practice state. |
 
+## Read a control
+
+Choose **NIST SP 800-53 Rev. 5**, remove the sample for a manual assessment and start the review. Search for **CM-8** and open **System Component Inventory**.
+
+* **Parameters** shows two unassigned definitions. The organization must identify the inventory information and the review frequency. A [parameter label](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/catalog/json-reference/) describes what to supply. Only explicit values count as assignments. Choices remain options. **Definition missing** means the referenced ID could not be found in this catalog.
+* **Assessment objectives** lists the six objectives from the [NIST catalog](https://github.com/usnistgov/oscal-content/blob/v1.6.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json). **Assessment methods** describes what to examine, whom to interview and what to test. These sections describe proposed work. Opening them creates no evidence or findings.
+* **Evidence** contains available inventory results. Record work performed, attach files and save a manual decision. Export the review draft or ZIP before refreshing. The draft records step IDs and rule links. Consult the same catalog revision for full instructions.
+
+In SCF reviews, **Assessment steps** comes from the assessment plan. For TDA-21, two of five steps have software inventory checks. **No linked check** means no inventory rule covers the step. **No inventory result** means a linked check yielded no result for this source. Evidence requests describe documents to collect. Related controls require separate review.
+
 ## Interpret the group strip
 
 Group membership follows the source catalog, including nested controls. Setup limits the review. Clicking a group, searching or filtering changes only the table. **All controls** clears the table filters. The draft still contains all controls in scope. Groups with inventory results appear first. A filter is hidden when it would show no rows or duplicate an existing result, even when that result is the entire group. Different subsets with equal counts remain distinct. An inventory can have multiple checks for one control.
@@ -32,6 +42,8 @@ The review ZIP includes the draft and manual attachments. The draft cannot reope
 
 ## Maintain the indexes
 
-The regular build uses the checked-in group index. To refresh it, set `SCF_OSCAL` to the SCF 2026.4 source directory and run `node scripts/index-groups.cjs` with the 47 original non-SCF catalog paths as arguments. The command matches source digests, verifies the SCF catalog and plan separately against the development copy's active control IDs, checks the SCF step mappings and verifies unique group membership. The development copy and the original SCF catalog have distinct UUIDs.
+The regular build uses the checked-in group and review indexes. The browser decompresses one catalog on demand and caches it in the tab. Imported catalogs go through the same catalog projection in memory. The lookup includes catalog, group and control declarations across the source, including controls outside the review scope. The viewer never follows external references to resolve a parameter.
+
+Regeneration requires Node, Python 3 (standard library only), the pinned SCF catalog and assessment plan, and the original `scf-2026.4.xlsx` workbook in the parent of `SCF_OSCAL`. To refresh it, set `SCF_OSCAL` to the SCF 2026.4 source directory and run `node scripts/index-groups.cjs` with the 47 original non-SCF catalog paths as arguments. The command matches source digests, verifies the SCF catalog, plan and workbook separately against the development copy's active control IDs, checks the SCF step mappings and verifies unique group membership. The development copy and the original SCF catalog have distinct UUIDs.
 
 For an explicitly private local preview, run `npm run build` and then `node src/build.cjs --preview /absolute/path/to/inventory.json`. That HTML embeds the named inventory. Keep it local. `npm run package` regenerates the clean distribution with the tutorial samples.

@@ -23,8 +23,9 @@ const assert = require("node:assert/strict");
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 const groupIndex = require("./catalog-groups.json");
 const scfBindings = require("../policies/scf.json");
-assert.equal(hash(JSON.stringify(scfBindings)), groupIndex.rulesHash, "Refresh the verified SCF steps");
-const scfIndex = JSON.stringify({ rules: scfBindings }).replaceAll("<", "\\u003c");
+const { crosswalks, ...references } = require("../policies/references.json");
+assert.equal(hash(JSON.stringify({ scfBindings, crosswalks })), groupIndex.rulesHash, "Refresh the verified review index");
+const reviewPolicy = JSON.stringify({ rules: scfBindings, ...references }).replaceAll("<", "\\u003c");
 const wasm = fs.readFileSync(file("../policies/inventory.wasm"));
 const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
 const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
@@ -144,7 +145,7 @@ function viewerCatalogs(extra) {
   const local = [];
   for (const name of extra) {
     const bytes = fs.readFileSync(name);
-    const c = indexCatalog(JSON.parse(bytes.toString("utf8")));
+    const c = indexCatalog(JSON.parse(bytes.toString("utf8")), { text: true });
     const id = key(c);
     const digest = createHash("sha256").update(bytes).digest("hex");
     // Older private builds also supply bundled sources. Keep the verified
@@ -196,8 +197,8 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       "\n" +
       read("review-files.js") +
       "\n" +
-      "const scfIndex = " + scfIndex + ";\n" +
-      read("review.js") +
+      "const reviewPolicy = " + reviewPolicy + ";\n" +
+      read("review-context.js") + "\n" + read("review.js") +
       "\n" +
       read("scf.js") +
       "\n" +
@@ -216,7 +217,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       read("assess.js") +
       "\n" + read("scope.js") + "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",
-    DATA: JSON.stringify({ bundle, licenses, library, examples, oscalVersion }).replaceAll(
+    DATA: JSON.stringify({ reviewSources: groupIndex.reviewSources, bundle, licenses, library, examples, oscalVersion }).replaceAll(
       "<",
       "\\u003c"
     ),

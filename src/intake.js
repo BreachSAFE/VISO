@@ -26,7 +26,7 @@ async function readInput(file) {
     );
   if (typeof doc.catalog === "string" && Array.isArray(doc.rows))
     throw Error("This is a review draft. The viewer can export drafts but cannot reopen them.");
-  if (kinds[0] === "catalog") return { catalog: indexCatalog(doc) };
+  if (kinds[0] === "catalog") return { catalog: indexCatalog(doc, { text: true }) };
   if (kinds[0] === "profile")
     throw Error(
       "This OSCAL profile selects controls. Open its resolved catalog in Library."

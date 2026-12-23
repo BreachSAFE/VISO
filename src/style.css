@@ -3874,3 +3874,31 @@ button.rr:hover,
 }
 .reviewtools button[data-scope="present"] { color: var(--accent); }
 .reviewtools .reviewtabs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+/* Source text and evidence use the viewer's existing review drawer. */
+#drawer:has(.source-review) { width: min(670px, 100%); }
+#drawer:has(.source-review) #dcontent { padding-top: 14px; overflow-wrap: anywhere; }
+#drawer:has(.source-review) #dcontent h2 { margin: 10px 0 5px; font-size: 24px; }
+#drawer:has(.source-review) #reviewform { margin-top: 20px; }
+.source-review, .field-proof { font-size: 15px; line-height: 1.42; }
+.source-question { margin: 15px 0; border-left: 3px solid var(--bar); padding: 2px 14px; font-size: 17px; }
+.source-question .kicker { color: var(--accent); margin-bottom: 4px; }
+.source-prose { white-space: pre-wrap; }
+.source-review details > .source-prose { padding: 0 16px 12px; }
+.source-review summary, .field-proof summary { padding: 12px 16px; gap: 9px; }
+.source-review summary .badge { white-space: normal; text-align: right; min-width: 0; }
+.source-review :is(ol,ul) { list-style: none; margin: 0; padding: 0 16px; }
+.source-review li { padding: 10px 0; border-top: 1px solid var(--line2); }
+.source-review small { display: block; color: var(--sub); font-size: 14px; margin-top: 3px; }
+.source-review details > small { margin: 0 16px 12px; }
+.step-label { font-size: 13px; font-weight: 650; color: var(--sub); margin-bottom: 3px; }
+.step-label.pass { color: var(--accent); }
+.step-label.warning { color: var(--gold); }
+.field-proof small { font-size: 12px; }
+.review-param .row { justify-content: space-between; align-items: baseline; gap: 6px 14px; }
+.review-param .row > * { min-width: 0; }
+.review-param .mono { font-size: 12px; }
+.review-param .param-gap { color: var(--gold); font-weight: 600; }
+.review-param .param-value { color: var(--accent); font-weight: 600; }
+.source-review .review-param li { list-style: disc; padding: 3px 0; border: 0; }
+.review-method b { color: var(--accent); font-size: 13px; }
+.review-method .source-prose { margin-top: 5px; white-space: pre-line; }

@@ -256,7 +256,7 @@ function loadCatalogs() {
       try {
         if (f.size > 100 * 1024 * 1024) throw Error("File exceeds 100 MB.");
         const c = indexCatalog(
-          JSON.parse((await f.text()).replace(/^\uFEFF/, ""))
+          JSON.parse((await f.text()).replace(/^\uFEFF/, "")), { text: true }
         );
         if (!dialog.open || !drop.isConnected) return;
         if (library.some((x) => x.uuid === c.uuid && x.version === c.version))
