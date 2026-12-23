@@ -33,8 +33,7 @@ function evidenceCheck(id, rules, evaluation) {
 }
 const individualChecks = check => check?.matches || (check ? [check] : []);
 function sourceId(who) {
-  const source = bundle[who];
-  return source?.hash || source?.reviewId || (uploaded(who) ? data(who).doc.uuid : "");
+  return bundle[who].hash || bundle[who].reviewId;
 }
 const reviewKey = (c, id, who) =>
   JSON.stringify([c.uuid, c.version, id, bundle[who].reviewId || sourceId(who)]);
@@ -355,6 +354,7 @@ function reviewControl(c, row, who, order) {
    ${reviewPolicy.notes[id] ? `<p><b>Reviewer guidance</b> · ${esc(reviewPolicy.notes[id])}</p>` : ""}
    <small class="mono">Policy SHA-256 ${esc(policySha256)}</small><br>
    <small class="mono">Inventory SHA-256 ${esc(sourceId(who))}</small></div></details>` : "";
+  const sourceLabel = x.assessmentUuid ? "Report SHA-256" : x.hash ? "Inventory SHA-256" : "Review ID";
   const { heading, body } = sourcePanel(context, title, checks, previous, proof);
   panel(
     id.toUpperCase(),
@@ -365,7 +365,8 @@ function reviewControl(c, row, who, order) {
     <b>${esc(r.title)} · ${fieldStatus(r.pass)}</b>
     <p>${esc(r.detail)}</p>${r.steps.length ? esc(r.steps.join(", ")) : ""}</div>`).join("")}
  ${!check && detail && !context?.evidence?.length ? `<p>${esc(detail)}</p>` : ""}
- ${!check ? `<small class="mono">${x.hash ? "Inventory SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"} ${esc(sourceId(who))}</small>` : ""}
+ ${x.assessmentUuid ? `<small class="mono">Assessment UUID ${esc(x.assessmentUuid)}</small><br>` : ""}
+ ${!check ? `<small class="mono">${sourceLabel} ${esc(sourceId(who))}</small>` : ""}
  <form id="reviewform">
  <fieldset aria-describedby="reviewnotice"><legend>Control decision</legend>
    ${decisions.map(d => `<label data-tone="${decisionTone[d]}"><input name="decision" type="radio" required
@@ -454,6 +455,7 @@ function exportReview() {
         subject: bundle[w].name,
         status,
       };
+      if (bundle[w].assessmentUuid) row.assessmentUuid = bundle[w].assessmentUuid;
       if (context) {
         row.steps = context.steps.map(({ id, rules, reviewId }) => ({ id, rules, decision: stepDecisions?.get(reviewId) }));
         row.evidenceRequests = (context.evidence || []).map(([id]) => id);

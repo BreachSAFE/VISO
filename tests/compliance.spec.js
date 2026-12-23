@@ -2677,3 +2677,67 @@ test("Dashboard archives only after confirmation and restores the same review in
   await page.click(".dash-name");
   await expect(page.locator(".summary-total")).toContainText("1 of 1,606");
 });
+
+test("reports sharing a UUID keep decisions and attachments with their own bytes", async ({ page }) => {
+  const { createHash } = require("node:crypto");
+  const { unzipSync, strFromU8 } = require("fflate");
+  const original = assessment("Payments", "satisfied");
+  const doc = JSON.parse(original.buffer);
+  const uuid = doc["assessment-results"].uuid;
+  doc["assessment-results"].results[0].findings[0].target.status.state = "not-satisfied";
+  const revised = { ...original, buffer: Buffer.from(JSON.stringify(doc)) };
+  const digest = file => createHash("sha256").update(file.buffer).digest("hex");
+  async function compare(left, right) {
+    await openFiles(page, [left, right]);
+    await expect(page.locator("#drawer")).toBeHidden();
+    await choose(page, "#pack", "csf-2");
+    await page.fill("#reviewquery", "GV.OC-01");
+  }
+  await page.goto(url);
+  await page.setInputFiles("#file", [original, original]);
+  await expect(page.locator("#error")).toContainText("identical");
+  await compare(original, revised);
+  await page.click(".choiceCell[data-for=upload]");
+  await decisionChoice(page, "Needs evidence").check();
+  await page.fill("#reviewer", "Reviewer");
+  await page.fill("#rationale", "Request approved minutes");
+  await page.setInputFiles("#evidencefiles", { name: "memo.txt", mimeType: "text/plain", buffer: Buffer.from("Minutes") });
+  await expect(page.locator("#evidencelist li")).toHaveCount(1);
+  await page.click("#savereview");
+  await expect(page.locator(".choiceCell[data-for=previous]")).toHaveText("Unassessed");
+
+  await compare(revised, original);
+  await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText("Unassessed");
+  await page.click(".choiceCell[data-for=previous]");
+  await expect(page.locator("#reviewer")).toHaveValue("Reviewer");
+  await expect(page.locator("#dcontent")).toContainText("Assessment UUID " + uuid);
+  await expect(page.locator("#dcontent")).toContainText("Report SHA-256 " + digest(original));
+  await expect(page.locator("#evidencelist")).toContainText("memo.txt");
+  await page.keyboard.press("Escape");
+  await openExport(page);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
+  const files = unzipSync(require("node:fs").readFileSync(await download.path()));
+  const { rows } = JSON.parse(strFromU8(files["BreachSAFE-review.json"]));
+  const reviewed = rows.filter(row => row.decision || row.attachments);
+  expect(reviewed).toHaveLength(1);
+  expect(reviewed[0]).toMatchObject({ source: digest(original), assessmentUuid: uuid, reviewer: "Reviewer" });
+  expect(strFromU8(files[reviewed[0].attachments[0].path])).toBe("Minutes");
+  expect(new Set(rows.map(r => r.source))).toEqual(new Set([digest(original), digest(revised)]));
+});
+
+test("Coverage and the framework picker retain the subject when only its peer has evidence", async ({ page }) => {
+  await page.goto(url);
+  await openFiles(page, ["example.sbom.json", "example.cdx.json"].map(name => resolve(__dirname, "../docs/tutorials", name)));
+  await page.click("#reviewlink");
+  const framework = { label: "NIST SP 800-172 Rev. 3" };
+  for (const picker of ["#pack", "#coverage"]) {
+    if (picker === "#coverage") await page.click("nav [data-page=library]");
+    await choose(page, picker, framework);
+    await expect(page.locator("#target")).toContainText("Example checkout");
+    await expect(page.locator("#pack")).toContainText(framework.label);
+    await expect(page.locator("#reviewrows .checkstate")).toHaveCount(0);
+  }
+  await choose(page, "#target", "previous");
+  await expect(page.locator("#target")).toContainText("Example service");
+  await expect(page.locator("#reviewrows .checkstate")).toHaveCount(1);
+});

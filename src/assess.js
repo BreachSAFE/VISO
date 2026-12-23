@@ -576,12 +576,6 @@ function showFrameworks(selecting = false) {
     evidence + (reportRows ? heading("Assessment results", reportRows) : "") + groups, value => {
       if (selecting) return selectReport(value);
       const c = availableCatalogs().find(c => catalogKey(c) === value);
-      const scope = scopedCatalog(c);
-      const linkedSource = sources.find(w => linkedControls(scope, [w]).length);
-      if (!bundle[t]?.cbom || (linkedSource && !linkedControls(scope, [t]).length)) {
-        t = linkedSource || sources[0];
-        k = uploaded() ? "imported" : "pqc";
-      }
       selectedCatalog = c;
       selectFramework(c);
       if (page !== "compare" || peers().length < 2) page = "report";

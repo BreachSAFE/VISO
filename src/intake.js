@@ -52,11 +52,14 @@ async function readInput(file) {
     const e = validateOSCAL.errors[0];
     throw Error((e.instancePath || "Document") + " " + e.message);
   }
+  // Reports with the same OSCAL UUID can contain different evidence.
   const p = { docs: { "assessment-results.json": doc }, rawname: "imported" };
   p.parsed = build(p);
   return {
     name: p.parsed.doc.metadata.title + " · " + file.name,
     at: p.parsed.doc.metadata["last-modified"],
+    hash: await fileDigest(bytes),
+    assessmentUuid: p.parsed.doc.uuid,
     raw: { imported: raw },
     packs: { imported: p },
   };
@@ -176,8 +179,8 @@ function validatePair([left, right]) {
     throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
   if (Boolean(left.cbom) !== Boolean(right.cbom))
     throw Error("Compare two inventories or two Assessment Results files.");
-  if (left.cbom && left.hash === right.hash)
-    throw Error("These files are identical. Choose two different inventories.");
+  if (left.hash === right.hash)
+    throw Error("These files are identical. Choose two different files.");
 }
 
 function openSources(staged, { comparing, side, catalog, selected } = {}) {
@@ -204,7 +207,7 @@ function openSources(staged, { comparing, side, catalog, selected } = {}) {
       staged.length === 1 &&
       uploaded() &&
       Boolean(bundle[t].cbom) === inventory &&
-      (!inventory || staged[0].hash !== bundle[t].hash)
+      staged[0].hash !== bundle[t].hash
     )
       staged = [staged[0], bundle[t]];
     if (inventory) setInventorySources(staged);
