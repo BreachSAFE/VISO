@@ -46,7 +46,7 @@ function showPairInputs() {
     page === "compare" &&
     ids.length === 2 &&
     ids.every((id) => bundle[id].cbom);
-  $("singleinput").hidden = active;
+  $("target").hidden = active;
   $("pairinputs").hidden = !active;
   if (!active) return;
   const sources = new Map();

@@ -13,6 +13,7 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  review: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   workbook: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h4"/>',
   coverage: '<path d="M4 20V10m8 10V4m8 16v-7"/>',
@@ -71,7 +72,7 @@ const packs = {
 const query = new URLSearchParams(location.search);
 let t = ["second", "local"].includes(query.get("target")) ? "second" : "first";
 let k = Object.hasOwn(packs, query.get("pack")) ? query.get("pack") : "pqc";
-let page = ["compare", "proof", "library", "learn"].includes(
+let page = ["dashboard", "compare", "proof", "library", "learn"].includes(
   location.hash.slice(1)
 )
   ? location.hash.slice(1)
@@ -244,6 +245,28 @@ function panel(h, s) {
   dialog.scrollTop = 0;
   dialog.querySelector("button").focus({ preventScroll: true });
 }
+const topNav = matchMedia("(max-width:1130px)");
+function placeNew() {
+  const button = $("newassessment");
+  const before = topNav.matches ? $("openfiles") : $("nav").querySelector('[data-page="dashboard"]');
+  if (button.nextElementSibling !== before) before.before(button);
+  button.hidden = topNav.matches && (!$("openfiles").hidden || button.disabled);
+}
+topNav.onchange = placeNew;
+function markPage(current) {
+  for (const item of document.querySelectorAll(".rail [data-page]:not(.logo), #newassessment")) {
+    if (item.dataset.page === current) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
+  $("navmore").classList.toggle("active", ["compare","library","proof","workbook","learn"].includes(current));
+}
+$("navmore").onclick = () => {
+  const links = [...$("nav").children], split = links.indexOf($("reviewlink")) + 1;
+  panel("More",links.slice(split).filter(el => el !== $("navmore") && !el.hidden)
+    .map(el => el.tagName === "A" ? `<button class="choice" data-page="${el.dataset.page}"><div>${el.innerHTML}</div>${icon("chev")}</button>` :
+      `<h3>${el.textContent}</h3>`).join(""));
+};
+
 function top() {
   const hasReport = Boolean(bundle[t]) && page !== "new";
   showLaunch(hasReport);
@@ -252,26 +275,26 @@ function top() {
   const filters = document.querySelector(".filters");
   const actions = document.querySelector(".checktools");
   const inLibrary = page === "library";
-  const showReport = hasReport && !inLibrary && page !== "learn";
+  const showReport = hasReport && !inLibrary && page !== "learn" && page !== "dashboard";
   const assessing = !inWorkbook && (page === "report" || page === "proof" || page === "new");
-  $("newassessment").hidden = !assessing || !hasReport;
-  $("openfiles").hidden = assessing;
+  const starting = page === "new" || (!bundle[t] && page === "report" && !inWorkbook);
+  $("newassessment").disabled = starting;
+  $("openfiles").hidden = assessing || page === "dashboard";
+  placeNew();
   // The library has no selectors. Keep the same buttons and tab order in its header.
   const host = inLibrary ? document.querySelector(".tools") : filters;
   if (actions.parentElement !== host)
     host.insertBefore(actions, inLibrary ? $("theme") : null);
   filters.hidden = !showReport;
   actions.hidden = inLibrary && $("reassess").hidden;
-  document.querySelector('[data-act="export"]').hidden = !showReport;
+  $("reviewsummary").hidden = !bundle[t] || !applied || (inWorkbook && !showReport);
+  $("reviewlink").hidden = !bundle[t] && !inWorkbook;
+  document.querySelector('[data-act="export"]').hidden = !showReport || Boolean(applied);
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
-  const activePage =
-    page === "new" ? "report" : inWorkbook && page === "report" ? "workbook" : page;
-  document.querySelectorAll("nav [data-page]").forEach((a) => {
-    if (a.dataset.page === activePage) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
+  const activePage = starting ? "new" : inWorkbook && page === "report" ? "workbook" : page;
+  markPage(activePage);
   if (location.protocol !== "file:") {
     const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId;
     const route = inWorkbook ? "workbook" : activePage;
@@ -282,15 +305,14 @@ function top() {
   }
   if (!showReport) return;
   const x = bundle[t];
-  $("target").innerHTML = opts(
-    Object.fromEntries(Object.keys(bundle).map((z) => [z, assessmentLabel(bundle[z])])),
-    t
-  ) + (assessing ? '<option value="open">Open files…</option>' : "");
-  $("pack").innerHTML = packOptions();
-  for (const id of ["target", "pack", "leftsource", "rightsource"]) {
-    const select = $(id);
-    select.title = select.selectedOptions[0]?.text || "";
+  function selector(id, title, value, open) {
+    const button = $(id);
+    button.querySelector("span").textContent = button.title = value;
+    button.setAttribute("aria-label", title + ", " + value);
+    button.onclick = open;
   }
+  selector("target", "Select subject", assessmentLabel(x), () => showSubjects(assessing));
+  selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], () => showFrameworks(true));
   const label = x.reviewId ? "Started"
     : practicing || x.example ? "Example"
     : uploaded() ? "Modified" : "Observed";
@@ -326,6 +348,7 @@ function render() {
   filter = "";
   term = "";
   top();
+  if (page === "dashboard") return showDashboard();
   if (page === "library") return showLibrary();
   if (page === "learn") return showLearn();
   if (page === "new" || !bundle[t]) return showStart();
@@ -336,8 +359,6 @@ function render() {
     a = d.items;
   if (page === "compare") return compare();
   if (page === "proof") return evidence();
-  let groups = grouping(a),
-    bad = a.filter((i) => i.state === "not-satisfied").length;
   const title = upload ? d.doc.metadata.title : x.name;
   const checks = palette.filter(
     (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
@@ -365,25 +386,8 @@ function render() {
     : k === "pqc"
     ? "Readiness mode · " + x.count + " CBOM components"
     : "Software inventory checks · Applicability requires review for a TLS endpoint";
-  $(
-    "screen"
-  ).innerHTML = `<section class="overview"><div><div class="row"><span class="kicker">${esc(
-    upload ? "OSCAL Assessment Results" : packs[k]
-  )}</span><span class="flag">${
-    bad ? "Needs review" : a.length ? "Review results" : "No checks"
-  }</span></div><h2>${esc(title)}</h2><div class="hint">${esc(
-    msg
-  )}</div></div><div class="summary"><div class="row spread"><strong>${quantity(
-    a.length,
-    upload ? "finding" : "rule result"
-  )}</strong><span>${groups.length} distinct ${
-    groups.length === 1 ? "rule" : "rules"
-  }</span></div>${bar(
-    a
-  )}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
-    a,
-    "pass"
-  )} satisfied</span></div></div></section>
+  $("screen").innerHTML = `<div class="result-caption">
+    <h2${current().native ? ' class="visually-hidden"' : ""}>${esc(title)}</h2><span>${esc(msg)}</span></div>
  <div class="metrics" style="--n:${checks.length + 1}">${[
     ["", "All results"],
     ...checks.map((c) => [c, pretty[c]]),
@@ -624,10 +628,7 @@ function save(name, content, mime = "application/json") {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function target(v) {
-  if (v === "open") {
-    $("target").value = t;
-    return openFiles();
-  }
+  if (v === "open") return openFiles();
   const previous = bundle[t];
   t = v;
   if (bundle[t].reviewId || previous.reviewId) applied = bundle[t].framework;
@@ -636,13 +637,12 @@ function target(v) {
   if (page === "compare") page = "report";
   render();
 }
-$("target").onchange = (e) => target(e.target.value);
-$("pack").onchange = (e) => {
-  selectFramework(availableCatalogs().find((c) => catalogKey(c) === e.target.value));
-  if (!applied) k = e.target.value;
+function selectReport(value) {
+  selectFramework(availableCatalogs().find((c) => catalogKey(c) === value));
+  if (!applied) k = value;
   if (page === "proof") page = "report";
   render();
-};
+}
 function act(v) {
   if (v === "open") openFiles({ comparing: page === "compare" });
   if (v === "close") dialog.close();
@@ -749,6 +749,13 @@ document.addEventListener("click", (e) => {
   const a = b.dataset;
   if (a.page) {
     e.preventDefault();
+    if (dialog.open) dialog.close();
+    if (a.page === "summary") {
+      if (!$("controlsview")) { navigate("report"); render(); }
+      $("controlsview")?.dispatchEvent(new Event("summary"));
+      return;
+    }
+    if (a.page === page && $("summaryview") && !$("summaryview").hidden) return history.back();
     navigate(a.page);
     render();
     scrollTo(0, 0);

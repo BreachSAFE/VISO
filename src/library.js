@@ -28,9 +28,38 @@ function groupedCatalogs(catalogs) {
 function catalogDetail(c) {
   if (c.historical) return "Historical reference";
   if (c.refs.length) return num(c.refs.length) + " mapped references";
-  return activeRows(c).some(([id]) => ruleFor(c, id))
+  return activeRows(c).some(([id]) => rulesFor(c, id))
     ? "Inventory checks available"
     : "Manual review";
+}
+function pageButtons() {
+  return `<div class="row" id="pagebuttons" role="group" aria-label="Pagination" hidden>
+    <button class="btn" id="prevpage" aria-label="Previous page">${icon("chev")}</button>
+    <span id="pagerange" role="status"></span>
+    <button class="btn" id="nextpage" aria-label="Next page">${icon("chev")}</button>
+  </div>`;
+}
+function paginate(list, draw, offset = 0) {
+  const size = 25;
+  const prev = $("prevpage"), next = $("nextpage");
+  prev.onclick = () => { offset -= size; draw(); };
+  next.onclick = () => { offset += size; draw(); };
+  return {
+    get offset() { return offset; },
+    reset() { offset = 0; draw(); },
+    slice(rows) {
+      // Saving a decision can remove the last match on a filtered page.
+      const count = rows.length;
+      offset = Math.min(offset, Math.max(0, Math.ceil(count / size) - 1) * size);
+      const end = Math.min(offset + size, count);
+      $("pagebuttons").hidden = count <= size;
+      prev.disabled = offset === 0;
+      next.disabled = end === count;
+      $("pagerange").textContent = count ? `${num(offset + 1)}–${num(end)} of ${num(count)}` : "";
+      list.scrollTop = 0;
+      return rows.slice(offset, end);
+    },
+  };
 }
 function showLibrary() {
   const active = library.filter((x) => !x.historical);
@@ -43,13 +72,11 @@ function showLibrary() {
     ["controls", "Active controls", activeRows(selectedCatalog).length, "shield"],
     ["mappings", "Mapped references", refs.length, "swap"],
   ];
-  $(
-    "screen"
-  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Control catalog · ${esc(
-    collectionName(selectedCatalog)
-  )}</div><h2>${esc(caption(selectedCatalog))}</h2><div class="hint">${esc(
-    catalogDetail(selectedCatalog)
-  )} · ${num(activeRows(selectedCatalog).length)} active controls · <button class="catalogsource" id="catalogsource">Source details</button></div></div><div class="row libraryactions">${
+  $("screen").innerHTML = `<section class="summary-head spread framework-head">
+    <div><h2>${esc(caption(selectedCatalog))}</h2>
+    ${refs.length && !selectedCatalog.historical ? "" : `<span class="muted">${esc(catalogDetail(selectedCatalog))}</span>`}
+    <button class="link" id="catalogsource">Source details</button></div>
+    <div class="row libraryactions">${
     !selectedCatalog.historical && view !== "archive"
       ? '<button class="btn addpack" data-apply="">Apply catalog</button>'
       : ""
@@ -75,14 +102,14 @@ function showLibrary() {
    }[view]
  )}</h2><p id="libcount" class="sub"></p></div><label class="search">${icon(
     "search"
-  )}<input type="search" id="libquery" aria-label="Search library" placeholder="${
+  )}<input type="search" id="libquery" aria-label="Search frameworks" placeholder="${
     view === "mappings"
       ? "Search mapped references"
       : view === "controls"
       ? "Search control ID or name"
       : "Search catalog or version"
   }"></label></div>
- <div id="libselector"></div><div id="librows"></div><div class="row endnote">${icon(
+ <div id="libselector"></div><div id="librows"></div>${pageButtons()}<div class="row endnote">${icon(
    "info"
  )}<span>Mappings identify related requirements. Each needs its own scope and evidence review.</span></div></article>`;
   $("addpack").onclick = loadCatalogs;
@@ -97,8 +124,7 @@ function showLibrary() {
       ${c.sha256 ? "<p>SHA-256 of the indexed catalog file</p>" + dump(c.sha256) : ""}
       ${c.sourceUrl ? `<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(c.sourceUrl)}">${scfName(c) ? "Secure Controls Framework" : "View original JSON on GitHub"} ↗</a>` : ""}`);
   };
-  const pageSize = view === "catalogs" ? 50 : 40;
-  let limit = pageSize;
+  const pages = paginate($("librows"), draw);
   const collection = view === "archive" ? archived : active;
   if (view === "catalogs" || view === "archive") {
     const groups = groupedCatalogs(collection);
@@ -106,10 +132,7 @@ function showLibrary() {
       <option value="">All collections</option>${[...groups].map(([label, list]) =>
         `<option value="${esc(label)}">${esc(label)} (${list.length})</option>`
       ).join("")}</select></label>`;
-    $("libgroup").onchange = () => {
-      limit = pageSize;
-      draw();
-    };
+    $("libgroup").onchange = pages.reset;
   }
   if (view === "mappings" && total) {
     const initial =
@@ -124,10 +147,7 @@ function showLibrary() {
           )} · ${esc(title)}</option>`
       )
       .join("")}</select></label>`;
-    $("sourcecontrol").onchange = () => {
-      limit = pageSize;
-      draw();
-    };
+    $("sourcecontrol").onchange = pages.reset;
   }
   function draw() {
     const term = $("libquery").value.toLowerCase().trim(),
@@ -174,7 +194,7 @@ function showLibrary() {
         " documents · Unassessed";
     } else if (view === "controls") {
       const active = activeRows(selectedCatalog);
-      const action = active.some(([id]) => ruleFor(selectedCatalog, id))
+      const action = active.some(([id]) => rulesFor(selectedCatalog, id))
         ? "Assess CBOM"
         : "Open report";
       rows = active
@@ -214,29 +234,16 @@ function showLibrary() {
         num(rows.length) +
         " catalogs and resolved profiles · Select to inspect";
     }
-    $("librows").innerHTML = rows.length
-      ? rows
-          .slice(0, limit)
-          .map((fn) => fn())
-          .join("") +
-        (rows.length > limit
-          ? '<button id="morelib" class="btn">Show more</button>'
-          : "")
+    const visible = pages.slice(rows);
+    $("librows").innerHTML = visible.length
+      ? visible.map((fn) => fn()).join("")
       : `<div class="empty">${
           view === "mappings" && !total
             ? "This catalog has no indexed crosswalk. Load a catalog with SCF mapping properties."
             : "No matches in this selection."
         }</div>`;
-    if ($("morelib"))
-      $("morelib").onclick = () => {
-        limit += 60;
-        draw();
-      };
   }
-  $("libquery").oninput = () => {
-    limit = pageSize;
-    draw();
-  };
+  $("libquery").oninput = pages.reset;
   draw();
 }
 function loadCatalogs() {

@@ -11,16 +11,11 @@ function rulesFor(c, id) {
     reviewPolicy.bindings.find(p => c.source?.startsWith(p.prefix))?.rules;
   if (rules && Object.hasOwn(rules, id)) return rules[id];
 }
-const ruleFor = (c, id) => Object.keys(rulesFor(c, id) || {})[0];
 function manualEvidence(c, id) {
   if (scfName(c) && Object.hasOwn(reviewPolicy.requests, id))
     return reviewPolicy.requests[id];
 }
-function evidenceCheck(c, id, who) {
-  return checkForEvaluation(c, id, bundle[who].evaluation);
-}
-function checkForEvaluation(c, id, evaluation) {
-  const rules = rulesFor(c, id);
+function evidenceCheck(id, rules, evaluation) {
   if (!evaluation || !rules) return;
   const matches = [...evaluation.checks, ...(evaluation.supplemental || [])]
     .filter(r => Object.hasOwn(rules, r.id))
@@ -51,19 +46,15 @@ function frameworkOptions(catalog) {
     )}</optgroup>`
   ).join("");
 }
-function packOptions() {
-  if (bundle[t].reviewId) return frameworkOptions(applied);
-  const auto = uploaded()
+function reportOptions() {
+  if (bundle[t].reviewId) return {};
+  return uploaded()
     ? {
         imported: current().native
           ? inventoryKind(reviewTargets()) + " evidence checks"
           : "Local OSCAL report",
       }
     : packs;
-  return `<optgroup label="Assessment results">${opts(
-    auto,
-    applied ? "" : k
-  )}</optgroup>` + frameworkOptions(applied);
 }
 // The catalog in the library stays intact when a review selects a subset.
 function scopedCatalog(c) {
@@ -90,66 +81,53 @@ function applyCatalog(c, selected) {
 function activeRows(c) {
   return c.controls.filter((r) => !r[2]);
 }
+const fieldStatus = pass => pass ? "Fields present" : "Evidence gap";
 function reviewTargets() {
   return page === "compare" ? peers() : [t];
 }
 function linkedControls(c, targets) {
-  return activeRows(c).filter(([id]) =>
-    targets.some((w) => evidenceCheck(c, id, w))
-  );
+  return activeRows(c).filter(([id]) => {
+    const rules = rulesFor(c, id);
+    return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
+  });
 }
-function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
+const decisionTone = {
+  "Needs evidence": "warning", Satisfied: "pass", "Not satisfied": "error", "Out of scope": "neutral",
+};
+const decisions = Object.keys(decisionTone);
+const outcomes = Object.fromEntries(decisions.map(value => [value, value]));
+const { Satisfied: satisfiedLabel, ...otherOutcomes } = outcomes;
+function framework({ query = "", group = "", offset = 0, drill } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
   const csf = c.short === "NIST CSF 2.0";
   const noun = csf ? "outcomes" : "controls";
-  const mapped = all.filter(([id]) => ruleFor(c, id));
   const sources = targets.filter((w) => bundle[w].cbom);
   const kind = inventoryKind(sources);
   // One result per in-scope control and target, in displayed target order.
   const results = new Map(all.map(([id]) => [id, targets.map(w => controlResult(c, id, w))]));
+  const mapped = new Set([...results.values()].flatMap(([r]) => Object.keys(r.rules || {})));
   const checks = [...results.values()].flatMap(records => records.flatMap(r => individualChecks(r.check)));
-  const failures = checks.filter(r => !r.pass);
-  const gaps = failures.length;
+  const gaps = checks.filter(r => !r.pass).length;
   const highlighted = new Set(checks.map(r => r.control));
-  const missing = new Set(failures.map(r => r.control));
   const hasMatch = ([, , ids]) => ids.some(id => highlighted.has(id));
   const groups = scopedGroups(c, all).sort((a, b) => hasMatch(b) - hasMatch(a));
-  const reviewedByAll = id => results.get(id).every(r => r.decision);
-  const states = new Map(all.map(([id]) => [id, reviewProgress(results.get(id))]));
-  function groupProgress([, title, ids]) {
-    const linked = ids.filter(id => highlighted.has(id)).length;
-    const reviewed = ids.filter(reviewedByAll).length;
-    const conflicts = ids.filter(id => states.get(id) === "attention").length;
-    const state = reviewProgress(ids.flatMap(id => results.get(id)));
-    const label = conflicts ? conflicts + " satisfied with an evidence gap" :
-      state === "complete" ? "Review complete" : progressLabels[state];
-    const text = `${title} · ${label} · ${num(linked)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
-    return { state, text };
+  const reviewedByAll = rows => rows.every(r => r.decision);
+  function groupProgress([, title, ids], index) {
+    const records = ids.map(id => index === undefined ? results.get(id) : [results.get(id)[index]]);
+    const supported = records.filter(rows => rows.some(r => r.supported && r.decision !== "Out of scope")).length;
+    const reviewed = records.filter(reviewedByAll).length;
+    const [state, label] = reviewProgress(records.flat());
+    const conflicts = records.filter(rows => rows.some(r => r.conflict)).length;
+    const status = conflicts ? conflicts + " satisfied with an evidence gap" : label;
+    const text = `${title} · ${status} · ${num(supported)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
+    return { state, text, reviewed };
   }
-  const legend = {
-    ...Object.fromEntries(Object.entries(progressLabels).map(([key, label]) =>
-      [key, [label, id => states.get(id) === key]])),
-    remediation: ["Needs remediation", id => results.get(id).some(r => r.decision === "Not satisfied")],
-    unassigned: ["Unassigned owner", id => results.get(id).some(r => r.unassigned)],
-  };
-  const filters = {
-    gap: ["Evidence gaps", id => missing.has(id)],
-    checks: [kind + " evidence", id => highlighted.has(id)],
-    present: ["Fields present", id => highlighted.has(id) && !missing.has(id)],
-    none: ["No inventory result", id => !highlighted.has(id)],
-    unreviewed: ["Unreviewed", id => !reviewedByAll(id)],
-    needs: ["Needs evidence", id => results.get(id).some(r => r.decision === "Needs evidence")],
-  };
-  const filterButton = ([key, [label]]) => {
-    const marker = Object.hasOwn(progressLabels, key);
-    return `<button data-scope="${key}"${marker ? ` data-progress="${key}"` : ""}>${marker ? '<i aria-hidden="true"></i>' : ""}${esc(label)} <small></small></button>`;
-  };
-  const reviewed = all.filter(([id]) => reviewedByAll(id)).length;
+  const reviewed = [...results.values()].filter(reviewedByAll).length;
   const name = (w) => bundle[w].name;
   const skipped =
-    mapped.some(([id]) => ruleFor(c, id) === "tls-inventory") &&
+    mapped.has("tls-inventory") &&
     sources.some((w) => bundle[w].evaluation.tls === 0);
   const error = sources.find((w) => bundle[w].evaluation.error);
   const summary = [
@@ -163,7 +141,7 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
       : []),
     ...(bundle[t].reviewId && !sources.length
       ? ["Manual review only"]
-      : !mapped.length || (sources.length && !checks.length)
+      : !mapped.size || (sources.length && !checks.length)
       ? ["No linked inventory checks", "Manual review only"]
       : !sources.length
       ? ["Open an inventory to check evidence"]
@@ -195,7 +173,7 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
       } evidence`
     : manual;
   const progress = hasEvidence ? highlighted.size : reviewed;
-  $("screen").innerHTML = `<section class="overview review-overview"><div><div class="kicker">${
+  $("screen").innerHTML = `<div id="controlsview" tabindex="-1"><section class="overview review-overview"><div><div class="kicker">${
     scfName(c) ? "SCF development copy" : c.collection ? esc(c.collection) : "Assessment"
   } · ${both ? "Compare controls" : "Control review"} · ${esc(targets.map((w) => assessmentLabel(bundle[w])).join(" / "))}</div><h2>${esc(caption(c))}${c.scope ? " · " + esc(c.scope) : ""}</h2>
     <div class="hint">${c.scope ? `<b>${esc(c.scope)} · </b>` : ""}${esc(summary.join(" · "))}</div></div>
@@ -205,8 +183,7 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
     }%"></i></div>
     <span>${
       hasEvidence ? manual : num(all.length - reviewed) + " remaining"
-    }</span></div>
-    <button class="link" id="reviewsummary">Review summary ${icon("arrow")}</button></section>
+    }</span></div></section>
     <article class="panel rules">
     <div class="groupbar" role="group" aria-label="Filter by control group">
       <button data-scope="all">All ${noun} (${num(all.length)})</button>
@@ -219,82 +196,50 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
       }).join("")}</div>
       <button id="nextgroup" aria-label="Next groups">›</button>` : ""}
     </div>
-    <div class="reviewlegend" role="group" aria-label="Filter controls by review progress or follow-up">
-      ${Object.entries(legend).map(filterButton).join("")}
-    </div>
-    <div class="panelhead row reviewtools">
-      <div class="reviewtabs" role="group" aria-label="Filter by evidence or review status">
-      ${Object.entries(filters).filter(([key]) => highlighted.size || ["unreviewed","needs"].includes(key))
-        .map(filterButton).join("")}
-      </div>
+    <div class="row reviewtools">
       <label class="search">${icon("search")}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search ID or title"></label>
+      <span id="reviewfilter" role="status" hidden></span>
     </div>
-    <div id="reviewfilter" class="sub" role="status" hidden></div>
     <div id="reviewrows"></div>
-    <div class="row endnote">${icon("info")}<span>${
-    highlighted.size ? "Field checks do not determine control satisfaction. " : ""
-  }Export your review draft before closing this tab.</span></div></article>`;
-  $("reviewsummary").onclick = () => reviewSummary(c, targets, results);
-  const search = $("reviewquery");
+    <div class="row review-footer">
+      ${reviewStep("summary")}
+      ${pageButtons()}
+    </div></article>
+    ${highlighted.size ? `<div class="row endnote">${icon("info")}Field checks do not determine control satisfaction.</div>` : ""}</div>
+  <section id="summaryview" hidden></section>`;
+  reviewPages(c, targets, results, groups, groupProgress);
+  const search = $("reviewquery"), list = $("reviewrows");
+  const pages = paginate(list, draw, offset);
   search.value = query;
-  scope = scope || (highlighted.size ? "checks" : "all");
   function restore() {
-    framework({ query: search.value, scope, group, limit, drill });
+    const position = list.scrollTop;
+    framework({ query: search.value, group, offset: pages.offset, drill });
+    $("reviewrows").scrollTop = position;
   }
-  const badge = (tone, text) => `<span class="pill ${tone}">${icon(resultIcons[tone])}${esc(text)}</span>`;
   function label(id, w) {
-    const { check, review, decision, status: outcome, followUp } = results.get(id)[targets.indexOf(w)];
+    const { check, review, status: outcome, followUp } = results.get(id)[targets.indexOf(w)];
     const count = review?.attachments?.length;
     const owner = followUp ? " · Owner " + esc(review?.remediationOwner || "unassigned") : "";
-    const resultLabel = decision ? badge(decisionTone[decision], decision) : esc(outcome);
-    const status = resultLabel + (count ? " · " + quantity(count, "file") : "") + owner;
+    const saved = review ? `<span class="pill ${decisionTone[review.decision]}">${esc(outcome)}${count ? " · " + quantity(count, "file") : ""}</span>` : "";
     if (!check)
-      return `<span class="manualstate">${
-        status === "Unassessed" && manualEvidence(c, id)
-          ? "Policy review"
-          : status
-      }</span>`;
-    const result = badge(check.pass ? "pass" : "warning", fieldStatus(check.pass));
-    return `<span class="checkstate">${result}${decision ? " " + status : ""}
-      <small>${esc(check.summary)}${decision ? "" : owner}</small></span>`;
+      return saved ? saved + owner : `<span class="manualstate">${manualEvidence(c, id) ? "Policy review" : esc(outcome)}</span>`;
+    return `<span class="checkstate"><span class="pill ${
+      check.pass ? "pass" : "warning"
+    }">${
+      check.pass ? icon("check") : icon("alert")
+    }${fieldStatus(check.pass)}</span><small>${esc(check.summary)}${saved ? " · Review: " + saved : ""}${owner}</small></span>`;
   }
-  // Deduplicate optional evidence tabs by row identity. Legend keys stay stable.
-  function groupView() {
+  const reset = document.querySelector('[data-scope="all"]');
+  function draw() {
     const selected = groups.find(g => g[0] === group);
     const ids = selected && new Set(selected[2]);
     const rows = drill ? all.filter(([id]) => drill.match(results.get(id)[targets.indexOf(drill.who)]))
       : ids ? all.filter(([id]) => ids.has(id)) : all;
-    const choices = new Map([["all", rows]]);
-    for (const [key, [, match]] of Object.entries({ ...filters, ...legend })) {
-      const subset = rows.filter(([id]) => match(id));
-      if (Object.hasOwn(legend, key)) {
-        choices.set(key, subset);
-        if (scope === key && !subset.length) scope = "all";
-        continue;
-      }
-      const same = [...choices].find(([, prior]) =>
-        prior.length === subset.length && subset.every((row, i) => row === prior[i]));
-      if (!same && subset.length) choices.set(key, subset);
-      else if (scope === key) scope = same?.[0] || "all";
-    }
-    return { selected, choices };
-  }
-  let view = groupView();
-  function draw() {
-    const { selected, choices } = view;
     for (const b of document.querySelectorAll("[data-group]"))
       b.setAttribute("aria-pressed", String(b.dataset.group === group));
-    for (const b of document.querySelectorAll("[data-scope]")) {
-      const key = b.dataset.scope;
-      b.setAttribute("aria-pressed", String(key === scope && (key !== "all" || (!group && !drill))));
-      if (key === "all") continue;
-      const count = choices.get(key)?.length;
-      b.hidden = count === undefined || (!count && !b.hasAttribute("data-progress"));
-      b.disabled = !count;
-      if (!b.hidden) b.querySelector("small").textContent = "(" + num(count) + ")";
-    }
+    reset.setAttribute("aria-pressed", String(!group && !drill));
     const q = search.value.trim().toLowerCase();
-    const visible = choices.get(scope).filter(row =>
+    const visible = rows.filter(row =>
       row.join(" ").toLowerCase().includes(q)
     ).sort((a,b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0])));
     const status = $("reviewfilter");
@@ -302,7 +247,7 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
     status.textContent = [
       drill && assessmentLabel(bundle[drill.who]) + " · " + drill.label,
       selected && groupProgress(selected).text,
-      (drill || q || scope !== "all") && num(visible.length) + " matching " + noun,
+      (drill || q) && num(visible.length) + " matching " + noun,
     ].filter(Boolean).join(" · ");
     const cell = (r, w) =>
       `<button class="choiceCell" data-review="${c.controls.indexOf(
@@ -312,7 +257,7 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
       `<span><b>${esc(r[1])}</b><small class="mono">${esc(
         r[0].toUpperCase()
       )}</small></span>`;
-    $("reviewrows").innerHTML =
+    list.innerHTML =
       (both
         ? `<div class="cr hdr"><span>${
             csf ? "Outcome" : "Control"
@@ -320,8 +265,7 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
             .map((w) => `<span>${esc(name(w))}</span>`)
             .join("")}</div>`
         : "") +
-      visible
-        .slice(0, limit)
+      pages.slice(visible)
         .map((r) =>
           both
             ? `<div class="cr"><button class="reviewtitle" data-review="${c.controls.indexOf(
@@ -336,21 +280,9 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
               )}</button>`
         )
         .join("") +
-      (visible.length > limit
-        ? '<button class="btn" id="morelib">Show more</button>'
-        : "") +
       (!visible.length
         ? '<div class="empty">No matching active controls.</div>'
         : "");
-    if ($("morelib"))
-      $("morelib").onclick = () => {
-        limit += 60;
-        draw();
-      };
-  }
-  function filterRows() {
-    limit = 40;
-    draw();
   }
   const strip = $("groupstrip");
   if (strip) {
@@ -362,68 +294,54 @@ function framework({ query = "", scope, group = "", limit = 40, drill } = {}) {
       b.onclick = () => {
         drill = undefined;
         group = b.dataset.group;
-        scope = "all";
-        view = groupView();
-        filterRows();
+        pages.reset();
       };
     }
   }
-  for (const b of document.querySelectorAll("[data-scope]"))
-    b.onclick = () => {
-      if (b.dataset.scope === "all") {
-        drill = undefined;
-        group = search.value = "";
-        view = groupView();
-        if (strip) strip.scrollLeft = 0;
-      }
-      if (b.dataset.scope === "checks" || Object.hasOwn(legend, b.dataset.scope)) search.value = "";
-      scope = b.dataset.scope === scope ? "all" : b.dataset.scope;
-      filterRows();
-    };
-  search.oninput = () => {
-    if (scope === "checks" && search.value.trim()) scope = "all";
-    filterRows();
+  reset.onclick = () => {
+    drill = undefined;
+    group = search.value = "";
+    if (strip) strip.scrollLeft = 0;
+    pages.reset();
   };
+  search.oninput = pages.reset;
   $("reviewrows").addEventListener("reviewchange", restore);
   draw();
 }
 function reviewControl(c, [id, title], who) {
   const x = bundle[who];
-  const { key, check, review: previous } = controlResult(c, id, who);
-  const context = reviewContext(c, id);
+  const { key, review: previous, rules, check } = controlResult(c, id, who);
+  const context = reviewContext(c, id, rules);
   const checks = individualChecks(check);
   const general = checks.filter(r =>
     !context?.steps.some(s => s.rules.includes(r.id)));
-  const rule = ruleFor(c, id);
-  const detail = manualEvidence(c, id) || (!rule ? "No linked inventory check."
+  const detail = manualEvidence(c, id) || (!rules ? (context?.steps.length ? "" : "No linked inventory check.")
     : !x.evaluation ? "No inventory supplied for this review."
     : x.evaluation.kind === "SBOM" ? "Software inventory only. No linked result for this control."
-    : reviewPolicy.skipped[rule] || "No inventory result for this control.");
-  const proof = check ? `<details class="field-proof"><summary>${icon("chev")}How this was checked
-   <span class="badge">${checks.every(r => r.engine === "opa-wasm") ? "OPA · Wasm" : quantity(checks.length, "check")}</span></summary>
+    : Object.keys(rules).map(key => reviewPolicy.skipped[key]).filter(Boolean).join(" ") || "No inventory result for this control.");
+  const proof = `${general.map(r => `<div class="factcard">
+    <b>${esc(r.title)} · ${fieldStatus(r.pass)}</b>
+    <p>${esc(r.detail)}</p>${r.steps.length ? esc(r.steps.join(", ")) : ""}</div>`).join("")}
+ ${!check && detail ? `<p>${esc(detail)}</p>` : ""}
+ ${check ? `<details class="field-proof"><summary>${icon("chev")}How this was checked<span class="badge">OPA · Wasm</span></summary>
    <div class="linehint"><p>${date(x.evaluation.checkedAt)}</p>
    ${checks.map(r => `<p><b>${esc(r.title)}</b> · ${esc(r.id)} · v${checkVersion}</p>
    <p>${esc(r.objective)}</p><p class="mono">${r.paths.map(esc).join("<br>")}</p>`).join("")}
    ${reviewPolicy.notes[id] ? `<p><b>Reviewer guidance</b> · ${esc(reviewPolicy.notes[id])}</p>` : ""}
    <small class="mono">Policy SHA-256 ${esc(policySha256)}</small><br>
-   <small class="mono">Inventory SHA-256 ${esc(sourceId(who))}</small></div></details>` : "";
-  const { heading, body } = sourcePanel(context, title, checks, previous, proof);
+   <small class="mono">Inventory SHA-256 ${esc(sourceId(who))}</small></div></details>` : ""}`;
+  const { heading, body } = sourcePanel(context, checks, title, previous, proof);
   panel(
     id.toUpperCase(),
     `<span class="drawerbadge">${esc(caption(c))}</span><h2>${heading}</h2><p>${esc(assessmentLabel(x))} · ${date(x.at)}</p>
  ${x.inventoryName && x.inventoryName !== x.name ? "<p>Inventory · " + esc(x.inventoryName) + "</p>" : ""}
  ${body}
- ${general.map(r => `<div class="factcard">
-    <b>${esc(r.title)} · ${fieldStatus(r.pass)}</b>
-    <p>${esc(r.detail)}</p>${r.steps.length ? esc(r.steps.join(", ")) : ""}</div>`).join("")}
- ${!check && detail && !context?.evidence?.length ? `<p>${esc(detail)}</p>` : ""}
  ${!check ? `<small class="mono">${x.hash ? "Inventory SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"} ${esc(sourceId(who))}</small>` : ""}
  <form id="reviewform"><div class="review-fields">
  <fieldset><legend>Control decision</legend>
    <label><input id="satisfied" type="checkbox" aria-describedby="reviewnotice" ${previous?.decision === satisfiedLabel ? "checked" : ""}>${satisfiedLabel}</label>
-   <select id="decision" aria-label="Other control decision">${opts(otherOutcomes, previous?.decision)}</select>
- </fieldset>
- <label>Reviewer<input id="reviewer" required maxlength="180" value="${esc(
+   <select id="decision" aria-label="Other control outcome">${opts(otherOutcomes, previous?.decision)}</select>
+ </fieldset><label>Reviewer<input id="reviewer" required maxlength="180" value="${esc(
       previous?.reviewer
     )}" placeholder="Name or team"></label></div>
  <span id="reviewnotice" role="status"></span>
@@ -433,26 +351,34 @@ function reviewControl(c, [id, title], who) {
       previous?.rationale
     )}</textarea></label>
  ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, json: false,
-    label: "Add evidence", hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
+    hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
  <ul id="evidencelist" aria-live="polite"></ul>
  <span id="reviewerror" role="alert"></span>
- <div class="row spread"><small class="sub">Saved in this tab. Export the review ZIP to keep files.</small>
- <button type="submit" class="btn primary" id="savereview">Save review</button></div></form>`
+ <div class="review-actions">
+   <small class="sub">Saved in this tab. Export the review ZIP to keep files.</small>
+   <button type="submit" class="btn primary" id="savereview">Save review</button>
+ </div></form>`
   );
-  const satisfied = $("satisfied"), outcome = $("decision");
+  const edit = $("editsteps");
+  if (edit) edit.onclick = () => {
+    edit.hidden = true;
+    $("dcontent").querySelector("[data-step]").focus();
+  };
   const steps = [...$("dcontent").querySelectorAll("[data-step]")];
-  const decision = () => satisfied.checked ? satisfiedLabel : outcome.value;
-  function syncDecision() {
-    for (const field of [outcome, ...steps]) field.dataset.tone = decisionTone[field.value] || "";
+  const satisfied = $("satisfied"), outcome = $("decision");
+  function syncOutcome() {
+    for (const field of [outcome, ...steps])
+      field.dataset.tone = decisionTone[field.value] || "";
     outcome.hidden = satisfied.checked;
-    const pending = satisfied.checked && steps.find(s => needsFollowUp(s.value));
-    const message = pending ? `${pending.dataset.step} is marked “${pending.value}”. Resolve the step or clear Satisfied.` : "";
+    const conflict = satisfied.checked && steps.find(s => needsFollowUp(s.value));
+    const message = conflict
+      ? `${conflict.dataset.step} is marked “${conflict.value}”. Resolve the step or clear Satisfied.` : "";
     satisfied.setCustomValidity(message);
-    $("reviewnotice").textContent = message || (hasConflict(check, decision())
-      ? "Inventory evidence gap. Explain the supporting evidence in your rationale." : "");
+    $("reviewnotice").textContent = message || (satisfied.checked && check?.pass === false
+      ? "The inventory still has an evidence gap. Explain the supporting evidence in your rationale." : "");
   }
-  for (const field of [satisfied, outcome, ...steps]) field.onchange = syncDecision;
-  syncDecision();
+  for (const field of [outcome, satisfied, ...steps]) field.onchange = syncOutcome;
+  syncOutcome();
   const attachments = reviewFiles(key, previous);
   $("reviewform").onsubmit = (e) => {
     e.preventDefault();
@@ -465,13 +391,17 @@ function reviewControl(c, [id, title], who) {
       return;
     }
     const remediationOwner = $("remediationowner").value.trim();
+    const stepDecisions = new Map(
+      steps.filter(s => s.value)
+        .map(s => [s.dataset.step, s.value])
+    );
     reviews.set(key, {
-      stepDecisions: new Map(steps.filter(s => s.value).map(s => [s.dataset.step, s.value])),
+      stepDecisions,
       control: id,
       title,
       source: sourceId(who),
       subject: x.name,
-      decision: decision(),
+      decision: satisfied.checked ? satisfiedLabel : outcome.value,
       reviewer,
       ...(remediationOwner && { remediationOwner }),
       rationale,
@@ -488,8 +418,8 @@ function exportReview() {
   const rows = targets.flatMap(w => {
     const checks = [];
     const records = all.map(([id, title]) => {
-      const { check, review, status } = controlResult(c, id, w);
-      const context = reviewContext(c, id);
+      const { check, review, status, rules } = controlResult(c, id, w);
+      const context = reviewContext(c, id, rules);
       const { stepDecisions, ...row } = review || {
         control: id,
         title,
@@ -498,7 +428,9 @@ function exportReview() {
         status,
       };
       if (context) {
-        row.steps = context.steps.map(({ id, rules, reviewId }) => ({ id, rules, decision: stepDecisions?.get(reviewId) }));
+        row.steps = context.steps.map(({ id, rules, reviewId }) => ({
+          id, rules, decision: stepDecisions?.get(reviewId),
+        }));
         row.evidenceRequests = (context.evidence || []).map(([id]) => id);
       }
       const individual = individualChecks(check);

@@ -25,7 +25,7 @@ function navigate(destination) {
     if (!inWorkbook) switchWorkspace();
     page = "report";
   } else {
-    if (inWorkbook && (destination === "report" || destination === "learn"))
+    if (inWorkbook && ["report","learn","new","dashboard"].includes(destination))
       switchWorkspace();
     page = destination;
   }
@@ -73,9 +73,8 @@ if (location.hash === "#workbook") navigate("workbook");
 
 function showStart() {
   if (inWorkbook) {
-    $("screen").innerHTML = `<section class="overview welcome"><div><span class="kicker">Local review</span>
-      <h2>Review an inventory or assessment</h2><div class="hint">Open one file to get started or two to compare.</div>
-      </div>${icon("shield")}</section><article class="panel welcome-panel">${picker()}</article>`;
+    $("screen").innerHTML = `<article class="panel welcome-panel">${picker()}
+      <p class="sub">Open one file to review or two to compare.</p></article>`;
     wirePicker();
     return;
   }

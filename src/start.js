@@ -5,7 +5,7 @@
 function fileAction(sources, framework) {
   if (!sources.length) return;
   if (sources.length === 2) return "Compare files";
-  if (sources[0].catalog) return "Open in Library";
+  if (sources[0].catalog) return "Open in Frameworks";
   if (!sources[0].cbom) return "Open assessment results";
   if (!framework) return "View inventory checks";
 }
@@ -17,7 +17,7 @@ function showAssessmentForm() {
   $("screen").innerHTML = `
     <section class="overview setup-heading">
       <div><div class="kicker">Assess</div><h2>New assessment</h2></div>
-      ${bundle[t] ? '<button class="btn" data-page="report">Return to assessment</button>' : icon("shield")}
+      ${icon("shield")}
     </section>
     <form id="setup" class="panel">
       <section>
@@ -44,7 +44,7 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span id="filestep">3</span>Add evidence<small>Optional · CycloneDX inventory</small></h3>
+        <h3><span id="filestep">3</span>Source files<small>Optional · CycloneDX inventory</small></h3>
         <div>
           ${fileStatus("staged", "removefiles")}
           <div id="filepicker">${picker()}</div>
@@ -91,9 +91,10 @@ function showAssessmentForm() {
       return;
     }
     const rows = activeRows(c);
-    const count = rows.filter(([id]) => inventory
-      ? checkForEvaluation(c, id, inventory.evaluation)
-      : ruleFor(c, id)).length;
+    const count = rows.filter(([id]) => {
+      const rules = rulesFor(c, id);
+      return rules && (!inventory || evidenceCheck(id, rules, inventory.evaluation));
+    }).length;
     hint.textContent = c.short === "NIST CSF 2.0" ? "In scope · " + num(rows.length) + " outcomes · " +
       (count ? quantity(count, "inventory check") + (inventory ? " linked" : " available")
              : inventory ? "No checks linked to this inventory" : "Manual review only") : "";
@@ -171,6 +172,7 @@ function showAssessmentForm() {
     };
     t = reviewId;
     applyCatalog(c);
-    $("reviewquery").focus({ preventScroll: true });
+    if (inventory) $("reviewsummary").click();
+    else $("reviewquery").focus({ preventScroll: true });
   };
 }

@@ -5,7 +5,7 @@ const inputLimitMiB = 20;
 async function readInput(file) {
   if (file.size > inputLimitMiB * 1024 * 1024)
     throw Error(
-      `Choose files up to ${inputLimitMiB} MiB each. Use Library for larger catalogs.`
+      `Choose files up to ${inputLimitMiB} MiB each. Use Frameworks for larger catalogs.`
     );
   const bytes = await file.arrayBuffer();
   const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -29,7 +29,7 @@ async function readInput(file) {
   if (kinds[0] === "catalog") return { catalog: indexCatalog(doc, { text: true }) };
   if (kinds[0] === "profile")
     throw Error(
-      "This OSCAL profile selects controls. Open its resolved catalog in Library."
+      "This OSCAL profile selects controls. Open its resolved catalog in Frameworks."
     );
   if (kinds[0] === "bomFormat") return readInventory(file, bytes, doc);
   if (kinds[0] !== "assessment-results")
@@ -54,7 +54,7 @@ async function readInput(file) {
   };
 }
 
-function fileBox({ prefix = "", label, hint, multiple = false, suffix = "",
+function fileBox({ prefix = "", suffix = "", label = "Evidence", hint = "", multiple = false,
   button = prefix + "drop" + suffix, input = prefix + "file" + suffix, json = true }) {
   return `<button type="button" class="drop" id="${button}">${icon("upload")}
     <b>${label}</b><span>${hint}</span></button>
@@ -78,7 +78,7 @@ function picker({ prefix = "", comparing, side } = {}) {
         ${box("2", "File 2", "Choose or drop a file")}</div>`
     : side !== undefined
     ? box("", "Choose or drop an inventory", "CycloneDX JSON")
-    : box("", "Choose or drop files", `CycloneDX ${cycloneDxVersion} SBOM or CBOM · OSCAL Assessment Results or catalog`);
+    : box("", prefix ? "Choose or drop files" : undefined, `CycloneDX ${cycloneDxVersion} SBOM or CBOM · OSCAL Assessment Results or catalog`);
   return `${fields}<p role="alert" id="${prefix}error"></p>
     ${fileLimit(inputLimitMiB)}`;
 }
@@ -138,7 +138,7 @@ function bindFileDrop(drop, input, read) {
   }
   drop.onclick = () => input.click();
   input.onchange = () => accept(input.files);
-  drop.ondragover = e => {
+  drop.ondragover = (e) => {
     e.preventDefault();
     if (!drop.disabled) drop.classList.add("hover");
   };
@@ -165,7 +165,7 @@ async function readFiles(files) {
 }
 function validatePair([left, right]) {
   if (left.catalog || right.catalog)
-    throw Error("Open a catalog separately in Library, then apply it to your files.");
+    throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
   if (Boolean(left.cbom) !== Boolean(right.cbom))
     throw Error("Compare two inventories or two Assessment Results files.");
   if (left.cbom && left.hash === right.hash)
@@ -268,7 +268,7 @@ function wirePicker({
       let staged = await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged[0].catalog && (comparing || catalog))
-        throw Error("Open a catalog separately in Library, then apply it to your files.");
+        throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
       if (split && staged.length === 1) {
         const other = pending[1 - index];
         if (!other) {

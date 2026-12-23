@@ -17,7 +17,7 @@ function reviewFiles(key, previous) {
 
   function draw() {
     list.innerHTML = files.map(({ name, size }, i) =>
-      `<li><span>${esc(name)} <small>${num(size)} bytes</small></span>
+      `<li class="row staged-file">${icon("check")}<span>${esc(name)} <small>${num(size)} bytes</small></span>
        <button type="button" class="link" data-remove="${i}" aria-label="Remove ${esc(name)}">Remove</button></li>`
     ).join("");
   }

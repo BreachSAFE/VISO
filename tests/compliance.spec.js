@@ -16,9 +16,11 @@ async function openFiles(page, files) {
     await page.click("#setup [type=submit]");
     return;
   }
-  if (await page.locator("#newassessment").isVisible())
-    await page.selectOption("#target", "open");
-  else await page.getByRole("button", { name: "Open files", exact: true }).click();
+  if (await page.locator("#openfiles").isVisible()) await page.click("#openfiles");
+  else {
+    await page.click("#target");
+    await page.click('[data-choice="open"]');
+  }
   await expect(page.locator("#drawer")).toBeVisible();
   if (files) await page.setInputFiles("#cbomfile", files);
 }
@@ -1015,14 +1017,14 @@ test("Open files routes by content and explains incompatible OSCAL models", asyn
       },
     })
   );
-  await page.getByRole("button", { name: "Open in Library" }).click();
-  await expect(page.locator(".overview h2")).toHaveText("Example baseline");
+  await page.getByRole("button", { name: "Open in Frameworks" }).click();
+  await expect(page.locator(".framework-head h2")).toHaveText("Example baseline");
   await page.getByRole("button", { name: "Open files" }).click();
   await page.setInputFiles(
     "#cbomfile",
     assessment("Example report", "satisfied")
   );
-  await expect(page.locator(".overview h2")).toHaveText("Example report");
+  await expect(page.locator(".result-caption h2")).toHaveText("Example report");
 });
 
 test("software inventories get software checks and no TLS or PQC credit", async ({
@@ -1250,7 +1252,7 @@ test("the launch guide and assessed examples work offline without mixing with a 
   const guide = require("node:fs").readFileSync(
     require.resolve("../docs/how-to/new-launch.md"), "utf8"
   );
-  const workbook = guide.split("## Learn → Workbook")[1];
+  const workbook = guide.split("## Learn → Workbook-old")[1];
   const steps = [...workbook.matchAll(/^\d+\. \*\*(.+?)\*\* (.+)$/gm)];
   expect(steps).toHaveLength(3);
   await expect(page.locator("#startguide li b")).toHaveText(steps.map((s) => s[1]));
@@ -1264,8 +1266,9 @@ test("the launch guide and assessed examples work offline without mixing with a 
   await expect(page.locator(".peer")).toHaveCount(2);
   await expect(page.locator('#leftsource [value=file]')).toHaveCount(0);
   await page.selectOption("#sampletopic", "software");
-  await expect(page.locator(".overview")).toContainText("2 software components");
-  await page.selectOption("#pack", "csf-2");
+  await expect(page.locator(".result-caption")).toContainText("2 software components");
+  await page.click("#pack");
+  await page.click('[data-choice="csf-2"]');
   await page.locator("[data-review]").first().click();
   await page.fill("#reviewer", "Practice");
   await page.fill("#rationale", "Practice only");
@@ -1277,9 +1280,12 @@ test("the launch guide and assessed examples work offline without mixing with a 
   await expect(page.locator("#practice")).toBeVisible();
   await page.setInputFiles("#cbomfile", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#practice")).toBeHidden();
-  await expect(page.locator("#target option")).toHaveCount(1);
-  await expect(page.locator("#pack")).toHaveValue("csf-2");
+  await page.click("#target");
+  await expect(page.locator('#drawer [data-choice]:not([data-choice="open"])')).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#pack")).toContainText("NIST CSF 2.0");
   await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
+  await page.click("#reviewsummary");
   await page.click("[data-act=export]");
   const [download] = await Promise.all([
     page.waitForEvent("download"), page.click("#reviewdownload"),
@@ -1511,7 +1517,8 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   await page.goto(url);
   await openFiles(page, require.resolve("../docs/tutorials/example-gap.cdx.json"));
   const row = page.locator("[data-review]").first();
-  await page.selectOption("#pack", "csf-2");
+  await page.click("#pack");
+  await page.click('[data-choice="csf-2"]');
   await row.click();
   await page.fill("#reviewer", "Real reviewer");
   await page.fill("#rationale", "Only for this assessment");
@@ -1520,7 +1527,8 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   });
   await page.click("#savereview");
   await page.click("nav [data-page=workbook]");
-  await page.selectOption("#pack", "csf-2");
+  await page.click("#pack");
+  await page.click('[data-choice="csf-2"]');
   await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
   await row.click();
   await expect(page.locator("#reviewer")).toHaveValue("");
@@ -1528,6 +1536,7 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   await page.fill("#reviewer", "Practice reviewer");
   await page.fill("#rationale", "Practice only");
   await page.click("#savereview");
+  await page.click("#reviewsummary");
   await page.click("[data-act=export]");
   await expect(page.locator("#reviewzip")).toHaveCount(0);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
@@ -1536,15 +1545,15 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   expect(draft).not.toContain("Real reviewer");
   await page.keyboard.press("Escape");
   await page.click("#clearpractice");
-  await page.click(".workbookbar button");
-  await expect(page.locator("#pack")).toHaveValue("csf-2");
+  await page.click('#launch [data-page="report"]');
+  await expect(page.locator("#pack")).toContainText("NIST CSF 2.0");
   await expect(page.locator("#practice")).toBeHidden();
   await row.click();
   await expect(page.locator("#reviewer")).toHaveValue("Real reviewer");
   await expect(page.locator("#evidencelist li")).toContainText("owner.txt");
 });
 
-test("Library can start a manual review and Compare never auto-loads a pair", async ({ page }) => {
+test("Frameworks can start a manual review and Compare never auto-loads a pair", async ({ page }) => {
   await page.goto(url + "#compare");
   await expect(page.locator("#cbomdrop2")).toBeVisible();
   await expect(page.locator(".peer")).toHaveCount(0);

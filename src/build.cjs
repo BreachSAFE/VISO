@@ -119,7 +119,7 @@ function community() {
 // Assess and Workbook have separate numbered instructions on the same page.
 function launchGuide() {
   const guide = read("../docs/how-to/new-launch.md");
-  const workbook = guide.split(/^## Learn → Workbook\s*$/m)[1]?.split(/^## /m)[0];
+  const workbook = guide.split(/^## Learn → Workbook-old\s*$/m)[1]?.split(/^## /m)[0];
   if (!workbook) throw Error("Missing Workbook guide");
   const steps = [...workbook.matchAll(
     /^\d+\. \*\*(.+?)\*\* (.+)$/gm
@@ -216,7 +216,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       read("opa.js") + "\n" +
       read("assess.js") +
       "\n" + read("scope.js") + "\n" + read("start.js") +
-      "\n" + read("launch.js") + "\nrender()",
+      "\n" + read("launch.js") + "\n" + read("dashboard.js") + "\nrender()",
     DATA: JSON.stringify({ reviewSources: groupIndex.reviewSources, bundle, licenses, library, examples, oscalVersion }).replaceAll(
       "<",
       "\\u003c"
