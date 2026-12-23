@@ -6,7 +6,7 @@ Check a sample software bill of materials and trace a missing version without ma
 
 ## 1. Find the missing field
 
-Open the viewer and choose **Open files**. Select [example.sbom.json](example.sbom.json). You should see two components, one satisfied identity check and one version warning.
+Open the viewer. Choose **Inventory checks only**, choose [example.sbom.json](example.sbom.json) under **Add evidence** and select **View inventory checks**. You should see two components, one satisfied identity check and one version warning.
 
 ![One identity check passed and one version check needs attention](../images/compliance-viewer-sbom.png)
 

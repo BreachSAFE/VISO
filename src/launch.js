@@ -1,45 +1,43 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// Samples use the same local checks and two replaceable slots as opened files.
-let practicing = false;
-function loadPractice() {
-  const sources = examples[$("sampletopic").value].map(({ cbom, hash }) => {
-    const name = cbom.metadata.component.name.replace(/^Example /, "");
-    return assessedSource("Example · " + name, hash, cbom, inventoryChecks(cbom));
-  });
-  setInventorySources(sources);
-  practicing = true;
+// History holds navigation keys only. Never serialize evidence, searches or subject names.
+function reviewSection(route, review) {
+  return route === "remediation" || route === "summary" || (route === "proof" && review);
 }
-function endPractice() {
-  // Even an upload of the identical tutorial file must start with a clean review.
-  reviews.clear();
-  practicing = false;
+function rememberView(route, prepared) {
+  const review = bundle[t]?.reviewId;
+  const state = { route, review, catalog: review && applied && catalogKey(applied),
+    browse: route === "library" && reviewView.browse ? catalogKey(reviewView.browse) : undefined,
+    bucket: reviewView.bucket };
+  const params = prepared ? "?" + new URLSearchParams({
+    target: t, pack: applied ? catalogKey(applied) : k,
+  }) : "";
+  const path = location.protocol === "file:" ? "" : location.pathname + params;
+  const previous = history.state;
+  const move = previous?.route && (previous.route !== route || previous.browse !== state.browse);
+  history[move ? "pushState" : "replaceState"](state, "", path + "#" + route);
 }
-function showLaunch(hasReport) {
-  const guide = page === "report" && !applied && (practicing || !hasReport || !uploaded());
-  $("startguide").hidden = !guide;
-  $("restorepractice").hidden = hasReport || !examples || !globalThis.crypto?.randomUUID;
-  $("practice").hidden = !practicing || page === "learn";
-  $("launch").hidden = !guide && $("practice").hidden;
-}
-function choosePractice() {
-  loadPractice();
-  page = "report";
-  applied = undefined;
-  render();
-}
-$("sampletopic").onchange = choosePractice;
-$("restorepractice").onclick = choosePractice;
-$("clearpractice").onclick = () => {
-  endPractice();
-  applied = undefined;
-  delete bundle.upload;
-  delete bundle.previous;
-  t = "first";
-  k = "pqc";
-  page = "report";
-  render();
-  $("drop").focus();
-};
-if (examples && page !== "library" && globalThis.crypto?.randomUUID)
-  loadPractice();
+window.addEventListener("popstate", ({state}) => {
+  if (!state?.route) return;
+  $("filepreview")?.close();
+  if (dialog.open) dialog.close();
+  const {route, review, catalog, bucket} = state;
+  const section = reviewSection(route, review) ? route : undefined;
+  page = section ? "report" : route;
+  if (review && page === "report") {
+    const c = availableCatalogs().find(item => catalogKey(item) === catalog);
+    if (!c || !bundle[review] || bundle[review].archived) {
+      // Replace a stale entry instead of adding a loop to the back stack.
+      history.replaceState(null, "");
+      page = "dashboard";
+      render();
+      $("dashboard").querySelector(".summary-head").insertAdjacentHTML("afterend",
+        '<p role="status">That assessment is unavailable. Choose an active assessment or restore an archived one.</p>');
+      return;
+    }
+    selectSubject(review);
+    selectFramework(c);
+  }
+  const browse = state.browse && library.find(c => catalogKey(c) === state.browse);
+  render({ section, bucket, browse });
+});

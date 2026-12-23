@@ -6,17 +6,15 @@ let savedProfile = k;
 // Only the two local slots are replaceable. Original prepared packs remain
 // available under their original IDs and never inherit new local findings.
 function setInventorySources(staged) {
-  if (staged[1] && staged[0].hash === staged[1].hash)
-    throw Error("These files are identical. Choose two different inventories.");
   const sameName = staged[1] && staged[0].name === staged[1].name;
   const local = staged.map((source) => {
-    if (source.packs.imported?.native && !sameName) return source;
+    if (source.packs?.imported?.native && !sameName) return source;
     const { name, hash, cbom } = source;
     return assessedSource(
       sameName ? name + " · " + hash.slice(0, 8) : name,
       hash,
       cbom,
-      inventoryChecks(cbom)
+      source.evaluation || inventoryChecks(cbom)
     );
   });
   if (k !== "imported") savedProfile = k;
@@ -31,8 +29,7 @@ function setInventorySources(staged) {
 function replaceComparedSource(side, source) {
   const pair = peers().map((id) => bundle[id]);
   pair[side] = source;
-  if (pair[0].hash === pair[1].hash)
-    throw Error("These files are identical. Choose two different inventories.");
+  validatePair(pair);
   const originals = pair.map((entry) =>
     ["first", "second"].find((id) => bundle[id]?.hash === entry.hash)
   );
@@ -49,7 +46,7 @@ function showPairInputs() {
     page === "compare" &&
     ids.length === 2 &&
     ids.every((id) => bundle[id].cbom);
-  $("singleinput").hidden = active;
+  $("target").hidden = active;
   $("pairinputs").hidden = !active;
   if (!active) return;
   const sources = new Map();
@@ -69,7 +66,7 @@ function showPairInputs() {
     select.innerHTML =
       opts(names, here.hash) +
       '<optgroup label="From this device">' +
-      (practicing ? "" : '<option value="file">Choose file…</option>') +
+      '<option value="file">Choose file…</option>' +
       '<option value="pair">New comparison…</option></optgroup>';
     select.title = here.name;
     select.onchange = () => {
@@ -85,5 +82,5 @@ function showPairInputs() {
 }
 $("swapsources").onclick = () => {
   reversed = !reversed;
-  render();
+  render(reviewView);
 };

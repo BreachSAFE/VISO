@@ -1,6 +1,6 @@
-# BreachSAFE Compliance Viewer reference
+# BreachSAFE VISO reference
 
-The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer runs its field checks on the bundled practice inventories when opened. The first three steps come from [Get started](../how-to/new-launch.md) at build time. A prepared copy omits the practice inventories.
+The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens **New assessment** with a removable sample inventory. Prepared copies open their saved reports.
 
 ## Contents
 
@@ -13,14 +13,15 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 
 | Action | Input | Result |
 | --- | --- | --- |
-| Open files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
-| Open files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
+| Start assessment | Framework, subject and assessment name, with an optional CycloneDX 1.7 inventory | Independent review ID. Evidence checks run where the framework and inventory support them. Manual decisions and attachments stay in the review draft and evidence ZIP |
+| Choose or drop files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
+| Choose or drop files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
-| Pack library | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
-| Apply catalog | A selected source and an active catalog | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
+| Catalogs | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
+| New assessment | A current catalog, scope, subject, name and optional inventory | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 
-**Load catalogs** accepts a resolved profile expressed as an OSCAL catalog. A profile containing unresolved imports alone does not supply control definitions. The library indexes data structurally. It does not validate the full catalog model. Historical catalogs are for reference. CSF has 106 active outcomes after removing categories and withdrawn entries from the 219 indexed nodes.
+**Import catalogs** accepts a resolved profile expressed as an OSCAL catalog. A profile containing unresolved imports alone does not supply control definitions. The library indexes data structurally. It does not validate the full catalog model. Historical catalogs are for reference. CSF has 106 active outcomes after removing categories and withdrawn entries from the 219 indexed nodes.
 
 ## Technology stack
 
@@ -38,21 +39,27 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 
 No database, scanner, policy server or Go executable runs inside the HTML. The standard build includes the SCF 2026.4 reference index. Customer evidence stays outside the build.
 
+The build embeds the [BreachSAFE website](https://breachsafe.io/) typefaces for offline use. Space Grotesk is for headings, Atkinson Hyperlegible Next for body text and JetBrains Mono for identifiers. The [display font](https://breachsafe.io/fonts/space-237858b39a32779d-s.p.2cyn07wtgehh0.woff2) and its [license](../../src/notices/SpaceGrotesk-LICENSE.txt) ship with the viewer.
+
 ## Source tree
 
 ```text
 breachsafe-compliance-viewer/
 ├── src/
 │   ├── build.cjs                          compiler and packaging
-│   ├── shell.html, style.css, viewer.js    page and report reader
-│   ├── launch.js                           practice inventories and first launch
-│   ├── review-files.js                     in-memory attachments and review ZIP
+│   ├── shell.html, viewer.js               navigation, shared tiles and report reader
+│   ├── layout.css, style.css              shared theme, indicators and page styles
+│   ├── dashboard.js                       assessment list, archive and remediation
+│   ├── review-summary.js                  control state, progress and summary
+│   ├── launch.js, start.js                 navigation history and assessment setup
+│   ├── review-files.js, resume.js          attachments, ZIP export and reopening
 │   ├── intake.js, compare.js               file detection and source selection
 │   ├── catalog.js, library.js, review.js   controls and draft decisions
 │   ├── assess.js, scf.js                   evidence checks and OSCAL output
 │   ├── index-nist.cjs, nist-index.json     NIST extraction and index
 │   ├── bundled-catalogs.js, catalogs/      approved offline collections
 │   ├── oscal_assessment-results_schema.json
+│   ├── evidence.js                         evidence register, previews and control links
 │   ├── evidence-pack.js                    original pack selection and downloads
 │   ├── prepare.py                          private evidence preparation
 │   ├── brand/, fonts/                      embedded assets

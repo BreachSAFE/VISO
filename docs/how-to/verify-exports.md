@@ -1,16 +1,28 @@
 # Export and verify assessment evidence
 
+**Contents**
+
+1. [Choose the artifact](#choose-the-artifact)
+2. [Keep the files behind a decision](#keep-the-files-behind-a-decision)
+3. [Resume a saved assessment](#resume-a-saved-assessment)
+4. [Share evidence with someone who has no pack tools](#share-evidence-with-someone-who-has-no-pack-tools)
+5. [Validate the linked documents](#validate-the-linked-documents)
+6. [Verify an original evidence pack](#verify-an-original-evidence-pack)
+
 Preserve a review, check its OSCAL links and distinguish current work from previously prepared evidence.
 
 [Documentation](../README.md) · [How-to guides](README.md)
 
 ## Choose the artifact
 
+For a review started with **New assessment**, check the draft’s `assessment.id`, `subject` and optional `name`. When you supplied an inventory, `assessment.sha256` and each row’s `source` identify its original bytes. Keep the original inventory with the export. Without an inventory, each row refers to the review ID.
+
 | You need | Export action | What to keep alongside it |
 | --- | --- | --- |
-| Decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |
+| Continue an assessment started with **New** | Save assessment (.zip) | Original framework revision, including any locally imported catalog |
+| Comparison decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |
 | Manual judgments and rationale | Review draft JSON | The exact source and framework revision |
-| Tested objectives for one framework | OSCAL evidence (.zip) for the selected source | The original inventory |
+| Tested objectives for one framework | OSCAL Assessment Results (.zip) for the selected source | The original inventory |
 | All general inventory checks | Full OSCAL bundle (.zip) in the inventory report | The original inventory |
 | The historical report and its supporting artifacts | Download evidence pack | The recorded source, profile and any independent signer verification |
 | A readable view | Print current view, then save as PDF | The machine-readable export |
@@ -19,11 +31,19 @@ In Compare, confirm which file you are exporting. Framework review offers one OS
 
 ## Keep the files behind a decision
 
-1. Open a control, select **Add evidence**, choose the files and select **Save review**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
-2. With the same framework and source selected, choose **Export → Review with evidence (.zip)**. This choice appears when the selection includes saved attachments. In Compare, check both subjects before sharing.
-3. Extract the ZIP. Open `BreachSAFE-review.json` and find the source and control. Each attachment records its original name, path under `evidence/`, byte count and SHA-256 digest. Compare the digest with the extracted file's SHA-256.
+1. Open a control. Check the relevant setup files or choose **Add evidence** to attach files directly to this control. Enter your decision, reviewer and rationale and select **Save & Exit**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
+2. For an assessment started with **New**, choose **Export → Save assessment (.zip)** on **Controls**, **Remediation** or **Results**. Each framework ZIP includes the full scope for that framework and every setup file, including unlinked files. For a comparison or a directly opened report with attachments, use **Export → Review with evidence (.zip)**. Check both subjects before sharing.
+3. Extract the ZIP. Open `BreachSAFE-review.json` and find the source and control. `assessment.attachments` lists setup files. Each row’s `attachments` lists files linked to that control. Links to the same setup file share one path under `evidence/`. Each entry records the original name, path, byte count and SHA-256 digest. Compare the digest with the extracted file's SHA-256.
 
 **Review draft JSON** saves the decisions and file metadata only. The OSCAL ZIP covers field checks. The original prepared `.epack` stays unchanged.
+
+## Resume a saved assessment
+
+1. Keep the original ZIP intact. It contains the draft, any attachments and the original inventory if supplied. Anyone who receives it can read those files.
+2. If you used an imported catalog, load the same version in Catalogs first. Open **New assessment → Open saved assessment** and choose the saved assessment.
+3. Confirm the subject and select **Resume assessment**. The viewer creates a separate review, validates the stored scope and file digests and reruns inventory checks locally. Review the results before exporting again.
+
+Use the unmodified **Save assessment** ZIP, up to 60 MiB. The tab still has a shared 20 MiB attachment limit. Close or reload only after saving other work. An OSCAL ZIP, comparison ZIP or standalone draft cannot resume a session. This archive is unsigned. File checks cannot establish who made a decision.
 
 ## Share evidence with someone who has no pack tools
 
@@ -33,7 +53,7 @@ The browser can download an attached pack without installing anything. **Open fi
 
 ## Validate the linked documents
 
-Extract a generated ZIP into a new directory. Keep the five filenames unchanged. With [NIST OSCAL CLI](https://github.com/usnistgov/oscal-cli) on your path, run the following there.
+When you export framework results, VISO checks the Assessment Results schema before creating the ZIP. The confirmation applies only to `assessment-results.json`. To check all five documents, extract the generated OSCAL ZIP into a new directory. Keep the five filenames unchanged. With [NIST OSCAL CLI](https://github.com/usnistgov/oscal-cli) on your path, run the following there.
 
 ```sh
 for file in catalog.json profile.json ssp.json assessment-plan.json assessment-results.json

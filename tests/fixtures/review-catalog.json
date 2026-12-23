@@ -1,0 +1,87 @@
+{
+  "catalog": {
+    "uuid": "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb",
+    "metadata": {
+      "title": "Offline parameter test",
+      "last-modified": "2026-12-23T00:00:00Z",
+      "version": "1.0",
+      "oscal-version": "1.2.3"
+    },
+    "controls": [
+      {
+        "id": "xx-1",
+        "title": "Supplied interval",
+        "params": [
+          {
+            "id": "xx-interval",
+            "label": "review interval",
+            "values": [
+              "Every 17 days"
+            ]
+          }
+        ],
+        "parts": [
+          {
+            "id": "xx-1_smt",
+            "name": "statement",
+            "prose": "Review {{ insert: param, xx-interval }}."
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "question",
+            "prose": "Who verifies the log?"
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "suggestion",
+            "prose": "Assign a backup <reviewer>."
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "evidence-request",
+            "title": "Review log",
+            "prose": "Use a synthetic entry."
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "related-control",
+            "title": "Example framework",
+            "prose": "EX-01"
+          },
+          {
+            "id": "xx-1_method",
+            "name": "assessment-method",
+            "props": [
+              {
+                "name": "method",
+                "ns": "http://csrc.nist.gov/ns/rmf",
+                "value": "EXAMINE"
+              }
+            ],
+            "parts": [
+              {
+                "name": "assessment-objects",
+                "prose": "Origin logbook"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "xx-2",
+        "title": "Plain control",
+        "parts": [
+          {
+            "name": "statement",
+            "prose": "Record the owner."
+          },
+          {
+            "ns": "https://example.org",
+            "name": "question",
+            "prose": "Unrelated extension?"
+          }
+        ]
+      }
+    ]
+  }
+}

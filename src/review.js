@@ -4,180 +4,107 @@ const availableCatalogs = () => library.filter((c) => !c.historical);
 let applied = availableCatalogs().find(
   (c) => catalogKey(c) === query.get("pack")
 );
-const reviews = new Map();
-const inventoryScope =
-  "Reconcile these records with the full system inventory. Verify completeness, ownership and updates after changes.";
-const cryptoScope =
-  "Compare the recorded TLS versions and suites with the required uses of cryptography. Verify what is actually enforced for each use.";
-const signals = {
-  "cm-8": inventoryScope,
-  "sc-13": cryptoScope,
-  "SP_800_171_03.04.10": inventoryScope,
-  "SP_800_171_03.13.11":
-    "Identify the flows carrying CUI and confirm the required protection is enforced on those flows. This inventory only records TLS fields.",
-  "SP_800_172_03.04.03E":
-    "Inspect the automated inventory process and its update history. A single file cannot establish ongoing maintenance.",
-  "ID.AM-02":
-    "Reconcile the service with the managed inventory. Verify ownership, coverage and update history.",
-  "PR.DS-02":
-    "Check the scope of protected data flows, enforcement, integrity and availability evidence. A protocol inventory alone cannot establish protection.",
-  "ast-04":
-    "Reconcile these entries with the authorized asset inventory. Confirm ownership, coverage and currency.",
-  "cry-04":
-    "Confirm the inventory covers deployed protocols and suites and is kept up to date. This check covers recorded TLS fields only.",
-  "qts-07":
-    "Verify the documented discovery process, scope and manual review records. Tool attribution alone covers only the automated part.",
-  "qts-07.1":
-    "Confirm key lengths, libraries, algorithm coverage, validation records and update history. An asset link alone cannot establish completeness.",
-  "qts-07.2":
-    "Apply the organization's lifetime policy to these dates. Review key lifetimes, the exposure register and upgrade constraints separately.",
-  "tda-21.1":
-    "Check hardware, firmware and software coverage and how the CBOM is maintained. This check covers recorded protocols only.",
-};
-// Step IDs from the local SCF 2026.4 assessment plan. Each is a partial evidence link.
-const scfObjectives = new Map([
-  ["cry-04", ["tls-inventory", "CRY-04_A03"]],
-  ["qts-07", ["discovery-record", "QTS-07_A02"]],
-  [
-    "qts-07.1",
-    ["subject-inventory", "QTS-07.1_A02", "QTS-07.1_A05", "QTS-07.1_A06"],
-  ],
-  ["qts-07.2", ["certificate-dates", "QTS-07.2_A03"]],
-  ["tda-21.1", ["cbom-protocols", "TDA-21.1_A05"]],
-]);
+let reviews = new Map();
+// Only link evidence through the selected catalog's explicit rule map.
+function rulesFor(c, id) {
+  const rules = scfName(c) ? reviewPolicy.rules :
+    reviewPolicy.bindings.find(p => c.source?.startsWith(p.prefix))?.rules;
+  if (rules && Object.hasOwn(rules, id)) return rules[id];
+}
 function manualEvidence(c, id) {
-  if (!scfName(c)) return;
-  if (id === "qts-09.3")
-    return "Attach the approved algorithm policy and its required validation levels. A CBOM records use, not approval.";
-  if (id === "qts-09.5")
-    return "Attach the prohibition policy and evidence of enforcement. A single inventory cannot establish that use is blocked.";
+  if (scfName(c) && Object.hasOwn(reviewPolicy.requests, id))
+    return reviewPolicy.requests[id];
 }
-// Explicit links to evidence. No verdicts are inferred from catalog crosswalks.
-function ruleFor(c, id) {
-  // Only the pinned NIST indexes have a source path. Evaluate existing active
-  // controls in the selected baseline, never the parent catalog by default.
-  if (c.source?.startsWith("nist.gov/SP800-53/rev5/")) {
-    if (id === "cm-8") return "asset-identity";
-    if (id === "sc-13") return "tls-inventory";
-  }
-  if (c.source?.startsWith("nist.gov/SP800-171/rev3/")) {
-    if (id === "SP_800_171_03.04.10") return "asset-identity";
-    if (id === "SP_800_171_03.13.11") return "tls-inventory";
-  }
-  if (
-    c.source?.startsWith("nist.gov/SP800-172/rev3/") &&
-    id === "SP_800_172_03.04.03E"
-  )
-    return "asset-identity";
-  if (c.short === "NIST CSF 2.0") {
-    if (id === "ID.AM-02") return "asset-identity";
-    if (id === "PR.DS-02") return "tls-inventory";
-  }
-  if (scfName(c)) {
-    if (id === "ast-04") return "asset-identity";
-    return scfObjectives.get(id)?.[0];
-  }
+function evidenceCheck(id, rules, evaluation) {
+  if (!evaluation || !rules) return;
+  const matches = [...evaluation.checks, ...(evaluation.supplemental || [])]
+    .filter(r => Object.hasOwn(rules, r.id))
+    .map(r => ({ ...r, control: id, steps: rules[r.id] }));
+  if (matches.length < 2) return matches[0];
+  const gaps = matches.filter(r => !r.pass).length;
+  return {
+    matches, control: id, pass: !gaps,
+    summary: matches.map(r => r.summary).join(" · "),
+    title: matches.map(r => r.title).join(" · "),
+    steps: matches.flatMap(r => r.steps),
+    detail: matches.map(r => r.detail).join(" "),
+    objective: matches.map(r => r.objective).join(" "),
+  };
 }
-function evidenceCheck(c, id, who) {
-  let rule = ruleFor(c, id);
-  if (!rule) return;
-  const evaluation = bundle[who].evaluation;
-  // Software identity only supports selected inventory outcomes. Never
-  // project a software record onto a TLS or SCF cryptography objective.
-  if (evaluation?.kind === "SBOM") {
-    if (rule !== "asset-identity" || !["ID.AM-02", "cm-8"].includes(id)) return;
-    rule = "software-identity";
-  }
-  const check =
-    evaluation?.checks.find((r) => r.id === rule) ||
-    evaluation?.supplemental?.find((r) => r.id === rule);
-  if (check)
-    return {
-      ...check,
-      control: id,
-      steps: scfName(c) ? scfObjectives.get(id)?.slice(1) || [] : [],
-    };
-}
+const individualChecks = check => check?.matches || (check ? [check] : []);
 function sourceId(who) {
-  return bundle[who]?.hash || (uploaded(who) ? data(who).doc.uuid : "");
+  return bundle[who].hash || bundle[who].reviewId;
 }
 const reviewKey = (c, id, who) =>
-  JSON.stringify([c.uuid, c.version, id, sourceId(who)]);
-function packOptions() {
-  const auto = uploaded()
+  JSON.stringify([c.uuid, c.version, id, bundle[who].reviewId || sourceId(who)]);
+function frameworkOptions(catalog) {
+  return [...groupedCatalogs(availableCatalogs())].map(([label, catalogs]) =>
+    `<optgroup label="${esc(label)}">${opts(
+      Object.fromEntries(catalogs.map((c) => [catalogKey(c), caption(c)])),
+      catalog ? catalogKey(catalog) : ""
+    )}</optgroup>`
+  ).join("");
+}
+function reportOptions() {
+  if (bundle[t].reviewId) return {};
+  return uploaded()
     ? {
         imported: current().native
           ? inventoryKind(reviewTargets()) + " evidence checks"
           : "Local OSCAL report",
       }
     : packs;
-  const groups = groupedCatalogs(availableCatalogs());
-  return `<optgroup label="Assessment results">${opts(
-    auto,
-    applied ? "" : k
-  )}</optgroup>` + [...groups].map(([label, catalogs]) =>
-    `<optgroup label="${esc(label)}">${opts(
-      Object.fromEntries(catalogs.map((c) => [catalogKey(c), caption(c)])),
-      applied ? catalogKey(applied) : ""
-    )}</optgroup>`
-  ).join("");
 }
-function applyCatalog(c, selected) {
-  if (c.historical) return;
-  if (!bundle[t]) {
-    openFiles({ catalog: c, selected });
-    return;
-  }
-  applied = c;
-  selectedCatalog = c;
-  page = "report";
-  render();
-  scrollTo(0, 0);
-  if (selected) reviewControl(c, selected, t);
+// The catalog in the library stays intact when a review selects a subset.
+function scopedCatalog(c) {
+  const selection = bundle[t]?.selection;
+  return selection && c && catalogKey(selection) === catalogKey(c) ? selection : c;
+}
+function selectFramework(c) {
+  applied = scopedCatalog(c);
+  bundle[t].framework = applied;
 }
 function activeRows(c) {
   return c.controls.filter((r) => !r[2]);
-}
-function state(c, id, who) {
-  const decision = reviews.get(reviewKey(c, id, who))?.decision;
-  if (decision) return decision;
-  const check = evidenceCheck(c, id, who);
-  if (check) return check.pass ? "Fields present" : "Evidence gap";
-  return "Unassessed";
 }
 function reviewTargets() {
   return page === "compare" ? peers() : [t];
 }
 function linkedControls(c, targets) {
-  return activeRows(c).filter(([id]) =>
-    targets.some((w) => evidenceCheck(c, id, w))
-  );
+  return activeRows(c).filter(([id]) => {
+    const rules = rulesFor(c, id);
+    return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
+  });
 }
-function framework({ query = "", scope, limit = 40 } = {}) {
+function framework({ query = "", group = "", scope = "", offset = 0, scrollTop = 0, drill, section } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
   const csf = c.short === "NIST CSF 2.0";
   const noun = csf ? "outcomes" : "controls";
-  const mapped = all.filter(([id]) => ruleFor(c, id));
   const sources = targets.filter((w) => bundle[w].cbom);
   const kind = inventoryKind(sources);
-  const checks = mapped
-    .flatMap(([id]) => sources.map((w) => evidenceCheck(c, id, w)))
-    .filter(Boolean);
-  const gaps = checks.filter((r) => !r.pass).length;
-  const matched = linkedControls(c, sources);
-  const highlighted = new Set(matched.map(([id]) => id));
-  const reviewed = all.filter(([id]) =>
-    targets.every((w) => reviews.has(reviewKey(c, id, w)))
-  ).length;
+  // One result per in-scope control and target, in displayed target order.
+  const results = new Map(all.map(([id]) => [id, targets.map(w => controlResult(c, id, w))]));
+  const queue = [...results.values()].flat().filter(followUpFilter.match);
+  $("remediationlink").querySelector("small").textContent = queue.length ? num(queue.length) : "";
+  if (section === "proof") return showEvidence(c, all, [...results.values()].flat());
+  if (section === "remediation") return showRemediation(c, targets, queue);
+  const groups = scopedGroups(c, all).map(g => groupProgress(g, results)).sort(byPriority);
+  if (section === "summary") return reviewSummary(c, targets, results, groups);
+  const ordered = all.map(row => ({ row, ...reviewProgress(results.get(row[0])) })).sort(byPriority);
+  const reviewed = [...results.values()].filter(allReviewed).length;
+  const mapped = new Set([...results.values()].flatMap(([r]) => Object.keys(r.rules || {})));
+  const checks = [...results.values()].flatMap(records => records.flatMap(r => individualChecks(r.check)));
+  const gaps = checks.filter(r => !r.pass).length;
+  const highlighted = new Set(checks.map(r => r.control));
   const name = (w) => bundle[w].name;
   const skipped =
-    mapped.some(([id]) => ruleFor(c, id) === "tls-inventory") &&
+    mapped.has("tls-inventory") &&
     sources.some((w) => bundle[w].evaluation.tls === 0);
   const error = sources.find((w) => bundle[w].evaluation.error);
   const summary = [
-    ...(!matched.length ? [`${num(all.length)} active ${noun}`] : []),
+    ...(!highlighted.size ? [`${num(all.length)} active ${noun}`] : []),
     ...(checks.length
       ? [
           quantity(checks.length, "evidence check"),
@@ -185,11 +112,14 @@ function framework({ query = "", scope, limit = 40 } = {}) {
           quantity(gaps, "gap"),
         ]
       : []),
-    ...(!mapped.length
+    ...(bundle[t].reviewId && !sources.length
+      ? ["Manual review only"]
+      : !mapped.size || (sources.length && !checks.length)
       ? ["No linked inventory checks", "Manual review only"]
       : !sources.length
       ? ["Open an inventory to check evidence"]
       : []),
+    ...(bundle[t].attachments?.length ? [quantity(bundle[t].attachments.length, "assessment file") + " available to link"] : []),
     ...(skipped
       ? ["TLS check skipped for inventories without TLS records"]
       : []),
@@ -210,76 +140,98 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   }`;
   // Count each mapped control once, even when both inventories have a result.
   // A gap is evidence too. Neither the meter nor the reviewer count is a score.
-  const hasEvidence = matched.length > 0;
+  const hasEvidence = highlighted.size > 0;
   const headline = hasEvidence
-    ? `${num(matched.length)} of ${num(all.length)} ${noun} with ${
+    ? `${num(highlighted.size)} of ${num(all.length)} ${noun} with ${
         kind === "Inventory" ? "inventory" : kind
       } evidence`
     : manual;
-  const progress = hasEvidence ? matched.length : reviewed;
-  $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
-    scfName(c) ? "SCF development copy" : c.collection ? esc(c.collection) + " · Framework review" : "Framework review"
-  } · ${esc(targets.map(name).join(" / "))}</div><h2>${esc(caption(c))}</h2>
-    <div class="hint">${esc(summary.join(" · "))}</div></div>
+  const progress = hasEvidence ? highlighted.size : reviewed;
+  $("screen").innerHTML = `<section class="overview review-overview"><div><div class="kicker">${
+    scfName(c) ? "SCF development copy" : c.collection ? esc(c.collection) : "Assessment"
+  } · ${both ? "Compare controls" : "Control review"} · ${esc(targets.map((w) => assessmentLabel(bundle[w])).join(" / "))}</div><h2>${esc(caption(c))}${c.scope ? " · " + esc(c.scope) : ""}</h2>
+    <div class="hint">${c.scope ? `<b>${esc(c.scope)} · </b>` : ""}${esc(summary.join(" · "))}</div></div>
     <div class="summary"><strong>${headline}</strong>
     <div class="meter" aria-hidden="true"><i class="coveragebar" style="width:${
       (100 * progress) / (all.length || 1)
     }%"></i></div>
     <span>${
       hasEvidence ? manual : num(all.length - reviewed) + " remaining"
-    }</span></div></section>
-    <article class="panel rules"><div class="panelhead row">
-    ${
-      matched.length
-        ? `<div class="reviewtabs" role="group" aria-label="Control filter">
-      <button data-scope="checks">${kind} evidence (${matched.length})</button>
-      <button data-scope="all">All ${noun} (${num(all.length)})</button></div>`
-        : `<h2>${csf ? "CSF outcomes" : "Control review"}</h2>`
-    }
-    <label class="search">${icon(
-      "search"
-    )}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search all ${noun}"></label></div>
-    <div id="reviewrows"></div>
+    }</span></div>
+    </section>
+    <div class="reviewlegend" role="group" aria-label="Filter by review status">
+      ${metricTiles("scope", Object.entries(reviewStates).map(([key, step]) =>
+        [key, step.label, 0, step.tone, step.icon]), scope)}
+    </div>
+    <article class="panel rules">
+    <div class="reviewbar groupbar" role="group" aria-label="Filter by control group">
+      <button data-scope="all">All ${noun} <small>(${num(all.length)})</small></button>
+      ${drill ? `<button id="clearmetric" title="${esc(assessmentLabel(bundle[drill.who]))}" aria-label="Clear ${esc(drill.label)} filter"><span>${esc(drill.label)}</span>${icon("close")}</button>` : ""}
+      ${groups.length ? `<button id="prevgroup" aria-label="Previous groups">‹</button>
+      <div id="groupstrip">${groups.map(g => `<button data-group="${esc(g.id)}" data-progress="${g.marker}"
+          title="${esc(g.text)}" aria-label="${esc(g.name + " · " + g.text)}">
+          <i aria-hidden="true"></i>${esc(g.name)} <small>${num(g.ids.size)}</small></button>`).join("")}</div>
+      <button id="nextgroup" aria-label="Next groups">›</button>` : ""}
+      <label class="search">${icon("search")}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search ID or title"></label>
+    </div>
+    <div id="reviewfilter" class="sr-only" role="status"></div>
+    <div id="reviewrows"></div>${pageButtons()}
     <div class="row endnote">${icon("info")}<span>${
-    matched.length ? "Checks cover inventory fields only. " : ""
-  }Export your review draft before closing this tab.</span></div></article>`;
+    highlighted.size ? "Field checks do not determine control satisfaction. " : ""
+  }Use Export before closing this tab.</span></div></article>`;
+  const list = $("reviewrows");
+  const pages = paginate(list, draw, offset);
   const search = $("reviewquery");
   search.value = query;
-  scope = scope || (matched.length ? "checks" : "all");
-  function restore() {
-    framework({ query: search.value, scope, limit });
-  }
+  const allButton = document.querySelector('[data-scope="all"]');
+  const statusButtons = document.querySelectorAll(".reviewlegend button");
   function label(id, w) {
-    const check = evidenceCheck(c, id, w);
-    const review = reviews.get(reviewKey(c, id, w));
+    const record = results.get(id)[targets.indexOf(w)];
+    const { check, review, decision, followUp, reviewRequired } = record;
     const count = review?.attachments?.length;
-    const status = esc(state(c, id, w)) + (count ? " · " + quantity(count, "file") : "");
-    if (!check)
-      return `<span class="manualstate">${
-        status === "Unassessed" && manualEvidence(c, id)
-          ? "Policy review"
-          : status
-      }</span>`;
-    const description = check.summary;
-    const manual = Boolean(review);
-    const result = check.pass ? "Fields present" : "Evidence gap";
-    return `<span class="checkstate"><span class="pill ${
-      check.pass ? "pass" : "warning"
-    }">${
-      check.pass ? icon("check") : icon("alert")
-    }${result}</span><small>${esc(description)}${
-      manual ? ` · Review: ${status}` : ""
-    }</small></span>`;
+    const progress = reviewProgress([record]);
+    const owner = followUp && "Owner " + (review?.remediationOwner || "unassigned");
+    const detail = [check?.summary, count && quantity(count, "file"), owner]
+      .filter(Boolean).map(esc).join(" · ");
+    const fields = check ? `<span class="pill ${check.pass ? "pass" : "warning"}">${fieldStatus(check.pass)}</span>` : "";
+    const result = decision ? `<span class="pill ${decisionTone[decision]}">${esc(decision)}</span>` :
+      reviewRequired ? "Review required" : check ? "Review pending" :
+      manualEvidence(c, id) ? "Policy review" : "Unassessed";
+    return `<span class="${check ? "checkstate" : "manualstate"}" data-progress="${progress.marker}" title="${progress.label}">
+      <i aria-hidden="true"></i>${result}${record.conflict ? " · Review required" : ""} ${fields}
+      ${detail ? `<small>${detail}</small>` : ""}</span>`;
   }
   function draw() {
-    for (const b of document.querySelectorAll("[data-scope]"))
-      b.setAttribute("aria-pressed", String(b.dataset.scope === scope));
+    const selected = groups.find(g => g.id === group);
+    for (const b of document.querySelectorAll("[data-group]"))
+      b.setAttribute("aria-pressed", String(b.dataset.group === group));
     const q = search.value.trim().toLowerCase();
-    const visible = (scope === "checks" ? matched : all)
-      .filter((row) => row.join(" ").toLowerCase().includes(q))
-      .sort(
-        (a, b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0]))
-      );
+    allButton.setAttribute("aria-pressed", String(!group && !drill && !q && !scope));
+    const counts = {};
+    const visible = [];
+    let excluded = 0;
+    for (const { row, state, marker } of ordered) {
+      const id = row[0];
+      if (selected && !selected.ids.has(id)) continue;
+      if (drill && !drill.match(results.get(id)[targets.indexOf(drill.who)])) continue;
+      if (q && !row.join(" ").toLowerCase().includes(q)) continue;
+      if (marker === "excluded") excluded++;
+      counts[state] = (counts[state] || 0) + 1;
+      if (!scope || scope === state) visible.push(row);
+    }
+    for (const b of statusButtons) {
+      const key = b.dataset.scope, count = counts[key] || 0;
+      b.setAttribute("aria-pressed", String(key === scope));
+      b.disabled = !count && key !== scope;
+      b.querySelector("strong").textContent = num(count);
+      const note = key === "complete" && excluded ? num(excluded) + " out of scope" : "";
+      if (key === "complete") b.querySelector("span").dataset.excluded = note;
+      b.setAttribute("aria-label", reviewStates[key].label + " (" + num(count) + ")" + (note ? ", including " + note : ""));
+    }
+    $("reviewfilter").textContent = [
+      drill && assessmentLabel(bundle[drill.who]) + " · " + drill.label,
+      selected?.text, reviewStates[scope]?.label, num(visible.length) + " matching " + noun,
+    ].filter(Boolean).join(" · ");
     const cell = (r, w) =>
       `<button class="choiceCell" data-review="${c.controls.indexOf(
         r
@@ -288,7 +240,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
       `<span><b>${esc(r[1])}</b><small class="mono">${esc(
         r[0].toUpperCase()
       )}</small></span>`;
-    $("reviewrows").innerHTML =
+    list.innerHTML =
       (both
         ? `<div class="cr hdr"><span>${
             csf ? "Outcome" : "Control"
@@ -296,8 +248,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
             .map((w) => `<span>${esc(name(w))}</span>`)
             .join("")}</div>`
         : "") +
-      visible
-        .slice(0, limit)
+      pages.slice(visible)
         .map((r) =>
           both
             ? `<div class="cr"><button class="reviewtitle" data-review="${c.controls.indexOf(
@@ -312,116 +263,141 @@ function framework({ query = "", scope, limit = 40 } = {}) {
               )}</button>`
         )
         .join("") +
-      (visible.length > limit
-        ? '<button class="btn" id="morelib">Show more</button>'
-        : "") +
       (!visible.length
         ? '<div class="empty">No matching active controls.</div>'
         : "");
-    if ($("morelib"))
-      $("morelib").onclick = () => {
-        limit += 60;
-        draw();
-      };
+    bindReviewRows(list, visible);
+    reviewView = { query: search.value, group, scope, offset: pages.offset, drill,
+      get scrollTop() { return list.scrollTop; } };
   }
-  for (const b of document.querySelectorAll("[data-scope]"))
-    b.onclick = () => {
-      scope = b.dataset.scope;
-      search.value = "";
-      limit = 40;
-      draw();
-    };
-  search.oninput = () => {
-    scope = search.value.trim() || !matched.length ? "all" : "checks";
-    limit = 40;
-    draw();
+  const strip = $("groupstrip");
+  if (strip) {
+    const scroll = direction => strip.scrollBy({left: direction * strip.clientWidth * 0.8});
+    $("prevgroup").onclick = () => scroll(-1);
+    $("nextgroup").onclick = () => scroll(1);
+    for (const b of strip.children) {
+      if (b.dataset.group === group) strip.scrollLeft = b.offsetLeft;
+      b.onclick = () => {
+        group = group === b.dataset.group ? "" : b.dataset.group;
+        pages.reset();
+      };
+    }
+  }
+  for (const b of statusButtons) b.onclick = () => {
+    scope = scope === b.dataset.scope ? "" : b.dataset.scope;
+    pages.reset();
   };
-  $("reviewrows").addEventListener("reviewchange", restore);
+  function clearMetric() {
+    drill = undefined;
+    $("clearmetric")?.remove();
+  }
+  if (drill) $("clearmetric").onclick = () => {
+    clearMetric();
+    pages.reset();
+    allButton.focus();
+  };
+  allButton.onclick = () => {
+    clearMetric();
+    scope = group = search.value = "";
+    if (strip) strip.scrollLeft = 0;
+    pages.reset();
+  };
+  search.oninput = pages.reset;
   draw();
+  list.scrollTop = scrollTop;
 }
-function reviewControl(c, [id, title], who) {
-  const x = bundle[who],
-    key = reviewKey(c, id, who),
-    previous = reviews.get(key);
-  const csf = c.short === "NIST CSF 2.0",
-    check = evidenceCheck(c, id, who);
-  const detail =
-    manualEvidence(c, id) ||
-    (check
-      ? (check.pass ? "Evidence check satisfied · " : "Evidence gap · ") +
-        check.detail
-      : x.evaluation?.tls === 0 && ruleFor(c, id) === "tls-inventory"
-      ? "TLS check skipped. No TLS records in this CBOM."
-      : x.evaluation?.kind === "SBOM"
-      ? "Software inventory only. No linked check for this control."
-      : x.evaluation && ruleFor(c, id) === "certificate-dates"
-      ? "Check skipped. No certificate records in this CBOM."
-      : x.evaluation && ruleFor(c, id) === "cbom-protocols"
-      ? "Check skipped. No protocol records in this CBOM."
-      : "No automatic evidence match. Review the source and document supporting evidence.");
-  const refs = csf
-    ? library
-        .map((q) => q.refs.find((r) => r.id === "general-nist-csf-2-0"))
-        .find(Boolean)
-        ?.rows.filter((row) => row[1] === id)
-        .map((row) => row[0].toUpperCase())
-    : [];
-  const choices = {
-    "Needs evidence": "Needs evidence",
-    Satisfied: "Satisfied",
-    "Not satisfied": "Not satisfied",
-    "Out of scope": "Out of scope",
+// Preserve the filtered order and comparison side even when a save re-sorts the table.
+function bindReviewRows(container, order) {
+  container.onclick = event => {
+    const b = event.target.closest("[data-review]");
+    if (b) reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for, order);
   };
+}
+function reviewControl(c, row, who, order, suggestedFile) {
+  const [id, title] = row;
+  const next = order?.[order.indexOf(row) + 1];
+  const x = bundle[who];
+  const { key, check, rules, review: previous } = controlResult(c, id, who);
+  const context = reviewContext(c, id, rules);
+  const checks = individualChecks(check);
+  const general = checks.filter(r =>
+    !context?.steps.some(s => s.rules.includes(r.id)));
+  const detail = manualEvidence(c, id) || (!rules ? "No linked inventory check."
+    : !x.evaluation ? "No inventory supplied for this review."
+    : x.evaluation.kind === "SBOM" ? "Software inventory only. No linked result for this control."
+    : Object.keys(rules).map(key => reviewPolicy.skipped[key]).filter(Boolean).join(" ") || "No inventory result for this control.");
+  const proof = check ? `<details class="field-proof"><summary>${icon("chev")}How this was checked
+   <span class="badge">${checks.every(r => r.engine === "opa-wasm") ? "OPA · Wasm" : quantity(checks.length, "check")}</span></summary>
+   <div class="linehint"><p>${date(x.evaluation.checkedAt)}</p>
+   ${checks.map(r => `<p><b>${esc(r.title)}</b> · ${esc(r.id)} · v${checkVersion}</p>
+   <p>${esc(r.objective)}</p><p class="mono">${r.paths.map(esc).join("<br>")}</p>`).join("")}
+   ${reviewPolicy.notes[id] ? `<p><b>Reviewer guidance</b> · ${esc(reviewPolicy.notes[id])}</p>` : ""}
+   <small class="mono">Policy SHA-256 ${esc(policySha256)}</small><br>
+   <small class="mono">Inventory SHA-256 ${esc(sourceId(who))}</small></div></details>` : "";
+  const sourceLabel = x.assessmentUuid ? "Report SHA-256" : x.hash ? "Inventory SHA-256" : "Review ID";
+  const { heading, body } = sourcePanel(context, title, checks, previous, proof);
   panel(
     id.toUpperCase(),
-    `<span class="drawerbadge">${esc(caption(c))}</span><h2>${esc(
-      title
-    )}</h2><p>${esc(x.name)} · ${date(x.at)}</p>
- <div class="factcard">${
-   check
-     ? `<p>${esc(check.title)}${
-         check.steps.length ? " · " + esc(check.steps.join(", ")) : ""
-       }</p>`
-     : ""
- }<b>${esc(detail)}</b>${check ? `<p>${esc(check.objective)}</p>` : ""}<p>${esc(
-      (ruleFor(c, id) && signals[id]) ||
-        "Confirm applicability, evidence scope and review period."
-    )}</p>
- ${refs?.length ? `<p>SCF references · ${esc(refs.join(", "))}</p>` : ""}${
-      check
-        ? `<details><summary>${icon(
-            "chev"
-          )}How this was checked</summary><div class="linehint"><p>Rule ${esc(
-            check.id
-          )} · v${checkVersion} · ${date(
-            x.evaluation.checkedAt
-          )}</p><p class="mono">${check.paths.map(esc).join("<br>")}</p>`
-        : ""
-    }<small class="mono">${
-      x.hash ? inventoryKind([who]) + " SHA-256" : "Assessment UUID"
-    } ${esc(sourceId(who))}</small>${check ? "</div></details>" : ""}</div>
- <form id="reviewform"><label>Decision<select id="decision">${opts(
-   choices,
-   previous?.decision
- )}</select></label><label>Reviewer<input id="reviewer" required maxlength="180" value="${esc(
-      previous?.reviewer
-    )}" placeholder="Name or team"></label><label>Evidence and rationale<textarea id="rationale" required maxlength="5000" rows="4" placeholder="Record evidence, scope or what is missing">${esc(
-      previous?.rationale
-    )}</textarea></label>
- <div class="evidencebox">
-   <div class="row"><button type="button" class="btn" id="addevidence" aria-describedby="evidencehint">${icon("clip")}Add evidence</button>
-   <span id="evidencehint" class="sub">Optional · 20 MiB total per tab</span></div>
-   <input type="file" id="evidencefiles" multiple hidden>
-   <ul id="evidencelist" aria-live="polite"></ul>
+    `<span class="drawerbadge">${esc(caption(c))}</span><h2>${heading}</h2><p>${esc(assessmentLabel(x))} · ${date(x.at)}</p>
+ ${x.inventoryName && x.inventoryName !== x.name ? "<p>Inventory · " + esc(x.inventoryName) + "</p>" : ""}
+ ${body}
+ ${general.map(r => `<div class="factcard">
+    <b>${esc(r.title)} · ${fieldStatus(r.pass)}</b>
+    <p>${esc(r.detail)}</p>${r.steps.length ? esc(r.steps.join(", ")) : ""}</div>`).join("")}
+ ${!check && detail && !context?.evidence?.length ? `<p>${esc(detail)}</p>` : ""}
+ ${x.assessmentUuid ? `<small class="mono">Assessment UUID ${esc(x.assessmentUuid)}</small><br>` : ""}
+ ${!check ? `<small class="mono">${sourceLabel} ${esc(sourceId(who))}</small>` : ""}
+ <form id="reviewform">
+ <fieldset aria-describedby="reviewnotice"><legend>Control decision</legend>
+   ${decisions.map(d => `<label data-tone="${decisionTone[d]}"><input name="decision" type="radio" required
+      value="${esc(d)}" ${previous?.decision === d ? "checked" : ""}>${esc(d)}</label>`).join("")}
+ </fieldset>
+ <span id="reviewnotice" role="status"></span>
+ <div class="review-fields">
+ <label><span>Reviewer</span><input id="reviewer" required maxlength="180"
+    value="${esc(previous?.reviewer)}" placeholder="Name or team"></label>
+ <label>Remediation owner (optional)<input id="remediationowner" maxlength="180"
+   value="${esc(previous?.remediationOwner)}" placeholder="Person or team"></label>
+ <label>Due date (optional)<input id="duedate" type="date" max="9999-12-31" value="${esc(previous?.dueDate)}"></label>
  </div>
+ <label><span>Rationale</span><textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(previous?.rationale)}</textarea></label>
+ ${evidenceBox("addevidence", "evidencefiles")}
+ <ul id="evidencelist" class="attachment-list" aria-live="polite"></ul>
  <span id="reviewerror" role="alert"></span>
- <button type="submit" class="btn primary" id="savereview">Save review</button>
- <p class="sub">Saved in this tab only. Export the review ZIP to keep attached files.</p></form>`
+ <div class="row spread"><small class="sub">Export a ZIP to keep your review.</small>
+ <div class="row"><button type="submit" class="btn${next ? "" : " primary"}" id="savereview">Save &amp; Exit</button>
+ ${next ? `<button type="submit" class="btn primary" id="savenext" title="Next · ${esc(next[0].toUpperCase())}">Save &amp; Next ${icon("arrow")}</button>` : ""}</div></div></form>`
   );
-  const attachments = reviewFiles(key, previous);
+  const radios = $("reviewform").elements.namedItem("decision");
+  const steps = [...$("dcontent").querySelectorAll("[data-step]")];
+  function syncDecision() {
+    for (const step of steps) step.dataset.tone = decisionTone[step.value] || "";
+    $("duedate").disabled = !requiresFollowUp(radios.value, check?.pass === false);
+    const pending = radios.value === satisfiedLabel && steps.find(s => needsFollowUp(s.value));
+    const message = pending ? `${pending.dataset.step} is marked “${pending.value}”. Resolve it or change the control decision.` : "";
+    for (const radio of radios) radio.setCustomValidity(radio.checked ? message : "");
+    const notice = $("reviewnotice");
+    notice.classList.toggle("required", Boolean(message || (!radios.value && check?.pass === false)));
+    notice.textContent = message || (hasConflict(check, radios.value)
+      ? "Inventory evidence gap. Explain the supporting evidence in your rationale."
+      : radios.value === "Needs evidence" ? "Pending review. Record what evidence you still need."
+      : radios.value === "Not satisfied" ? "Record the unmet requirement or why evidence was insufficient."
+      : !radios.value && check?.pass === false ? "Review required. The inventory check found an evidence gap." : "");
+  }
+  for (const field of [...radios, ...steps]) field.onchange = syncDecision;
+  syncDecision();
+  if (!previous && examples.review) {
+    for (const id of ["reviewer", "rationale"]) {
+      const input = $(id);
+      input.value = examples.review[id];
+      input.style.color = "var(--sub)";
+      input.addEventListener("input", () => input.style.removeProperty("color"), { once: true });
+    }
+  }
+  const selectedFiles = reviewFiles(key, previous, x.attachments, suggestedFile);
   $("reviewform").onsubmit = (e) => {
     e.preventDefault();
-    if ($("savereview").disabled) return;
+    if ($("savereview").disabled || applied !== c) return;
     const reviewer = $("reviewer").value.trim(),
       rationale = $("rationale").value.trim();
     if (!reviewer || !rationale) {
@@ -429,110 +405,149 @@ function reviewControl(c, [id, title], who) {
         "Provide a reviewer and rationale.";
       return;
     }
+    const remediationOwner = $("remediationowner").value.trim();
+    const dueDate = !$("duedate").disabled && $("duedate").value;
+    // Owner and deadline edits do not renew a determination. reviewFiles keeps unchanged file objects.
+    const attachments = selectedFiles();
+    const sameDecision = previous?.decision === radios.value &&
+      previous.reviewer === reviewer && previous.rationale === rationale &&
+      steps.every(s => s.value === (previous.stepDecisions.get(s.dataset.step) || "")) &&
+      attachments.length === previous.attachments.length &&
+      attachments.every((file, i) => file === previous.attachments[i]);
     reviews.set(key, {
+      stepDecisions: new Map(steps.filter(s => s.value).map(s => [s.dataset.step, s.value])),
       control: id,
       title,
       source: sourceId(who),
       subject: x.name,
-      decision: $("decision").value,
+      decision: radios.value,
       reviewer,
+      ...(remediationOwner && { remediationOwner }),
+      ...(dueDate && { dueDate }),
       rationale,
       attachments,
-      time: new Date().toISOString(),
+      time: sameDecision ? previous.time : new Date().toISOString(),
     });
-    dialog.close();
-    $("reviewrows").dispatchEvent(new Event("reviewchange"));
+    const advance = next && e.submitter?.id === "savenext";
+    if (!advance) dialog.close();
+    framework(reviewView);
+    if (advance) reviewControl(c, next, who, order);
   };
 }
-function exportReview() {
-  const c = applied,
-    targets = reviewTargets();
-  const rows = targets.flatMap((w) =>
-    activeRows(c).map(([id, title]) => {
-      const check = evidenceCheck(c, id, w);
-      const row = reviews.get(reviewKey(c, id, w)) || {
+function buildReviewFiles(c, targets) {
+  const all = activeRows(c);
+  const exports = [];
+  const rows = targets.flatMap(w => {
+    const checks = [];
+    const records = all.map(([id, title]) => {
+      const { check, review, status, rules } = controlResult(c, id, w);
+      const context = reviewContext(c, id, rules);
+      const { stepDecisions, ...row } = review || {
         control: id,
         title,
         source: sourceId(w),
         subject: bundle[w].name,
-        status: state(c, id, w),
+        status,
       };
-      return check
-        ? {
-            ...row,
-            evidence: {
-              rule: check.id,
-              paths: check.paths,
-              supportingSteps: check.steps,
-              version: checkVersion,
-              checkedAt: bundle[w].evaluation.checkedAt,
-              pass: check.pass,
-              objective: check.objective,
-              detail: check.detail,
-            },
-          }
-        : manualEvidence(c, id)
-        ? { ...row, needed: manualEvidence(c, id) }
-        : row;
-    })
-  );
-  const exports = targets.flatMap((w) => {
-    const checks = activeRows(c)
-      .map(([id]) => evidenceCheck(c, id, w))
-      .filter(Boolean);
-    return checks.length ? [{ w, checks }] : [];
+      if (bundle[w].assessmentUuid) row.assessmentUuid = bundle[w].assessmentUuid;
+      if (context) {
+        row.steps = context.steps.map(({ id, rules, reviewId }) => ({ id, rules, decision: stepDecisions?.get(reviewId) }));
+        row.evidenceRequests = (context.evidence || []).map(([id]) => id);
+      }
+      const individual = individualChecks(check);
+      checks.push(...individual);
+      const evidence = individual.map(result => ({
+        rule: result.id,
+        engine: result.engine,
+        policySha256: result.policySha256,
+        paths: result.paths,
+        supportingSteps: result.steps,
+        version: checkVersion,
+        checkedAt: bundle[w].evaluation.checkedAt,
+        pass: result.pass,
+        objective: result.objective,
+        detail: result.detail,
+      }));
+      if (evidence.length) row.evidence = evidence.length === 1 ? evidence[0] : evidence;
+      else {
+        const request = manualEvidence(c, id);
+        if (request) row.needed = request;
+      }
+      return row;
+    });
+    if (checks.length) exports.push({ w, checks });
+    return records;
   });
-  const downloads = reviewDownloads(c, rows);
-  const evidencePack = evidencePackChoice(targets);
+  const { reviewId, assessmentName, name, inventoryName, hash, attachments } = bundle[t];
+  const downloads = reviewDownloads(c, rows, reviewId
+    ? { id: reviewId, subject: name, name: assessmentName, inventoryName, sha256: hash, attachments }
+    : undefined, reviewId && bundle[t].inventoryBytes);
+  return { rows, exports, downloads };
+}
+function exportReview() {
+  const c = applied, targets = reviewTargets();
+  const { reviewId, hash } = bundle[t];
+  const { rows, exports, downloads } = buildReviewFiles(c, targets);
+  // Match this assessment's review keys, never another review of the same inventory.
+  const others = reviewId && reviews.size ? availableCatalogs().map(scopedCatalog).filter(other =>
+    catalogKey(other) !== catalogKey(c) && activeRows(other).some(([id]) => reviews.has(reviewKey(other, id, t)))
+  ) : [];
+  const scopes = [c, ...others];
+  const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
+  const zipLabel = reviewId ? "Save assessment (.zip)" : "Review with evidence (.zip)";
+  const zipContents = ["Review draft", reviewId && hash && "original inventory",
+    downloads.count && quantity(downloads.count, "attached file")].filter(Boolean).join(" · ");
   panel(
     "Export framework review",
     `<p>${esc(caption(c))} · ${
-      rows.filter((r) => r.decision).length
-    } manual reviews</p>${downloads.count
-      ? `<button class="choice" id="reviewzip"><div>Review with evidence (.zip)
-          <span>Review draft and ${quantity(downloads.count, "attached file")}</span></div>${icon("download")}</button>`
-      : ""}
-    ${evidencePack.html}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
+      quantity(rows.filter((r) => r.decision).length, "manual review")
+    }</p>${others.length ? '<p role="status">One framework per ZIP. Save each framework below before closing this tab. Open each separately from New.</p>' : ""}
+    ${bundle[t].attachments?.length ? "<p>Each assessment ZIP includes all setup files, even those you haven’t linked to controls.</p>" : ""}
+    ${reviewId || downloads.count ? scopes.map((scope, i) => {
+      const label = others.length ? zipLabel + " · " + esc(caption(scope)) : zipLabel;
+      const detail = others.length ? esc(scope.scope || "All active controls") + " · Review draft and evidence"
+        : zipContents + (reviewId ? " · New → Open saved assessment" : "");
+      return `<button class="choice" data-reviewzip="${i}" ${i ? "" : 'id="reviewzip"'}>
+        <div>${label}<span>${detail}</span></div>${icon("download")}</button>`;
+    }).join("") : ""}
+    ${others.length ? `<h3>${esc(caption(c))} only</h3>` : ""}
+    ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"
     )}</button>${exports
       .map(
         ({ w, checks }, index) =>
-          `<button class="choice" data-scoped="${index}"><div>OSCAL evidence (.zip) · ${esc(
+          `<button class="choice" data-scoped="${index}"><div>OSCAL Assessment Results (.zip) · ${esc(
             bundle[w].name
           )}<span>${quantity(
             checks.length,
             "field check"
-          )} · Five linked documents</span></div>${icon("download")}</button>`
+          )} · Results and four supporting documents</span><span role="status"></span></div>${icon("download")}</button>`
       )
       .join(
         ""
       )}<button class="choice" data-out="print">Print current view ${icon(
       "download"
-    )}</button><p class="sub">The draft includes manual decisions. OSCAL exports include field checks.</p>`
+    )}</button><p class="sub">Manual decisions stay in the review draft.${exports.length ? " OSCAL findings cover inventory fields only." : ""}</p>`,
+    "export"
   );
-  evidencePack.bind();
+  evidencePack?.bind();
   for (const b of $("dcontent").querySelectorAll("[data-scoped]"))
     b.onclick = () => {
       const { w, checks } = exports[+b.dataset.scoped];
-      const { name, hash, evaluation } = bundle[w];
-      const docs = makeResults(name, hash, { ...evaluation, checks }, c);
-      save(
-        "BreachSAFE-" + w + "-evidence.zip",
-        oscalZip(docs),
-        "application/zip"
-      );
+      const status = b.querySelector('[role="status"]');
+      try {
+        const docs = scopedDocuments(c, bundle[w], checks);
+        save("BreachSAFE-" + w + "-evidence.zip", oscalZip(docs), "application/zip");
+        status.textContent = "Assessment Results schema checked.";
+      } catch (error) {
+        status.textContent = "Export failed. " + error.message;
+      }
     };
   $("reviewdownload").onclick = downloads.json;
-  if (downloads.count) $("reviewzip").onclick = downloads.zip;
+  for (const button of $("dcontent").querySelectorAll("[data-reviewzip]")) button.onclick = () => {
+    const scope = scopes[button.dataset.reviewzip];
+    const file = scope === c ? downloads : buildReviewFiles(scope, targets).downloads;
+    const label = caption(scope).replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 80);
+    file.zip(others.length ? `BreachSAFE-assessment-${label}-${scope.sha256.slice(0, 8)}.zip` : undefined);
+  };
 }
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-review],[data-apply]");
-  if (!b) return;
-  if (b.dataset.apply !== undefined)
-    applyCatalog(
-      selectedCatalog,
-      b.dataset.apply === "" ? null : selectedCatalog.controls[+b.dataset.apply]
-    );
-  else
-    reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for);
-});

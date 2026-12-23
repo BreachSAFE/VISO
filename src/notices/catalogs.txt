@@ -1,7 +1,9 @@
 OSCAL reference indexes
 
-BreachSAFE extracted identifiers and titles from the original catalog JSON.
-Indexes omit the remaining control text, imports and publisher logos. Some
+BreachSAFE indexed identifiers, titles, groups and selected source parts from
+the original catalogs. Active indexes include available statements, guidance,
+parameters, objectives and methods. The viewer formats references locally
+and omits external imports and publisher logos. Some
 display names are shortened or translated. Publishers do not endorse the
 viewer, its evidence mappings or any decisions made with it. Each collection
 retains its own terms. The indexes are provided without warranty.
@@ -14,7 +16,8 @@ Secure Controls Framework® (SCF) 2026.4
 Creative Commons Attribution-NoDerivatives 4.0 International
 https://creativecommons.org/licenses/by-nd/4.0/
 https://securecontrolsframework.com/terms-and-conditions
-This local build indexes SCF control IDs, titles and crosswalks. The development
+This build indexes SCF control IDs, titles, crosswalks, source questions,
+statements, assessment plan steps and workbook evidence requests. The development
 copy has its own metadata and moves two non-URL notes to resource remarks.
 The indexed controls and crosswalks match the source. BreachSAFE supplies the
 evidence checks independently.
@@ -25,7 +28,7 @@ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
 CUSP Fedora · ComplianceAsCode test data · Apache License 2.0
 https://github.com/ComplianceAsCode/oscal-content
-https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/blob/main/docs/reference/oscal-catalog-audit.csv
+https://github.com/BreachSAFE/VISO-OSS/blob/main/docs/reference/oscal-catalog-audit.csv
 
 Australian ISM and Assessment evidence guide for enterprise IT (E4EIT)
 Australian Signals Directorate, Australian Cyber Security Centre
@@ -42,7 +45,7 @@ The Commonwealth excludes liability for reliance on this general information.
 German BSI Stand der Technik Bibliothek
 Bundesamt für Sicherheit in der Informationstechnik and contributors
 https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek
-The original material and the adapted BSI index in src/catalogs/bsi.json
+The original material and the BSI indexes in src/catalogs/bsi.json and src/catalog-groups.json
 are available under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 The TLS minimum standard is a draft.
 

@@ -40,7 +40,7 @@ The local SCF 2026.4 development catalog maps **CRY-04** to PCI DSS **12.3.3**. 
 
 ## Single-file and enterprise workflows
 
-The viewer opens existing Assessment Results or [checks CycloneDX 1.7 inventory files](../how-to/assess-cbom.md). **Open files** hashes its bytes, checks recorded fields and creates a small local catalog, profile, SSP, plan and results. Each finding points to the objective it tested and the observation that supports it. The local profile selects the applicable evidence checks. Its scope is narrower than the CSF catalog.
+The viewer opens existing Assessment Results or [checks CycloneDX 1.7 inventory files](../how-to/assess-cbom.md). **View inventory checks** hashes the inventory bytes, checks recorded fields and creates a small local catalog, profile, SSP, plan and results. Each finding points to the objective it tested and the observation that supports it. The local profile selects the applicable evidence checks. Its scope is narrower than the CSF catalog.
 
 If the file contains no TLS entries, the viewer skips the TLS check and records that limitation. If an entry exists but lacks a named suite, the viewer records a field gap. Neither result determines whether an organization protects all data in transit.
 

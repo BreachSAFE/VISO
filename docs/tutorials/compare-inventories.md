@@ -4,9 +4,14 @@ Follow one missing field through a pair of fictional service inventories. You wi
 
 [Documentation](../README.md) · [Tutorials](README.md)
 
+1. [Open the two files](#1-open-the-two-files)
+2. [Look at the evidence](#2-look-at-the-evidence)
+3. [Save one decision](#3-save-one-decision)
+4. [Change the view](#4-change-the-view)
+
 ## 1. Open the two files
 
-Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Open the HTML. Select **Compare** to see the included examples. To choose your own pair, select **Open files** in Compare.
+Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/VISO-OSS/releases). Open the HTML. Choose both inventories under **Add evidence** and select **Compare files**.
 
 - **File 1** supplies the left side. Choose [example-gap.cdx.json](example-gap.cdx.json).
 - **File 2** supplies the right side. Choose [example.cdx.json](example.cdx.json).
@@ -25,9 +30,9 @@ Select **Evidence gap** on PR.DS-02. The entry includes a version but has no rec
 
 ## 3. Save one decision
 
-Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save review**.
+Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save & Exit**.
 
-The count for both sources remains zero. Only one source has a decision. Select **Reassess all**. The review stays in place and the gap remains.
+The count for both sources remains zero. Only one source has a decision. Select the framework, expand **Across catalogs** and choose **Rerun inventory checks**. The review stays in place and the gap remains.
 
 ## 4. Change the view
 

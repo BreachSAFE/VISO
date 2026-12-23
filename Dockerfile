@@ -1,10 +1,18 @@
 # SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+FROM --platform=$BUILDPLATFORM openpolicyagent/opa:1.23.3-static@sha256:897ef5d4b6620fdefbf24cc2bcb82d1fddc66d0f89235f4ca723710b722323a2 AS policy
+
+# Expose only the pinned compiler to the Linux verification job.
+FROM scratch AS compiler
+COPY --from=policy /opa /opa
+
 FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY --from=compiler /opa /usr/local/bin/opa
+COPY policies/ policies/
 COPY src/ src/
 COPY scripts/package.cjs scripts/
 COPY docs/ docs/
@@ -13,7 +21,7 @@ COPY LICENSE.txt NOTICE ./
 RUN npm run package
 
 FROM busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
-LABEL org.opencontainers.image.title="BreachSAFE Compliance Viewer" \
+LABEL org.opencontainers.image.title="BreachSAFE VISO" \
       org.opencontainers.image.url="https://breachsafe.io"
 WORKDIR /usr/share/doc/compliance-viewer
 COPY --chmod=0444 LICENSE.txt NOTICE LICENSES/PolyForm-Noncommercial-1.0.0.txt ./

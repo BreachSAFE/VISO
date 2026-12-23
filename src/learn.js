@@ -1,107 +1,6 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 const guide = "https://pages.nist.gov/OSCAL/learn/concepts/layer/";
-function showLearn() {
-  $("screen").innerHTML = `<section class="overview learnhero">
-    <div><div class="kicker">Open Security Controls Assessment Language</div>
-    <h2>Learn OSCAL</h2>
-    <div class="hint">OSCAL gives teams a common format for security requirements, system descriptions and assessment results.</div></div>
-    <a class="btn addpack" href="${guide}" target="_blank" rel="noopener noreferrer">OSCAL models at NIST ${icon(
-    "arrow"
-  )}</a>
-  </section>
-  <div class="lesson">
-    <article class="panel">
-      <div class="row spread">
-        <h2>Try a field check</h2>
-        <select id="lessoncase" aria-label="Practice example">
-          <option value="software">Software versions (SBOM)</option>
-          <option value="tls">TLS cipher suites (CBOM)</option>
-        </select>
-      </div>
-      <p id="lessonquestion"></p>
-      <div class="reviewtabs" role="group" aria-label="Example inventory">
-        <button data-example="missing">Field missing</button>
-        <button data-example="present">Field recorded</button>
-      </div>
-      <div id="lessonresult" aria-live="polite"></div>
-      <p class="learnnote">These examples use practice data. Your files and reviews stay unchanged.</p>
-    </article>
-    <article class="panel">
-      <h2>Trace the OSCAL export</h2>
-      <p>Follow the references from a finding back to the requirement.</p>
-      ${[
-        [
-          "Assessment Results",
-          "assessment-results.json",
-          "An observation records what the assessor saw. A finding says whether that evidence satisfies the objective.",
-        ],
-        [
-          "Assessment Plan",
-          "assessment-plan.json",
-          "The assessor defines what to examine, how to test it and which systems to include.",
-        ],
-        [
-          "System Security Plan",
-          "ssp.json",
-          "The system owner describes the system boundary and how controls work. This viewer covers only the selected inventory and checker.",
-        ],
-        [
-          "Profile",
-          "profile.json",
-          "A profile selects and tailors controls for a particular scope.",
-        ],
-        [
-          "Catalog",
-          "catalog.json",
-          "A catalog defines the controls and their objectives. The finding points to the objective that was tested.",
-        ],
-      ]
-        .map(
-          ([title, file, body], i) =>
-            `<details ${!i ? "open" : ""}><summary><span>0${
-              i + 1
-            }</span>${title}</summary><code>${file}</code><p>${body}</p></details>`
-        )
-        .join("")}
-    </article>
-    <article class="panel learnwide">
-      <h2>Who is accountable for cybersecurity?</h2>
-      <div class="learnmap">
-        <div><b>Control</b><p>A governance review asks which executive owns cybersecurity decisions. A software inventory cannot answer that question.</p></div>
-        <div><b>Evidence</b><p>Request the approved charter naming the executive. Check meeting minutes from the review period for decisions they made.</p></div>
-        <div><b>Reviewer decision</b><p>If minutes are missing, choose <b>Needs evidence</b>. Attach the charter, save the review and export <b>Review with evidence (.zip)</b>.</p></div>
-      </div>
-    </article>
-  </div>`;
-  const example = $("lessoncase");
-  function demonstrate(present) {
-    const { question, components, id, field, value, pass, gap } =
-      practiceInventory(example.value, present);
-    const inventory = { bomFormat: "CycloneDX", specVersion: "1.7", components };
-    const rule = inventoryChecks(inventory).checks.find((r) => r.id === id);
-    $("lessonquestion").textContent = question;
-    $("lessonresult").innerHTML = `<dl>
-      <dt>Source field</dt><dd><code>${field}</code> · ${present ? value : "Absent"}</dd>
-      <dt>Observation</dt><dd>${esc(rule.detail)}</dd>
-      <dt>Finding</dt><dd><strong class="${
-        rule.pass ? "learnpass" : "learngap"
-      }">${rule.pass ? "Satisfied" : "Not satisfied"}</strong> · <code>${esc(
-      rule.id
-    )}_obj</code></dd>
-    </dl><p>${rule.pass ? pass : gap}</p>`;
-    for (const button of document.querySelectorAll("[data-example]"))
-      button.setAttribute(
-        "aria-pressed",
-        String((button.dataset.example === "present") === present)
-      );
-  }
-  example.onchange = () => demonstrate(false);
-  for (const button of document.querySelectorAll("[data-example]"))
-    button.onclick = () => demonstrate(button.dataset.example === "present");
-  demonstrate(false);
-}
-
 // Practice data stays separate from the user's inventory and review.
 function practiceInventory(topic, present) {
   if (topic === "software") {
@@ -139,4 +38,149 @@ function practiceInventory(topic, present) {
     pass: "The suite is recorded. Check which connections enforce the required settings.",
     gap: "The inventory omits the suite name. Check the service configuration to see which suites it allows.",
   };
+}
+
+function practiceDocument(components) {
+  return { bomFormat: "CycloneDX", specVersion: cycloneDxVersion, components };
+}
+
+function governanceExample(minutes) {
+  const decision = minutes ? satisfiedLabel : "Needs evidence";
+  return {
+    question: "Did the designated executive approve the June payroll access exception?",
+    evidence: minutes
+      ? "Charter and signed minutes from the June meeting"
+      : "Approved charter naming the CISO as the approver",
+    observation: minutes
+      ? "The minutes record the CISO’s approval of the payroll access exception on 12 June."
+      : "The CISO can approve exceptions. The charter says nothing about the June request.",
+    label: "Reviewer decision", status: decision, tone: decisionTone[decision],
+    next: minutes
+      ? "Record the approval date and cite both documents in the rationale."
+      : "Request the signed minutes or an approval record for this exception.",
+    models: {
+      catalog: "The control requires the designated executive to approve access exceptions.",
+      profile: "The payroll baseline selects the exception approval control.",
+      "system-security-plan": "The payroll team routes exception requests to the CISO and retains the decisions.",
+      "assessment-plan": "Examine the charter and compare the named approver with the June decision record.",
+      "assessment-results": minutes
+        ? "The reviewer can support a satisfied finding for this exception with the charter and minutes."
+        : "The observation establishes who has authority. VISO uses “Needs evidence” while the reviewer waits to make a finding.",
+    },
+    output: "In New, drop the charter and minutes into Add evidence. Link them in Controls. Export → Save assessment (.zip) keeps the files and decision together. OSCAL findings cover inventory checks only.",
+  };
+}
+
+// Exercise the same evaluator, export and reference traversal as a local inventory.
+// Scope the practice export to the one objective shown in the lesson.
+async function inventoryExample(topic, present) {
+  const sample = practiceInventory(topic, present);
+  const doc = practiceDocument(sample.components);
+  const bytes = fflate.strToU8(JSON.stringify(doc));
+  const { name, hash, evaluation } = await readInventory({ name: "Practice inventory" }, bytes, doc);
+  const check = evaluation.checks.find(r => r.id === sample.id);
+  const { docs, parsed } = assessedSource(name, hash, doc, { ...evaluation, checks: [check] }).packs.imported;
+  const [item] = parsed.items;
+  return {
+    question: sample.question,
+    evidence: sample.field + " · " + (present ? sample.value : "Absent"),
+    observation: item.refs[0].description,
+    label: "Field check", status: fieldStatus(check.pass), tone: item.category,
+    next: check.pass ? sample.pass : sample.gap,
+    models: {
+      catalog: esc(item.label),
+      profile: `The practice profile selects one check, “${esc(check.title)}”.`,
+      "system-security-plan": "The system boundary for this example includes one " + evaluation.kind + " and VISO’s local inventory checker.",
+      "assessment-plan": "Test the recorded fields in this inventory against the selected objective.",
+      "assessment-results": `The finding for <code>${esc(item.f.target["target-id"])}</code> is <code>${esc(item.state)}</code>. It covers only this field check.`,
+    },
+    output: "VISO links the observation to the inventory by its SHA-256 digest. Keep the inventory with the OSCAL export.",
+    files: parsed.docs.slice().reverse(), docs,
+  };
+}
+
+const lessonModels = {
+  catalog: ["Catalog", "Requirements"],
+  profile: ["Profile", "Scope"],
+  "system-security-plan": ["System Security Plan", "Implementation"],
+  "assessment-plan": ["Assessment Plan", "Method"],
+  "assessment-results": ["Assessment Results", "Findings"],
+};
+
+function showExample({ question, evidence, observation, label, status, tone, next, models, files, docs, output }) {
+  $("lessonquestion").textContent = question;
+  $("lessonresult").innerHTML = `<dl>
+    <dt>Evidence</dt><dd>${esc(evidence)}</dd>
+    <dt>Observation</dt><dd>${esc(observation)}</dd>
+    <dt>${label}</dt><dd><strong class="pill ${tone}">${icon(tone === "pass" ? "check" : "alert")}${esc(status)}</strong></dd>
+  </dl><h3>Next step</h3><p>${esc(next)}</p>`;
+  const trace = $("lessontrace");
+  const steps = files || Object.keys(lessonModels).map(key => ({ key }));
+  trace.innerHTML = steps.map(({key, name}, i) => {
+    const [title, purpose] = lessonModels[key];
+    const inspect = name ? `<button class="link" data-practice-file="${esc(name)}">${icon("code")}View ${esc(name)}</button>` : "";
+    return `<details ${key === "assessment-results" ? "open" : ""}>
+      <summary><span>0${i + 1}</span>${title}<small class="badge">${purpose}</small></summary>
+      <p>${models[key]}</p>${inspect}
+    </details>`;
+  }).join("") + `<p class="learnnote">${esc(output)}</p>`;
+  for (const link of trace.querySelectorAll("[data-practice-file]")) {
+    const file = link.dataset.practiceFile;
+    link.onclick = () => panel(file, dump(docs[file]));
+  }
+}
+
+function showLearn() {
+  const topics = [
+    ["governance", "Manual review", "Governance", "", "review"],
+    ["software", "Software bill of materials", "SBOM", "info", "code"],
+    ["tls", "Cryptographic bill of materials", "CBOM", "pass", "shield"],
+  ];
+  $("screen").innerHTML = `<section id="practice">
+    <div class="summary-head spread">
+      <div><h2>Learn OSCAL</h2><span class="sub">Open Security Controls Assessment Language</span></div>
+      <a class="link" href="${guide}" target="_blank" rel="noopener noreferrer">NIST models ${icon("arrow")}</a>
+    </div>
+    ${metricTiles("topic", topics, topics[0][0])}
+    <div class="lesson">
+      <article class="panel">
+        <h3 id="lessonquestion"></h3>
+        <div class="reviewtabs" role="group" aria-label="Available evidence">
+          <button data-example="missing"></button><button data-example="present"></button>
+        </div>
+        <div id="lessonresult" aria-live="polite"></div>
+      </article>
+      <article class="panel">
+        <h3>How the OSCAL models connect</h3>
+        <div id="lessontrace"></div>
+      </article>
+    </div>
+    <div class="row endnote">${icon("info")}Practice data only. Your files and reviews stay unchanged.</div>
+  </section>`;
+  const cards = $("practice").querySelectorAll("[data-topic]");
+  const choices = $("practice").querySelectorAll("[data-example]");
+  let revision = 0;
+  async function demonstrate(topic, present) {
+    const request = ++revision;
+    const manual = topic === "governance";
+    const labels = manual ? ["Charter only", "Charter + minutes"] : ["Field missing", "Field recorded"];
+    for (const card of cards) card.setAttribute("aria-pressed", String(card.dataset.topic === topic));
+    choices.forEach((button, i) => {
+      button.textContent = labels[i];
+      const recorded = button.dataset.example === "present";
+      button.setAttribute("aria-pressed", String(recorded === present));
+      button.onclick = () => demonstrate(topic, recorded);
+    });
+    try {
+      const example = manual ? governanceExample(present) : await inventoryExample(topic, present);
+      if (request === revision && cards[0].isConnected) showExample(example);
+    } catch (error) {
+      if (request !== revision || !cards[0].isConnected) return;
+      $("lessonquestion").textContent = "Practice check unavailable";
+      $("lessonresult").textContent = error.message;
+      $("lessontrace").replaceChildren();
+    }
+  }
+  for (const card of cards) card.onclick = () => demonstrate(card.dataset.topic, false);
+  demonstrate(topics[0][0], false);
 }

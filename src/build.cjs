@@ -5,7 +5,7 @@ const { bundledCatalogs } = require("./bundled-catalogs.js");
 const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
-const { version, homepage } = require("../package.json");
+const { version, homepage, contactEmail, repository } = require("../package.json");
 const { h } = require("vue");
 const { renderToString } = require("vue/server-renderer");
 const {
@@ -19,8 +19,20 @@ const {
 } = require("@carbon/icons-vue");
 const file = (f) => path.join(__dirname, f);
 const read = (f) => fs.readFileSync(file(f), "utf8");
+const assert = require("node:assert/strict");
+const hash = (data) => createHash("sha256").update(data).digest("hex");
+const groupIndex = require("./catalog-groups.json");
+const scfBindings = require("../policies/scf.json");
+const { crosswalks, ...references } = require("../policies/references.json");
+assert.equal(hash(JSON.stringify({ scfBindings, crosswalks })), groupIndex.rulesHash, "Refresh the verified review index");
+const reviewPolicy = JSON.stringify({ rules: scfBindings, ...references }).replaceAll("<", "\\u003c");
+const wasm = fs.readFileSync(file("../policies/inventory.wasm"));
 const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
+const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
+const oscalVersion = schema.$id.match(/\/oscal\/(\d+\.\d+\.\d+)\//)?.[1];
+if (!oscalVersion) throw Error("Missing version in OSCAL schema ID");
 const notices = [
+  ["OPA/Wasm SDK", "../node_modules/@open-policy-agent/opa-wasm/LICENSE"],
   ["OSCAL catalog sources and licenses", "notices/catalogs.txt"],
   ["Apache License 2.0 · community catalog structures", "../LICENSE.txt"],
   ["fflate · browser ZIP export", "../node_modules/fflate/LICENSE"],
@@ -32,17 +44,17 @@ const notices = [
     "OSCAL Viewer · Easy Dynamics · fa21ffa · adapted local reference and observation readers",
     "notices/oscal-viewer.txt",
   ],
-  ["NIST OSCAL 1.2.3 · Assessment Results schema", "notices/oscal.txt"],
+  [`NIST OSCAL ${oscalVersion} · Assessment Results schema`, "notices/oscal.txt"],
   ["Ajv", "../node_modules/ajv/LICENSE"],
   ["Ajv formats", "../node_modules/ajv-formats/LICENSE"],
   ["Atkinson Hyperlegible Next", "notices/Atkinson-LICENSE.txt"],
+  ["Space Grotesk", "notices/SpaceGrotesk-LICENSE.txt"],
   ["JetBrains Mono", "notices/JetBrains-LICENSE.txt"],
 ];
 // Compile during the build. File imports never require eval, a network call or a CDN.
 function validator() {
   const ajv = new Ajv({ strict: false, code: { source: true } });
   addFormats(ajv);
-  const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
   const source = standalone(ajv, ajv.compile(schema));
   const code = source.replaceAll('require("ajv-formats/dist/formats")', "fmt");
   if (code.includes("require("))
@@ -52,11 +64,12 @@ function validator() {
 }
 // Render the Carbon icons once. The portable HTML needs no Vue runtime.
 function community() {
+  const project = repository.replace(/^github:/, "https://github.com/");
   const links = [
     [
       LogoGithub20,
       "BreachSAFE on GitHub",
-      "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer",
+      project,
     ],
     [
       LogoLinkedin20,
@@ -67,7 +80,7 @@ function community() {
     [
       Book20,
       "BreachSAFE documentation",
-      "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/tree/main/docs",
+      project + "/tree/main/docs",
     ],
     [
       ContainerSoftware20,
@@ -105,19 +118,9 @@ function community() {
     )
   );
 }
-// Only the numbered steps are embedded. Render Markdown text as escaped text nodes.
-function launchGuide() {
-  const steps = [...read("../docs/how-to/new-launch.md").matchAll(
-    /^\d+\. \*\*(.+?)\*\* (.+)$/gm
-  )];
-  if (!steps.length) throw Error("Missing numbered launch steps");
-  return renderToString(h("ol", steps.map(([, title, body]) =>
-    h("li", [h("b", title), h("span", body)])
-  )));
-}
 function sample(name) {
-  const bytes = fs.readFileSync(file("../docs/tutorials/" + name));
-  return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
+  const bytes = fs.readFileSync(path.isAbsolute(name) ? name : file("../docs/tutorials/" + name));
+  return { inventoryText: bytes.toString("utf8"), hash: hash(bytes) };
 }
 function viewerCatalogs(extra) {
   const { indexCatalog } = require("./catalog.js");
@@ -131,39 +134,46 @@ function viewerCatalogs(extra) {
   const local = [];
   for (const name of extra) {
     const bytes = fs.readFileSync(name);
-    const c = indexCatalog(JSON.parse(bytes.toString("utf8")));
+    const c = indexCatalog(JSON.parse(bytes.toString("utf8")), { text: true });
     const id = key(c);
-    const digest = createHash("sha256").update(bytes).digest("hex");
+    const digest = hash(bytes);
     // Older private builds also supply bundled sources. Keep the verified
     // index (including its attribution and historical status) for exact copies.
     if (hashes.get(id) === digest) continue;
     if (hashes.has(id)) throw Error("Conflicting catalog and version: " + c.title);
     hashes.set(id, digest);
-    local.push(c);
+    local.push({ ...c, sha256: digest });
   }
   return [...local, ...bundled];
 }
-async function viewerHTML(bundle = {}, extra = []) {
-  const examples = Object.keys(bundle).length ? null : {
+async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
+  const examples = {
     services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
     software: [sample("example.sbom.json")],
   };
+  if (demo) examples.review = {
+    reviewer: "Demo reviewer",
+    rationale: "Demo only · Replace with evidence and scope.",
+  };
+  if (starter) {
+    const source = sample(path.resolve(starter));
+    const doc = JSON.parse(source.inventoryText);
+    if (doc.bomFormat !== "CycloneDX" || !doc.metadata?.component?.name || !Array.isArray(doc.components))
+      throw Error("Use a CycloneDX inventory with a named subject.");
+    examples.starter = { ...source, filename: path.basename(starter) };
+  }
   const library = viewerCatalogs(extra);
   const licenses = notices
     .map(([title, src]) => title + "\n\n" + read(src))
     .join("\n\n");
   const parts = {
     VERSION: version,
-    STEPS: await launchGuide(),
-    WEBSITE: await renderToString(
-      h(
-        "a",
-        { href: homepage, target: "_blank", rel: "noopener noreferrer" },
-        new URL(homepage).hostname
-      )
+    CONTACT: await renderToString(
+      h("a", { href: "mailto:" + contactEmail }, contactEmail)
     ),
     COMMUNITY: await community(),
-    STYLE: read("style.css"),
+    PRODUCT: "BreachSAFE VISO",
+    STYLE: [read("layout.css"), read("style.css")].join("\n"),
     VALIDATE: validator(),
     APP:
       read("../node_modules/fflate/umd/index.js") +
@@ -174,9 +184,10 @@ async function viewerHTML(bundle = {}, extra = []) {
       "\n" +
       read("library.js") +
       "\n" +
-      read("review-files.js") +
+      read("review-files.js") + "\n" + read("resume.js") + "\n" + read("evidence.js") +
       "\n" +
-      read("review.js") +
+      "const reviewPolicy = " + reviewPolicy + ";\n" +
+      read("review-context.js") + "\n" + read("review-summary.js") + "\n" + read("dashboard.js") + "\n" + read("review.js") +
       "\n" +
       read("scf.js") +
       "\n" +
@@ -188,15 +199,21 @@ async function viewerHTML(bundle = {}, extra = []) {
       "\n" +
       read("compare.js") +
       "\n" +
+      read("../node_modules/@open-policy-agent/opa-wasm/dist/opa-wasm-browser.js") +
+      "\n;const policyBytes = " + JSON.stringify(wasm.toString("base64")) + ";\n" +
+      "const policySha256 = " + JSON.stringify(hash(wasm)) + ";\n" +
+      read("opa.js") + "\n" +
       read("assess.js") +
+      "\n" + read("scope.js") + "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",
-    DATA: JSON.stringify({ bundle, licenses, library, examples }).replaceAll(
+    DATA: JSON.stringify({ reviewSources: groupIndex.reviewSources, bundle, licenses, library, examples, oscalVersion }).replaceAll(
       "<",
       "\\u003c"
     ),
     ICON: b64("brand/icon-breachsafe.svg"),
     LOGO: b64("brand/breachsafe-on-light.svg"),
     NIGHT: b64("brand/breachsafe-on-dark.svg"),
+    DISPLAY: b64("fonts/space-grotesk.woff2"),
     FONT: b64("fonts/atkinson-hyperlegible-next.woff2"),
     MONO: b64("fonts/jetbrains-mono.woff2"),
   };
@@ -214,10 +231,14 @@ if (require.main === module) {
       process.stdout.write(html)
     );
   } else {
-    viewerHTML().then((html) => {
+    // Only an explicit local preview may carry a user-supplied inventory.
+    const starter = process.argv[2] === "--preview" ? process.argv[3] : undefined;
+    const demo = process.argv[2] === "--demo";
+    const output = demo ? "demo.html" : "index.html";
+    viewerHTML({}, [], starter, demo).then((html) => {
       fs.mkdirSync(file("../dist"), { recursive: true });
-      fs.writeFileSync(file("../dist/index.html"), html);
-      console.log("Built dist/index.html");
+      fs.writeFileSync(file("../dist/" + output), html);
+      console.log("Built dist/" + output);
     });
   }
 }

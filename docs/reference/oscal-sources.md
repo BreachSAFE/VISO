@@ -6,7 +6,7 @@
 
 ## Included in the download
 
-This build includes **43 selectable entries** and **five historical references**. In **Pack library**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
+This build includes **43 selectable entries** and **five historical references**. In **Catalogs**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
 
 | Collection | Selectable | Historical | What it covers |
 | --- | ---: | ---: | --- |
@@ -35,7 +35,7 @@ Low, Moderate and High can share controls. Adding their row counts would count s
 
 ## External sources checked on 22 December 2026
 
-The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Pack library → Load catalogs** in Chromium, Firefox and WebKit. This build carries all 33 distinct passing indexes, including the flagged AWS catalog and Fedora test data. NIST and SCF are separate inputs. Original external JSON files stay outside the build.
+The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Catalogs → Import catalogs** in Chromium, Firefox and WebKit. This build carries all 33 distinct passing indexes, including the flagged AWS catalog and Fedora test data. NIST and SCF are separate inputs. Original external JSON files stay outside the build.
 
 | Source | Files checked | Distinct passes | What a reviewer should know |
 | --- | ---: | ---: | --- |
@@ -70,7 +70,7 @@ The bundled [Secure Controls Framework](https://securecontrolsframework.com/) in
 
 ## Financial services
 
-Open **Pack library → SCF 2026.4 → Mapped references**. Set **Source control** to **All controls** and search the 275 references by name.
+Open **Catalogs → SCF 2026.4 → Mapped references**. Set **Source control** to **All controls** and search the 275 references by name.
 
 | Search | Local crosswalk result | Interpretation |
 | --- | --- | --- |

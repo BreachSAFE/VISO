@@ -1,0 +1,9 @@
+{
+  "ast-04": { "asset-identity": [] },
+  "cry-04": { "tls-inventory": ["CRY-04_A03"] },
+  "qts-07": { "discovery-record": ["QTS-07_A02"] },
+  "qts-07.1": { "subject-inventory": ["QTS-07.1_A02", "QTS-07.1_A05", "QTS-07.1_A06"] },
+  "qts-07.2": { "certificate-dates": ["QTS-07.2_A03"] },
+  "tda-21": { "software-version": ["TDA-21_A03"], "software-supplier": ["TDA-21_A04"] },
+  "tda-21.1": { "cbom-protocols": ["TDA-21.1_A05"] }
+}

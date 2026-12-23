@@ -11,9 +11,9 @@ Use the fictional service report to trace one finding to its observation, then r
 
 ## Open the example
 
-Download the HTML and `example-assessment.json` from the [latest viewer build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). The [same sample](example-assessment.json) lives beside this tutorial.
+Download the HTML and `example-assessment.json` from the [latest viewer build](https://github.com/BreachSAFE/VISO-OSS/releases). The [same sample](example-assessment.json) lives beside this tutorial.
 
-Open the HTML in your browser. Select **Open files** and choose the JSON file. You should see **1 finding**, **1 observation** and **1 satisfied**. The report checks whether a service identifier appears in the sample inventory.
+Open the HTML in your browser. Under **Add evidence**, choose the JSON file and select **Open assessment results**. You should see **1 finding**, **1 observation** and **1 satisfied**. The report checks whether a service identifier appears in the sample inventory.
 
 ![One satisfied finding in the fictional service report](../images/compliance-viewer-light.png)
 
@@ -25,7 +25,7 @@ Select **Recorded inventory**, then **View OSCAL record**. Compare the finding�
 
 1. Open the report selector beside the file name. Under **Framework review**, choose **NIST CSF 2.0**.
 2. Search for `PR.DS-02` and select its row. It concerns protecting data in transit. The example establishes only that a service identifier was recorded.
-3. Choose **Needs evidence**. Enter a reviewer and write “Request evidence of controls for the service’s data flows.” Select **Save review**.
+3. Choose **Needs evidence**. Enter a reviewer and write “Request evidence of controls for the service’s data flows.” Select **Save & Exit**.
 
 ![Manual review of PR.DS-02 in dark mode](../images/compliance-viewer-dark.png)
 

@@ -12,7 +12,12 @@ function extractDependencies(json, key) {
 }
 
 const $ = (id) => document.getElementById(id);
+const num = (n) => n.toLocaleString("en-US");
 const icons = {
+  archive: '<path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/>',
+  review: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  coverage: '<path d="M4 20V10m8 10V4m8 16v-7"/>',
   clip: '<path d="m20 12-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8"/>',
   book: '<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
   swap: '<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
@@ -57,7 +62,13 @@ const esc = (v) =>
       ])
   );
 
-const { bundle, licenses, library, examples } = JSON.parse($("payload").textContent);
+const payload = JSON.parse($("payload").textContent);
+const { licenses, examples, oscalVersion, bundle, library } = payload;
+// Preserve the exact inventory bytes used for the assessment digest.
+const starterSample = examples.starter || examples.services[0];
+starterSample.cbom = JSON.parse(starterSample.inventoryText);
+starterSample.inventoryBytes = fflate.strToU8(starterSample.inventoryText);
+delete starterSample.inventoryText;
 const packs = {
   pqc: "NIST PQC readiness",
   "pci-dss": "PCI DSS 6.3.2 inventory",
@@ -66,7 +77,7 @@ const packs = {
 const query = new URLSearchParams(location.search);
 let t = ["second", "local"].includes(query.get("target")) ? "second" : "first";
 let k = Object.hasOwn(packs, query.get("pack")) ? query.get("pack") : "pqc";
-let page = ["compare", "proof", "library", "learn"].includes(
+let page = ["dashboard", "compare", "proof", "library", "learn"].includes(
   location.hash.slice(1)
 )
   ? location.hash.slice(1)
@@ -81,7 +92,7 @@ const date = (d) =>
     minute: "2-digit",
   }) + " UTC";
 const readDoc = (p) => p.docs["assessment-results.json"]["assessment-results"];
-const quantity = (n, s) => n + " " + s + (n === 1 ? "" : "s");
+const quantity = (n, s) => num(n) + " " + s + (n === 1 ? "" : "s");
 const plural = (c, n) =>
   c === "error"
     ? n === 1
@@ -101,6 +112,22 @@ const pretty = {
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 const palette = ["error", "warning", "info", "pass", "other"];
+// A ring is always a partition of the total on its own button.
+function splitMetric(total, first, label, rest) {
+  const share = total ? 100 * first / total : 0;
+  return `<strong style="--fill:${share}%;--digits:${num(total).length}">${num(total)}</strong>
+    <small><span>${num(first)} ${esc(label)}</span><span>${num(total - first)} ${esc(rest)}</span></small>`;
+}
+// Filters toggle in place. Summary tiles navigate to the matching controls.
+function metricTiles(action, tiles, selected) {
+  const buttons = tiles.map(([value, label, count, tone = "", glyph, split]) => {
+    const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${value === selected}"`;
+    return `<button class="metric" data-${action}="${esc(value)}" data-tone="${tone}" ${state}>
+      <span>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
+      ${split ? splitMetric(count, ...split) : `<strong>${typeof count === "number" ? num(count) : esc(count)}</strong>`}${icon("arrow")}</button>`;
+  });
+  return `<div class="metrics" style="--n:${buttons.length}">${buttons.join("")}</div>`;
+}
 const human = {
   "SBOM-PQC-001": "Algorithm transition",
   "SBOM-PQC-005": "Algorithm usage policy",
@@ -186,6 +213,7 @@ function build(p) {
     items,
     totals,
     fcount,
+    details: items.length ? [] : [...totals, ...doc.results.flatMap(r => r.observations || [])],
     docs,
     obs: doc.results.reduce((n, r) => n + (r.observations || []).length, 0),
     risks: doc.results.reduce((n, r) => n + (r.risks || []).length, 0),
@@ -217,8 +245,6 @@ const bar = (a, den = a.length) =>
     )
     .join("")}</div>`;
 const dot = (c) => `<i class="spot ${c}"></i>`;
-const tag = (c) =>
-  `<span class="pill ${c}">${dot(c)}${pretty[c] || "Other"}</span>`;
 const labelCat = (x) =>
   x.category === "other"
     ? esc(x.state || "Other")
@@ -232,90 +258,111 @@ const labelCat = (x) =>
 const titleCat = (x) =>
   `<span class="pill ${x.category}">${dot(x.category)}${labelCat(x)}</span>`;
 const dialog = $("drawer");
-function panel(h, s) {
+function panel(h, s, kind = "") {
+  dialog.dataset.panel = kind;
   $("dialogtitle").textContent = h;
   $("dcontent").innerHTML = s;
+  dialog.querySelector("[data-act=close]").title = $("reviewform") ? "Close without saving" : "Close";
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   dialog.querySelector("button").focus({ preventScroll: true });
 }
+const topNav = matchMedia("(max-width:1130px)");
+function catalogForSetup() {
+  return page === "library" && !reviewView.browse?.historical ? reviewView.browse : undefined;
+}
+function placeNew() {
+  const button = $("newassessment");
+  const host = topNav.matches ? document.querySelector(".tools") : $("nav");
+  if (button.parentElement !== host) host.prepend(button);
+  button.hidden = topNav.matches && (!$("openfiles").hidden || button.disabled || catalogForSetup());
+}
+topNav.onchange = placeNew;
+function markPage(current) {
+  document.body.dataset.view = current;
+  for (const item of document.querySelectorAll(".rail [data-page]:not(.logo), #newassessment")) {
+    if (item.dataset.page === current) {
+      item.setAttribute("aria-current", "page");
+      $("pageicon").innerHTML = icon(item.querySelector("[data-i]").dataset.i);
+    } else item.removeAttribute("aria-current");
+  }
+  $("navmore").classList.toggle("active", Boolean($("nav").querySelector("#reviewsummary ~ a[aria-current]")));
+}
+$("navmore").onclick = () => {
+  const links = [...$("nav").children], split = links.indexOf($("reviewsummary")) + 1;
+  panel("More",links.slice(split).filter(el => el !== $("navmore") && !el.hidden)
+    .map(el => el.tagName === "A" ? `<button class="choice" data-page="${el.dataset.page}"><div>${el.innerHTML}</div>${icon("chev")}</button>` :
+      `<h3>${el.textContent}</h3>`).join(""));
+};
+
 function top() {
-  const hasReport = Boolean(bundle[t]);
-  showLaunch(hasReport);
-  showReassess();
+  const hasReport = Boolean(bundle[t]) && page !== "new";
+  const reference = page === "library" || page === "learn";
+  if (!reference) showReassess();
   showPairInputs();
-  document.querySelector(".filters").hidden = !hasReport;
-  document.querySelector(".selects").hidden = page === "library";
-  document.querySelector('[data-act="export"]').hidden = !hasReport;
+  const filters = document.querySelector(".filters");
+  const showReport = hasReport && !reference && page !== "dashboard";
+  const assessing = page === "report" || page === "proof" || page === "new";
+  const starting = page === "new" || (!bundle[t] && page === "report");
+  $("newassessment").disabled = starting;
+  $("openfiles").hidden = assessing || page === "dashboard" || reference;
+  placeNew();
+  filters.hidden = !showReport;
+  $("reviewsummary").hidden = !bundle[t] || !applied;
+  $("remediationlink").hidden = $("reviewsummary").hidden;
+  $("remediationlink").querySelector("small").textContent = "";
+  $("reviewlink").hidden = !bundle[t];
+  $("assessmentnav").hidden = $("reviewlink").hidden;
+  $("reviewlink").querySelector("span").textContent = applied ? "Controls" : "Results";
+  document.querySelector('[data-act="export"]').hidden = !showReport;
+  if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
-    !hasReport || Boolean(applied);
-  document.querySelectorAll("nav [data-page]").forEach((a) => {
-    if (a.dataset.page === page) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
-  if (page === "learn") {
-    document.querySelector(".filters").hidden = true;
-    document.querySelector('[data-act="export"]').hidden = true;
-    if (location.protocol !== "file:") history.replaceState(null, "", "#learn");
-    return;
-  }
-  if (page === "library") {
-    document.querySelector(".filters").hidden = $("reassess").hidden;
-    $("asof").textContent = "";
-    document.querySelector('[data-act="export"]').hidden = true;
-    if (location.protocol !== "file:")
-      history.replaceState(null, "", "#library");
-    return;
-  }
-  if (!hasReport) {
-    if (location.protocol !== "file:")
-      history.replaceState(null, "", "#report");
-    $(
-      "screen"
-    ).innerHTML = `<section class="overview welcome"><div><span class="kicker">Local review</span><h2>Review an inventory or assessment</h2><div class="hint">Open one file to get started or two to compare.</div></div>${icon(
-      "shield"
-    )}</section><article class="panel welcome-panel">${picker()}</article>`;
-    wirePicker();
-    return;
-  }
+    !bundle[t] || (applied ? !bundle[t].reviewId : !hasReport);
+  const route = reviewView.section || (starting ? "new" : page);
+  markPage(route);
+  rememberView(route, showReport && !uploaded() && !bundle[t].reviewId);
+  if (!showReport) return;
   const x = bundle[t];
-  $("target").innerHTML = opts(
-    Object.fromEntries(Object.keys(bundle).map((z) => [z, bundle[z].name])),
-    t
-  );
-  $("pack").innerHTML = packOptions();
-  const label = practicing || x.example ? "Example" : uploaded() ? "Modified" : "Observed";
+  function selector(id, title, value, key, open) {
+    const button = $(id);
+    button.querySelector("span").textContent = button.title = value;
+    button.setAttribute("aria-label", title + ", " + value);
+    button.value = key;
+    button.onclick = open;
+  }
+  selector("target", "Select subject", assessmentLabel(x), t, () => showSubjects(assessing));
+  selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], applied ? catalogKey(applied) : k, () => showFrameworks(true));
+  for (const id of ["leftsource", "rightsource"])
+    $(id).title = $(id).selectedOptions[0]?.text || "";
+  const label = x.reviewId ? "Started"
+    : x.example ? "Example"
+    : uploaded() ? "Modified" : "Observed";
   $("asof").textContent =
     page !== "compare" ? label + " · " + date(x.at)
-    : practicing ? "Example data"
     : uploaded() ? "Two local files"
     : applied ? "Two saved CBOMs"
     : "Saved reports";
 
-  if (location.protocol !== "file:")
-    history.replaceState(
-      null,
-      "",
-      uploaded()
-        ? location.pathname + "#" + page
-        : "?target=" +
-            t +
-            "&pack=" +
-            encodeURIComponent(applied ? catalogKey(applied) : k) +
-            "#" +
-            page
-    );
+}
+function assessmentLabel(x) {
+  const label = x.assessmentName ? x.name + " · " + x.assessmentName : x.name;
+  return x.occurrence > 1 ? label + " (" + x.occurrence + ")" : label;
 }
 function uploaded(id = t) {
   return Boolean(bundle[id]?.packs.imported);
 }
 function peers() {
+  if (bundle[t]?.reviewId) return [];
   const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
   return reversed ? ids.reverse() : ids;
 }
 let filter = "",
   term = "";
-function render() {
+// Summary and Review share the active subject, comparison pair and table position.
+let reviewView = {};
+function render(view = {}) {
+  reviewView = view;
+  if (view.section === "proof" && !bundle[t]?.reviewId) reviewView = {};
   if (page === "compare" && peers().length < 2) {
     page = "report";
     render();
@@ -325,10 +372,11 @@ function render() {
   filter = "";
   term = "";
   top();
-  if (page === "library") return showLibrary();
+  if (page === "dashboard") return showDashboard();
+  if (page === "library") return showLibrary(view.browse);
   if (page === "learn") return showLearn();
-  if (!bundle[t]) return;
-  if (applied) return framework();
+  if (page === "new" || !bundle[t]) return showAssessmentForm();
+  if (applied) return framework(reviewView);
   const d = data(),
     x = bundle[t],
     upload = uploaded(),
@@ -338,6 +386,8 @@ function render() {
   let groups = grouping(a),
     bad = a.filter((i) => i.state === "not-satisfied").length;
   const title = upload ? d.doc.metadata.title : x.name;
+  const detail = d.details.length > 0;
+  const heading = detail ? (d.obs ? "Observations" : "Report summary") : "Results by rule";
   const checks = palette.filter(
     (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
   );
@@ -367,7 +417,7 @@ function render() {
   $(
     "screen"
   ).innerHTML = `<section class="overview"><div><div class="row"><span class="kicker">${esc(
-    upload ? "Assessment results" : packs[k]
+    upload ? "OSCAL Assessment Results" : packs[k]
   )}</span><span class="flag">${
     bad ? "Needs review" : a.length ? "Review results" : "No checks"
   }</span></div><h2>${esc(title)}</h2><div class="hint">${esc(
@@ -383,22 +433,13 @@ function render() {
     a,
     "pass"
   )} satisfied</span></div></div></section>
- <div class="metrics" style="--n:${checks.length + 1}">${[
-    ["", "All results"],
-    ...checks.map((c) => [c, pretty[c]]),
-  ]
-    .map(
-      ([c, n]) =>
-        `<button class="metric" data-filter="${c}" aria-pressed="${!c}"><span>${
-          icon(resultIcons[c] || "grid")
-        }${n}</span><strong>${c ? count(a, c) : a.length}</strong>${icon(
-          "arrow"
-        )}</button>`
-    )
-    .join("")}</div>
- <article class="panel rules"><div class="panelhead row"><div><h2>Results by rule</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
+ ${detail ? "" : metricTiles("filter", [
+    ["", "All results", a.length],
+    ...checks.map(c => [c, pretty[c], count(a, c), c]),
+  ], filter)}
+ <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
- )}<input type="search" id="search" aria-label="Search results" placeholder="Search rule or component"></label></div><div id="resultlist"></div>
+ )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label></div><div id="resultlist"></div>
  <div class="row endnote">${icon("info")}<span>${
     d.totals.length
       ? `${d.fcount} OSCAL findings include ${
@@ -433,7 +474,18 @@ const matched = () =>
           .toLowerCase()
           .includes(term))
   );
+// OSCAL observations can stand alone. Only individual findings count as rule results.
+function drawReportDetails(d) {
+  const matches = d.details.filter(x => [x.title, x.description].join(" ").toLowerCase().includes(term));
+  $("ctx").textContent = term ? quantity(matches.length, "record") + " matching your search" :
+    quantity(d.obs, "observation") + " · " + quantity(d.fcount, "finding");
+  $("resultlist").innerHTML = matches.map(x =>
+    `<section class="panelhead"><b>${esc(x.title || x.collected || "Observation")}</b><p class="sub">${esc(x.description || "")}</p></section>`
+  ).join("") || '<div class="empty">No matching records.</div>';
+}
 function drawRows() {
+  const d = data();
+  if (d.details.length) return drawReportDetails(d);
   const a = matched(),
     rows = grouping(a),
     max = Math.max(1, ...rows.map((g) => g.length));
@@ -497,8 +549,9 @@ function compare() {
     ids = [...new Set([...b.items, ...l.items].map((x) => x.id))];
   const by = (d, id) => d.items.filter((z) => z.id === id);
   const summary = (p) => {
-    let a = data(p).items;
-    return `<button class="panel peer" data-target="${p}"><div class="row spread"><h2>${esc(
+    const a = data(p).items;
+    const tone = palette.find(c => count(a, c)) || "other";
+    return `<button class="panel peer" data-tone="${tone}" data-target="${p}"><div class="row spread"><h2>${esc(
       bundle[p].name
     )}</h2>${icon("arrow")}</div><p>${
       uploaded(p)
@@ -527,7 +580,7 @@ function compare() {
   };
   $(
     "screen"
-  ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessments</h2></div><section class="pair">${summary(
+  ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessment results</h2></div><section class="pair">${summary(
     left
   )}${summary(
     right
@@ -556,6 +609,10 @@ function dump(o) {
     typeof o === "string" ? o : JSON.stringify(o, null, 2)
   )}</pre>`;
 }
+function inspectDocument(name, docs) {
+  panel(name, `<button class="btn" id="savedoc">${icon("download")} Download file</button>` + dump(docs[name]));
+  $("savedoc").onclick = () => save(name, JSON.stringify(docs[name], null, 2));
+}
 function evidence() {
   const a = data(),
     x = bundle[t],
@@ -583,7 +640,7 @@ function evidence() {
          a.fcount
        } finding records match the original export for this profile.</span><b>Validation</b><span>The pack passed an integrity check. The CBOM hash matches the source report. No signature was verified.</span></div>`
  }</section>
- <article class="panel rules"><div class="panelhead"><h2>Document chain</h2><p class="sub">${
+ <article class="panel rules"><div class="panelhead"><h2>Linked OSCAL documents</h2><p class="sub">${
    current().native
      ? "Use Full OSCAL bundle to keep all five files together."
      : local
@@ -622,38 +679,47 @@ function save(name, content, mime = "application/json") {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-function target(v) {
+function selectSubject(v) {
+  const previous = bundle[t];
   t = v;
+  if (bundle[t]?.reviewId || previous?.reviewId) applied = bundle[t]?.framework;
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
-  if (page === "compare") page = "report";
-  render();
 }
-$("target").onchange = (e) => target(e.target.value);
-$("pack").onchange = (e) => {
-  applied = availableCatalogs().find((c) => catalogKey(c) === e.target.value);
-  if (!applied) k = e.target.value;
+function target(v, view) {
+  if (v === "open") return openFiles();
+  selectSubject(v);
+  if (page === "compare" || page === "dashboard") page = "report";
+  render(view || (applied ? { section: reviewView.section } : {}));
+}
+function selectReport(value) {
+  selectFramework(availableCatalogs().find((c) => catalogKey(c) === value));
+  if (!applied) k = value;
   if (page === "proof") page = "report";
-  render();
-};
+  render(applied ? { section: reviewView.section } : {});
+}
 function act(v) {
-  if (v === "assess") openFiles({ comparing: page === "compare" });
+  if (v === "open") openFiles({ comparing: page === "compare" });
   if (v === "close") dialog.close();
   if (v === "reset") render();
+  if (v === "reassess") {
+    if (dialog.open) dialog.close();
+    reassess();
+  }
   if (v === "mode") {
     const dark = document.documentElement.classList.toggle("dark");
     const label = dark ? "Light mode" : "Dark mode";
-    $("mode").textContent = label;
-    $("mobiletheme").setAttribute("aria-label", label);
-    for (const glyph of document.querySelectorAll("[data-act=mode] i"))
-      glyph.innerHTML = icon(dark ? "sun" : "moon");
+    const theme = $("theme");
+    theme.title = label;
+    theme.setAttribute("aria-label", label);
+    theme.querySelector("i").innerHTML = icon(dark ? "sun" : "moon");
   }
   if (v === "notices")
     panel(
       "About & licenses",
-      `<h3>BreachSAFE Compliance Viewer ${esc($("appversion").textContent)}</h3>
+      `<h3>${esc(document.title)} ${esc($("appversion").textContent)}</h3>
       <p>Inventory checks and Assessment Results validation run offline. Saved reports stay unchanged.</p>
-      <p>CycloneDX 1.7 · OSCAL 1.2.3 · NIST OSCAL Content 1.6.0</p>
+      <p>CycloneDX ${cycloneDxVersion} · OSCAL ${oscalVersion} · NIST OSCAL Content 1.6.0</p>
       <p>BreachSAFE evidence checks ${checkVersion} · Prepared reports from sbom-tools 0.4.0</p>${dump(
         licenses
       )}`
@@ -725,7 +791,8 @@ function act(v) {
                 "download"
               )}</button>`
           )
-          .join("")
+          .join(""),
+      "export"
     );
     evidencePack.bind();
     if ($("exportsource"))
@@ -742,10 +809,23 @@ document.addEventListener("click", (e) => {
   const a = b.dataset;
   if (a.page) {
     e.preventDefault();
-    page = a.page;
-    render();
+    if (dialog.open) dialog.close();
+    if (a.page === "new") return startFromCatalog(catalogForSetup());
+    if (a.page === "compare" && peers().length < 2) return openFiles({ comparing: true });
+    if (reviewSection(a.page, bundle[t]?.reviewId)) {
+      if (page !== "compare") page = "report";
+      render({ ...reviewView, section: a.page, only: undefined, bucket: "" });
+    } else if (b === $("reviewlink") && reviewView.section) {
+      render({ ...reviewView, section: undefined });
+      $("reviewquery").focus({ preventScroll: true });
+    } else {
+      page = a.page;
+      render();
+    }
     scrollTo(0, 0);
   }
+  // Give the native dialog a return target even when a pointer click leaves focus behind.
+  if (a.act === "export") b.focus({ preventScroll: true });
   if (a.act) act(a.act);
   if (a.target) target(a.target);
   if (a.filter !== undefined) {
@@ -764,15 +844,8 @@ document.addEventListener("click", (e) => {
   }
   if (a.doc !== undefined) {
     const name = data().docs[+a.doc].name;
-    panel(
-      name,
-      `<button class="btn" data-download="${esc(name)}">${icon(
-        "download"
-      )} Download file</button>` + dump(current().docs[name])
-    );
+    inspectDocument(name, current().docs);
   }
-  if (a.download)
-    save(a.download, JSON.stringify(current().docs[a.download], null, 2));
   if (a.out) {
     const prefix = t + "-" + k;
     if (a.out === "zip" && current().native)

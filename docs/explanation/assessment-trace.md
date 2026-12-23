@@ -1,6 +1,6 @@
 # Trace a control from baseline to evidence
 
-BreachSAFE Compliance Viewer evaluates recorded fields in a CycloneDX file. A passing check answers its own question. A reviewer decides whether the evidence covers the control for the system and period under review.
+BreachSAFE VISO evaluates recorded fields in a CycloneDX file. A passing check answers its own question. A reviewer decides whether the evidence covers the control for the system and period under review.
 
 ```text
 Catalog or resolved profile                  Saved CycloneDX CBOM
@@ -18,7 +18,7 @@ Catalog or resolved profile                  Saved CycloneDX CBOM
                OSCAL finding           Review draft JSON
 ```
 
-[Open files](../../src/intake.js) checks the document root, stages both files and then updates the selection. [Compare](../../src/compare.js) keeps saved reports available separately from the replaceable local files. An imported report keeps the original findings. A software-only inventory checks recorded identities and versions. The following example uses a CBOM.
+The [shared file reader](../../src/intake.js) checks each document root and validates pairs before opening them. Assess stages the files until you confirm the action. [Compare](../../src/compare.js) keeps saved reports available separately from the replaceable local files. An imported report keeps the original findings. A software-only inventory checks recorded identities and versions. The following example uses a CBOM.
 
 ## 1. Select the baseline
 
@@ -37,7 +37,7 @@ These links are BreachSAFE judgments about relevance. The publisher supplies the
 
 ## 2. Check the source once
 
-[The browser evaluator](../../src/assess.js) reads the file locally and hashes the original bytes. For private prepared copies, [the preparation helper](../../src/prepare.py) verifies pack integrity and checks the CBOM digest against each source report. **Reassess all** reruns the field checks for every loaded inventory. A file without CBOM data cannot supply these checks.
+[The browser evaluator](../../src/assess.js) reads the file locally and hashes the original bytes. For private prepared copies, [the preparation helper](../../src/prepare.py) verifies pack integrity and checks the CBOM digest against each source report. Open the framework selector, expand **Across catalogs** and choose **Rerun inventory checks** to repeat the field checks for the displayed inventory or comparison pair. A file without CBOM data cannot supply these checks.
 
 - **asset-identity** counts cryptographic assets, names and distinct nonblank asset references.
 - **tls-inventory** checks that each recorded TLS entry includes a reference, version and at least one named suite. With no TLS entries, it skips the check.
@@ -69,7 +69,7 @@ This checks what the file claims. It cannot authenticate the tool or establish t
 
 ## 4. Reconcile the numbers
 
-The **CBOM evidence** count includes controls with a field result on at least one selected source. A gap counts as a result. Two inventories with five applicable checks each produce ten results across five controls. A skipped check contributes no result. **Manually reviewed for both** increments only after both source records have reviewer decisions. Reviews are keyed by catalog UUID, version, control ID and source digest or assessment UUID. Export the draft before leaving the tab.
+In **Review summary**, **Controls with inventory results** counts controls with a field result for that subject. A gap counts as a result. Two inventories with five applicable checks each produce ten results across five controls. A skipped check contributes no result. **Manually reviewed for both** increments only after both source records have reviewer decisions. A review key combines catalog UUID, version, control ID and a fourth identifier. [New assessment](../../src/start.js) assigns a fresh review UUID at submission so repeated reviews of the same bytes keep separate decisions and attachments. For files opened directly, the fourth identifier is the inventory digest or OSCAL assessment UUID. Export the draft before leaving the tab.
 
 ## 5. Follow the export
 
@@ -82,7 +82,7 @@ finding.related-observations   -> observation UUID in the result
 observation.props              -> rule, review control, step IDs, source SHA-256
 ```
 
-In a framework review, **Export → OSCAL evidence** creates five linked documents per selected inventory with applicable checks. The generated plan describes the local field tests. It does not recreate the source framework's assessment plan. For QTS-07 the target is `discovery-record_obj`. The observation records `qts-07` and `QTS-07_A02` as context. The manual decision stays in **Review draft JSON** alongside supporting evidence.
+In a framework review, **Export → OSCAL Assessment Results** creates five linked documents per selected inventory with applicable checks. The generated plan describes the local field tests. It does not recreate the source framework's assessment plan. For QTS-07 the target is `discovery-record_obj`. The observation records `qts-07` and `QTS-07_A02` as context. The manual decision stays in **Review draft JSON** alongside supporting evidence.
 
 **CBOM evidence checks** on the standalone assessment screen exports the general inventory checks. A prepared **.epack** remains the original artifact from the saved report. Reassessment never rewrites it. The browser validates the Assessment Results schema. Use [the CLI verification steps](../how-to/assess-cbom.md#export-and-verify) to check the other documents. Schema validation verifies structure. It cannot establish compliance or provenance.
 
