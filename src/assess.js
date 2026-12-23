@@ -351,7 +351,12 @@ function showReassess() {
   const sources = loadedInventories(),
     button = $("reassess");
   button.hidden = $("coverage").hidden = !sources.length;
-  $("assesslabel").textContent = sources.length ? "Load CBOM" : "Assess CBOM";
+  $("assesslabel").textContent =
+    page === "compare"
+      ? "Load two CBOMs"
+      : sources.length
+      ? "Load CBOM"
+      : "Assess CBOM";
   if (!sources.length) return;
   for (const w of sources) {
     if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
@@ -471,12 +476,51 @@ function showCoverage() {
       scrollTo(0, 0);
     };
 }
-function assessPicker(catalog, selected) {
+async function readInventory(file) {
+  if (file.size > 20 * 1024 * 1024) throw Error("Choose a CBOM up to 20 MiB.");
+  const bytes = await file.arrayBuffer();
+  const doc = JSON.parse(
+    new TextDecoder("utf-8", { fatal: true }).decode(bytes)
+  );
+  const summary = inventoryChecks(doc);
+  if (!globalThis.crypto?.subtle || !globalThis.crypto?.randomUUID)
+    throw Error(
+      "Open the viewer as a local file, on localhost or over HTTPS to calculate the CBOM digest."
+    );
+  const hash = Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (n) => n.toString(16).padStart(2, "0")
+  ).join("");
+  const subject = doc.metadata?.component?.name;
+  const name = (hasText(subject) ? subject : file.name).trim().slice(0, 240);
+  return assessedSource(name, hash, doc, summary);
+}
+function assessPicker(catalog, selected, comparing = page === "compare") {
+  const addSecond =
+    comparing && uploaded() && current().native && peers().length === 1;
+  const prompt = addSecond
+    ? "Add a second CBOM or choose two"
+    : comparing
+    ? "Choose or drop two CBOMs"
+    : "Choose or drop one or two CBOMs";
+  const hint = addSecond
+    ? "Compare with " + esc(bundle[t].name) + "."
+    : comparing
+    ? "Compare inventory evidence side by side."
+    : "Choose one inventory to assess or two to compare.";
   panel(
-    catalog ? "Assess CBOM · " + caption(catalog) : "Assess CBOM",
-    `<p>Check asset names, references and recorded TLS inventory fields. Results apply only to this file.</p><button class="drop" id="cbomdrop">${icon(
+    comparing
+      ? "Compare CBOMs"
+      : catalog
+      ? "Assess CBOM · " + caption(catalog)
+      : "Assess CBOM",
+    `<p>${hint}</p><button class="drop" id="cbomdrop">${icon(
       "upload"
-    )}<b>Choose or drop one CBOM</b><span>CycloneDX 1.7 JSON · up to 20 MiB</span></button><input type="file" id="cbomfile" accept=".json,application/json" hidden><p role="alert" id="cbomerror"></p><p>Runs offline. The source stays on your device. This checks evidence fields only.</p>`
+    )}<b>${prompt}</b><span>CycloneDX 1.7 JSON · up to 20 MiB each</span></button><input type="file" id="cbomfile" multiple accept=".json,application/json" hidden><p role="alert" id="cbomerror"></p><p>Inventory checks run locally. Files stay on your device.</p>${
+      comparing
+        ? '<button class="link" data-act="compare-oscal">Compare OSCAL results</button>'
+        : ""
+    }`
   );
   const drop = $("cbomdrop"),
     input = $("cbomfile"),
@@ -485,37 +529,53 @@ function assessPicker(catalog, selected) {
     if (drop.disabled || !files.length) return;
     drop.disabled = true;
     try {
-      if (files.length !== 1 || files[0].size > 20 * 1024 * 1024)
-        throw Error("Choose one CBOM up to 20 MiB.");
-      const file = files[0],
-        bytes = await file.arrayBuffer();
-      const doc = JSON.parse(
-        new TextDecoder("utf-8", { fatal: true }).decode(bytes)
-      );
-      const summary = inventoryChecks(doc);
-      if (!globalThis.crypto?.subtle || !globalThis.crypto?.randomUUID)
-        throw Error(
-          "Open the viewer as a local file, on localhost or over HTTPS to calculate the CBOM digest."
-        );
-      const hash = Array.from(
-        new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-        (n) => n.toString(16).padStart(2, "0")
-      ).join("");
-      const subject = doc.metadata?.component?.name;
-      const name = (hasText(subject) ? subject : file.name)
-        .trim()
-        .slice(0, 240);
-      const source = assessedSource(name, hash, doc, summary);
+      if (files.length > 2) throw Error("Select at most two CBOMs.");
+      if (comparing && !addSecond && files.length !== 2)
+        throw Error("Select two CBOMs to compare.");
+      // Drop events lose their FileList after the first await. Stage the complete
+      // selection before replacing either side of the current comparison.
+      const staged = [];
+      for (const file of Array.from(files)) {
+        try {
+          staged.push(await readInventory(file));
+        } catch (e) {
+          throw Error(
+            file.name +
+              " · " +
+              (e instanceof SyntaxError ? "Invalid JSON." : e.message)
+          );
+        }
+      }
       if (!drop.isConnected || !dialog.open) return;
-      if (uploaded()) bundle.previous = bundle[t];
+      const pair = comparing || staged.length === 2;
+      if (
+        staged.length === 1 &&
+        uploaded() &&
+        current().native &&
+        (pair || staged[0].hash !== bundle[t].hash)
+      )
+        staged.push(bundle[t]);
+      if (pair && staged[0].hash === staged[1].hash)
+        throw Error("These files are identical. Choose two different CBOMs.");
+      if (staged[1] && staged[0].name === staged[1].name) {
+        for (const [i, source] of staged.entries())
+          staged[i] = assessedSource(
+            source.name + " · " + source.hash.slice(0, 8),
+            source.hash,
+            source.cbom,
+            source.evaluation
+          );
+      }
+      bundle.upload = staged[0];
+      if (staged[1]) bundle.previous = staged[1];
       else delete bundle.previous;
-      bundle.upload = source;
       t = "upload";
       k = "imported";
       if (page === "library") applied = undefined;
-      page = "report";
+      page = pair ? "compare" : "report";
       dialog.close();
-      if (catalog) return applyCatalog(catalog, selected);
+      if (catalog && !pair) return applyCatalog(catalog, selected);
+      if (catalog) selectedCatalog = applied = catalog;
       render();
       scrollTo(0, 0);
     } catch (e) {

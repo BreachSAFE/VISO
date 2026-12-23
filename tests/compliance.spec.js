@@ -315,7 +315,9 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   );
   await page.keyboard.press("Escape");
   await page.selectOption("#pack", "csf-2");
-  await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
+  await expect(page.locator(".overview")).toContainText(
+    "0 of 106 manually reviewed"
+  );
   await expect(page.locator(".overview")).toContainText(
     "2 of 106 outcomes with CBOM evidence"
   );
@@ -663,7 +665,9 @@ test("trace the local SCF objectives through evidence, policy review and exporte
   await expect(page.locator(".overview")).toContainText(
     "5 of 7 controls with CBOM evidence"
   );
-  await expect(page.locator(".overview")).toContainText("0 of 7 manually reviewed");
+  await expect(page.locator(".overview")).toContainText(
+    "0 of 7 manually reviewed"
+  );
   await expect(page.locator(".checkstate")).toHaveCount(5);
   await page.click("[data-scope=all]");
   await expect(page.getByText("Policy review", { exact: true })).toHaveCount(2);
@@ -719,7 +723,9 @@ test("trace the local SCF objectives through evidence, policy review and exporte
   );
 });
 
-test("CSF coverage counts unique outcomes independently of reviews for both sources", async ({ page }) => {
+test("CSF coverage counts unique outcomes independently of reviews for both sources", async ({
+  page,
+}) => {
   await page.goto(url);
   const input = require.resolve("../docs/tutorials/example.cdx.json");
   const data = JSON.parse(require("node:fs").readFileSync(input));
@@ -738,18 +744,102 @@ test("CSF coverage counts unique outcomes independently of reviews for both sour
   const headline = page.locator(".summary strong");
   const manual = page.locator(".summary span");
   await expect(headline).toHaveText("2 of 106 outcomes with CBOM evidence");
-  await expect(page.locator(".overview .hint")).toHaveText("4 evidence checks · 4 passed · 0 gaps");
-  const width = await page.locator(".coveragebar").evaluate((bar) => parseFloat(bar.style.width));
+  await expect(page.locator(".overview .hint")).toHaveText(
+    "4 evidence checks · 4 passed · 0 gaps"
+  );
+  const width = await page
+    .locator(".coveragebar")
+    .evaluate((bar) => parseFloat(bar.style.width));
   expect(width).toBeCloseTo(200 / 106);
   await expect(manual).toHaveText("0 of 106 manually reviewed for both");
   for (const who of ["previous", "upload"]) {
-    await page.locator('.choiceCell[data-for="' + who + '"]').first().click();
+    await page
+      .locator('.choiceCell[data-for="' + who + '"]')
+      .first()
+      .click();
     await page.fill("#reviewer", "Reviewer");
     await page.fill("#rationale", "Request inventory history");
     await page.click("#reviewform button");
-    await expect(manual).toHaveText((who === "upload" ? 1 : 0) + " of 106 manually reviewed for both");
+    await expect(manual).toHaveText(
+      (who === "upload" ? 1 : 0) + " of 106 manually reviewed for both"
+    );
   }
   await page.click("#reassess");
   await expect(headline).toHaveText("2 of 106 outcomes with CBOM evidence");
   await expect(manual).toHaveText("1 of 106 manually reviewed for both");
+});
+
+function cbomFile(name, version = 1) {
+  const doc = JSON.parse(
+    require("node:fs").readFileSync(
+      require.resolve("../docs/tutorials/example.cdx.json")
+    )
+  );
+  doc.metadata.component.name = name;
+  doc.version = version;
+  return {
+    name: name + ".json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  };
+}
+
+test("Compare accepts a pair from an empty viewer and keeps both files on error", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.click("nav [data-page=compare]");
+  await expect(page.locator("#dialogtitle")).toHaveText("Compare CBOMs");
+  const picker = page.locator("#cbomfile");
+  await picker.setInputFiles([cbomFile("West"), cbomFile("East")]);
+  const titles = page.locator(".peer h2");
+  await expect(titles).toHaveText(["West", "East"]);
+  await page.getByRole("button", { name: "Load two CBOMs" }).click();
+  await picker.setInputFiles([
+    cbomFile("New"),
+    {
+      name: "issue.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    },
+  ]);
+  await expect(page.locator("#cbomerror")).toContainText("issue.json");
+  await expect(titles).toHaveText(["West", "East"]);
+  await picker.setInputFiles([cbomFile("Same"), cbomFile("Same")]);
+  await expect(page.locator("#cbomerror")).toContainText("identical");
+  await picker.setInputFiles([cbomFile("A"), cbomFile("B"), cbomFile("C")]);
+  await expect(page.locator("#cbomerror")).toContainText("at most two");
+  await expect(titles).toHaveText(["West", "East"]);
+  await picker.setInputFiles([cbomFile("Service", 1), cbomFile("Service", 2)]);
+  await expect(titles.first()).toContainText("Service · ");
+  expect(new Set(await titles.allTextContents()).size).toBe(2);
+});
+
+test("Compare adds a second CBOM to an open inventory and retains the framework", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", cbomFile("One"));
+  await page.selectOption("#pack", "csf-2");
+  await page.click("nav [data-page=compare]");
+  await expect(page.locator("#dcontent")).toContainText("Compare with One");
+  await page.setInputFiles("#cbomfile", cbomFile("Two"));
+  await expect(page.locator("#pack")).toHaveValue("csf-2");
+  await expect(page.locator(".choiceCell")).toHaveCount(4);
+  await expect(page.locator("#assesslabel")).toHaveText("Load two CBOMs");
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", [cbomFile("Three"), cbomFile("Four")]);
+  await expect(page.locator(".overview .kicker")).toContainText("Three / Four");
+});
+
+test("Compare also accepts two OSCAL files", async ({ page }) => {
+  await page.goto(url);
+  await page.click("nav [data-page=compare]");
+  await page.click("[data-act=compare-oscal]");
+  await page.setInputFiles("#drawer #pair-file", [
+    assessment("A", "satisfied"),
+    assessment("B", "not-satisfied"),
+  ]);
+  await expect(page.locator(".peer")).toHaveCount(2);
 });

@@ -245,7 +245,6 @@ function top() {
     if (a.dataset.page === page) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  document.querySelector('[data-page="compare"]').hidden = peers().length < 2;
   if (page === "library") {
     document.querySelector(".filters").hidden = $("reassess").hidden;
     $("asof").textContent = "";
@@ -304,6 +303,13 @@ function peers() {
 let filter = "",
   term = "";
 function render() {
+  if (page === "compare" && peers().length < 2) {
+    page = "report";
+    render();
+    if (uploaded() && !current().native) pick(true);
+    else assessPicker(undefined, undefined, true);
+    return;
+  }
   filter = "";
   term = "";
   top();
@@ -595,22 +601,29 @@ function save(name, content, mime = "application/json") {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-function picker() {
-  return `<button id="drop" class="drop">${icon(
+function picker(comparing = false) {
+  const prefix = comparing ? "pair-" : "";
+  const prompt =
+    comparing && (!uploaded() || current().native)
+      ? "Choose two Assessment Results files"
+      : "Drop one or two Assessment Results files";
+  return `<button id="${prefix}drop" class="drop">${icon(
     "upload"
-  )}<b>Drop one or two Assessment Results files</b><span>Choose OSCAL 1.2.3 JSON · up to 20 MiB each</span></button><input type="file" id="file" multiple accept=".json,application/json" hidden><p id="error" role="alert"></p><p class="sub">Schema checks run in this tab. Files stay local. External references stay closed.</p>`;
+  )}<b>${prompt}</b><span>Choose OSCAL 1.2.3 JSON · up to 20 MiB each</span></button><input type="file" id="${prefix}file" multiple accept=".json,application/json" hidden><p id="${prefix}error" role="alert"></p><p class="sub">Schema checks run in this tab. Files stay local. External references stay closed.</p>`;
 }
-function wirePicker() {
-  const drop = $("drop"),
-    input = $("file"),
-    err = $("error");
+function wirePicker(comparing = false) {
+  const prefix = comparing ? "pair-" : "";
+  const drop = $(prefix + "drop"),
+    input = $(prefix + "file"),
+    err = $(prefix + "error");
   async function read(files) {
     if (!files.length || drop.disabled) return;
     drop.disabled = true;
     try {
       if (files.length > 2) throw Error("Select at most two files.");
+      const pair = comparing || files.length === 2;
       const filesToOpen = [];
-      for (const f of files) {
+      for (const f of Array.from(files)) {
         if (f.size > 20 * 1024 * 1024)
           throw Error("Choose a file under 20 MiB.");
         const raw = await f.text(),
@@ -636,14 +649,17 @@ function wirePicker() {
         });
       }
       if (!drop.isConnected || (drop.closest("dialog") && !dialog.open)) return;
-      if (filesToOpen.length === 1 && uploaded()) filesToOpen.push(bundle[t]);
+      if (filesToOpen.length === 1 && uploaded() && !current().native)
+        filesToOpen.push(bundle[t]);
+      if (comparing && filesToOpen.length !== 2)
+        throw Error("Choose two OSCAL Assessment Results files to compare.");
       bundle.upload = filesToOpen[0];
       if (filesToOpen[1]) bundle.previous = filesToOpen[1];
       else delete bundle.previous;
       applied = undefined;
       t = "upload";
       k = "imported";
-      page = files.length === 2 ? "compare" : "report";
+      page = pair ? "compare" : "report";
       dialog.close();
       const next = queuedSelection;
       queuedSelection = undefined;
@@ -665,14 +681,17 @@ function wirePicker() {
   };
   input.onchange = (e) => read(e.target.files);
 }
-function pick() {
+function pick(comparing = false) {
   queuedSelection = undefined;
-  if (!bundle[t] && page === "report") {
+  if (!comparing && !bundle[t] && page === "report") {
     $("file").click();
     return;
   }
-  panel("Open OSCAL results", picker());
-  wirePicker();
+  panel(
+    comparing ? "Compare OSCAL results" : "Open OSCAL results",
+    picker(comparing)
+  );
+  wirePicker(comparing);
 }
 function target(v) {
   t = v;
@@ -691,6 +710,7 @@ $("pack").onchange = (e) => {
 function act(v) {
   if (v === "assess") assessPicker();
   if (v === "open") pick();
+  if (v === "compare-oscal") pick(true);
   if (v === "close") dialog.close();
   if (v === "reset") render();
   if (v === "mode") {
