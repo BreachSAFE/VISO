@@ -1,4 +1,4 @@
-# BreachSAFE Compliance Viewer documentation
+# BreachSAFE vCISO documentation
 
 [Assessment workflow and OSCAL terms](reference/assessment-workflow.md) · **[Learn OSCAL](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [Project home](../README.md)
 
@@ -48,7 +48,7 @@ Look up accepted files, check definitions, output fields and limits.
 
 1. [OSCAL models and file support](reference/oscal-models.md)
 2. [Evidence rules and coverage](reference/evidence-rules.md)
-3. [BreachSAFE Compliance Viewer reference](reference/compliance-viewer.md)
+3. [BreachSAFE vCISO reference](reference/compliance-viewer.md)
 4. [Known limits](reference/limitations.md)
 5. [OSCAL catalog sources and validation results](reference/oscal-sources.md)
 

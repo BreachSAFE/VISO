@@ -1,6 +1,6 @@
-# BreachSAFE Compliance Viewer
+# BreachSAFE vCISO
 
-Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens on **New assessment** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
+Review controls, link evidence to decisions and assign remediation owners in one offline browser app. Check a CycloneDX inventory or open existing OSCAL results. Open the HTML directly on your device. The standard build opens on **New assessment** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
 
 [Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
@@ -20,14 +20,15 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 1. Open the HTML. Click **Start assessment** to explore the included SCF example.
 2. For your own work, select **+ New**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
-3. In **Review**, filter the table by group or review status. Open a control, record your decision and name a remediation owner if follow-up is needed.
-4. Open **Summary** to see gaps, unassigned follow-ups and decisions for the selected scope. Select a count to return to its controls. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
+3. In **Controls**, filter the table by group or review status. Open a control, record your decision and name a remediation owner if follow-up is needed.
+4. Open **Remediation** to assign open items. Select **Unassigned** to see which controls still need an owner.
+5. Open **Summary** to see the decisions and evidence checks across the full scope. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
-**Dashboard** lists the assessments you started or resumed in this tab. Choose an assessment to see its summary, or select its follow-up count to open the matching controls. Save each assessment you need before reloading.
+**Dashboard** lists the assessments you started or resumed in this tab. Choose an assessment to see its summary, or select its open count to see the remediation queue. Save each assessment you need before reloading.
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
 
-For guided practice, choose **Learn → workbook-old**. Its sample data, decisions and attachments stay separate from Assess. [Get started](docs/how-to/new-launch.md) explains both paths.
+For guided practice, choose **Learn → workbook-old**. Its sample data, decisions and attachments stay separate from your assessments. [Get started](docs/how-to/new-launch.md) explains both paths.
 
 | Open | What you get |
 | --- | --- |
@@ -46,9 +47,9 @@ Select either inventory name to replace that side, or use the arrows to swap col
 
 ## Review
 
-The viewer opens in dark mode. Choose **Light mode** on the left or use the sun icon on mobile.
+The viewer opens in dark mode. Use the sun icon at the top right to switch to light mode.
 
-To document a control, choose **Add evidence**, select files and click **Save review**. For a review started in Assess, choose **Summary → Export → Save assessment (.zip)**. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Resume from ZIP** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
+To document a control, choose **Add evidence**, select files and click **Save review**. For a review started with **New**, choose **Summary → Export → Save assessment (.zip)**. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Open saved assessment** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
 
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
 
@@ -68,7 +69,7 @@ The viewer bundles 48 searchable catalog indexes. The 43 active indexes also car
 
 **Import catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
-Select **Reassess all** to rerun the local field checks once per inventory in the comparison across all active catalogs. With a single inventory the button reads **Reassess**. **Coverage** shows the checks per file and the linked controls per catalog. The draft includes each linked check, rule version, run time and source digest alongside any reviewer decision.
+Field checks run locally when you add or reopen an inventory. Saving a decision updates progress and remediation immediately. To repeat the field checks in a framework review, select the framework, expand **Across catalogs** and choose **Rerun inventory checks**. Standalone results and Library retain **Reassess** or **Reassess all**. **Coverage** shows the checks per file and the linked controls per catalog. The draft includes each linked check, rule version, run time and source digest alongside any reviewer decision.
 
 Selecting a saved PQC, PCI DSS or NTIA report leaves the original report and evidence pack intact. **Reassess all** there opens the CBOM coverage summary. The browser has no sbom-tools runtime. When only OSCAL results are loaded, choose **Open files** to supply an inventory.
 

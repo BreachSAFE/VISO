@@ -16,11 +16,11 @@ function showAssessmentForm() {
   const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
   const defaultFramework = availableCatalogs().find(scfName);
   $("screen").innerHTML = `
-    <section class="overview setup-heading">
-      <div><div class="kicker">Assess</div><h2>New assessment</h2></div>
-      <div class="row"><button class="btn" id="resumezip">${icon("upload")}Resume from ZIP</button>
-      ${bundle[t] ? '<button class="btn" data-page="report">Return to assessment</button>' : ""}</div>
-    </section>
+    <div class="summary-head spread setup-heading">
+      <h2>New assessment</h2>
+      <input type="file" id="savedfile" accept=".zip,application/zip" hidden>
+      <button class="link" id="resumezip" title="Choose a ZIP from Summary → Export → Save assessment">${icon("upload")}Open saved assessment <small>.zip</small></button>
+    </div>
     <form id="setup" class="panel">
       <section>
         <h3><span>1</span><label for="framework">Choose a framework</label>
@@ -145,7 +145,6 @@ function showAssessmentForm() {
     if (files) $("removefiles").focus({ preventScroll: true });
   }
   $("file").accept += ",.zip,application/zip";
-  $("resumezip").onclick = () => $("file").click();
   // Show errors even if an inventory has already replaced the file picker.
   $("filepicker").after(error);
   wirePicker({ onReady: stageFiles, submit: start, retry: skip });

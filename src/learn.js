@@ -84,8 +84,8 @@ function showLearn() {
     $("lessonresult").innerHTML = `<dl>
       <dt>Source field</dt><dd><code>${field}</code> · ${present ? value : "Absent"}</dd>
       <dt>Observation</dt><dd>${esc(rule.detail)}</dd>
-      <dt>Finding</dt><dd><strong class="${
-        rule.pass ? "learnpass" : "learngap"
+      <dt>Finding</dt><dd><strong class="pill ${
+        rule.pass ? "pass" : "error"
       }">${rule.pass ? "Satisfied" : "Not satisfied"}</strong> · <code>${esc(
       rule.id
     )}_obj</code></dd>

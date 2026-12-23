@@ -1,6 +1,6 @@
 # Trace a control from baseline to evidence
 
-BreachSAFE Compliance Viewer evaluates recorded fields in a CycloneDX file. A passing check answers its own question. A reviewer decides whether the evidence covers the control for the system and period under review.
+BreachSAFE vCISO evaluates recorded fields in a CycloneDX file. A passing check answers its own question. A reviewer decides whether the evidence covers the control for the system and period under review.
 
 ```text
 Catalog or resolved profile                  Saved CycloneDX CBOM
@@ -37,7 +37,7 @@ These links are BreachSAFE judgments about relevance. The publisher supplies the
 
 ## 2. Check the source once
 
-[The browser evaluator](../../src/assess.js) reads the file locally and hashes the original bytes. For private prepared copies, [the preparation helper](../../src/prepare.py) verifies pack integrity and checks the CBOM digest against each source report. **Reassess all** reruns the field checks for every loaded inventory. A file without CBOM data cannot supply these checks.
+[The browser evaluator](../../src/assess.js) reads the file locally and hashes the original bytes. For private prepared copies, [the preparation helper](../../src/prepare.py) verifies pack integrity and checks the CBOM digest against each source report. Open the framework selector, expand **Across catalogs** and choose **Rerun inventory checks** to repeat the field checks for the displayed inventory or comparison pair. A file without CBOM data cannot supply these checks.
 
 - **asset-identity** counts cryptographic assets, names and distinct nonblank asset references.
 - **tls-inventory** checks that each recorded TLS entry includes a reference, version and at least one named suite. With no TLS entries, it skips the check.

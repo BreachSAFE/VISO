@@ -8,7 +8,7 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | Choose controls | [Profile](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/profile/) and reviewed controls | A profile selects and can tailor a baseline. Setup chooses the assessment scope. An imported profile must specify one untailored import and explicit IDs from this catalog. The viewer checks ID membership and leaves the source URL unopened. Confirm the source yourself. |
 | Identify the target | [Assessment subject](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-plan/) | The subject identifies what you assess. The optional name identifies this review. Naming a subject alone does not author an OSCAL System Security Plan or Assessment Plan. |
 | Add evidence | Inventory source | A CycloneDX 1.7 inventory supplies fields for automated checks. Attach supporting documents to a control during review. Existing OSCAL results and catalogs open separately. |
-| Control review | Evidence, observations and reviewer decisions | The review table links field checks to controls. The manual decision is a local review record. |
+| Controls | Evidence, observations and reviewer decisions | The review table links field checks to controls. The manual decision is a local review record. |
 | Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
 | Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
 | Library | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
@@ -43,16 +43,22 @@ An explicit **Needs evidence** or **Not satisfied** step blocks saving the contr
 
 **Dashboard** shows one row per started or resumed assessment with its currently selected framework. Direct file comparisons and practice examples stay outside this list. Manual progress counts saved decisions, including pending and excluded controls. It measures review activity. The follow-up bar compares the number of open items with the largest open count in this tab. Amber identifies open items without an owner.
 
-Open **Summary** under **Assess**. This page shows the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Select a nonzero count to show matching rows. Choose **All controls** to clear that view. Use **Review** to return to your filters. Expand **Inventory evidence** to filter by field results. The framework selector searches titles and mapped control IDs. Expand the inventory row to see checks across catalogs. Review shows checks for the active selection only.
+Use the archive icon at the end of a Dashboard row and confirm **Archive in this tab**. The assessment leaves the active list and the subject selector. Open **Archived in this tab** and select **Restore** to bring the same review back. Archiving keeps attachments in memory and does not approve, export or persist the review. Closing or reloading clears archived assessments too.
+
+Open **Summary** under **Assessment**. This page shows the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Open a decision tile to see the matching controls. The follow-up and missing-owner counts open **Remediation**. Choose **All controls** to clear that view. Use **Controls** to return to your filters. Expand **Inventory evidence** to filter by field results. The framework selector searches titles and mapped control IDs. Expand the inventory row to see checks across catalogs. Choose **Rerun inventory checks** there to repeat the checks for the displayed inventories. Saving a control decision updates all counts without running the field checks again.
 
 A control needs follow-up if it has an inventory gap or a manual decision of **Needs evidence** or **Not satisfied**. **Out of scope** excludes it from follow-up. A control without a decision is unreviewed. Missing a linked check alone does not imply failure. A control can have several field checks but counts once in each matching control category. Follow-up categories overlap.
+
+Dashboard tiles count assessments. **Needs follow-up** counts assessments with open items. **Missing owners** counts those with at least one unassigned item. **Review complete** uses the same evidence and decision rules as a completed group. An entirely excluded assessment does not earn this status.
+
+**Remediation** counts open items, one per subject and control. Its decision filters can overlap **Unassigned**. An inventory gap without a decision appears under **Open items**. Open a row to review evidence or change the owner. Assigning the item leaves it open. The source inventory still needs to support a satisfied decision for a field gap to clear.
 
 An optional **Remediation owner** identifies the person or team responsible for follow-up. A draft row stores the name in `remediationOwner` when supplied. No ticket or notification is sent. Manual decisions and the supporting files stay separate from automated field findings. See [Compliance administration](../explanation/compliance-administration.md).
 
 ## Filter the control list
 
-1. Select **Not started**, **In progress**, **Complete** or **Needs attention** in the first row. Search by control ID or title on the right.
-2. Choose a catalog group in the second row. Hover over its name for the full title and manual review count. Group membership includes nested controls.
+1. On **Controls**, select **Not started**, **In progress**, **Needs attention** or **Complete**. The counts reflect the current group and search.
+2. Choose a catalog group or search by control ID or title in the second row. Hover over its name for the full title and manual review count. Group membership includes nested controls.
 3. Select a different status to switch directly, or select the current status again to clear it. **All controls** resets the group, search, status and summary filter. These filters leave the exported scope intact.
 
 Status counts reflect the current group, search and summary filter. Each control counts once, including in Compare. For example, a group with 26 untouched controls and one passing inventory check shows **Not started (26)** and **In progress (1)** until a reviewer records a decision.
@@ -71,7 +77,7 @@ In **Review summary**, use **Inventory evidence** to distinguish passing fields,
 
 ## Keep the correct artifact
 
-For an assessment started in Assess, choose **Summary → Export → Save assessment (.zip)**. The ZIP holds the selected control records, saved attachments and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare and Workbook exports are records of work only.
+For an assessment started with **New**, choose **Summary → Export → Save assessment (.zip)**. The ZIP holds the selected control records, saved attachments and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare and Workbook exports are records of work only.
 
 The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
 

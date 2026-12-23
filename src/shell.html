@@ -1,6 +1,7 @@
-<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><title>BreachSAFE Compliance Viewer</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><title>@@PRODUCT@@</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml;base64,@@ICON@@"><style>
 @font-face{font-family:Atkinson;src:url(data:font/woff2;base64,@@FONT@@);font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(data:font/woff2;base64,@@DISPLAY@@);font-weight:400 700}
 @font-face{font-family:Jet;src:url(data:font/woff2;base64,@@MONO@@);font-weight:100 900}
 @@STYLE@@
 </style></head><body>
@@ -8,10 +9,11 @@
 <a class="logo" href="#dashboard" data-page="dashboard"><img class="day" src="data:image/svg+xml;base64,@@LOGO@@" alt="BreachSAFE"><img class="night" src="data:image/svg+xml;base64,@@NIGHT@@" alt="BreachSAFE"></a>
 <nav id="nav" aria-label="Workspace">
 <button class="btn" id="newassessment" data-page="new" aria-label="New assessment" title="New assessment"><i data-i="plus"></i>New</button>
-<div class="kicker railtitle">Assess</div>
 <a href="#dashboard" data-page="dashboard"><i data-i="grid"></i>Dashboard</a>
+<div class="kicker railtitle" id="assessmentnav">Assessment</div>
 <a href="#summary" data-page="summary" id="reviewsummary" hidden><i data-i="coverage"></i>Summary</a>
-<a href="#report" data-page="report" id="reviewlink"><i data-i="review"></i>Review</a>
+<a href="#report" data-page="report" id="reviewlink"><i data-i="review"></i><span>Controls</span></a>
+<a href="#remediation" data-page="remediation" id="remediationlink" hidden><i data-i="alert"></i>Remediation<small class="openitems"></small></a>
 <div class="kicker railtitle">Tools</div>
 <a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a>
 <a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a>
@@ -25,7 +27,7 @@
 <div class="buildinfo"><span id="appversion" class="appversion">@@VERSION@@</span>@@WEBSITE@@</div></div>
 </aside><main>
 <header class="row pagehead">
-  <h1>BreachSAFE Compliance Viewer</h1>
+  <h1>@@PRODUCT@@</h1>
   <span id="asof" class="muted" role="status"></span>
   <div class="row tools">
     <button class="btn" id="openfiles" data-act="open"><i data-i="upload"></i>Open files</button>
@@ -36,7 +38,7 @@
   <div class="row spread workbookbar">
     <strong>@@WORKBOOK@@</strong>
     <span>Practice only</span>
-    <button class="link" data-page="report">Back to Review <i data-i="arrow"></i></button>
+    <button class="link" data-page="report">Back to assessment <i data-i="arrow"></i></button>
   </div>
   <div class="row spread" id="practice" hidden>
     <label>Example data <select id="sampletopic" aria-label="Example inventory"><option value="services">Service comparison</option><option value="software">Software inventory</option></select></label>
@@ -54,7 +56,7 @@
 <button id="pack" class="btn selector" aria-haspopup="dialog"><i data-i="shield"></i><span></span><i data-i="chev"></i></button></div>
   <div class="row checktools">
     <button class="btn" id="coverage" hidden><i data-i="coverage"></i>Coverage</button>
-    <button class="btn" id="reassess" hidden><i data-i="refresh"></i><span></span></button>
+    <button class="btn" id="reassess" data-act="reassess" hidden><i data-i="refresh"></i><span></span></button>
     <button class="btn" data-act="export"><i data-i="download"></i>Export</button>
   </div>
 </div>

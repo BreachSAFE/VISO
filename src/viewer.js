@@ -12,7 +12,9 @@ function extractDependencies(json, key) {
 }
 
 const $ = (id) => document.getElementById(id);
+const num = (n) => n.toLocaleString("en-US");
 const icons = {
+  archive: '<path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/>',
   review: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   workbook: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h4"/>',
@@ -113,6 +115,16 @@ const pretty = {
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 const palette = ["error", "warning", "info", "pass", "other"];
+// Filters toggle in place. Summary tiles navigate to the matching controls.
+function metricTiles(action, tiles, selected) {
+  const buttons = tiles.map(([value, label, count, tone = "", glyph]) => {
+    const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${value === selected}"`;
+    return `<button class="metric" data-${action}="${esc(value)}" data-tone="${tone}" ${state}>
+      <span>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
+      <strong>${num(count)}</strong>${icon("arrow")}</button>`;
+  });
+  return `<div class="metrics" style="--n:${buttons.length}">${buttons.join("")}</div>`;
+}
 const human = {
   "SBOM-PQC-001": "Algorithm transition",
   "SBOM-PQC-005": "Algorithm usage policy",
@@ -292,14 +304,17 @@ function top() {
   filters.hidden = !showReport;
   actions.hidden = inLibrary && $("reassess").hidden;
   $("reviewsummary").hidden = !bundle[t] || !applied || (inWorkbook && !showReport);
+  $("remediationlink").hidden = $("reviewsummary").hidden;
+  $("remediationlink").querySelector("small").textContent = "";
   $("reviewlink").hidden = !bundle[t] && !inWorkbook;
-  document.querySelector('[data-act="export"]').hidden = !showReport || (applied && !reviewView.summaryPage);
+  $("assessmentnav").hidden = $("reviewlink").hidden;
+  $("reviewlink").querySelector("span").textContent = applied ? "Controls" : "Results";
+  document.querySelector('[data-act="export"]').hidden = !showReport || (applied && reviewView.section !== "summary");
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
   const activePage = starting ? "new" : inWorkbook && page === "report" ? "workbook" : page;
-  markPage(reviewView.summaryPage ? "summary" : activePage);
-  if (reviewView.summaryPage) $("reassess").hidden = true;
+  markPage(reviewView.section || activePage);
   if (location.protocol !== "file:") {
     const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId;
     const route = inWorkbook ? "workbook" : starting ? "report" : activePage;
@@ -418,19 +433,10 @@ function render(view = {}) {
     a,
     "pass"
   )} satisfied</span></div></div></section>
- <div class="metrics" style="--n:${checks.length + 1}">${[
-    ["", "All results"],
-    ...checks.map((c) => [c, pretty[c]]),
-  ]
-    .map(
-      ([c, n]) =>
-        `<button class="metric" data-filter="${c}" aria-pressed="${!c}"><span>${
-          icon(resultIcons[c] || "grid")
-        }${n}</span><strong>${c ? count(a, c) : a.length}</strong>${icon(
-          "arrow"
-        )}</button>`
-    )
-    .join("")}</div>
+ ${metricTiles("filter", [
+    ["", "All results", a.length],
+    ...checks.map(c => [c, pretty[c], count(a, c), c]),
+  ], filter)}
  <article class="panel rules"><div class="panelhead row"><div><h2>Results by rule</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
  )}<input type="search" id="search" aria-label="Search results" placeholder="Search rule or component"></label></div><div id="resultlist"></div>
@@ -532,8 +538,9 @@ function compare() {
     ids = [...new Set([...b.items, ...l.items].map((x) => x.id))];
   const by = (d, id) => d.items.filter((z) => z.id === id);
   const summary = (p) => {
-    let a = data(p).items;
-    return `<button class="panel peer" data-target="${p}"><div class="row spread"><h2>${esc(
+    const a = data(p).items;
+    const tone = palette.find(c => count(a, c)) || "other";
+    return `<button class="panel peer" data-tone="${tone}" data-target="${p}"><div class="row spread"><h2>${esc(
       bundle[p].name
     )}</h2>${icon("arrow")}</div><p>${
       uploaded(p)
@@ -657,26 +664,33 @@ function save(name, content, mime = "application/json") {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-function target(v, view) {
-  if (v === "open") return openFiles();
+function selectSubject(v) {
   const previous = bundle[t];
   t = v;
-  if (bundle[t].reviewId || previous?.reviewId) applied = bundle[t].framework;
+  if (bundle[t]?.reviewId || previous?.reviewId) applied = bundle[t]?.framework;
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
+}
+function target(v, view) {
+  if (v === "open") return openFiles();
+  selectSubject(v);
   if (page === "compare" || page === "dashboard") page = "report";
-  render(view || (applied && reviewView.summaryPage ? { summaryPage: true } : {}));
+  render(view || (applied ? { section: reviewView.section } : {}));
 }
 function selectReport(value) {
   selectFramework(availableCatalogs().find((c) => catalogKey(c) === value));
   if (!applied) k = value;
   if (page === "proof") page = "report";
-  render(applied && reviewView.summaryPage ? { summaryPage: true } : {});
+  render(applied ? { section: reviewView.section } : {});
 }
 function act(v) {
   if (v === "open") openFiles({ comparing: page === "compare" });
   if (v === "close") dialog.close();
   if (v === "reset") render();
+  if (v === "reassess") {
+    if (dialog.open) dialog.close();
+    reassess();
+  }
   if (v === "mode") {
     const dark = document.documentElement.classList.toggle("dark");
     const label = dark ? "Light mode" : "Dark mode";
@@ -688,7 +702,7 @@ function act(v) {
   if (v === "notices")
     panel(
       "About & licenses",
-      `<h3>BreachSAFE Compliance Viewer ${esc($("appversion").textContent)}</h3>
+      `<h3>${esc(document.title)} ${esc($("appversion").textContent)}</h3>
       <p>Inventory checks and Assessment Results validation run offline. Saved reports stay unchanged.</p>
       <p>CycloneDX ${cycloneDxVersion} · OSCAL ${oscalVersion} · NIST OSCAL Content 1.6.0</p>
       <p>BreachSAFE evidence checks ${checkVersion} · Prepared reports from sbom-tools 0.4.0</p>${dump(
@@ -780,11 +794,11 @@ document.addEventListener("click", (e) => {
   if (a.page) {
     e.preventDefault();
     if (dialog.open) dialog.close();
-    if (a.page === "summary") {
+    if (a.page === "summary" || a.page === "remediation") {
       if (page !== "compare") page = "report";
-      render({ ...reviewView, summaryPage: true });
-    } else if (b === $("reviewlink") && reviewView.summaryPage) {
-      render({ ...reviewView, summaryPage: false });
+      render({ ...reviewView, section: a.page, only: undefined, bucket: "" });
+    } else if (b === $("reviewlink") && reviewView.section) {
+      render({ ...reviewView, section: undefined });
       $("reviewquery").focus({ preventScroll: true });
     } else {
       navigate(a.page);

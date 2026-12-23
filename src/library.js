@@ -1,4 +1,3 @@
-const num = (n) => n.toLocaleString("en-US");
 let selectedCatalog =
   library.find((x) => x.refs.length) ||
   library.find((x) => x.short === "NIST SP 800-53 Rev. 5") ||
@@ -38,10 +37,10 @@ function showLibrary() {
   const refs = selectedCatalog.refs;
   const total = refs.reduce((sum, r) => sum + r.rows.length, 0);
   const cards = [
-    ["catalogs", "Catalogs & baselines", active.length, "book"],
-    ["archive", "Historical", archived.length, "calendar"],
-    ["controls", "Active controls", activeRows(selectedCatalog).length, "shield"],
-    ["mappings", "Mapped references", refs.length, "swap"],
+    ["catalogs", "Catalogs & baselines", active.length, "", "book"],
+    ["archive", "Historical", archived.length, "warning", "calendar"],
+    ["controls", "Active controls", activeRows(selectedCatalog).length, "pass", "shield"],
+    ["mappings", "Mapped references", refs.length, "info", "swap"],
   ];
   const detail = selectedCatalog.historical || !refs.length ? catalogDetail(selectedCatalog) : "";
   $("screen").innerHTML = `<section class="overview catalog-heading">
@@ -55,16 +54,7 @@ function showLibrary() {
   }<button class="btn addpack" id="addpack">${icon(
     "upload"
   )} Import catalogs</button></div></section>
- <div class="metrics" style="--n:4">${cards
-   .map(
-     ([key, title, n, glyph]) =>
-       `<button data-lib="${key}" class="metric" aria-pressed="${
-         key === view
-       }"><span>${icon(glyph)}${title}</span><strong>${num(n)}</strong>${icon(
-         "arrow"
-       )}</button>`
-   )
-   .join("")}</div>
+ ${metricTiles("lib", cards, view)}
  <article class="panel rules"><div class="panelhead row"><div><h2>${esc(
    {
      mappings: "Control crosswalk",
@@ -173,26 +163,18 @@ function showLibrary() {
         " documents · Unassessed";
     } else if (view === "controls") {
       const active = activeRows(selectedCatalog);
+      const scope = scopedCatalog(selectedCatalog);
+      const allowed = scope === selectedCatalog ? null : new Set(activeRows(scope).map(([id]) => id));
       const action = active.some(([id]) => rulesFor(selectedCatalog, id))
         ? "Assess CBOM"
         : "Open report";
-      rows = active
-        .filter((c) => match(c.join(" ")))
-        .map(
-          (item) => () =>
-            row(
-              item[1],
-              item[0].toUpperCase(),
-              selectedCatalog.historical
-                ? "Historical"
-                : bundle[t]
-                ? "Review"
-                : action,
-              !selectedCatalog.historical
-                ? 'data-apply="' + selectedCatalog.controls.indexOf(item) + '"'
-                : ""
-            )
-        );
+      rows = active.filter(item => match(item.join(" "))).map(item => () => {
+        const outside = allowed && !allowed.has(item[0]);
+        const label = selectedCatalog.historical ? "Historical" : outside ? "Outside assessment scope"
+          : bundle[t] ? "Review" : action;
+        const attr = selectedCatalog.historical || outside ? "" : `data-apply="${selectedCatalog.controls.indexOf(item)}"`;
+        return row(item[1], item[0].toUpperCase(), label, attr);
+      });
       $("libcount").textContent =
         num(rows.length) + " active controls · " + caption(selectedCatalog);
     } else {
@@ -254,9 +236,7 @@ function loadCatalogs() {
     for (const f of files) {
       try {
         if (f.size > 100 * 1024 * 1024) throw Error("File exceeds 100 MB.");
-        const c = indexCatalog(
-          JSON.parse((await f.text()).replace(/^\uFEFF/, "")), { text: true }
-        );
+        const c = await localCatalog(await f.arrayBuffer());
         if (!dialog.open || !drop.isConnected) return;
         if (library.some((x) => x.uuid === c.uuid && x.version === c.version))
           throw Error("Already indexed.");

@@ -33,7 +33,7 @@ async function readReviewZip(file) {
   if (!a || !text(a.subject, 240) || !text(a.id, 80) || (a.name !== undefined && !text(a.name, 120)) ||
       !Array.isArray(draft.rows) || !draft.rows.length || (draft.scope !== undefined && !text(draft.scope, 4096))) invalid();
   const base = availableCatalogs().find(c => c.uuid === draft.catalog && c.version === draft.version &&
-    c.sha256 === draft.catalogSha256);
+    c.sha256 && c.sha256 === draft.catalogSha256);
   if (!base) throw Error("Load the original framework and version in Library before resuming.");
   const titles = new Map(activeRows(base));
   const selected = new Set();

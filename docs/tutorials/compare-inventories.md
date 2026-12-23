@@ -27,7 +27,7 @@ Select **Evidence gap** on PR.DS-02. The entry includes a version but has no rec
 
 Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save review**.
 
-The count for both sources remains zero. Only one source has a decision. Select **Reassess all**. The review stays in place and the gap remains.
+The count for both sources remains zero. Only one source has a decision. Select the framework, expand **Across catalogs** and choose **Rerun inventory checks**. The review stays in place and the gap remains.
 
 ## 4. Change the view
 

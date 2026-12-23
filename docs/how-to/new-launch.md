@@ -13,13 +13,13 @@ The starter is ready to run with sample evidence. For a real review, confirm all
 
 Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control to record a decision, reviewer, rationale and supporting files. A field check alone cannot establish compliance.
 
-**Return to assessment** discards the unfinished setup. After starting, use the subject menu to switch between reviews. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
+If you already have an assessment, **Controls** returns to it and discards unfinished setup. After starting, use the subject menu to switch between reviews. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
 
 ## Track assessments in this tab
 
-Open **Dashboard**. Select a subject or its progress bar to open **Summary**. Select the follow-up count to open the matching controls in **Review**. Assign the remediation owner and save. The open count stays the same until you resolve the issue.
+Open **Dashboard**. Select a subject or its progress bar to open **Summary**. Select the open count to see **Remediation**. Select **Unassigned** to narrow the queue, then open a row. Assign the remediation owner and save. The open count stays the same until you resolve the issue.
 
-Use **Summary → Export → Save assessment (.zip)** for each assessment you want to keep. Reloading clears the dashboard. Choose **New → Resume from ZIP** to bring a saved assessment back.
+Use **Summary → Export → Save assessment (.zip)** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
 
 ## Open existing work
 
@@ -36,7 +36,7 @@ Go directly to **Choose or drop files** under **Add evidence** for existing work
 
 **Remove** clears the selection and keeps your typed scope. Opening a report, catalog or pair leaves this setup. During a review, **Open files…** in the subject menu opens other sources. To attach a PDF, screenshot or other supporting file to a specific control, open that control and select **Add evidence**.
 
-Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. **Resume from ZIP** on the setup page reopens the review, including its attachments and any original inventory.
+Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. Choose **Open saved assessment** on the setup page, select the original ZIP and choose **Resume assessment**. This restores your scope, decisions, owners and attachments in a separate assessment. The viewer reruns checks on the included inventory. If you used a local catalog, import the exact original file in Library first.
 
 ## Learn → workbook-old
 
@@ -48,6 +48,6 @@ The first service inventory is missing a cipher suite name. The second records a
 
 **Clear examples** removes practice decisions and opens the workbook drop area. **Load examples** restores the samples. A successful file import in **workbook-old** replaces the examples and removes their practice notes. Export any practice work you want to keep first.
 
-Choose **Back to Review** to return to your real assessment. Compare, Evidence and Library use the active workspace while the practice label is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
+Choose **Back to assessment** to return to your real assessment. Compare, Evidence and Library use the active workspace while the practice label is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
 
 [File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)

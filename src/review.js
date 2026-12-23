@@ -76,7 +76,10 @@ function applyCatalog(c, selected) {
   page = "report";
   render();
   scrollTo(0, 0);
-  if (selected) reviewControl(c, selected, t);
+  if (selected) {
+    const row = activeRows(applied).find(([id]) => id === selected[0]);
+    if (row) reviewControl(applied, row, t);
+  }
 }
 function activeRows(c) {
   return c.controls.filter((r) => !r[2]);
@@ -90,7 +93,7 @@ function linkedControls(c, targets) {
     return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
   });
 }
-function framework({ query = "", group = "", scope = "", limit = 40, drill, summaryPage = false } = {}) {
+function framework({ query = "", group = "", scope = "", limit = 40, drill, section } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
@@ -100,8 +103,11 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, summ
   const kind = inventoryKind(sources);
   // One result per in-scope control and target, in displayed target order.
   const results = new Map(all.map(([id]) => [id, targets.map(w => controlResult(c, id, w))]));
+  const queue = [...results.values()].flat().filter(followUpFilter.match);
+  $("remediationlink").querySelector("small").textContent = queue.length ? num(queue.length) : "";
+  if (section === "remediation") return showRemediation(c, targets, queue);
   const groups = scopedGroups(c, all).map(g => groupProgress(g, results)).sort(byPriority);
-  if (summaryPage) return reviewSummary(c, targets, results, groups);
+  if (section === "summary") return reviewSummary(c, targets, results, groups, noun);
   const ordered = all.map(row => ({ row, ...reviewProgress(results.get(row[0])) })).sort(byPriority);
   const reviewed = [...results.values()].filter(allReviewed).length;
   const mapped = new Set([...results.values()].flatMap(([r]) => Object.keys(r.rules || {})));
@@ -168,14 +174,11 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, summ
       hasEvidence ? manual : num(all.length - reviewed) + " remaining"
     }</span></div>
     </section>
-    <article class="panel rules">
-    <div class="reviewbar">
-      <div class="reviewlegend" role="group" aria-label="Filter by review status">
-        ${Object.entries(progressLabels).map(([key, label]) =>
-          `<button data-scope="${key}" data-progress="${key}" title="${label}"><i aria-hidden="true"></i><span>${label}</span> <small></small></button>`).join("")}
-      </div>
-      <label class="search">${icon("search")}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search ID or title"></label>
+    <div class="reviewlegend" role="group" aria-label="Filter by review status">
+      ${metricTiles("scope", Object.entries(reviewStates).map(([key, step]) =>
+        [key, step.label, 0, step.tone, step.icon]), scope)}
     </div>
+    <article class="panel rules">
     <div class="reviewbar groupbar" role="group" aria-label="Filter by control group">
       <button data-scope="all">All ${noun} <small>(${num(all.length)})</small></button>
       ${drill ? `<button id="clearmetric" title="${esc(assessmentLabel(bundle[drill.who]))}" aria-label="Clear ${esc(drill.label)} filter"><span>${esc(drill.label)}</span>${icon("close")}</button>` : ""}
@@ -184,6 +187,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, summ
           title="${esc(g.text)}" aria-label="${esc(g.name + " · " + g.text)}">
           <i aria-hidden="true"></i>${esc(g.name)} <small>${num(g.ids.size)}</small></button>`).join("")}</div>
       <button id="nextgroup" aria-label="Next groups">›</button>` : ""}
+      <label class="search">${icon("search")}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search ID or title"></label>
     </div>
     <div id="reviewfilter" class="sr-only" role="status"></div>
     <div id="reviewrows"></div>
@@ -228,13 +232,12 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, summ
       const key = b.dataset.scope, count = counts[key] || 0;
       b.setAttribute("aria-pressed", String(key === scope));
       b.disabled = !count && key !== scope;
-      const total = "(" + num(count) + ")";
-      b.querySelector("small").textContent = total;
-      b.setAttribute("aria-label", b.title + " " + total);
+      b.querySelector("strong").textContent = num(count);
+      b.setAttribute("aria-label", reviewStates[key].label + " (" + num(count) + ")");
     }
     $("reviewfilter").textContent = [
       drill && assessmentLabel(bundle[drill.who]) + " · " + drill.label,
-      selected?.text, progressLabels[scope], num(visible.length) + " matching " + noun,
+      selected?.text, reviewStates[scope]?.label, num(visible.length) + " matching " + noun,
     ].filter(Boolean).join(" · ");
     const cell = (r, w) =>
       `<button class="choiceCell" data-review="${c.controls.indexOf(
@@ -317,7 +320,6 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, summ
     filterRows();
   };
   search.oninput = filterRows;
-  $("reviewrows").addEventListener("reviewchange", () => framework(reviewView));
   draw();
 }
 function reviewControl(c, [id, title], who) {
@@ -390,7 +392,7 @@ function reviewControl(c, [id, title], who) {
   const attachments = reviewFiles(key, previous);
   $("reviewform").onsubmit = (e) => {
     e.preventDefault();
-    if ($("savereview").disabled) return;
+    if ($("savereview").disabled || applied !== c) return;
     const reviewer = $("reviewer").value.trim(),
       rationale = $("rationale").value.trim();
     if (!reviewer || !rationale) {
@@ -413,7 +415,7 @@ function reviewControl(c, [id, title], who) {
       time: new Date().toISOString(),
     });
     dialog.close();
-    $("reviewrows").dispatchEvent(new Event("reviewchange"));
+    framework(reviewView);
   };
 }
 function exportReview() {
@@ -473,7 +475,7 @@ function exportReview() {
       quantity(rows.filter((r) => r.decision).length, "manual review")
     }</p>${reviewId || downloads.count
       ? `<button class="choice" id="reviewzip"><div>${zipLabel}
-          <span>${zipContents}${reviewId ? " · Resume from ZIP in New" : ""}</span></div>${icon("download")}</button>`
+          <span>${zipContents}${reviewId ? " · New → Open saved assessment" : ""}</span></div>${icon("download")}</button>`
       : ""}
     ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"

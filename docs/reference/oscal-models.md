@@ -29,7 +29,7 @@ The [NIST control layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/contr
 | `catalog` | Index controls | One file up to 20 MiB through Open files. Multiple up to 100 MiB each through Library |
 | `profile` | Explain the resolution requirement | No remote imports |
 | `assessment-plan`, `system-security-plan`, `component-definition`, `plan-of-action-and-milestones` | Explain the document type | No standalone rendering |
-| Saved assessment ZIP | Resume from ZIP in Assess | One unmodified viewer assessment export up to 60 MiB |
+| Saved assessment ZIP | Open saved assessment in Assess | One unmodified viewer assessment export up to 60 MiB |
 | Other JSON, JSONL, YAML, XML, other ZIPs, PDF, `.epack` | Unsupported as direct input | No implicit conversion |
 
 Two inventories or two results can share a comparison. Two incompatible documents are rejected before replacing the active pair.

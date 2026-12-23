@@ -1,4 +1,4 @@
-# BreachSAFE Compliance Viewer reference
+# BreachSAFE vCISO reference
 
 The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens **New assessment** with a removable sample inventory. Prepared copies open their saved reports. **Learn → workbook-old** keeps practice decisions separate from real assessments. The workbook guide comes from [Get started](../how-to/new-launch.md) at build time.
 
@@ -40,15 +40,20 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 
 No database, scanner, policy server or Go executable runs inside the HTML. The standard build includes the SCF 2026.4 reference index. Customer evidence stays outside the build.
 
+The build embeds the [BreachSAFE website](https://breachsafe.io/) typefaces for offline use. Space Grotesk is for headings, Atkinson Hyperlegible Next for body text and JetBrains Mono for identifiers. The [display font](https://breachsafe.io/fonts/space-237858b39a32779d-s.p.2cyn07wtgehh0.woff2) and its [license](../../src/notices/SpaceGrotesk-LICENSE.txt) ship with the viewer.
+
 ## Source tree
 
 ```text
 breachsafe-compliance-viewer/
 ├── src/
 │   ├── build.cjs                          compiler and packaging
-│   ├── shell.html, style.css, viewer.js    page and report reader
+│   ├── shell.html, viewer.js               navigation, shared tiles and report reader
+│   ├── layout.css, style.css              shared theme, indicators and page styles
+│   ├── dashboard.js                       assessment list, archive and remediation
+│   ├── review-summary.js                  control state, progress and summary
 │   ├── launch.js, start.js                 workbook state and assessment setup
-│   ├── review-files.js                     in-memory attachments and review ZIP
+│   ├── review-files.js, resume.js          attachments, ZIP export and reopening
 │   ├── intake.js, compare.js               file detection and source selection
 │   ├── catalog.js, library.js, review.js   controls and draft decisions
 │   ├── assess.js, scf.js                   evidence checks and OSCAL output

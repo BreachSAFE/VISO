@@ -82,5 +82,5 @@ function showPairInputs() {
 }
 $("swapsources").onclick = () => {
   reversed = !reversed;
-  render();
+  render(reviewView);
 };

@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Classify by document roots, then validate before touching either active source.
 const inputLimitMiB = 20;
+// Bind saved reviews to the original catalog bytes, independent of import path.
+async function localCatalog(bytes, doc = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes))) {
+  const c = indexCatalog(doc, { text: true });
+  c.sha256 = await fileDigest(bytes);
+  const existing = library.find(x => x.uuid === c.uuid && x.version === c.version);
+  if (existing && existing.sha256 !== c.sha256) throw Error("Conflicting catalog and version: " + c.title);
+  return existing || c;
+}
 async function readInput(file) {
   if (file.size > inputLimitMiB * 1024 * 1024)
     throw Error(
@@ -25,8 +33,8 @@ async function readInput(file) {
       `Choose a CycloneDX ${cycloneDxVersion} inventory, OSCAL Assessment Results or an OSCAL catalog.`
     );
   if (typeof doc.catalog === "string" && Array.isArray(doc.rows))
-    throw Error("This is a review draft. Use Resume from ZIP with a saved assessment.");
-  if (kinds[0] === "catalog") return { catalog: indexCatalog(doc, { text: true }) };
+    throw Error("This is a review draft. Choose Open saved assessment and select the original ZIP.");
+  if (kinds[0] === "catalog") return { catalog: await localCatalog(bytes, doc) };
   if (kinds[0] === "profile")
     throw Error(
       "This OSCAL profile selects controls. Open its resolved catalog in Library."
@@ -175,10 +183,8 @@ function validatePair([left, right]) {
 function openSources(staged, { comparing, side, catalog, selected } = {}) {
   if (staged[0].catalog) {
     const c = staged[0].catalog;
-    selectedCatalog =
-      library.find((x) => x.uuid === c.uuid && x.version === c.version) ||
-      c;
-    if (selectedCatalog === c) library.unshift(c);
+    selectedCatalog = c;
+    if (!library.includes(c)) library.unshift(c);
     view = selectedCatalog.refs.length ? "mappings" : "controls";
     page = "library";
     dialog.close();
@@ -255,7 +261,7 @@ function wirePicker({
       dialog.removeEventListener("close", discardPair);
     });
   }
-  async function read(files, index) {
+  async function read(files, index, resumeOnly = false) {
     const drop = drops[index];
     if (!drop.isConnected || (inDrawer && !dialog.open)) return;
     drop.disabled = true;
@@ -265,7 +271,9 @@ function wirePicker({
     try {
       if (side !== undefined && files.length !== 1)
         throw Error("Select one inventory.");
-      let staged = onReady && files.length === 1 && /\.zip$/i.test(files[0].name)
+      const saved = onReady && files.length === 1 && /\.zip$/i.test(files[0].name);
+      if (resumeOnly && !saved) throw Error("Choose one saved assessment ZIP.");
+      let staged = saved
         ? [{ resume: await readReviewZip(files[0]) }] : await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged[0].catalog && (comparing || catalog))
@@ -291,6 +299,9 @@ function wirePicker({
     }
   }
   let queue = Promise.resolve();
+  if (onReady) bindFileDrop($("resumezip"), $("savedfile"), files => {
+    queue = queue.then(() => read(files, 0, true));
+  });
   drops.forEach((drop, index) => {
     const input = $(prefix + "file" + (index ? "2" : ""));
     bindFileDrop(drop, input, (files) => {

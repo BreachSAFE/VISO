@@ -406,9 +406,10 @@ function inventoryKind(ids) {
   );
   return kinds.size === 1 ? [...kinds][0] : "Inventory";
 }
-function activeInventories() {
+function activeInventories(selecting = false) {
+  if (selecting || page === "compare" || (applied && page !== "library"))
+    return reviewTargets().filter(w => bundle[w].cbom);
   if (bundle[t]?.reviewId && bundle[t].cbom) return [t];
-  if (page === "compare") return peers().filter((w) => bundle[w].cbom);
   if (page !== "library" && !bundle[t]?.cbom) return [];
   const all = loadedInventories();
   return all.filter(
@@ -431,7 +432,7 @@ function evaluateSource(x, refresh) {
 function showReassess() {
   const sources = activeInventories(),
     button = $("reassess");
-  button.hidden = !sources.length;
+  button.hidden = !sources.length || Boolean(applied && page !== "library");
   $("coverage").hidden = page !== "library" || !sources.length;
   if (!sources.length) return;
   for (const w of loadedInventories()) {
@@ -444,11 +445,11 @@ function showReassess() {
     "loaded file"
   )} across all active catalogs`;
 }
-$("reassess").onclick = () => {
+function reassess() {
   const sources = activeInventories();
   for (const w of sources) bundle[w] = evaluateSource(bundle[w], true);
-  const reviewing = $("reviewrows");
-  if (reviewing) reviewing.dispatchEvent(new Event("reviewchange"));
+  const reviewing = applied && page !== "library";
+  if (reviewing) render(reviewView);
   else if (page !== "library" && current().native) render();
   const problems = sources.filter((w) => bundle[w].evaluation.error);
   $("asof").textContent = problems.length
@@ -466,7 +467,7 @@ $("reassess").onclick = () => {
       : !current().native)
   )
     showFrameworks();
-};
+}
 function choiceRow(value, label, hint, current) {
   return `<button class="choice" data-choice="${esc(value)}"${current ? ' aria-current="true"' : ''}>
     <div><b>${esc(label)}</b>${hint ? "<span>" + esc(hint) + "</span>" : ""}</div>${icon(current ? "check" : "chev")}</button>`;
@@ -496,7 +497,7 @@ function choicePanel(title, placeholder, content, choose) {
   };
 }
 function showSubjects(assessing) {
-  const subjects = Object.entries(bundle);
+  const subjects = Object.entries(bundle).filter(([, x]) => !x.archived);
   const rows = subjects.map(([id, x]) => choiceRow(id, assessmentLabel(x),
     [x.framework && caption(x.framework), x.evaluation?.kind].filter(Boolean).join(" · "), id === t));
   if (assessing) rows.push(choiceRow("open", "Open files…"));
@@ -504,7 +505,7 @@ function showSubjects(assessing) {
 }
 $("coverage").onclick = () => showFrameworks();
 function showFrameworks(selecting = false) {
-  const sources = selecting ? reviewTargets().filter(w => bundle[w].cbom) : activeInventories();
+  const sources = activeInventories(selecting);
   const catalogs = availableCatalogs().map((c) => {
     const scope = scopedCatalog(c);
     return { c, scope, rows: sources.length ? linkedControls(scope, sources) : [] };
@@ -562,7 +563,9 @@ function showFrameworks(selecting = false) {
   const summary = [quantity(sources.length, inventoryKind(sources) === "Inventory" ? "file" : inventoryKind(sources)),
     quantity(checks.length, "check"), quantity(gaps, "gap")].join(" · ");
   const evidence = sources.length ? `<details class="inventory-checks"${selecting ? "" : " open"}>
-    <summary>${icon("chev")}${esc(summary)} · Across catalogs</summary>${details}</details>
+    <summary>${icon("chev")}${esc(summary)} · Across catalogs</summary>
+    ${selecting && applied ? `<button class="btn" data-act="reassess">${icon("refresh")}Rerun inventory checks</button>` : ""}
+    ${details}</details>
     ${selected ? `<p class="coveragenote"><b>${esc(caption(selected.c))} · ${esc(selected.scope.scope)}</b> · ${selected.rows.length
       ? quantity(selected.rows.length, "control") + " with evidence in scope" : "No linked evidence in this scope."}</p>` : ""}` : "";
   const groups = sources.length ?

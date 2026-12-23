@@ -48,6 +48,7 @@ const notices = [
   ["Ajv", "../node_modules/ajv/LICENSE"],
   ["Ajv formats", "../node_modules/ajv-formats/LICENSE"],
   ["Atkinson Hyperlegible Next", "notices/Atkinson-LICENSE.txt"],
+  ["Space Grotesk", "notices/SpaceGrotesk-LICENSE.txt"],
   ["JetBrains Mono", "notices/JetBrains-LICENSE.txt"],
 ];
 // Compile during the build. File imports never require eval, a network call or a CDN.
@@ -133,7 +134,7 @@ async function launchGuide() {
 }
 function sample(name) {
   const bytes = fs.readFileSync(path.isAbsolute(name) ? name : file("../docs/tutorials/" + name));
-  return { inventoryText: bytes.toString("utf8"), hash: createHash("sha256").update(bytes).digest("hex") };
+  return { inventoryText: bytes.toString("utf8"), hash: hash(bytes) };
 }
 function viewerCatalogs(extra) {
   const { indexCatalog } = require("./catalog.js");
@@ -149,13 +150,13 @@ function viewerCatalogs(extra) {
     const bytes = fs.readFileSync(name);
     const c = indexCatalog(JSON.parse(bytes.toString("utf8")), { text: true });
     const id = key(c);
-    const digest = createHash("sha256").update(bytes).digest("hex");
+    const digest = hash(bytes);
     // Older private builds also supply bundled sources. Keep the verified
     // index (including its attribution and historical status) for exact copies.
     if (hashes.get(id) === digest) continue;
     if (hashes.has(id)) throw Error("Conflicting catalog and version: " + c.title);
     hashes.set(id, digest);
-    local.push(c);
+    local.push({ ...c, sha256: digest });
   }
   return [...local, ...bundled];
 }
@@ -186,7 +187,8 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       )
     ),
     COMMUNITY: await community(),
-    STYLE: read("style.css"),
+    PRODUCT: "BreachSAFE vCISO",
+    STYLE: [read("layout.css"), read("style.css")].join("\n"),
     VALIDATE: validator(),
     APP:
       read("../node_modules/fflate/umd/index.js") +
@@ -214,7 +216,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       "\n" +
       read("../node_modules/@open-policy-agent/opa-wasm/dist/opa-wasm-browser.js") +
       "\n;const policyBytes = " + JSON.stringify(wasm.toString("base64")) + ";\n" +
-      "const policySha256 = " + JSON.stringify(createHash("sha256").update(wasm).digest("hex")) + ";\n" +
+      "const policySha256 = " + JSON.stringify(hash(wasm)) + ";\n" +
       read("opa.js") + "\n" +
       read("assess.js") +
       "\n" + read("scope.js") + "\n" + read("start.js") +
@@ -226,6 +228,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
     ICON: b64("brand/icon-breachsafe.svg"),
     LOGO: b64("brand/breachsafe-on-light.svg"),
     NIGHT: b64("brand/breachsafe-on-dark.svg"),
+    DISPLAY: b64("fonts/space-grotesk.woff2"),
     FONT: b64("fonts/atkinson-hyperlegible-next.woff2"),
     MONO: b64("fonts/jetbrains-mono.woff2"),
   };
