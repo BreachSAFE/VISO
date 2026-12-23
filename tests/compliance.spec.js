@@ -315,7 +315,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   );
   await page.keyboard.press("Escape");
   await page.selectOption("#pack", "csf-2");
-  await expect(page.locator(".overview")).toContainText("0 of 106 reviewed");
+  await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
   await expect(page.locator(".overview")).toContainText(
     "2 of 106 outcomes with CBOM evidence"
   );
@@ -464,7 +464,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
     "4 evidence checks · 3 passed · 1 gap"
   );
   await expect(page.locator(".overview")).toContainText(
-    "0 of 3 reviewed for both"
+    "0 of 3 manually reviewed for both"
   );
   await expect(page.locator(".choiceCell")).toHaveCount(4);
   await page.fill("#reviewquery", "gov-01");
@@ -541,7 +541,7 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
     "2 of 370 controls with CBOM evidence"
   );
   await expect(page.locator(".overview")).toContainText(
-    "0 of 370 reviewed for both"
+    "0 of 370 manually reviewed for both"
   );
   await expect(page.locator(".reviewtitle small")).toHaveText([
     "CM-8",
@@ -663,7 +663,7 @@ test("trace the local SCF objectives through evidence, policy review and exporte
   await expect(page.locator(".overview")).toContainText(
     "5 of 7 controls with CBOM evidence"
   );
-  await expect(page.locator(".overview")).toContainText("0 of 7 reviewed");
+  await expect(page.locator(".overview")).toContainText("0 of 7 manually reviewed");
   await expect(page.locator(".checkstate")).toHaveCount(5);
   await page.click("[data-scope=all]");
   await expect(page.getByText("Policy review", { exact: true })).toHaveCount(2);
@@ -717,4 +717,39 @@ test("trace the local SCF objectives through evidence, policy review and exporte
   await expect(page.locator(".overview")).toContainText(
     "5 evidence checks · 2 passed · 3 gaps"
   );
+});
+
+test("CSF coverage counts unique outcomes independently of reviews for both sources", async ({ page }) => {
+  await page.goto(url);
+  const input = require.resolve("../docs/tutorials/example.cdx.json");
+  const data = JSON.parse(require("node:fs").readFileSync(input));
+  for (const name of ["One", "Two"]) {
+    data.metadata.component.name = name;
+    await page.click("[data-act=assess]");
+    await page.setInputFiles("#cbomfile", {
+      name: name + ".json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await expect(page.locator("#reassess")).toBeVisible();
+  }
+  await page.click("nav [data-page=compare]");
+  await page.selectOption("#pack", "csf-2");
+  const headline = page.locator(".summary strong");
+  const manual = page.locator(".summary span");
+  await expect(headline).toHaveText("2 of 106 outcomes with CBOM evidence");
+  await expect(page.locator(".overview .hint")).toHaveText("4 evidence checks · 4 passed · 0 gaps");
+  const width = await page.locator(".coveragebar").evaluate((bar) => parseFloat(bar.style.width));
+  expect(width).toBeCloseTo(200 / 106);
+  await expect(manual).toHaveText("0 of 106 manually reviewed for both");
+  for (const who of ["previous", "upload"]) {
+    await page.locator('.choiceCell[data-for="' + who + '"]').first().click();
+    await page.fill("#reviewer", "Reviewer");
+    await page.fill("#rationale", "Request inventory history");
+    await page.click("#reviewform button");
+    await expect(manual).toHaveText((who === "upload" ? 1 : 0) + " of 106 manually reviewed for both");
+  }
+  await page.click("#reassess");
+  await expect(headline).toHaveText("2 of 106 outcomes with CBOM evidence");
+  await expect(manual).toHaveText("1 of 106 manually reviewed for both");
 });

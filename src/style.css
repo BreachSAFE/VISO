@@ -2417,6 +2417,9 @@ select {
 .meter i {
   height: 100%;
 }
+.meter .coveragebar {
+  background: #43b4b2;
+}
 .summary .meter,
 .peer .meter {
   margin: 14px 0;

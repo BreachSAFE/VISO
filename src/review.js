@@ -166,7 +166,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   const gaps = checks.filter((r) => !r.pass).length;
   const matched = linkedControls(c, sources);
   const highlighted = new Set(matched.map(([id]) => id));
-  const n = all.filter(([id]) =>
+  const reviewed = all.filter(([id]) =>
     targets.every((w) => reviews.has(reviewKey(c, id, w)))
   ).length;
   const name = (w) => bundle[w].name;
@@ -175,9 +175,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
     sources.some((w) => bundle[w].evaluation.tls === 0);
   const error = sources.find((w) => bundle[w].evaluation.error);
   const summary = [
-    matched.length
-      ? `${matched.length} of ${num(all.length)} ${noun} with CBOM evidence`
-      : `${num(all.length)} active ${noun}`,
+    ...(!matched.length ? [`${num(all.length)} active ${noun}`] : []),
     ...(checks.length
       ? [
           quantity(checks.length, "evidence check"),
@@ -205,19 +203,23 @@ function framework({ query = "", scope, limit = 40 } = {}) {
         "Checked at " + new Date(times[0]).toLocaleTimeString("en-GB");
   }
   const both = targets.length === 2;
+  const manual = `${num(reviewed)} of ${num(all.length)} manually reviewed${both ? " for both" : ""}`;
+  // Count each mapped control once, even when both inventories have a result.
+  // A gap is evidence too. Neither the meter nor the reviewer count is a score.
+  const hasEvidence = matched.length > 0;
+  const headline = hasEvidence
+    ? `${num(matched.length)} of ${num(all.length)} ${noun} with CBOM evidence`
+    : manual;
+  const progress = hasEvidence ? matched.length : reviewed;
   $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
     scfName(c) ? "SCF development copy" : "Framework review"
   } · ${esc(targets.map(name).join(" / "))}</div><h2>${esc(caption(c))}</h2>
     <div class="hint">${esc(summary.join(" · "))}</div></div>
-    <div class="summary"><strong>${num(n)} of ${num(all.length)} reviewed${
-    both ? " for both" : ""
-  }</strong>
-    <div class="meter"><i class="pass" style="width:${
-      (100 * n) / (all.length || 1)
+    <div class="summary"><strong>${headline}</strong>
+    <div class="meter" aria-hidden="true"><i class="coveragebar" style="width:${
+      (100 * progress) / (all.length || 1)
     }%"></i></div>
-    <span>Manual decisions · ${num(
-      all.length - n
-    )} remaining</span></div></section>
+    <span>${hasEvidence ? manual : num(all.length - reviewed) + " remaining"}</span></div></section>
     <article class="panel rules"><div class="panelhead row">
     ${
       matched.length
