@@ -2477,6 +2477,8 @@ select {
 [data-tone="warning"], .pill.warning, .spot.warning, .meter .warning { --tone:var(--gold); --tint:var(--sand); }
 [data-tone="pass"], .pill.pass, .spot.pass, .meter .pass { --tone:var(--accent); --tint:var(--mint); }
 [data-tone="info"], .pill.info, .spot.info, .meter .info { --tone:var(--blue); --tint:var(--sky); }
+[data-tone="unreviewed"] { --tone:#725600; --tint:#fff6c5; --edge:color-mix(in srgb, #896800 55%, var(--surface)); }
+.dark [data-tone="unreviewed"] { --tone:#f7e17a; --tint:#353424; --edge:color-mix(in srgb, #f5db69 55%, var(--surface)); }
 [data-tone="neutral"], [data-tone="other"], .pill.neutral, .spot.other, .meter .other { --tone:var(--sub); --tint:var(--subtle); }
 .spot, .meter i { background:var(--tone); }
 .pill {
@@ -2489,13 +2491,13 @@ select {
   width: max-content;
   font-weight: 550;
 }
-.pill, #drawer select[data-tone]:not([data-tone=""]) {
+.pill, #drawer select[data-tone] {
   color:var(--tone, var(--sub));
   background-color:var(--tint, var(--soft));
 }
-#drawer select[data-tone]:not([data-tone=""]) {
+#drawer select[data-tone] {
   font-weight: 600;
-  border-color: color-mix(in srgb, currentColor 44%, transparent);
+  border-color: var(--edge, color-mix(in srgb, currentColor 44%, transparent));
 }
 #drawer select[data-tone] option { color: var(--ink); background: var(--surface); }
 .pill .spot {
@@ -3837,8 +3839,11 @@ button.rr:hover,
 #drawer:has(.source-review) #dcontent { padding-top: 12px; overflow-wrap: anywhere; }
 #drawer:has(.source-review) #dcontent h2 { margin: 8px 0 3px; font-size: 24px; }
 #drawer:has(.source-review) #dcontent p { font-size: 14px; margin-bottom: 10px; }
-.source-question { margin: 14px 0; border-left: 3px solid var(--bar); padding-left: 13px; font-size: 16px; }
-.source-question .kicker { color: var(--accent); margin-bottom: 3px; }
+.source-question {
+  margin: 14px 0; border-left: 3px solid var(--brand); padding-left: 13px; font-size: 16px;
+  color: color-mix(in srgb, var(--brand) 45%, var(--ink));
+}
+.source-question .kicker { color: var(--brand); margin-bottom: 3px; }
 .source-prose { white-space: pre-wrap; }
 .source-review details, .field-proof {
   border: 0; border-radius: 0; border-top: 1px solid var(--line);

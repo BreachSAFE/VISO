@@ -1863,6 +1863,11 @@ test("TDA-21 exports separate field results and provenance for the same control"
   await page.click("#editsteps");
   await expect(step).toBeFocused();
   await expect(step).toHaveValue("");
+  await expect(step).toHaveAttribute("data-tone","unreviewed");
+  await step.selectOption("Satisfied");
+  await expect(step).toHaveAttribute("data-tone","pass");
+  await step.selectOption("");
+  await expect(step).toHaveAttribute("data-tone","unreviewed");
   await step.selectOption("Needs evidence");
   await expect(step).toHaveAttribute("data-tone","warning");
   await page.check("#satisfied");

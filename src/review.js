@@ -389,7 +389,7 @@ function reviewControl(c, [id, title], who) {
   const satisfied = $("satisfied"), outcome = $("decision");
   function syncOutcome() {
     for (const field of [outcome, ...steps])
-      field.dataset.tone = decisionTone[field.value] || "";
+      field.dataset.tone = decisionTone[field.value] ?? "unreviewed";
     outcome.hidden = satisfied.checked;
     const conflict = satisfied.checked && steps.find(s => needsFollowUp(s.value));
     const message = conflict
