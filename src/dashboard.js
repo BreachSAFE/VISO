@@ -10,7 +10,7 @@ function showDashboard() {
       const label = assessmentLabel(subject);
       const rows = activeRows(c).map(([id]) => controlResult(c, id, who));
       const { count, reviewed, pending, missing } = reviewTotals(rows);
-      return { who, c, label, count, reviewed, pending, open: pending.length, missing };
+      return { who, c, label, count, reviewed, pending, open: pending.length, missing, late: pending.filter(overdue).length };
     });
   const catalogs = availableCatalogs().map(c => {
     const rows = activeRows(c);
@@ -29,20 +29,20 @@ function showDashboard() {
       [unassigned, "unassigned", "assigned"]],
   ];
   const maxOpen = Math.max(1, ...items.map(x => x.open));
-  const body = items.map(({c, label, reviewed, count, open, missing}, i) => {
+  const body = items.map(({c, label, reviewed, count, open, missing, late}, i) => {
     return `<div class="dash-row">
       <button class="dash-name" data-assessment="${i}"><strong>${esc(label)}</strong>
         <small>${esc([caption(c),c.scope].filter(Boolean).join(" · "))}</small></button>
       <button class="dash-value" data-assessment="${i}" aria-label="${reviewed} of ${count} reviewed · ${esc(label)}">
         <span><b>${num(reviewed)}</b> / ${num(count)}</span>${progressTrack(reviewed,count)}</button>
-      <button class="dash-value" data-assessment="${i}" data-backlog aria-label="${num(open)} open · ${num(missing)} unassigned · ${esc(label)}" ${open ? "" : "disabled"}>
-        <span>${num(open)} open${missing ? ` <b>· ${num(missing)} unassigned</b>` : ""}</span>
+      <button class="dash-value" data-assessment="${i}" data-backlog aria-label="${num(open)} open · ${num(missing)} unassigned${late ? " · " + num(late) + " overdue" : ""} · ${esc(label)}" ${open ? "" : "disabled"}>
+        <span>${num(open)} open${missing ? ` <b>· ${num(missing)} unassigned</b>` : ""}${late ? ` <strong class="late">· ${num(late)} overdue</strong>` : ""}</span>
         ${progressTrack(open-missing,maxOpen,missing)}</button>
       <button class="btn" data-archive="${i}" aria-label="Archive ${esc(label)}">Archive</button>
     </div>`;
   }).join("");
   $("screen").innerHTML = `<section id="dashboard">
-    <div class="summary-head spread"><h2>Dashboard</h2>${items.length ? '<span class="muted">Export from Summary before closing or reloading.</span>' : ""}</div>
+    <div class="summary-head spread"><h2>Dashboard</h2>${items.length ? '<span class="muted">Open an assessment to export it before closing or reloading.</span>' : ""}</div>
     ${metricCards("kickoff", cards)}
     ${items.length ? `<article class="panel">
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Follow-up</h3></div>${body}
@@ -76,7 +76,8 @@ function showDashboard() {
     }
     if (action === "open") {
       const rows = pending.map((r, i) => choiceRow(i, r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]),
-        [caption(bundle[r.who].framework), followUpReason(r), r.review?.remediationOwner || "Unassigned"].join(" · ")));
+        [caption(bundle[r.who].framework), followUpReason(r), r.review?.remediationOwner || "Unassigned",
+          overdue(r) && "Overdue", r.review?.dueDate].filter(Boolean).join(" · ")));
       return choicePanel("Open follow-ups", "Search controls, assessments or owners", rows.join(""), i => {
         const { who, id } = pending[i];
         openAssessment(who, true);

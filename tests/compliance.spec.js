@@ -27,6 +27,10 @@ async function startReview(page) {
   await page.click("#setup [type=submit]");
   if (await page.locator("#summaryview").isVisible()) await page.click("#reviewlink");
 }
+async function stageInventory(page, name = "example-gap.cdx.json") {
+  await page.setInputFiles("#file", resolve(__dirname, "../docs/tutorials", name));
+  await expect(page.locator("#staged")).toContainText(name);
+}
 async function openExport(page) {
   if (await page.locator("#controlsview").isVisible()) await page.click("#reviewsummary");
   await page.click("[data-act=export]");
@@ -1166,7 +1170,7 @@ test("review actions stay together and follow the active page", async ({
   await expect(actions).toHaveCount(1);
   await expect(actions.locator("button:visible")).toHaveText(["Export"]);
   await choose(page, "#pack", "csf-2");
-  await expect(actions).toBeHidden();
+  await expect(actions.locator("button:visible")).toHaveText(["Export"]);
   await page.click("#reviewsummary");
   await expect(actions.locator("button:visible")).toHaveText(["Export"]);
   for (const width of [1480, 815, 580, 411, 390, 320]) {
@@ -1209,7 +1213,7 @@ test("review actions stay together and follow the active page", async ({
   await expect(actions).toBeHidden();
   await page.click("nav [data-page=report]");
   await expect(page.locator("#controlsview")).toBeVisible();
-  await expect(download).toBeHidden();
+  await expect(download).toBeVisible();
   await page.click("#reviewsummary");
   await download.click();
   await expect(page.locator("#reviewdownload")).toBeVisible();
@@ -1786,10 +1790,14 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   }
   await expectSample();
   const first = await subject.inputValue();
+  const { examples } = JSON.parse(await page.locator("#payload").textContent());
   await start.click();
   await expect(page.locator(".overview")).toContainText("1,606 controls with CBOM evidence");
   await expect(page.locator(".overview")).toContainText(first);
-  await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("Evidence gap");
+  if (!examples.starter)
+    await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("Evidence gap");
+  else
+    await expect(page.locator("#target")).toContainText(examples.starter.cbom.metadata.component.name);
   await page.reload();
   await expect(subject).toHaveValue(first);
   await expectSample();
@@ -1801,6 +1809,14 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   await start.click();
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
   await expect(page.locator(".overview")).not.toContainText("Actual inventory");
+});
+
+test("a complete TLS inventory shows fields present on CRY-04", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await stageInventory(page, "example.cdx.json");
+  await startReview(page);
+  await expect(page.locator("#reviewrows [data-review]", { hasText: "CRY-04" })).toContainText("Fields present");
 });
 
 test("SCF group selection limits the draft and survives page and catalog changes", async ({ page }) => {
@@ -1984,6 +2000,7 @@ test("profile and inventory share the drop zone without mixing their files", asy
 test("group tabs preserve evidence, pagination and search without shrinking the exported assessment", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await startReview(page);
   const rows = page.locator("[data-review]");
   const qts = page.locator('[data-group="qts"]');
@@ -2064,6 +2081,7 @@ test("catalog containment defines the group even when IDs have unrelated prefixe
 test("group progress distinguishes inventory, pending review and final decisions", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.selectOption("#selectionmode", "custom");
   for (const id of ["gov-01","qts-07"])
     await page.check('#scopeoptions input[value="' + id + '"]');
@@ -2116,6 +2134,7 @@ test("group progress distinguishes inventory, pending review and final decisions
 test("equal counts keep present fields distinct from open inventory gaps", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.selectOption("#framework", "csf-2");
   await startReview(page);
   const rows = page.locator("#reviewrows [data-review]");
@@ -2268,6 +2287,7 @@ test("Coverage uses the selected SCF scope before and after a catalog switch", a
 test("summary reconciles full scope, filtered rows, owner and exported evidence", async ({page}) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.selectOption("#selectionmode", "custom");
   for (const id of ["cry-04","gov-01"])
     await page.check(`#scopeoptions input[value="${id}"]`);
@@ -2293,7 +2313,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   const metric = text => page.locator("#summaryview button[data-metric]", {hasText:text});
   await metric("Without a remediation owner").click();
   await expect(page.locator("[data-queue=unassigned]")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "0", "1"]);
+  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "0", "0", "1"]);
   const item = page.locator("#remediationview [data-review]");
   await expect(item).toBeVisible();
   await expect(item).toContainText("CRY-04");
@@ -2331,7 +2351,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await expect(item).toContainText("Platform & Ops");
   await expect(item).toContainText("Compliance");
   await expect(item).toContainText("Conflict");
-  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "0", "0"]);
+  await expect(page.locator("[data-queue] strong")).toHaveText(["1", "0", "0", "0", "0"]);
   await page.click("[data-queue=unassigned]");
   await expect(item).toBeHidden();
   await expect(page.locator('#remediationview [role="status"]')).toContainText("No unassigned items");

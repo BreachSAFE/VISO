@@ -305,22 +305,23 @@ function top() {
   if (actions.parentElement !== host)
     host.insertBefore(actions, inLibrary ? $("theme") : null);
   filters.hidden = !showReport;
-  actions.hidden = inLibrary ? $("coverage").hidden : Boolean(applied);
+  actions.hidden = inLibrary && $("coverage").hidden;
   $("remediationlink").hidden = $("reviewsummary").hidden = !bundle[t] || !applied || (inWorkbook && !showReport);
   $("reviewlink").hidden = !bundle[t] && !inWorkbook;
-  document.querySelector('[data-act="export"]').hidden = !showReport || Boolean(applied);
+  document.querySelector('[data-act="export"]').hidden = !showReport;
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
   const activePage = starting ? "new" : inWorkbook && page === "report" ? "workbook" : page;
   markPage(activePage);
-  if (location.protocol !== "file:") {
+  if (!restoringView) {
     const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId;
     const route = inWorkbook ? "workbook" : activePage;
     const params = prepared ? new URLSearchParams({
       target: t, pack: applied ? catalogKey(applied) : k,
     }) : null;
-    history.replaceState(null, "", location.pathname + (params ? "?" + params : "") + "#" + route);
+    const path = location.protocol === "file:" ? "" : location.pathname + (params ? "?" + params : "");
+    history.replaceState(viewState(route), "", path + "#" + route);
   }
   if (!showReport) return;
   const x = bundle[t];

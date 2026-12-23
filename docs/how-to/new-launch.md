@@ -1,5 +1,10 @@
 # Get started
 
+1. [Assess your own subject](#assess-your-own-subject)
+2. [Open existing work](#open-existing-work)
+3. [Learn → Frameworks](#learn--frameworks)
+4. [Learn → Workbook-old](#learn--workbook-old)
+
 ## Assess your own subject
 
 Choose **New** or open **Dashboard → OSCAL frameworks** to search available catalogs and start a new assessment. The picker separates frameworks with inventory checks from those requiring manual review. It leaves existing assessments unchanged.
@@ -11,11 +16,15 @@ Choose **Active assessments** to open a summary or **Open follow-ups** to open a
 3. **Identify the target.** Replace the suggested subject with the system, service or organization you are assessing. An assessment name distinguishes repeated reviews.
 4. **Source files.** Replace the sample with a CycloneDX 1.7 SBOM or CBOM in JSON, up to 20 MiB. Remove it for a manual review.
 
+You can browse **Frameworks** and return to **New** in the same tab. The unfinished form keeps its subject, scope and staged files.
+
 Choose **Start assessment**. Inventory checks run automatically and open **Summary**. Manual reviews open **Controls**. Each assessment has its own ID, even when the inventory digest matches.
 
 - **Controls** lets you filter by review status, group or search without changing scope. **Needs follow-up** can include reviewed and unreviewed controls. Open a control, record a decision, reviewer and rationale, then **Save review**.
-- **Remediation** lists gaps and follow-ups. Filter by **All open**, **Not satisfied**, **Needs evidence** or **Unassigned**. Open a row to set **Remediation owner**.
-- **Summary** shows progress. Select a decision count to open matching **Controls**. Use **Export** to save your work.
+- **Remediation** lists gaps and follow-ups. Open a row to set the owner and due date. **Overdue** lists open items past their due date in your local time zone.
+- **Summary** shows progress. Select a decision count to open matching **Controls**.
+
+Use **Export** from any of these three views to save the full assessment scope, including due dates in the review draft.
 
 **Archive** asks for confirmation and hides an assessment from the active list and subject picker. Expand **Archived** on Dashboard to **Restore** it. Archived work stays in the same tab. Export before reloading or closing.
 

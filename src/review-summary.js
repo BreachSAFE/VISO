@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Keep the manual decision and the field result independent for each subject.
 const needsFollowUp = decision => decision === "Needs evidence" || decision === "Not satisfied";
+const requiresFollowUp = (decision, gap) => decision !== "Out of scope" && (gap || needsFollowUp(decision));
+// A due date remains current through the end of that local calendar day.
+const overdue = r => r.followUp && r.review?.dueDate &&
+  Date.parse(r.review.dueDate + "T00:00") < new Date().setHours(0, 0, 0, 0);
 const noOwner = r => r.followUp && !r.review?.remediationOwner;
 const followUpReason = r => r.conflict ? "Conflict" : r.status;
 function controlResult(c, id, who) {
@@ -13,7 +17,7 @@ function controlResult(c, id, who) {
   const supported = individualChecks(check).some(r => r.pass) || Boolean(review?.attachments?.length);
   const gap = check?.pass === false;
   const conflict = gap && decision === satisfiedLabel;
-  const followUp = decision !== "Out of scope" && (gap || needsFollowUp(decision));
+  const followUp = requiresFollowUp(decision, gap);
   const status = decision || (check ? fieldStatus(check.pass) : "Unassessed");
   return { id, who, key, rules, check, review, supported, decision, status, gap, conflict, followUp };
 }
@@ -42,6 +46,45 @@ function progressTrack(done, total, extra = 0) {
   return `<span class="review-track" aria-hidden="true">${segment(done)}${extra ? segment(extra) : ""}</span>`;
 }
 
+// History identifies the local review. Never put evidence or subject names in the URL.
+let restoringView = false;
+function viewState(view, queueFilter) {
+  const review = !inWorkbook && bundle[t]?.reviewId;
+  return { view, queueFilter, review, catalog: review && applied && catalogKey(applied) };
+}
+
+window.addEventListener("popstate", ({ state }) => {
+  if (!state?.view) return;
+  if (dialog.open) dialog.close();
+  const { view, review, catalog, queueFilter } = state;
+  const section = ["report", "summary", "remediation"].includes(view);
+  const leavingWorkbook = inWorkbook && view !== "workbook";
+  if (leavingWorkbook) switchWorkspace();
+  const savedFramework = section && review && availableCatalogs().find(c => catalogKey(c) === catalog);
+  if (section && review && (!bundle[review] || bundle[review].archived || !savedFramework)) {
+    navigate("dashboard");
+    render();
+    $("dashboard").querySelector(".summary-head").insertAdjacentHTML("afterend",
+      '<p role="status">That assessment is unavailable. Choose an active assessment or restore an archived one.</p>');
+    return;
+  }
+  restoringView = true;
+  try {
+    if (savedFramework && (leavingWorkbook || t !== review || !applied || catalogKey(applied) !== catalog)) {
+      t = review;
+      selectFramework(savedFramework);
+      page = "report";
+      render();
+    } else if (!section || !$("controlsview")) {
+      navigate(section ? "report" : view);
+      render();
+    }
+    if (section) openReviewPage(view, queueFilter);
+  } finally {
+    restoringView = false;
+  }
+});
+
 // Keep the controls mounted while switching review pages so filters and scroll survive.
 function openReviewPage(view, queueFilter) {
   $("controlsview")?.dispatchEvent(new CustomEvent("view", { detail: { view, queueFilter } }));
@@ -50,10 +93,9 @@ function reviewPages(c, targets, results, groups, groupProgress) {
   const controls = $("controlsview"), summary = $("summaryview"), queue = $("remediationview");
   const { pending } = reviewTotals([...results.values()].flat());
   $("navtotal").textContent = pending.length ? num(pending.length) : "";
-  const download = document.querySelector('[data-act="export"]');
   function show({ view = "report", queueFilter }) {
     controls.hidden = view !== "report";
-    summary.hidden = download.hidden = download.parentElement.hidden = view !== "summary";
+    summary.hidden = view !== "summary";
     queue.hidden = view !== "remediation";
     markPage(view === "report" ? (inWorkbook ? "workbook" : page) : view);
     if (!summary.hidden) {
@@ -73,20 +115,17 @@ function reviewPages(c, targets, results, groups, groupProgress) {
   controls.addEventListener("view", e => {
     const { view } = e.detail;
     const route = view === "report" ? (inWorkbook ? "workbook" : page) : view;
-    if (location.hash !== "#" + route) history.pushState(e.detail, "", "#" + route);
+    if (!restoringView && location.hash !== "#" + route)
+      history.pushState(viewState(route, e.detail.queueFilter), "", "#" + route);
     show(e.detail);
   });
-  window.onpopstate = event => {
-    if (!controls.isConnected) return;
-    if (dialog.open) dialog.close();
-    show(event.state || {});
-  };
 }
 
 function remediation(c, targets, pending, selected = "all") {
   const host = $("remediationview");
   const filters = [
     ["all", "All open", "", () => true],
+    ["overdue", "Overdue", "error", overdue, "calendar"],
     ...decisions.filter(needsFollowUp).map(d => [d, d, decisionTone[d], r => r.decision === d]),
     ["unassigned", "Unassigned", "warning", noOwner, "review"],
   ];
@@ -96,7 +135,7 @@ function remediation(c, targets, pending, selected = "all") {
     ${metricCards("queue", filters.map(([key, label, tone, match, glyph]) =>
       [key, label, pending.filter(match).length, tone, glyph]), selected)}
     <div class="panel remediation-list">
-      <div class="list-row list-labels"><span>Control</span><span>Reason</span><span>Owner</span><span>Reviewer</span></div>
+      <div class="list-row list-labels"><span>Control</span><span>Reason</span><span>Owner</span><span>Due date</span><span>Reviewer</span></div>
       ${pending.map(r => {
         const i = ids.get(r.id), owner = r.review?.remediationOwner;
         const subject = targets.length > 1 ? esc(assessmentLabel(bundle[r.who])) + " · " : "";
@@ -104,6 +143,7 @@ function remediation(c, targets, pending, selected = "all") {
           <span>${subject}<b>${esc(r.id.toUpperCase())}</b> ${esc(c.controls[i][1])}</span>
           <span class="pill ${r.conflict ? "warning" : decisionTone[r.decision] || "warning"}">${esc(followUpReason(r))}</span>
           <span class="${owner ? "" : "unassigned"}">${esc(owner || "Unassigned")}</span>
+          <span>${overdue(r) ? '<strong class="late">Overdue</strong> ' : ""}${esc(r.review?.dueDate || "—")}</span>
           <span>${esc(r.review?.reviewer || "—")}</span>${icon("chev")}</button>`;
       }).join("")}
     </div>
@@ -119,9 +159,13 @@ function remediation(c, targets, pending, selected = "all") {
     empty.hidden = Boolean(host.querySelector("[data-review]:not([hidden])"));
     host.querySelector(".remediation-list").hidden = !empty.hidden;
     empty.textContent = key === "all" ? "No open items in this scope."
+      : key === "overdue" ? "No overdue items in this scope."
       : key === "unassigned" ? "No unassigned items in this scope." : `No items marked “${label}”.`;
   }
-  for (const b of cards) b.onclick = () => filter(b.dataset.queue);
+  for (const b of cards) b.onclick = () => {
+    filter(b.dataset.queue);
+    history.replaceState(viewState("remediation", b.dataset.queue), "");
+  };
   filter(selected);
 }
 

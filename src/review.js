@@ -366,8 +366,9 @@ function reviewControl(c, [id, title], who) {
       previous?.reviewer
     )}" placeholder="Name or team"></label></div>
  <span id="reviewnotice" role="status"></span>
- <label>Remediation owner (optional)<input id="remediationowner" maxlength="180"
+ <div class="review-fields"><label>Remediation owner (optional)<input id="remediationowner" maxlength="180"
    value="${esc(previous?.remediationOwner)}" placeholder="Person or team responsible for follow-up"></label>
+ <label>Due date (optional)<input id="duedate" type="date" max="9999-12-31" value="${esc(previous?.dueDate)}"></label></div>
  <label>Rationale<textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(
       previous?.rationale
     )}</textarea></label>
@@ -391,6 +392,7 @@ function reviewControl(c, [id, title], who) {
     for (const field of [outcome, ...steps])
       field.dataset.tone = decisionTone[field.value] ?? "unreviewed";
     outcome.hidden = satisfied.checked;
+    $("duedate").disabled = !requiresFollowUp(satisfied.checked ? satisfiedLabel : outcome.value, check?.pass === false);
     const conflict = satisfied.checked && steps.find(s => needsFollowUp(s.value));
     const message = conflict
       ? `${conflict.dataset.step} is marked “${conflict.value}”. Resolve the step or clear Satisfied.` : "";
@@ -412,6 +414,7 @@ function reviewControl(c, [id, title], who) {
       return;
     }
     const remediationOwner = $("remediationowner").value.trim();
+    const dueDate = !$("duedate").disabled && $("duedate").value;
     const stepDecisions = new Map(
       steps.filter(s => s.value)
         .map(s => [s.dataset.step, s.value])
@@ -425,6 +428,7 @@ function reviewControl(c, [id, title], who) {
       decision: satisfied.checked ? satisfiedLabel : outcome.value,
       reviewer,
       ...(remediationOwner && { remediationOwner }),
+      ...(dueDate && { dueDate }),
       rationale,
       attachments,
       time: new Date().toISOString(),

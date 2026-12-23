@@ -20,7 +20,20 @@ function startFromCatalog(key) {
   scrollTo(0, 0);
 }
 
+// Keep the unsent form in this tab. Its handlers own the scope and staged files.
+let pendingSetup;
 function showAssessmentForm() {
+  if (pendingSetup) {
+    $("screen").replaceChildren(...pendingSetup);
+    const select = $("framework");
+    if (select.options.length !== availableCatalogs().length + 1) {
+      const key = select.value;
+      select.replaceChildren(select.options[0]);
+      select.insertAdjacentHTML("beforeend", frameworkOptions());
+      select.value = key;
+    }
+    return;
+  }
   const reviewId = globalThis.crypto?.randomUUID?.();
   const defaultFramework = availableCatalogs().find(scfName);
   $("screen").innerHTML = `
@@ -65,6 +78,7 @@ function showAssessmentForm() {
     </form>`;
 
   const form = $("setup"), subject = $("subject"), framework = $("framework");
+  pendingSetup = [...$("screen").children];
   const drop = $("drop"), staged = $("staged"), error = $("error"), skip = $("skipfiles");
   const start = form.querySelector('[type="submit"]');
   let selected = () => undefined;
@@ -158,7 +172,10 @@ function showAssessmentForm() {
     event.preventDefault();
     if (start.disabled) return;
     const name = subject.value.trim(), c = selected();
-    if (start.formNoValidate) return openSources(sources);
+    if (start.formNoValidate) {
+      pendingSetup = undefined;
+      return openSources(sources);
+    }
     if (!name || !c || !activeRows(c).length) return;
     const [inventory] = sources;
     if (!reviewId) {
@@ -173,6 +190,7 @@ function showAssessmentForm() {
       name, reviewId, assessmentName, occurrence: matches.length + 1,
       at: new Date().toISOString(), packs: {},
     };
+    pendingSetup = undefined;
     t = reviewId;
     applyCatalog(c);
     if (inventory) openReviewPage("summary");
