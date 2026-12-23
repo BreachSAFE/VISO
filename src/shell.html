@@ -17,7 +17,7 @@
 <a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a>
 <a href="#library" data-page="library"><i data-i="shield"></i>Library</a>
 <div class="kicker railtitle">Learn</div>
-<a href="#workbook" data-page="workbook"><i data-i="workbook"></i>Workbook</a>
+<a href="#workbook" data-page="workbook"><i data-i="workbook"></i>@@WORKBOOK@@</a>
 <a href="#learn" data-page="learn"><i data-i="book"></i>OSCAL</a>
 <button class="plain" id="navmore" aria-haspopup="dialog">More</button>
 </nav>
@@ -34,15 +34,15 @@
 </header>
 <div id="launch" hidden>
   <div class="row spread workbookbar">
-    <strong>Workbook</strong>
-    <span>Changes stay separate from assessments.</span>
+    <strong>@@WORKBOOK@@</strong>
+    <span>Practice only</span>
     <button class="link" data-page="report">Back to Review <i data-i="arrow"></i></button>
   </div>
   <div class="row spread" id="practice" hidden>
     <label>Example data <select id="sampletopic" aria-label="Example inventory"><option value="services">Service comparison</option><option value="software">Software inventory</option></select></label>
     <button class="link" id="clearpractice">Clear examples</button>
   </div>
-  <details open id="startguide"><summary>Get started</summary>@@STEPS@@<button class="link" id="restorepractice" hidden>Load examples</button></details>
+  <details id="startguide"><summary>Get started</summary>@@STEPS@@<button class="link" id="restorepractice" hidden>Load examples</button></details>
 </div>
 <div class="row filters"><div class="row selects">
 <div id="pairinputs" hidden>

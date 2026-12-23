@@ -46,7 +46,9 @@ function endPractice() {
 }
 function showLaunch(hasReport) {
   $("launch").hidden = !inWorkbook;
+  if (!inWorkbook) return;
   $("startguide").hidden = page !== "report" || Boolean(applied);
+  if (!hasReport) $("startguide").open = true;
   $("restorepractice").hidden = hasReport || !globalThis.crypto?.randomUUID;
   $("practice").hidden = !practicing;
 }
@@ -73,9 +75,9 @@ if (location.hash === "#workbook") navigate("workbook");
 
 function showStart() {
   if (inWorkbook) {
-    $("screen").innerHTML = `<section class="overview welcome"><div><span class="kicker">Local review</span>
-      <h2>Review an inventory or assessment</h2><div class="hint">Open one file to get started or two to compare.</div>
-      </div>${icon("shield")}</section><article class="panel welcome-panel">${picker()}</article>`;
+    $("screen").innerHTML = `<article class="panel welcome-panel">
+      <h2>Review an inventory or assessment</h2>
+      <p class="sub">Open one file to get started or two to compare.</p>${picker()}</article>`;
     wirePicker();
     return;
   }

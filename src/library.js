@@ -43,19 +43,18 @@ function showLibrary() {
     ["controls", "Active controls", activeRows(selectedCatalog).length, "shield"],
     ["mappings", "Mapped references", refs.length, "swap"],
   ];
-  $(
-    "screen"
-  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Control catalog · ${esc(
-    collectionName(selectedCatalog)
-  )}</div><h2>${esc(caption(selectedCatalog))}</h2><div class="hint">${esc(
-    catalogDetail(selectedCatalog)
-  )} · ${num(activeRows(selectedCatalog).length)} active controls · <button class="catalogsource" id="catalogsource">Source details</button></div></div><div class="row libraryactions">${
+  const detail = selectedCatalog.historical || !refs.length ? catalogDetail(selectedCatalog) : "";
+  $("screen").innerHTML = `<section class="overview catalog-heading">
+    <div class="row"><h2>${esc(caption(selectedCatalog))}</h2>
+      ${detail ? `<span>${esc(detail)}</span>` : ""}
+      <button class="link" id="catalogsource">Source details</button>
+    </div><div class="row libraryactions">${
     !selectedCatalog.historical && view !== "archive"
       ? '<button class="btn addpack" data-apply="">Apply catalog</button>'
       : ""
   }<button class="btn addpack" id="addpack">${icon(
     "upload"
-  )} Load catalogs</button></div></section>
+  )} Import catalogs</button></div></section>
  <div class="metrics" style="--n:4">${cards
    .map(
      ([key, title, n, glyph]) =>
@@ -241,7 +240,7 @@ function showLibrary() {
 }
 function loadCatalogs() {
   panel(
-    "Load OSCAL catalogs",
+    "Import OSCAL catalogs",
     `<p>Index control IDs, titles and SCF references in this tab. Use catalog JSON or the catalog produced by resolving a profile. Unresolved imports stay closed.</p><button class="drop" id="addfiles">${icon(
       "upload"
     )}<b>Choose or drop catalogs</b><span>Up to 100 MB each · Index only</span></button><input type="file" id="catalogfiles" multiple accept=".json,application/json" hidden><p id="catalogstatus" role="status"></p><button class="btn primary" data-act="close">Done</button>`

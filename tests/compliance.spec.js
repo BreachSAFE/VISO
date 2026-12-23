@@ -176,7 +176,9 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   await page.click("[data-lib=catalogs]");
   await page.fill("#libquery", "rev. 5");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
-  await page.click("#addpack");
+  await expect(page.locator(".catalog-heading")).toHaveCSS("background-image","none");
+  await expect(page.locator(".catalog-heading")).not.toContainText("mapped references");
+  await page.getByRole("button", {name:"Import catalogs"}).click();
   const sample = {
     catalog: {
       uuid: randomUUID(),
@@ -1267,12 +1269,18 @@ test("the launch guide and assessed examples work offline without mixing with a 
   const guide = require("node:fs").readFileSync(
     require.resolve("../docs/how-to/new-launch.md"), "utf8"
   );
-  const workbook = guide.split("## Learn → Workbook")[1];
+  await expect(page.locator("nav [data-page=workbook]")).toHaveText("workbook-old");
+  await expect(page.locator(".workbookbar strong")).toHaveText("workbook-old");
+  await expect(page.locator(".practice-result")).toHaveCSS("background-image", "none");
+  await expect(page.locator("#startguide")).not.toHaveAttribute("open", "");
+  await page.click("#startguide summary");
+  const workbook = guide.split("## Learn → workbook-old")[1];
   const steps = [...workbook.matchAll(/^\d+\. \*\*(.+?)\*\* (.+)$/gm)];
   expect(steps).toHaveLength(3);
   await expect(page.locator("#startguide li b")).toHaveText(steps.map((s) => s[1]));
   await expect(page.locator("#startguide li span")).toHaveText(steps.map((s) => s[2]));
   await expect(page.locator("#practice")).toBeVisible();
+  await page.click("#startguide summary");
   await page.click("#clearpractice");
   await expect(page.locator("#drop")).toBeVisible();
   await page.click("#restorepractice");

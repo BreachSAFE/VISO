@@ -117,17 +117,19 @@ function community() {
   );
 }
 // Assess and Workbook have separate numbered instructions on the same page.
-function launchGuide() {
+async function launchGuide() {
   const guide = read("../docs/how-to/new-launch.md");
-  const workbook = guide.split(/^## Learn → Workbook\s*$/m)[1]?.split(/^## /m)[0];
+  const [, label, section] = guide.split(/^## Learn → ([\w-]+)\s*$/m);
+  const workbook = section?.split(/^## /m)[0];
   if (!workbook) throw Error("Missing Workbook guide");
   const steps = [...workbook.matchAll(
     /^\d+\. \*\*(.+?)\*\* (.+)$/gm
   )];
   if (!steps.length) throw Error("Missing numbered launch steps");
-  return renderToString(h("ol", steps.map(([, title, body]) =>
+  const html = await renderToString(h("ol", steps.map(([, title, body]) =>
     h("li", [h("b", title), h("span", body)])
   )));
+  return { WORKBOOK: label, STEPS: html };
 }
 function sample(name) {
   const bytes = fs.readFileSync(path.isAbsolute(name) ? name : file("../docs/tutorials/" + name));
@@ -175,7 +177,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
     .join("\n\n");
   const parts = {
     VERSION: version,
-    STEPS: await launchGuide(),
+    ...await launchGuide(),
     WEBSITE: await renderToString(
       h(
         "a",

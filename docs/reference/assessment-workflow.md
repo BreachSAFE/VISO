@@ -12,7 +12,7 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
 | Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
 | Library | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
-| Workbook and Learn OSCAL | Practice and reference | These are viewer features. Workbook uses independent practice state. |
+| workbook-old and Learn OSCAL | Practice and reference | These are viewer features. Practice uses independent state. |
 
 ## Read a control
 
@@ -41,7 +41,7 @@ An explicit **Needs evidence** or **Not satisfied** step blocks saving the contr
 
 ## Review summary and follow-up
 
-**Dashboard** shows one row per started or resumed assessment with its currently selected framework. Direct file comparisons and Workbook examples stay outside this list. Manual progress counts saved decisions, including pending and excluded controls. It measures review activity. The follow-up bar compares the number of open items with the largest open count in this tab. Amber identifies open items without an owner.
+**Dashboard** shows one row per started or resumed assessment with its currently selected framework. Direct file comparisons and practice examples stay outside this list. Manual progress counts saved decisions, including pending and excluded controls. It measures review activity. The follow-up bar compares the number of open items with the largest open count in this tab. Amber identifies open items without an owner.
 
 Open **Summary** under **Assess**. This page shows the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Select a nonzero count to show matching rows. Choose **All controls** to clear that view. Use **Review** to return to your filters. Expand **Inventory evidence** to filter by field results. The framework selector searches titles and mapped control IDs. Expand the inventory row to see checks across catalogs. Review shows checks for the active selection only.
 

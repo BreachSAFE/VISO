@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer reference
 
-The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens an empty Assess page. Prepared copies open their saved reports. Both load the practice inventories only when the user enters **Learn → Workbook**. The workbook guide comes from [Get started](../how-to/new-launch.md) at build time.
+The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens **New assessment** with a removable sample inventory. Prepared copies open their saved reports. **Learn → workbook-old** keeps practice decisions separate from real assessments. The workbook guide comes from [Get started](../how-to/new-launch.md) at build time.
 
 ## Contents
 
@@ -14,7 +14,7 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Action | Input | Result |
 | --- | --- | --- |
 | Start assessment | Active framework and subject, optional name and CycloneDX 1.7 inventory | Independent review ID. Evidence checks run where the framework and inventory support them. Manual decisions and attachments stay in the review draft and evidence ZIP |
-| Workbook | Included practice data or a local test file | Separate sources, catalog selection, review decisions and attachments in the current tab |
+| workbook-old | Included practice data or a local test file | Separate sources, catalog selection, review decisions and attachments in the current tab |
 | Choose or drop files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Choose or drop files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
@@ -22,7 +22,7 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Apply catalog | A selected source and an active catalog | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 
-**Load catalogs** accepts a resolved profile expressed as an OSCAL catalog. A profile containing unresolved imports alone does not supply control definitions. The library indexes data structurally. It does not validate the full catalog model. Historical catalogs are for reference. CSF has 106 active outcomes after removing categories and withdrawn entries from the 219 indexed nodes.
+**Import catalogs** accepts a resolved profile expressed as an OSCAL catalog. A profile containing unresolved imports alone does not supply control definitions. The library indexes data structurally. It does not validate the full catalog model. Historical catalogs are for reference. CSF has 106 active outcomes after removing categories and withdrawn entries from the 219 indexed nodes.
 
 ## Technology stack
 

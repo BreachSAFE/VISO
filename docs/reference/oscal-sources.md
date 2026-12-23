@@ -35,7 +35,7 @@ Low, Moderate and High can share controls. Adding their row counts would count s
 
 ## External sources checked on 22 December 2026
 
-The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Library → Load catalogs** in Chromium, Firefox and WebKit. This build carries all 33 distinct passing indexes, including the flagged AWS catalog and Fedora test data. NIST and SCF are separate inputs. Original external JSON files stay outside the build.
+The [file register](oscal-catalog-audit.csv) covers **98 JSON files** from nine additional repositories. Of these, 64 failed the CLI check and 34 passed, including one duplicate and one with warnings. The 33 distinct passing versions all loaded through **Library → Import catalogs** in Chromium, Firefox and WebKit. This build carries all 33 distinct passing indexes, including the flagged AWS catalog and Fedora test data. NIST and SCF are separate inputs. Original external JSON files stay outside the build.
 
 | Source | Files checked | Distinct passes | What a reviewer should know |
 | --- | ---: | ---: | --- |

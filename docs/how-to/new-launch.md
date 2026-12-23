@@ -38,7 +38,7 @@ Go directly to **Choose or drop files** under **Add evidence** for existing work
 
 Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. **Resume from ZIP** on the setup page reopens the review, including its attachments and any original inventory.
 
-## Learn → Workbook
+## Learn → workbook-old
 
 1. **Choose an inventory** Select Service comparison or Software inventory. The workbook keeps its own files and decisions.
 2. **Inspect a finding** Open the result to see the evidence. Choose Compare to check the two service inventories side by side.
@@ -46,8 +46,8 @@ Choose **Summary → Export → Save assessment (.zip)** before you refresh or c
 
 The first service inventory is missing a cipher suite name. The second records a suite. The software inventory contains a library with no version. These fictional records use the same checks as your own files.
 
-**Clear examples** removes practice decisions and opens the workbook drop area. **Load examples** restores the samples. A successful file import in Workbook replaces the examples and removes their practice notes. Export any practice work you want to keep first.
+**Clear examples** removes practice decisions and opens the workbook drop area. **Load examples** restores the samples. A successful file import in **workbook-old** replaces the examples and removes their practice notes. Export any practice work you want to keep first.
 
-Choose **Back to Review** to return to your real assessment. Compare, Evidence and Library use the active workspace while the Workbook banner is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
+Choose **Back to Review** to return to your real assessment. Compare, Evidence and Library use the active workspace while the practice label is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
 
 [File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)

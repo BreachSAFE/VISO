@@ -401,7 +401,7 @@ function render(view = {}) {
     : "Software inventory checks · Applicability requires review for a TLS endpoint";
   $(
     "screen"
-  ).innerHTML = `<section class="overview"><div><div class="row"><span class="kicker">${esc(
+  ).innerHTML = `<section class="overview${inWorkbook ? " practice-result" : ""}"><div><div class="row"><span class="kicker">${esc(
     upload ? "OSCAL Assessment Results" : packs[k]
   )}</span><span class="flag">${
     bad ? "Needs review" : a.length ? "Review results" : "No checks"
