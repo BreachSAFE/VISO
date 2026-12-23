@@ -430,7 +430,6 @@ function evaluateSource(x, refresh) {
   }
 }
 function showReassess() {
-  if (page === "library") return;
   const sources = activeInventories(),
     button = $("reassess");
   button.hidden = !sources.length || Boolean(applied);

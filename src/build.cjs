@@ -189,7 +189,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       "\n" +
       read("evidence-pack.js") +
       "\n" +
-      read("learn.js") +
+      read("learn.js") + "\n" + read("oscal-old.js") +
       "\n" +
       read("intake.js") +
       "\n" +

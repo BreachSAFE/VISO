@@ -3485,6 +3485,30 @@ button.rr:hover,
   padding: 12px;
 }
 
+#practice { margin-top:24px; }
+#practice .link { text-decoration:none; }
+#practice .link:hover { text-decoration:underline; }
+#practice .metric { padding:15px 18px; gap:6px; }
+#practice .metric strong { font-size:24px; }
+#practice h3 { font-size:19px; line-height:1.35; }
+#practice .reviewtabs { margin:18px 0; }
+#lessonresult h3 { margin-top:21px; font-size:16px; color:var(--section); }
+#lessonresult p { margin-bottom:0; }
+#lessontrace details .link { margin-bottom:12px; white-space:normal; text-align:left; overflow-wrap:anywhere; }
+#lessontrace summary::after { margin-left:0; }
+#lessontrace summary .badge { flex-shrink:0; }
+#lessontrace .learnnote { margin-top:16px; font-size:14px; }
+#practice .endnote { margin-top:16px; padding-inline:0; }
+@media (max-width:740px) {
+  #practice .metrics { grid-template-columns:1fr; }
+  #practice .metric { grid-template-rows:auto; grid-template-columns:1fr auto auto; padding:10px 12px; }
+  #practice .metric > span { grid-column:1; }
+  #practice .metric strong { font-size:16px; }
+}
+@media (max-width:490px) {
+  #lessontrace summary .badge { display:none; }
+  #lessontrace summary::after { margin-left:auto; }
+}
 .learnhero { margin: 24px 0 18px; }
 .learnhero a { text-decoration: none; white-space: nowrap; }
 .lesson { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
@@ -3762,7 +3786,7 @@ button.list-row:hover { background:var(--soft); }
 [data-view="dashboard"], [data-page="dashboard"] { --section:var(--brand); }
 :is([data-view="compare"], [data-view="proof"], [data-page="compare"], [data-page="proof"]),
 :is(.railtitle, #dcontent h3):has(+ [data-page="compare"]) { --section:var(--blue); }
-:is([data-view="library"], [data-view="learn"], [data-page="library"], [data-page="learn"]),
+:is([data-view="library"], [data-view="learn"], [data-view="oscal-old"], [data-page="library"], [data-page="learn"], [data-page="oscal-old"]),
 :is(.railtitle, #dcontent h3):has(+ [data-page="library"]) { --section:var(--violet); }
 :is([data-view="new"], [data-view="remediation"], [data-page="new"], [data-page="remediation"]) { --section:var(--gold); }
 .pagehead h1 { display:flex; align-items:center; white-space:nowrap; }

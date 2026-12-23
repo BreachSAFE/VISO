@@ -1256,7 +1256,7 @@ test("framework export explains when no evidence pack is attached", async ({
   await expect(page.locator("[data-scoped]")).toHaveCount(1);
 });
 
-test("the offline OSCAL lesson runs the actual check without changing the review", async ({
+test("OSCAL starts with manual evidence and links real field checks without changing the review", async ({
   page,
 }) => {
   await page.goto(url);
@@ -1278,32 +1278,50 @@ test("the offline OSCAL lesson runs the actual check without changing the review
   await page.click("#navmore");
   await page.click("#drawer [data-page=learn]");
   await page.setViewportSize({ width: 1280, height: 850 });
-  await expect(page.locator(".learnhero h2")).toHaveText("Learn OSCAL");
-  await expect(page.locator("#lessoncase")).toHaveValue("software");
-  await expect(page.locator("#lessonresult")).toContainText("software-version_obj");
-  await expect(page.locator("#lessonresult")).toContainText("1 of 2 software");
-  await expect(page.locator(".learnwide")).toContainText("Needs evidence");
-  await expect(page.locator("#lessonresult strong")).toHaveText(
-    "Not satisfied"
-  );
-  await expect(page.locator(".lesson details")).toHaveCount(5);
+  await expect(page.locator("#openfiles")).toBeHidden();
   await expect(page.locator("[data-act=export]")).toBeHidden();
+  const lesson = page.locator("#lessonresult");
+  const trace = page.locator("#lessontrace");
+  await expect(page.locator("[data-topic=governance]")).toHaveAttribute("aria-pressed", "true");
+  await expect(lesson.locator(".pill")).toHaveText("Needs evidence");
+  await expect(trace.locator("details")).toHaveCount(5);
+  await expect(trace.locator("details").first()).toContainText("Catalog");
+  await expect(trace.locator("details[open]")).toContainText("Assessment Results");
+  await expect(trace.locator("button")).toHaveCount(0);
   await page.click("[data-example=present]");
-  await expect(page.locator("#lessonresult strong")).toHaveText("Satisfied");
-  await expect(page.locator("#lessonresult")).toContainText("2 of 2 software");
+  await expect(lesson.locator(".pill")).toHaveText("Satisfied");
+  await expect(lesson).toContainText("minutes");
+  await expect(trace).toContainText("Save assessment (.zip)");
+  for (const [topic, id, count] of [
+    ["software", "software-version", "2 of 2 software"],
+    ["tls", "tls-inventory", "1 of 1 TLS"],
+  ]) {
+    await page.click(`[data-topic="${topic}"]`);
+    await expect(page.locator("[data-example=missing]")).toHaveAttribute("aria-pressed", "true");
+    await expect(lesson.locator(".pill")).toHaveText("Evidence gap");
+    await expect(trace).toContainText(id + "_obj");
+    await expect(trace).toContainText("not-satisfied");
+    await page.click("[data-example=present]");
+    await expect(lesson).toContainText(count);
+    await expect(lesson.locator(".pill")).toHaveText("Fields present");
+    await expect(trace).not.toContainText("not-satisfied");
+    await expect(trace.locator("button")).toHaveCount(5);
+    await trace.locator("details[open] button").click();
+    const results = JSON.parse(await page.locator("#drawer .dump").innerText())["assessment-results"].results[0];
+    expect(results.findings).toHaveLength(1);
+    expect(results.findings[0].target).toMatchObject({"target-id": id + "_obj", status: {state: "satisfied"}});
+    expect(results.observations[0].description).toContain(count);
+    await page.keyboard.press("Escape");
+  }
+  await expect(page.locator("#screen a")).toHaveAttribute("href", "https://pages.nist.gov/OSCAL/learn/concepts/layer/");
+  await page.click("nav [data-page=oscal-old]");
+  await expect(page.locator("#lessoncase")).toHaveValue("software");
+  await expect(lesson).toContainText("1 of 2 software");
   await page.selectOption("#lessoncase", "tls");
-  await expect(page.locator("#lessonresult")).toContainText("tls-inventory_obj");
-  await expect(page.locator("#lessonresult strong")).toHaveText("Not satisfied");
-  await expect(page.locator("[data-example=missing]")).toHaveAttribute("aria-pressed", "true");
   await page.click("[data-example=present]");
-  await expect(page.locator("#lessonresult strong")).toHaveText("Satisfied");
-  await expect(page.locator("#lessonresult")).toContainText("1 of 1 TLS");
-  await page.selectOption("#lessoncase", "software");
-  await expect(page.locator("#lessonresult")).toContainText("1 of 2 software");
-  await expect(page.locator(".learnhero a")).toHaveAttribute(
-    "href",
-    "https://pages.nist.gov/OSCAL/learn/concepts/layer/"
-  );
+  await expect(lesson).toContainText("1 of 1 TLS");
+  await page.goBack();
+  await expect(page.locator("[data-topic=governance]")).toBeVisible();
   await page.click("nav [data-page=report]");
   await expect(page.locator(".overview")).toContainText(
     "1 of 106 manually reviewed"
@@ -2585,7 +2603,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(page.locator("#drawer h3 + [data-page=compare]")).toBeVisible();
   await expect(page.locator("#drawer h3 + [data-page=library]")).toHaveText("Catalogs");
   await page.click("#drawer [data-page=learn]");
-  await expect(page.locator(".learnhero h2")).toHaveText("Learn OSCAL");
+  await expect(page.locator("#screen .summary-head h2")).toHaveText("Learn OSCAL");
   await dashboard.click();
   await expect(page.locator(".dash-name")).toHaveCount(2);
 });

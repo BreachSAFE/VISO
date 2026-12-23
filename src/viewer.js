@@ -77,7 +77,8 @@ const packs = {
 const query = new URLSearchParams(location.search);
 let t = ["second", "local"].includes(query.get("target")) ? "second" : "first";
 let k = Object.hasOwn(packs, query.get("pack")) ? query.get("pack") : "pqc";
-let page = ["dashboard", "compare", "proof", "library", "learn"].includes(
+const lessons = new Map([["learn", showLearn], ["oscal-old", showOldLesson]]);
+let page = ["dashboard", "compare", "proof", "library", ...lessons.keys()].includes(
   location.hash.slice(1)
 )
   ? location.hash.slice(1)
@@ -124,7 +125,7 @@ function metricTiles(action, tiles, selected) {
     const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${value === selected}"`;
     return `<button class="metric" data-${action}="${esc(value)}" data-tone="${tone}" ${state}>
       <span>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
-      ${split ? splitMetric(count, ...split) : `<strong>${num(count)}</strong>`}${icon("arrow")}</button>`;
+      ${split ? splitMetric(count, ...split) : `<strong>${typeof count === "number" ? num(count) : esc(count)}</strong>`}${icon("arrow")}</button>`;
   });
   return `<div class="metrics" style="--n:${buttons.length}">${buttons.join("")}</div>`;
 }
@@ -295,15 +296,15 @@ $("navmore").onclick = () => {
 
 function top() {
   const hasReport = Boolean(bundle[t]) && page !== "new";
-  showReassess();
+  const reference = page === "library" || lessons.has(page);
+  if (!reference) showReassess();
   showPairInputs();
   const filters = document.querySelector(".filters");
-  const inLibrary = page === "library";
-  const showReport = hasReport && !inLibrary && page !== "learn" && page !== "dashboard";
+  const showReport = hasReport && !reference && page !== "dashboard";
   const assessing = page === "report" || page === "proof" || page === "new";
   const starting = page === "new" || (!bundle[t] && page === "report");
   $("newassessment").disabled = starting;
-  $("openfiles").hidden = assessing || page === "dashboard" || inLibrary;
+  $("openfiles").hidden = assessing || page === "dashboard" || reference;
   placeNew();
   filters.hidden = !showReport;
   $("reviewsummary").hidden = !bundle[t] || !applied;
@@ -371,7 +372,7 @@ function render(view = {}) {
   top();
   if (page === "dashboard") return showDashboard();
   if (page === "library") return showLibrary(view.browse);
-  if (page === "learn") return showLearn();
+  if (lessons.has(page)) return lessons.get(page)();
   if (page === "new" || !bundle[t]) return showAssessmentForm();
   if (applied) return framework(reviewView);
   const d = data(),
