@@ -54,14 +54,24 @@ async function readInput(file) {
   };
 }
 
+function fileBox(prefix, label, hint, multiple = false, suffix = "") {
+  return `<button type="button" class="drop" id="${prefix}drop${suffix}">${icon("upload")}
+    <b>${label}</b><span>${hint}</span></button>
+    <input type="file" id="${prefix}file${suffix}" ${multiple ? "multiple" : ""}
+      accept=".json,application/json" hidden>`;
+}
+function fileLimit(limitMiB) {
+  return `<p class="sub">JSON · Up to ${limitMiB} MiB per file · Files stay on this device</p>`;
+}
+function fileStatus(id, removeId) {
+  return `<div class="row staged-file" id="${id}" hidden>
+    ${icon("check")}<strong role="status"></strong>
+    <button type="button" id="${removeId}" class="link">Remove</button>
+  </div>`;
+}
 function picker({ prefix = "", comparing, side } = {}) {
   const split = comparing && side === undefined;
-  function box(suffix, label, hint) {
-    return `<button type="button" class="drop" id="${prefix}drop${suffix}">${icon("upload")}
-      <b>${label}</b><span>${hint}</span></button>
-      <input type="file" id="${prefix}file${suffix}" ${side === undefined ? "multiple" : ""}
-        accept=".json,application/json" hidden>`;
-  }
+  const box = (suffix, label, hint) => fileBox(prefix, label, hint, side === undefined, suffix);
   const fields = split
     ? `<div class="comparefiles">${box("", "File 1", "Choose or drop a file")}
         ${box("2", "File 2", "Choose or drop a file")}</div>`
@@ -69,7 +79,7 @@ function picker({ prefix = "", comparing, side } = {}) {
     ? box("", "Choose or drop an inventory", "CycloneDX JSON")
     : box("", "Choose or drop files", `CycloneDX ${cycloneDxVersion} SBOM or CBOM · OSCAL Assessment Results or catalog`);
   return `${fields}<p role="alert" id="${prefix}error"></p>
-    <p class="sub">JSON · Up to ${inputLimitMiB} MiB per file · Files stay on this device</p>`;
+    ${fileLimit(inputLimitMiB)}`;
 }
 
 function openFiles({ catalog, selected, comparing = false, side } = {}) {

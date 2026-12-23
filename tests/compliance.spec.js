@@ -1558,12 +1558,12 @@ test("framework first setup checks the selected file, supports removal and never
   await page.context().setOffline(true);
   await page.goto(url);
   const start = page.getByRole("button", { name: "Start assessment" });
-  await expect(page.locator("#setup h3 span")).toHaveText(["1", "2", "3"]);
+  await expect(page.locator("#setup h3 span")).toHaveText(["1", "2", "3", "4"]);
   await expect(page.locator("#setup h3 small")).toHaveText([
-    "OSCAL catalog or resolved profile", "Assessment subject", "Optional · Inventory file",
+    "OSCAL catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · Inventory file",
   ]);
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
-  await expect(page.locator("#setup input[type=file]")).toHaveCount(1);
+  await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
   await expect(page.locator("#setup")).not.toContainText(/Workbook|Example data|Review a file/);
   const suggestion = await page.inputValue("#subject");
   await page.click("#removefiles");
@@ -1590,14 +1590,16 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.locator("#staged")).toContainText("SBOM");
   await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 1 inventory check linked");
   await page.selectOption("#framework", { label: "SCF 2026.4" });
-  await expect(page.locator("#frameworkhint")).toContainText("No checks linked");
+  await expect(page.locator("#scopeinfo")).toContainText("1 with linked inventory evidence");
   await page.click("#removefiles");
   await expect(page.locator("#subject")).toHaveValue("Payments");
-  await expect(page.locator("#frameworkhint")).toContainText("6 inventory checks available");
+  await expect(page.locator("#scopeinfo")).toContainText("7 with inventory checks available");
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#staged")).toBeVisible();
   await start.click();
-  await expect(page.locator(".overview")).toContainText("Manual review only");
+  await expect(page.locator(".overview")).toContainText("1 of 1,606 controls with SBOM evidence");
+  await expect(page.locator(".overview")).toContainText("2 evidence checks · 0 passed · 2 gaps");
+  await expect(page.locator("#reviewrows")).toContainText("TDA-21");
   await page.selectOption("#pack", "csf-2");
   await expect(page.locator(".overview")).toContainText("1 of 106 outcomes with SBOM evidence");
 });
@@ -1666,7 +1668,7 @@ test("named assessments share an inventory fingerprint and keep independent revi
 
 test("one picker recognizes OSCAL results, preserves setup on removal and opens on confirmation", async ({ page }) => {
   await page.goto(url);
-  await expect(page.locator("#setup input[type=file]")).toHaveCount(1);
+  await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /Open files|Import OSCAL/ })).toHaveCount(0);
   await page.selectOption("#framework", "csf-2");
   await page.fill("#subject", "Billing");
@@ -1740,4 +1742,139 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   await start.click();
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
   await expect(page.locator(".overview")).not.toContainText("Actual inventory");
+});
+
+test("SCF group selection limits the draft and survives reassessment and a catalog switch", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#framework", { label: "SCF 2026.4" });
+  await page.selectOption("#selectionmode", "groups");
+  await page.setInputFiles("#file", cbomFile("Scoped review"));
+  await expect(page.locator("#staged")).toBeVisible();
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("#selectionmode")).toBeFocused();
+  for (const id of ["cry", "qts"])
+    await page.check('#scopeoptions input[value="' + id + '"]');
+  await expect(page.locator("#scopeinfo")).toContainText("58 selected · 3 with linked inventory evidence · 55 requiring other evidence");
+  await page.click("#showscope");
+  await expect(page.locator("#dcontent b")).toHaveCount(58);
+  await page.keyboard.press("Escape");
+  await page.click("#setup [type=submit]");
+  await page.click("#reassess");
+  await page.selectOption("#pack", "csf-2");
+  await page.selectOption("#pack", { label: "SCF 2026.4" });
+  await expect(page.locator(".summary")).toContainText("3 of 58 controls with CBOM evidence");
+  await page.click("[data-act=export]");
+  const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
+  const { rows } = JSON.parse(require("node:fs").readFileSync(await draft.path()));
+  expect(rows).toHaveLength(58);
+  expect(rows.every(r => /^(cry|qts)-/.test(r.control))).toBeTruthy();
+});
+
+test("TDA-21 exports separate field results and provenance for the same control", async ({ page }) => {
+  await page.goto(url);
+  await page.selectOption("#framework", { label: "SCF 2026.4" });
+  await page.selectOption("#selectionmode", "custom");
+  await page.fill("#controlfilter", "tda-21");
+  await page.check('#scopeoptions input[value="tda-21"]');
+  const doc = require("../docs/tutorials/example.sbom.json");
+  const input = JSON.parse(JSON.stringify(doc));
+  for (const c of input.components) c.version = "1.2";
+  await page.setInputFiles("#file", {name:"test.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(input))});
+  await expect(page.locator("#staged")).toBeVisible();
+  await page.click("#setup [type=submit]");
+  await expect(page.locator(".overview")).toContainText("2 evidence checks · 1 passed · 1 gap");
+  await expect(page.locator(".summary")).toContainText("1 of 1 controls with SBOM evidence");
+  await page.click("[data-review]");
+  await expect(page.locator("#dcontent")).toContainText("TDA-21_A03 · Fields present");
+  await expect(page.locator("#dcontent")).toContainText("TDA-21_A04 · Evidence gap");
+  await page.keyboard.press("Escape");
+  await page.click("[data-act=export]");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("[data-scoped]")]);
+  const fs = require("node:fs"), { unzipSync } = require("fflate");
+  const docs = unzipSync(fs.readFileSync(await download.path()));
+  const r = JSON.parse(Buffer.from(docs["assessment-results.json"]))["assessment-results"].results[0];
+  const hash = require("node:crypto").createHash("sha256").update(fs.readFileSync(resolve(__dirname, "../policies/inventory.wasm"))).digest("hex");
+  expect(r.findings.map(f => f.target.status.state)).toEqual(["satisfied", "not-satisfied"]);
+  expect(r.observations.map(o => {
+    const props = Object.fromEntries(o.props.map(p => [p.name, p.value]));
+    expect(props).toMatchObject({engine:"opa-wasm","policy-sha256":hash,"review-control":"tda-21"});
+    return props["supporting-step"];
+  })).toEqual(["TDA-21_A03", "TDA-21_A04"]);
+});
+
+test("explicit profile IDs only, no remote import or silent expansion", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#framework", { label: "SCF 2026.4" });
+  await page.selectOption("#selectionmode", "profile");
+  const upload = async selection => {
+    const profile = {imports:[{href:"https://example.invalid/catalog.json",...selection}]};
+    await page.setInputFiles("#scopefile", {name:"profile.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({profile}))});
+  };
+  await upload({"include-controls":[{"with-ids":["cry-04"]}]});
+  await expect(page.locator("#scopeinfo")).toContainText("1 selected");
+  await upload({"include-all":{}});
+  await expect(page.locator("#profileerror")).toContainText("explicit control IDs");
+  await expect(page.locator("#showscope")).toBeDisabled();
+  await upload({"include-controls":[{"with-ids":["absent"]}]});
+  await expect(page.locator("#profileerror")).toContainText("Unknown or inactive");
+});
+
+test("mixed inventory retains the software identity gap on the same CSF outcome", async ({ page }) => {
+  const f = cbomFile("Mixed records");
+  const doc = JSON.parse(f.buffer);
+  doc.components.push({type:"library",name:"Example library",version:"1.2"});
+  await page.goto(url);
+  await page.selectOption("#framework", "csf-2");
+  await page.setInputFiles("#file",{...f,buffer:Buffer.from(JSON.stringify(doc))});
+  await expect(page.locator("#staged")).toBeVisible();
+  await page.click("#setup [type=submit]");
+  await expect(page.locator(".overview")).toContainText("3 evidence checks · 2 passed · 1 gap");
+  await expect(page.locator(".summary")).toContainText("2 of 106 outcomes");
+  await page.locator("[data-review]").filter({hasText:"ID.AM-02"}).click();
+  await expect(page.locator("#dcontent")).toContainText("Software component identity · Evidence gap");
+});
+
+test("profile and inventory share the drop zone without mixing their files", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#selectionmode", "profile");
+  const profile = page.locator("#scopedrop"), inventory = page.locator("#drop");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 940 });
+    const left = await profile.boundingBox(), right = await inventory.boundingBox();
+    expect(left.x).toBeCloseTo(right.x, 0);
+    expect(left.width).toBeCloseTo(right.width, 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await expect(page.locator("#setup input[type=file]:visible")).toHaveCount(0);
+  const selection = { profile: { imports: [{ href: "catalog.json",
+    "include-controls": [{ "with-ids": ["cry-04"] }] }] } };
+  const chooser = page.waitForEvent("filechooser");
+  await profile.press("Enter");
+  const dialog = await chooser;
+  expect(dialog.isMultiple()).toBe(false);
+  await dialog.setFiles({ name: "controls.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(selection)) });
+  await expect(page.locator("#profilestaged")).toContainText("controls.json");
+  await page.click("#removeprofile");
+  await expect(profile).toBeFocused();
+  const drop = (target, docs) => target.evaluate((el, docs) => {
+    const dt = new DataTransfer();
+    for (const doc of docs)
+      dt.items.add(new File([JSON.stringify(doc)], "input.json", { type: "application/json" }));
+    el.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, cancelable: true }));
+  }, docs);
+  await drop(profile, [selection, selection]);
+  await expect(page.locator("#profileerror")).toContainText("one OSCAL profile");
+  await expect(page.locator("#showscope")).toBeDisabled();
+  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await drop(profile, [selection]);
+  await expect(page.locator("#scopeinfo")).toContainText("1 selected");
+  await drop(inventory, [JSON.parse(cbomFile("Payments inventory").buffer)]);
+  await expect(page.locator("#subject")).toHaveValue("Payments inventory");
+  await expect(page.locator("#profilestaged")).toContainText("input.json");
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("[data-review]")).toHaveCount(1);
+  await expect(page.locator("[data-review]")).toContainText("CRY-04");
 });

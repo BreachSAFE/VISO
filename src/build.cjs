@@ -19,6 +19,38 @@ const {
 } = require("@carbon/icons-vue");
 const file = (f) => path.join(__dirname, f);
 const read = (f) => fs.readFileSync(file(f), "utf8");
+const assert = require("node:assert/strict");
+const hash = (data) => createHash("sha256").update(data).digest("hex");
+const scfRoot = process.env.SCF_OSCAL;
+if (!scfRoot) throw Error("Set SCF_OSCAL to the directory containing the SCF 2026.4 catalog and assessment plan.");
+const plan = fs.readFileSync(path.join(scfRoot, "oscal-assessment-plan-2026.4.json"));
+const cat = fs.readFileSync(path.join(scfRoot, "oscal-catalog-2026.4.json"));
+assert.equal(hash(plan), "64f5e02ab2ef2124f08de173662d5d8f93463b60271db611d0dabff0bd6e6202");
+assert.equal(hash(cat), "a5f743ac8b4e1348b27e54db41daf00dc6f164097b3f6bc7db19e7fd05884f46");
+const scf = require("./catalogs/scf.json")[0];
+const rows = (c) => c.controls.filter((r) => !r[2]).map(([id, title]) => [id, title]);
+const groups = JSON.parse(cat).catalog.groups.map((g) => [g.id, g.title, g.controls.map((x) => x.id)]);
+const steps = Object.fromEntries(
+  JSON.parse(plan)
+    ["assessment-plan"]["local-definitions"].activities.filter((x) => x.title.startsWith("Assess "))
+    .map((a) => [
+      a["related-controls"]["control-selections"][0]["include-controls"][0]["control-id"],
+      (a.steps || []).map((s) => s.title),
+    ]),
+);
+assert.deepEqual(
+  Object.keys(steps).sort(),
+  rows(scf)
+    .map((r) => r[0])
+    .sort(),
+);
+assert.deepEqual(groups.flatMap((g) => g[2]).sort(), Object.keys(steps).sort());
+const scfBindings = require("../policies/scf.json");
+for (const [id, rules] of Object.entries(scfBindings)) {
+  assert(steps[id], id);
+  for (const step of Object.values(rules).flat()) assert(steps[id].includes(step), step);
+}
+const scfIndex = JSON.stringify({ groups, rules: scfBindings }).replaceAll("<", "\\u003c");
 const wasm = fs.readFileSync(file("../policies/inventory.wasm"));
 const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
 const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
@@ -183,6 +215,7 @@ async function viewerHTML(bundle = {}, extra = []) {
       "\n" +
       read("review-files.js") +
       "\n" +
+      "const scfIndex = " + scfIndex + ";\n" +
       read("review.js") +
       "\n" +
       read("scf.js") +
@@ -200,7 +233,7 @@ async function viewerHTML(bundle = {}, extra = []) {
       "const policySha256 = " + JSON.stringify(createHash("sha256").update(wasm).digest("hex")) + ";\n" +
       read("opa.js") + "\n" +
       read("assess.js") +
-      "\n" + read("start.js") +
+      "\n" + read("scope.js") + "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",
     DATA: JSON.stringify({ bundle, licenses, library, examples, oscalVersion }).replaceAll(
       "<",

@@ -51,7 +51,7 @@ function inventoryChecks(doc) {
       a.cryptoProperties.protocolProperties?.type?.toLowerCase?.() === "tls"
   );
   const names = new Set();
-  const verdict = decideInventory(assets, software, tls);
+  const verdict = decideInventory(doc, assets, software, tls);
   const complete = verdict?.["tls-inventory"]?.matched ?? 0;
   for (const a of tls) {
     const p = a.cryptoProperties.protocolProperties;
@@ -131,7 +131,19 @@ function inventoryChecks(doc) {
       }
     );
   }
-  for (const check of checks) {
+  const supplemental = assets.length ? scfInventoryChecks(verdict) : [];
+  if (software.length) {
+    const { matched, total } = verdict["software-supplier"];
+    supplemental.push({
+      id: "software-supplier",
+      title: "Software supplier names",
+      paths: ["components[].supplier.name"],
+      objective: "Each supported software record names a supplier. Review other supplier evidence separately.",
+      detail: `${matched} of ${total} software components have a supplier name.`,
+      summary: `${matched} of ${total} with supplier names`,
+    });
+  }
+  for (const check of [...checks, ...supplemental]) {
     const result = verdict?.[check.id];
     if (typeof result?.pass !== "boolean")
       throw Error("OPA returned no decision for " + check.id);
@@ -144,7 +156,7 @@ function inventoryChecks(doc) {
     software: software.length,
     cryptoAssets: assets.length,
     checks,
-    supplemental: assets.length ? scfInventoryChecks(doc, assets) : [],
+    supplemental,
     count: assets.length + software.length,
     tls: assets.length ? tls.length : undefined,
     suites: names.size,
@@ -463,7 +475,7 @@ function showCoverage() {
   }));
   const linked = catalogs.filter(({ rows }) => rows.length);
   const rules = new Set(
-    linked.flatMap(({ c, rows }) => rows.map(([id]) => ruleFor(c, id)))
+    linked.flatMap(({ c, rows }) => rows.flatMap(([id]) => Object.keys(rulesFor(c, id) || {})))
   );
   const runChecks = (e) => [
     ...e.checks,

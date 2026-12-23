@@ -31,8 +31,9 @@ function showAssessmentForm() {
           <p id="frameworkhint" class="sub" role="status"></p>
         </div>
       </section>
+      <section id="controlscope" hidden></section>
       <section>
-        <h3><span>2</span>Identify the target<small>Assessment subject</small></h3>
+        <h3><span id="subjectstep">2</span>Identify the target<small>Assessment subject</small></h3>
         <div class="scope-fields">
           <label>System, service or organization
             <input id="subject" maxlength="240" required pattern=".*\\S.*" placeholder="Payments service">
@@ -43,13 +44,10 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span>3</span>Add evidence<small>Optional · Inventory file</small></h3>
+        <h3><span id="filestep">3</span>Add evidence<small>Optional · Inventory file</small></h3>
         <div>
           <div id="filepicker">${picker()}</div>
-          <div class="row" id="staged" hidden>
-            ${icon("check")}<strong role="status"></strong>
-            <button type="button" id="removefiles" class="link">Remove</button>
-          </div>
+          ${fileStatus("staged", "removefiles")}
           <p class="sub" id="filehint" role="status"></p>
           <button type="button" id="skipfiles" class="link" hidden>Continue without files</button>
         </div>
@@ -63,7 +61,7 @@ function showAssessmentForm() {
   const form = $("setup"), subject = $("subject"), framework = $("framework");
   const drop = $("drop"), staged = $("staged"), error = $("error"), skip = $("skipfiles");
   const start = form.querySelector('[type="submit"]');
-  const selected = () => availableCatalogs().find((c) => catalogKey(c) === framework.value);
+  let selected = () => undefined;
   // Only this form owns the selection until the reviewer confirms the action.
   let sources = [], suggested = true;
   subject.value = suggestedName;
@@ -72,13 +70,17 @@ function showAssessmentForm() {
     const separate = sources.length > 0 && !inventory;
     const c = selected();
     const action = fileAction(sources, c);
+    $("controlscope").hidden = separate || !c;
+    $("subjectstep").textContent = separate || !c ? "2" : "3";
+    $("filestep").textContent = separate || !c ? "3" : "4";
     start.formNoValidate = Boolean(action);
     start.querySelector("span").textContent = action || "Start assessment";
     framework.disabled = subject.disabled = $("assessmentname").disabled = separate;
     $("filehint").textContent = separate
       ? "Opens separately. Remove the selection to continue setting up this assessment."
       : action ? "Choose a framework above to use this inventory in a new assessment."
-      : "Add an inventory now or attach files to individual controls during review. OSCAL results and catalogs open separately.";
+      : inventory?.sample ? "Drop your own inventory to replace the sample, or remove it for a manual review."
+      : "Attach supporting files to individual controls during review. OSCAL results and catalogs open separately.";
     const hint = $("frameworkhint");
     if (separate) {
       hint.textContent = "The selected files use their own scope.";
@@ -92,12 +94,21 @@ function showAssessmentForm() {
     const count = rows.filter(([id]) => inventory
       ? checkForEvaluation(c, id, inventory.evaluation)
       : ruleFor(c, id)).length;
-    const coverage = count
-      ? quantity(count, "inventory check") + (inventory ? " linked" : " available")
-      : inventory ? "No checks linked to this inventory" : "Manual review only";
-    hint.textContent = "In scope · " + num(rows.length) + (c.short === "NIST CSF 2.0" ? " outcomes" : " active controls") + " · " + coverage;
+    hint.textContent = c.short === "NIST CSF 2.0" ? "In scope · " + num(rows.length) + " outcomes · " +
+      (count ? quantity(count, "inventory check") + (inventory ? " linked" : " available")
+             : inventory ? "No checks linked to this inventory" : "Manual review only") : "";
+    $("scopeinfo").textContent = !rows.length ? "Select at least one control." :
+      num(rows.length) + " selected" + (inventory
+        ? " · " + num(count) + " with linked inventory evidence · " + num(rows.length - count) + " requiring other evidence"
+        : " · " + num(count) + " with inventory checks available");
+    $("showscope").disabled = !rows.length;
+    $("selectionmode").setCustomValidity(rows.length ? "" : "Select at least one control.");
   }
-  framework.onchange = describe;
+  framework.onchange = () => {
+    selected = chooseControls(availableCatalogs().find(c => catalogKey(c) === framework.value), describe);
+    describe();
+  };
+  framework.onchange();
   subject.oninput = () => { suggested = false; };
   skip.onclick = $("removefiles").onclick = () => {
     if (suggested) subject.value = suggestedName;
@@ -119,7 +130,7 @@ function showAssessmentForm() {
     staged.querySelector("strong").textContent = sources.map((s, i) => {
       const kind = s.cbom ? s.evaluation.kind + " · " + s.name
         : s.catalog ? "OSCAL catalog" : "OSCAL results";
-      return files ? files[i].name + " · " + kind : "Sample " + kind;
+      return files ? files[i].name + " · " + kind : "Sample " + s.evaluation.kind + " · " + s.cbom.metadata.component.name;
     }).join(" / ");
     $("filepicker").hidden = Boolean(files);
     staged.hidden = false;
@@ -130,15 +141,15 @@ function showAssessmentForm() {
   // Use the same bundled inventory and digest as Workbook. Never retain a local upload.
   if (reviewId && inventoryPolicy) {
     const sample = examples.services[0];
-    stageFiles([{ ...sample, name: sample.cbom.metadata.component.name,
+    stageFiles([{ ...sample, sample: true, name: "Sample · " + sample.cbom.metadata.component.name,
       evaluation: inventoryChecks(sample.cbom) }]);
-  } else describe();
+  }
   form.onsubmit = (event) => {
     event.preventDefault();
     if (start.disabled) return;
     const name = subject.value.trim(), c = selected();
     if (start.formNoValidate) return openSources(sources);
-    if (!name || !c) return;
+    if (!name || !c || !activeRows(c).length) return;
     const [inventory] = sources;
     if (!reviewId) {
       error.textContent = "Open the viewer as a local file, on localhost or over HTTPS to start an assessment.";
@@ -148,6 +159,7 @@ function showAssessmentForm() {
     const matches = Object.values(bundle).filter((x) => x.name === name && x.assessmentName === assessmentName);
     bundle[reviewId] = {
       ...inventory, inventoryName: inventory?.name,
+      selection: c.scope ? c : undefined,
       name, reviewId, assessmentName, occurrence: matches.length + 1,
       at: new Date().toISOString(), packs: {},
     };

@@ -34,17 +34,17 @@ const signals = {
   "tda-21.1":
     "Check hardware, firmware and software coverage and how the CBOM is maintained. This check covers recorded protocols only.",
 };
-// Step IDs from the local SCF 2026.4 assessment plan. Each is a partial evidence link.
-const scfObjectives = new Map([
-  ["cry-04", ["tls-inventory", "CRY-04_A03"]],
-  ["qts-07", ["discovery-record", "QTS-07_A02"]],
-  [
-    "qts-07.1",
-    ["subject-inventory", "QTS-07.1_A02", "QTS-07.1_A05", "QTS-07.1_A06"],
-  ],
-  ["qts-07.2", ["certificate-dates", "QTS-07.2_A03"]],
-  ["tda-21.1", ["cbom-protocols", "TDA-21.1_A05"]],
-]);
+// Only link evidence through the selected framework's explicit rule map.
+const identities = { "asset-identity": [], "software-identity": [] };
+function rulesFor(c, id) {
+  if (scfName(c)) return scfIndex.rules[id];
+  if ((c.short === "NIST CSF 2.0" && id === "ID.AM-02") ||
+      (c.source?.startsWith("nist.gov/SP800-53/rev5/") && id === "cm-8"))
+    return identities;
+  const rule = nistRule(c, id);
+  if (rule) return { [rule]: [] };
+}
+const ruleFor = (c, id) => Object.keys(rulesFor(c, id) || {})[0];
 function manualEvidence(c, id) {
   if (!scfName(c)) return;
   if (id === "qts-09.3")
@@ -53,11 +53,10 @@ function manualEvidence(c, id) {
     return "Attach the prohibition policy and evidence of enforcement. A single inventory cannot establish that use is blocked.";
 }
 // Explicit links to evidence. No verdicts are inferred from catalog crosswalks.
-function ruleFor(c, id) {
+function nistRule(c, id) {
   // Only the pinned NIST indexes have a source path. Evaluate existing active
   // controls in the selected baseline, never the parent catalog by default.
   if (c.source?.startsWith("nist.gov/SP800-53/rev5/")) {
-    if (id === "cm-8") return "asset-identity";
     if (id === "sc-13") return "tls-inventory";
   }
   if (c.source?.startsWith("nist.gov/SP800-171/rev3/")) {
@@ -70,36 +69,30 @@ function ruleFor(c, id) {
   )
     return "asset-identity";
   if (c.short === "NIST CSF 2.0") {
-    if (id === "ID.AM-02") return "asset-identity";
     if (id === "PR.DS-02") return "tls-inventory";
-  }
-  if (scfName(c)) {
-    if (id === "ast-04") return "asset-identity";
-    return scfObjectives.get(id)?.[0];
   }
 }
 function evidenceCheck(c, id, who) {
   return checkForEvaluation(c, id, bundle[who].evaluation);
 }
 function checkForEvaluation(c, id, evaluation) {
-  let rule = ruleFor(c, id);
-  if (!rule) return;
-  // Software identity only supports selected inventory outcomes. Never
-  // project a software record onto a TLS or SCF cryptography objective.
-  if (evaluation?.kind === "SBOM") {
-    if (rule !== "asset-identity" || !["ID.AM-02", "cm-8"].includes(id)) return;
-    rule = "software-identity";
-  }
-  const check =
-    evaluation?.checks.find((r) => r.id === rule) ||
-    evaluation?.supplemental?.find((r) => r.id === rule);
-  if (check)
-    return {
-      ...check,
-      control: id,
-      steps: scfName(c) ? scfObjectives.get(id)?.slice(1) || [] : [],
-    };
+  const rules = rulesFor(c, id);
+  if (!evaluation || !rules) return;
+  const matches = [...evaluation.checks, ...(evaluation.supplemental || [])]
+    .filter(r => Object.hasOwn(rules, r.id))
+    .map(r => ({ ...r, control: id, steps: rules[r.id] }));
+  if (matches.length < 2) return matches[0];
+  const gaps = matches.filter(r => !r.pass).length;
+  return {
+    matches, control: id, pass: !gaps,
+    summary: matches.map(r => r.summary).join(" · "),
+    title: matches.map(r => r.title).join(" · "),
+    steps: matches.flatMap(r => r.steps),
+    detail: matches.map(r => r.detail).join(" "),
+    objective: matches.map(r => r.objective).join(" "),
+  };
 }
+const individualChecks = check => check?.matches || (check ? [check] : []);
 function sourceId(who) {
   const source = bundle[who];
   return source?.hash || source?.reviewId || (uploaded(who) ? data(who).doc.uuid : "");
@@ -129,8 +122,9 @@ function packOptions() {
   )}</optgroup>` + frameworkOptions(applied);
 }
 function selectFramework(c) {
-  applied = c;
-  bundle[t].framework = c;
+  const selection = bundle[t].selection;
+  applied = selection && c && catalogKey(selection) === catalogKey(c) ? selection : c;
+  bundle[t].framework = applied;
 }
 function applyCatalog(c, selected) {
   if (c.historical) return;
@@ -139,7 +133,7 @@ function applyCatalog(c, selected) {
     return;
   }
   selectFramework(c);
-  selectedCatalog = c;
+  selectedCatalog = library.find(item => catalogKey(item) === catalogKey(c)) || c;
   page = "report";
   render();
   scrollTo(0, 0);
@@ -173,8 +167,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   const sources = targets.filter((w) => bundle[w].cbom);
   const kind = inventoryKind(sources);
   const checks = mapped
-    .flatMap(([id]) => sources.map((w) => evidenceCheck(c, id, w)))
-    .filter(Boolean);
+    .flatMap(([id]) => sources.flatMap((w) => individualChecks(evidenceCheck(c, id, w))));
   const gaps = checks.filter((r) => !r.pass).length;
   const matched = linkedControls(c, sources);
   const highlighted = new Set(matched.map(([id]) => id));
@@ -231,7 +224,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   const progress = hasEvidence ? matched.length : reviewed;
   $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
     scfName(c) ? "SCF development copy" : c.collection ? esc(c.collection) + " · Framework review" : "Framework review"
-  } · ${esc(targets.map((w) => assessmentLabel(bundle[w])).join(" / "))}</div><h2>${esc(caption(c))}</h2>
+  }${checks.length ? " · OPA / WebAssembly" : ""} · ${esc(targets.map((w) => assessmentLabel(bundle[w])).join(" / "))}</div><h2>${esc(caption(c))}${c.scope ? " · " + esc(c.scope) : ""}</h2>
     <div class="hint">${esc(summary.join(" · "))}</div></div>
     <div class="summary"><strong>${headline}</strong>
     <div class="meter" aria-hidden="true"><i class="coveragebar" style="width:${
@@ -396,20 +389,17 @@ function reviewControl(c, [id, title], who) {
          check.steps.length ? " · " + esc(check.steps.join(", ")) : ""
        }</p>`
      : ""
- }<b>${esc(detail)}</b>${check ? `<p>${esc(check.objective)}</p>` : ""}<p>${esc(
+ }${check?.matches ? check.matches.map(r =>
+   `<p><b>${esc(r.steps.join(", ") || r.title)} · ${r.pass ? "Fields present" : "Evidence gap"}</b><br>${esc(r.detail)}</p>`
+ ).join("") : `<b>${esc(detail)}</b>`}${check ? `<p>${esc(check.objective)}</p>` : ""}<p>${esc(
       (ruleFor(c, id) && signals[id]) ||
         "Confirm applicability, evidence scope and review period."
     )}</p>
  ${refs?.length ? `<p>SCF references · ${esc(refs.join(", "))}</p>` : ""}${
-      check
-        ? `<details><summary>${icon(
-            "chev"
-          )}How this was checked</summary><div class="linehint"><p>Rule ${esc(
-            check.id
-          )} · v${checkVersion} · ${date(
-            x.evaluation.checkedAt
-          )}</p><p class="mono">${check.paths.map(esc).join("<br>")}</p>`
-        : ""
+    check ? `<details><summary>${icon("chev")}How this was checked</summary>
+      <div class="linehint"><p>OPA · WebAssembly · ${date(x.evaluation.checkedAt)}</p>
+      ${individualChecks(check).map(r => `<p>Rule ${esc(r.id)} · v${checkVersion}</p><p class="mono">${r.paths.map(esc).join("<br>")}</p>`).join("")}
+      <small class="mono">Policy SHA-256 ${esc(policySha256)}</small><br>` : ""
     }<small class="mono">${
       x.hash ? inventoryKind([who]) + " SHA-256" : x.reviewId ? "Review ID" : "Assessment UUID"
     } ${esc(sourceId(who))}</small>${check ? "</div></details>" : ""}</div>
@@ -470,10 +460,7 @@ function exportReview() {
         subject: bundle[w].name,
         status: state(c, id, w),
       };
-      return check
-        ? {
-            ...row,
-            evidence: {
+      const evidence = individualChecks(check).map(check => ({
               rule: check.id,
               engine: check.engine,
               policySha256: check.policySha256,
@@ -484,8 +471,8 @@ function exportReview() {
               pass: check.pass,
               objective: check.objective,
               detail: check.detail,
-            },
-          }
+      }));
+      return check ? { ...row, evidence: evidence.length === 1 ? evidence[0] : evidence }
         : manualEvidence(c, id)
         ? { ...row, needed: manualEvidence(c, id) }
         : row;
@@ -493,8 +480,7 @@ function exportReview() {
   );
   const exports = targets.flatMap((w) => {
     const checks = activeRows(c)
-      .map(([id]) => evidenceCheck(c, id, w))
-      .filter(Boolean);
+      .flatMap(([id]) => individualChecks(evidenceCheck(c, id, w)));
     return checks.length ? [{ w, checks }] : [];
   });
   const { reviewId, assessmentName, name, inventoryName, hash } = bundle[t];

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 package inventory
 
 import rego.v1
@@ -8,7 +10,7 @@ present(value) if {
 	trim_space(value) != ""
 }
 
-coverage(n, total) := {"matched": n, "total": total}
+coverage(n, total) := {"matched": n, "total": total, "pass": n == total}
 
 identity(rows) := coverage(count(refs), count(rows)) if {
 	refs := {row[1] |
@@ -46,7 +48,88 @@ results["tls-inventory"] := coverage(count(valid), count(input.tls)) if {
 	]
 }
 
-# Absence of a subject produces no result. Give a boolean only to concrete tests.
-assess := {id: object.union(r, {"pass": r.matched == r.total}) |
-	some id, r in results
+results["software-supplier"] := coverage(count(valid), count(input.software)) if {
+	count(input.software) > 0
+	valid := [1 | some row in input.software; present(row[3])]
 }
+
+# Build the reference index once. Duplicate references cannot identify an asset.
+by_ref[ref] contains i if {
+	some i, row in input.crypto
+	ref := row[1]
+	present(ref)
+}
+
+identified(ref) if count(by_ref[ref]) == 1
+
+dated_subject if {
+	present(input.subject)
+	is_number(input.collected)
+}
+
+annotations := [note[0] |
+	some note in input.notes
+	present(note[0])
+	note[0] in input.tools
+	is_number(note[1])
+	count({ref | some ref in note[2]; identified(ref)}) > 0
+]
+
+default attributed := false
+
+attributed if {
+	dated_subject
+	count(annotations) > 0
+}
+
+results["discovery-record"] := {"pass": attributed, "authors": annotations} if count(input.crypto) > 0
+
+linked := {ref | some ref in input.provides; identified(ref)}
+named := [1 | some name in input.algorithms; present(name)]
+typed := [1 | some p in input.protocols; present(p[1])]
+
+default associated := false
+
+associated if {
+	present(input.subject)
+	count(linked) == count(input.crypto)
+	count(named) == count(input.algorithms)
+	count(named) > 0
+	count(typed) == count(input.protocols)
+	count(typed) > 0
+}
+
+results["subject-inventory"] := {
+	"pass": associated, "matched": count(linked), "total": count(input.crypto),
+	"named": count(named), "typed": count(typed),
+} if count(input.crypto) > 0
+
+results["certificate-dates"] := coverage(count(valid), count(input.certificates)) if {
+	count(input.certificates) > 0
+	valid := [1 |
+		some interval in input.certificates
+		is_number(interval[0])
+		is_number(interval[1])
+		interval[0] < interval[1]
+	]
+}
+
+complete := [1 |
+	some p in input.protocols
+	identified(p[0])
+	present(p[1])
+	present(p[2])
+]
+
+default documented := false
+
+documented if {
+	dated_subject
+	count(complete) == count(input.protocols)
+}
+
+results["cbom-protocols"] := {
+	"pass": documented, "matched": count(complete), "total": count(input.protocols),
+} if count(input.protocols) > 0
+
+assess := results
