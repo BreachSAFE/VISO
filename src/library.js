@@ -1,0 +1,299 @@
+const num = (n) => n.toLocaleString("en-US");
+let selectedCatalog =
+  library.find((x) => x.refs.length) ||
+  library.find((x) => x.short === "NIST SP 800-53 Rev. 5") ||
+  library[0];
+let view = selectedCatalog.refs.length ? "mappings" : "catalogs";
+// These two local development catalogs have different scopes.
+const scfCopies = new Map([
+  ["3dff4331-a5b4-4fad-b830-bbcec18ff84d@2026.4", "SCF 2026.4"],
+  [
+    "bc69f498-c2c8-4f79-90ba-5487e4f8e744@2026.4-dev.1",
+    "SCF 2026.4 · Crypto preview",
+  ],
+]);
+const scfName = (c) => scfCopies.get(c.uuid + "@" + c.version);
+const caption = (c) => c.short || scfName(c) || c.title;
+function showLibrary() {
+  const active = library.filter((x) => !x.historical);
+  const archived = library.filter((x) => x.historical);
+  const refs = selectedCatalog.refs;
+  const total = refs.reduce((sum, r) => sum + r.rows.length, 0);
+  const cards = [
+    ["catalogs", "Catalogs & baselines", active.length],
+    ["archive", "Historical", archived.length],
+    ["controls", "Active controls", activeRows(selectedCatalog).length],
+    ["mappings", "Mapped references", refs.length],
+  ];
+  $(
+    "screen"
+  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Pack library</div><h2>${esc(
+    selectedCatalog.short || selectedCatalog.title
+  )}</h2><div class="hint">Version ${esc(
+    selectedCatalog.version
+  )} · OSCAL ${esc(selectedCatalog.oscal)} · ${num(
+    total
+  )} mappings</div></div><div class="row libraryactions">${
+    !selectedCatalog.historical
+      ? '<button class="btn addpack" data-apply="">Apply catalog</button>'
+      : ""
+  }<button class="btn addpack" id="addpack">${icon(
+    "upload"
+  )} Load catalogs</button></div></section>
+ <div class="metrics" style="--n:4">${cards
+   .map(
+     ([key, title, n]) =>
+       `<button data-lib="${key}" class="metric" aria-pressed="${
+         key === view
+       }"><span>${title}</span><strong>${num(n)}</strong>${icon(
+         "chev"
+       )}</button>`
+   )
+   .join("")}</div>
+ <article class="panel rules"><div class="panelhead row"><div><h2>${esc(
+   {
+     mappings: "Control crosswalk",
+     catalogs: "Available catalogs",
+     archive: "Superseded catalogs",
+     controls: "Control index",
+   }[view]
+ )}</h2><p id="libcount" class="sub"></p></div><label class="search">${icon(
+    "search"
+  )}<input type="search" id="libquery" aria-label="Search library" placeholder="${
+    view === "mappings"
+      ? "Search mapped references"
+      : view === "controls"
+      ? "Search control ID or name"
+      : "Search catalog or version"
+  }"></label></div>
+ <div id="libselector"></div><div id="librows"></div><div class="row endnote">${icon(
+   "info"
+ )}<span>Mappings identify related requirements. Each needs its own scope and evidence review.</span></div></article>`;
+  $("addpack").onclick = loadCatalogs;
+  let limit = 40;
+  if (view === "mappings" && total) {
+    const initial =
+      selectedCatalog.controls.find(([id]) => id === "cry-04")?.[0] || "";
+    $(
+      "libselector"
+    ).innerHTML = `<label class="libselect">Source control<select id="sourcecontrol"><option value="">All controls</option>${selectedCatalog.controls
+      .map(
+        ([id, title]) =>
+          `<option value="${esc(id)}" ${initial === id ? "selected" : ""}>${esc(
+            id.toUpperCase()
+          )} · ${esc(title)}</option>`
+      )
+      .join("")}</select></label>`;
+    $("sourcecontrol").onchange = () => {
+      limit = 40;
+      draw();
+    };
+  }
+  function draw() {
+    const term = $("libquery").value.toLowerCase().trim(),
+      match = (s) => s.toLowerCase().includes(term);
+    const row = (name, detail, extra, attr = "") =>
+      `<${
+        attr ? "button" : "div"
+      } class="fileline librow" ${attr}><span><b>${esc(name)}</b><small>${esc(
+        detail
+      )}</small></span><span>${esc(extra)}</span>${attr ? icon("chev") : ""}</${
+        attr ? "button" : "div"
+      }>`;
+    let rows = [];
+    if (view === "mappings") {
+      const source = $("sourcecontrol")?.value || "";
+      let entries = 0;
+      for (const r of refs) {
+        const all = match(r.title + " " + r.id);
+        const hits = r.rows.filter(
+          ([id, v]) =>
+            (!source || id === source) && (all || match(id + " " + v))
+        );
+        if (hits.length) {
+          entries += hits.length;
+          const text =
+            hits
+              .slice(0, 3)
+              .map(([id, v]) => (source ? "" : id.toUpperCase() + " → ") + v)
+              .join(" · ") + (hits.length > 3 ? " …" : "");
+          rows.push(() =>
+            row(
+              r.title,
+              text,
+              num(hits.length) + " mapped",
+              `data-ref="${refs.indexOf(r)}"`
+            )
+          );
+        }
+      }
+      $("libcount").textContent =
+        num(entries) +
+        " mappings across " +
+        num(rows.length) +
+        " documents · Unassessed";
+    } else if (view === "controls") {
+      const active = activeRows(selectedCatalog);
+      const action = active.some(([id]) => ruleFor(selectedCatalog, id))
+        ? "Assess CBOM"
+        : "Open report";
+      rows = active
+        .filter((c) => match(c.join(" ")))
+        .map(
+          (item) => () =>
+            row(
+              item[1],
+              item[0].toUpperCase(),
+              selectedCatalog.historical
+                ? "Historical"
+                : bundle[t]
+                ? "Review"
+                : action,
+              !selectedCatalog.historical
+                ? 'data-apply="' + selectedCatalog.controls.indexOf(item) + '"'
+                : ""
+            )
+        );
+      $("libcount").textContent =
+        num(rows.length) + " active controls · " + caption(selectedCatalog);
+    } else {
+      const collection = view === "archive" ? archived : active;
+      rows = collection
+        .filter((c) => match(caption(c) + " " + c.title + " " + c.version))
+        .map(
+          (c) => () =>
+            row(
+              caption(c),
+              `Version ${c.version} · ${
+                c.source ? "NIST OSCAL Content 1.6.0" : "Local catalog"
+              } · ${c.refs.length} references`,
+              num(activeRows(c).length) + " active",
+              `data-catalog="${library.indexOf(c)}"`
+            )
+        );
+      $("libcount").textContent =
+        num(rows.length) +
+        " catalogs and resolved profiles · Select to inspect";
+    }
+    $("librows").innerHTML = rows.length
+      ? rows
+          .slice(0, limit)
+          .map((fn) => fn())
+          .join("") +
+        (rows.length > limit
+          ? '<button id="morelib" class="btn">Show more</button>'
+          : "")
+      : `<div class="empty">${
+          view === "mappings" && !total
+            ? "This catalog has no indexed crosswalk. Load a catalog with SCF mapping properties."
+            : "No matches in this selection."
+        }</div>`;
+    if ($("morelib"))
+      $("morelib").onclick = () => {
+        limit += 60;
+        draw();
+      };
+  }
+  $("libquery").oninput = () => {
+    limit = 40;
+    draw();
+  };
+  draw();
+}
+function loadCatalogs() {
+  panel(
+    "Load OSCAL catalogs",
+    `<p>Index control IDs, titles and SCF references in this tab. Use catalog JSON or the catalog produced by resolving a profile. Unresolved imports stay closed.</p><button class="drop" id="addfiles">${icon(
+      "upload"
+    )}<b>Choose or drop catalogs</b><span>Up to 100 MB each · Index only</span></button><input type="file" id="catalogfiles" multiple accept=".json,application/json" hidden><p id="catalogstatus" role="status"></p><button class="btn primary" data-act="close">Done</button>`
+  );
+  const drop = $("addfiles"),
+    input = $("catalogfiles"),
+    status = $("catalogstatus");
+  async function read(files) {
+    if (drop.disabled) return;
+    drop.disabled = true;
+    const notes = [];
+    for (const f of files) {
+      try {
+        if (f.size > 100 * 1024 * 1024) throw Error("File exceeds 100 MB.");
+        const c = indexCatalog(
+          JSON.parse((await f.text()).replace(/^\uFEFF/, ""))
+        );
+        if (library.some((x) => x.uuid === c.uuid && x.version === c.version))
+          throw Error("Already indexed.");
+        library.unshift(c);
+        selectedCatalog = c;
+        view = c.refs.length ? "mappings" : "controls";
+        notes.push(`${f.name} · ${num(c.controls.length)} controls loaded`);
+      } catch (e) {
+        notes.push(
+          f.name +
+            " · " +
+            (e instanceof SyntaxError ? "Invalid JSON" : e.message)
+        );
+      }
+    }
+    status.textContent = notes.join("\n");
+    input.value = "";
+    drop.disabled = false;
+    if (page === "library") showLibrary();
+  }
+  drop.onclick = () => input.click();
+  drop.ondragover = (e) => e.preventDefault();
+  drop.ondrop = (e) => {
+    e.preventDefault();
+    read(e.dataTransfer.files);
+  };
+  input.onchange = (e) => read(e.target.files);
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-lib],[data-catalog],[data-ref]");
+  if (!el) return;
+  const { lib, catalog, ref } = el.dataset;
+  if (lib) view = lib;
+  if (catalog !== undefined) {
+    selectedCatalog = library[+catalog];
+    view = selectedCatalog.refs.length ? "mappings" : "controls";
+  }
+  if (ref !== undefined) {
+    const doc = selectedCatalog.refs[+ref],
+      id = $("sourcecontrol")?.value;
+    const term = $("libquery").value.toLowerCase().trim();
+    const rows = doc.rows.filter(
+      ([key, v]) =>
+        (!id || key === id) &&
+        (doc.title + " " + doc.id + " " + key + " " + v)
+          .toLowerCase()
+          .includes(term)
+    );
+    panel(
+      doc.title,
+      `<p>${esc(selectedCatalog.title)} · ${num(
+        rows.length
+      )} mappings</p><p>Reference only · Unassessed</p><button id="mapexport" class="btn">${icon(
+        "download"
+      )} Export mappings</button>` +
+        dump(rows.map(([control, reference]) => ({ control, reference })))
+    );
+    $("mapexport").onclick = () =>
+      save(
+        "control-mappings.json",
+        JSON.stringify(
+          {
+            catalog: selectedCatalog.uuid,
+            version: selectedCatalog.version,
+            document: doc.id,
+            mappings: rows.map(([control, reference]) => ({
+              control,
+              reference,
+            })),
+          },
+          null,
+          2
+        )
+      );
+    return;
+  }
+  showLibrary();
+});

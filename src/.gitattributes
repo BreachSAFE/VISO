@@ -1,0 +1,2 @@
+# Keep the upstream NIST schema byte-for-byte reproducible.
+oscal_assessment-results_schema.json -text -whitespace

@@ -1,0 +1,21 @@
+{
+  "name": "@breachsafe/compliance-viewer",
+  "version": "0.9.2-dev",
+  "private": true,
+  "description": "Offline CycloneDX CBOM evidence checks and OSCAL assessment review",
+  "repository": "github:BreachSAFE/BreachSAFE-Compliance-Viewer",
+  "scripts": {
+    "build": "node src/build.cjs",
+    "start": "npm run build && python3 -m http.server 5180 --bind 127.0.0.1 --directory dist",
+    "test": "npm run build && playwright test",
+    "package": "npm run build && node scripts/package.cjs"
+  },
+  "devDependencies": {
+    "@carbon/icons-vue": "^10.143.0",
+    "@playwright/test": "^1.62.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fflate": "^0.8.4",
+    "vue": "^3.5.48"
+  }
+}

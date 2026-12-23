@@ -1,0 +1,59 @@
+{
+  "assessment-results": {
+    "uuid": "34e1746b-eb60-4c1d-abf2-10c3c14946ba",
+    "metadata": {
+      "title": "Example service · Inventory evidence",
+      "version": "1",
+      "oscal-version": "1.2.3",
+      "last-modified": "2026-01-01T00:00:00Z",
+      "remarks": "Synthetic training report. All names and records are fictional. The example plan link is deliberately unresolved."
+    },
+    "import-ap": {
+      "href": "https://example.invalid/plan.json"
+    },
+    "results": [
+      {
+        "uuid": "8d6a78dd-80f7-4668-8a0f-c6ece8e04dd6",
+        "title": "Example service · Inventory evidence",
+        "description": "Offline example",
+        "start": "2026-01-01T00:00:00Z",
+        "reviewed-controls": {
+          "control-selections": [
+            {
+              "include-all": {}
+            }
+          ]
+        },
+        "observations": [
+          {
+            "uuid": "29f822ba-2e33-45ec-938b-05e40c448a12",
+            "description": "The sample record contains a service identifier.",
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-01-01T00:00:00Z"
+          }
+        ],
+        "findings": [
+          {
+            "uuid": "da9798f8-9740-4fa4-a075-e467f6d30e56",
+            "title": "Recorded inventory",
+            "description": "The example inventory lists a service identifier. This check addresses one field only.",
+            "target": {
+              "type": "objective-id",
+              "target-id": "inventory",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "29f822ba-2e33-45ec-938b-05e40c448a12"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

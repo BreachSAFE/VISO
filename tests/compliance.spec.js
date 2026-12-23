@@ -1,0 +1,720 @@
+/*
+ * SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ */
+const { test, expect } = require("@playwright/test");
+const { randomUUID } = require("node:crypto");
+const { pathToFileURL } = require("node:url");
+const { resolve } = require("node:path");
+const { version } = require("../package.json");
+const url = pathToFileURL(resolve(__dirname, "../dist/index.html")).href;
+const timestamp = "2026-01-01T00:00:00Z";
+function assessment(title, state) {
+  const id = randomUUID();
+  const ar = {
+    uuid: randomUUID(),
+    metadata: {
+      title,
+      version: "1",
+      "oscal-version": "1.2.3",
+      "last-modified": timestamp,
+    },
+    "import-ap": { href: "https://example.invalid/plan.json" },
+    results: [
+      {
+        uuid: randomUUID(),
+        title,
+        description: "Offline example",
+        start: timestamp,
+        "reviewed-controls": { "control-selections": [{ "include-all": {} }] },
+        observations: [
+          {
+            uuid: id,
+            description: "Example observation",
+            methods: ["TEST"],
+            collected: timestamp,
+          },
+        ],
+        findings: [
+          {
+            uuid: randomUUID(),
+            title: "Recorded inventory",
+            description: "Example finding",
+            target: {
+              type: "objective-id",
+              "target-id": "inventory",
+              status: { state },
+            },
+            "related-observations": [{ "observation-uuid": id }],
+          },
+        ],
+      },
+    ],
+  };
+  return {
+    name: "results.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ "assessment-results": ar })),
+  };
+}
+test("open a clean standalone file offline", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await expect(page.locator(".logo .day")).toHaveAttribute("alt", "BreachSAFE");
+  await expect(page.locator(".appversion:visible")).toHaveText(version);
+  for (const footer of [".railfooter", "footer"]) {
+    await expect(page.locator(footer)).not.toContainText(
+      /OSCAL|CycloneDX|sbom-tools|evidence checks/
+    );
+  }
+  await page.click("[data-act=notices]:visible");
+  await expect(page.locator("#dcontent h3")).toHaveText(
+    "BreachSAFE Compliance Viewer " + version
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-act=export]")).toBeHidden();
+  const payload = JSON.parse(await page.locator("#payload").textContent());
+  expect(payload.bundle).toEqual({});
+  expect(payload.library).toHaveLength(14);
+  await page.setInputFiles("#file", {
+    name: "wrong.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      '{"assessment-results":{"metadata":{"oscal-version":"1.2.3"}}}'
+    ),
+  });
+  await expect(page.getByRole("alert")).toContainText("required");
+  await expect(page.locator("[data-act=export]")).toBeHidden();
+});
+test("compare local reports, inspect evidence and export without fetching imports", async ({
+  page,
+}) => {
+  await page.goto(url);
+  const calls = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) calls.push(r.url());
+  });
+  const input = assessment("Test <iframe>", "satisfied");
+  await page.setInputFiles("#file", [
+    input,
+    assessment("Other", "not-satisfied"),
+  ]);
+  await expect(page.locator(".peer")).toHaveCount(2);
+  await expect(page.locator(".peer").first()).toContainText("Test <iframe>");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.locator(".peer").first().click();
+  await expect(page.locator("[data-filter=pass] strong")).toHaveText("1");
+  await page.locator("[data-row]").first().click();
+  await page.locator("[data-source]").click();
+  await expect(page.locator(".dump")).toContainText("Example observation");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 380, height: 844 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(380);
+  await page.click("[data-act=export]");
+  await expect(page.locator("[data-out=epack]")).toHaveCount(0);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("[data-out=raw]"),
+  ]);
+  expect(require("node:fs").readFileSync(await download.path())).toEqual(
+    input.buffer
+  );
+  expect(calls).toEqual([]);
+});
+test("catalog IDs, duplicate handling and crosswalks stay separate from assessment outcomes", async ({
+  page,
+}) => {
+  await page.goto(url + "#library");
+  await expect(page.locator("[data-catalog]")).toHaveCount(10);
+  await page.click("[data-lib=archive]");
+  await expect(page.locator("[data-catalog]")).toHaveCount(4);
+  await page.click("[data-lib=catalogs]");
+  await page.fill("#libquery", "rev. 5");
+  await expect(page.locator("[data-catalog]")).toHaveCount(5);
+  await page.click("#addpack");
+  const sample = {
+    catalog: {
+      uuid: randomUUID(),
+      metadata: {
+        title: "Test catalog",
+        version: "1",
+        "oscal-version": "1.2.3",
+      },
+      controls: [
+        {
+          id: "sample-1",
+          title: "Example control",
+          props: [{ name: "mapping", class: "example", value: "3.1" }],
+        },
+      ],
+      "back-matter": {
+        resources: [
+          {
+            title: "Test reference",
+            props: [{ name: "focal-document-identifier", value: "example" }],
+          },
+        ],
+      },
+    },
+  };
+  const file = {
+    name: "catalog.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(sample)),
+  };
+  await page.setInputFiles("#catalogfiles", [
+    file,
+    { ...file, name: "duplicate.json" },
+  ]);
+  await expect(page.locator("#catalogstatus")).toContainText("Already indexed");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#libcount")).toContainText("Unassessed");
+  await expect(page.locator("[data-ref]")).toContainText("3.1");
+  await expect(page.locator("[data-act=export]")).toBeHidden();
+  await page.click("nav [data-page=report]");
+  await expect(page.locator("#drop")).toBeVisible();
+});
+test("apply CSF to two files, save an isolated review and export the draft", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.setInputFiles("#file", [
+    assessment("One", "satisfied"),
+    assessment("Two", "not-satisfied"),
+  ]);
+  await expect(page.locator(".peer")).toHaveCount(2);
+  await page.selectOption("#pack", { label: "NIST CSF 2.0" });
+  await expect(page.locator(".overview")).toContainText("106 active outcomes");
+  await expect(page.locator("#reassess")).toBeHidden();
+  await expect(page.locator("#coverage")).toBeHidden();
+  await expect(page.locator(".overview")).toContainText("0 of 106");
+  await page.fill("#reviewquery", "PR.DS-02");
+  await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText(
+    "Unassessed"
+  );
+  await page.click(".choiceCell[data-for=upload]");
+  await page.fill("#reviewer", "Reviewer");
+  await page.fill("#rationale", "Waiting for evidence of full scope");
+  await page.click("#reviewform button");
+  await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText(
+    "Needs evidence"
+  );
+  await expect(page.locator("[data-review][data-for=previous]")).toHaveText(
+    "Unassessed"
+  );
+  await page.click("[data-act=export]");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("#reviewdownload"),
+  ]);
+  const draft = JSON.parse(
+    require("node:fs").readFileSync(await download.path())
+  );
+  expect(draft.rows).toHaveLength(212);
+  expect(draft.rows.filter((r) => r.decision)).toHaveLength(1);
+  expect(draft.rows.find((r) => r.decision).control).toBe("PR.DS-02");
+  await page.keyboard.press("Escape");
+  await page.click("nav [data-page=library]");
+  await page.click("[data-lib=catalogs]");
+  await page.fill("#libquery", "csf 2.0");
+  await page.click("[data-catalog]");
+  await page.fill("#libquery", "GV.OC-01");
+  await page.click("#librows [data-apply]");
+  await expect(page.locator("#dialogtitle")).toHaveText("GV.OC-01");
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", "imported");
+  await expect(page.locator(".metric[data-filter=pass] strong")).toHaveText(
+    "1"
+  );
+});
+test("assess a local CBOM, link evidence and export a five-document OSCAL bundle", async ({
+  page,
+}) => {
+  const { createHash } = require("node:crypto");
+  const { unzipSync, strFromU8 } = require("fflate");
+  const calls = [];
+  await page.goto(url);
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) calls.push(r.url());
+  });
+  const links = page.locator("footer .community a");
+  await expect(links).toHaveCount(8);
+  expect(
+    await links.evaluateAll((items) => items.map((a) => a.hostname))
+  ).toEqual([
+    "github.com",
+    "www.linkedin.com",
+    "discord.gg",
+    "github.com",
+    "hub.docker.com",
+    "test.pypi.org",
+    "isitqday.com",
+    "breachsafe.io",
+  ]);
+  await expect(links.locator("svg")).toHaveCount(7);
+  await expect(links.locator("img")).toHaveAttribute(
+    "src",
+    /^data:image\/svg\+xml;base64,/
+  );
+  const file = {
+    name: "example.cdx.json",
+    mimeType: "application/json",
+    buffer: require("node:fs").readFileSync(
+      require.resolve("../docs/tutorials/example.cdx.json")
+    ),
+  };
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", file);
+  await expect(page.locator("[data-filter=pass] strong")).toHaveText("2");
+  await page.click("nav [data-page=proof]");
+  await expect(page.locator("[data-doc]")).toHaveCount(5);
+  await page.click("[data-act=export]");
+  await expect(page.locator("[data-out=epack]")).toHaveCount(0);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("[data-out=zip]"),
+  ]);
+  const data = unzipSync(
+    require("node:fs").readFileSync(await download.path())
+  );
+  expect(Object.keys(data).sort()).toEqual([
+    "assessment-plan.json",
+    "assessment-results.json",
+    "catalog.json",
+    "profile.json",
+    "ssp.json",
+  ]);
+  const ar = JSON.parse(strFromU8(data["assessment-results.json"]))[
+    "assessment-results"
+  ];
+  expect(ar["import-ap"].href).toBe("assessment-plan.json");
+  const plan = JSON.parse(strFromU8(data[ar["import-ap"].href]))[
+    "assessment-plan"
+  ];
+  const ssp = JSON.parse(strFromU8(data[plan["import-ssp"].href]))[
+    "system-security-plan"
+  ];
+  const profile = JSON.parse(
+    strFromU8(data[ssp["import-profile"].href])
+  ).profile;
+  const catalog = JSON.parse(strFromU8(data[profile.imports[0].href])).catalog;
+  const r = ar.results[0];
+  const objectives = catalog.controls.flatMap((c) =>
+    c.parts
+      .filter((part) => part.name === "assessment-objective")
+      .map((part) => part.id)
+  );
+  expect(r.findings.map((f) => f.target["target-id"])).toEqual(objectives);
+  expect(r.observations[0].props.find((p) => p.name === "sha256").value).toBe(
+    createHash("sha256").update(file.buffer).digest("hex")
+  );
+  expect(r.findings[1]["related-observations"][0]["observation-uuid"]).toBe(
+    r.observations[1].uuid
+  );
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", "csf-2");
+  await expect(page.locator(".overview")).toContainText("0 of 106 reviewed");
+  await expect(page.locator(".overview")).toContainText(
+    "2 of 106 outcomes with CBOM evidence"
+  );
+  await page.fill("#reviewquery", "PR.DS-02");
+  await page.click("[data-review]");
+  await expect(page.locator("#drawer")).toContainText(
+    "Evidence check satisfied"
+  );
+  await expect(page.locator("#decision")).toHaveValue("Needs evidence");
+  expect(calls).toEqual([]);
+});
+test("reject other input formats and preserve gaps and skipped checks", async ({
+  page,
+}) => {
+  await page.goto(url);
+  const open = async (doc) =>
+    page.setInputFiles("#cbomfile", {
+      name: "sample.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(doc)),
+    });
+  await page.click("[data-act=assess]");
+  await open({ results: [] });
+  await expect(page.locator("#cbomerror")).toContainText("CycloneDX 1.7");
+  const empty = { bomFormat: "CycloneDX", specVersion: "1.7", components: [] };
+  await open(empty);
+  await expect(page.locator("#cbomerror")).toContainText(
+    "No cryptographic assets"
+  );
+  const asset = {
+    type: "cryptographic-asset",
+    name: "Inventory",
+    "bom-ref": "asset",
+  };
+  await open({ ...empty, components: [asset] });
+  await expect(page.locator(".overview")).toContainText("TLS check skipped");
+  await page.click("[data-act=assess]");
+  await open({
+    ...empty,
+    components: [
+      asset,
+      {
+        ...asset,
+        cryptoProperties: {
+          assetType: "protocol",
+          protocolProperties: { type: "tls" },
+        },
+      },
+    ],
+  });
+  await expect(page.locator("[data-filter=warning] strong")).toHaveText("2");
+  await page.selectOption("#pack", "csf-2");
+  await expect(
+    page.locator(".librow").filter({ hasText: "Evidence gap" })
+  ).toHaveCount(2);
+});
+test("apply a framework first, then reassess the loaded CBOM without another upload", async ({
+  page,
+}) => {
+  await page.goto(url + "#library");
+  await page.fill("#libquery", "CSF 2.0");
+  await page.click("[data-catalog]");
+  await page.click(".overview [data-apply]");
+  await expect(page.locator("#dialogtitle")).toContainText("NIST CSF 2.0");
+  await page.setInputFiles(
+    "#cbomfile",
+    require.resolve("../docs/tutorials/example.cdx.json")
+  );
+  await expect(page.locator("#pack")).toHaveValue("csf-2");
+  await expect(page.locator("#reassess")).toHaveText("Reassess");
+  await page.click("#reassess");
+  await expect(page.locator("#asof")).toContainText("Reassessed");
+  await expect(page.locator("#reviewrows .checkstate")).toHaveCount(2);
+  await page.selectOption("#pack", "imported");
+  await page.click("#reassess");
+  await expect(page.locator("#asof")).toContainText("Reassessed");
+  await expect(page.locator("[data-filter=pass] strong")).toHaveText("2");
+  await page.click("nav [data-page=proof]");
+  await expect(page.locator("[data-doc]")).toHaveCount(5);
+  await expect(page.locator("#reassess")).toBeVisible();
+});
+test("SCF compares only mapped evidence and preserves the review when rerun", async ({
+  page,
+}) => {
+  await page.goto(url + "#library");
+  await page.click("#addpack");
+  const id = "3dff4331-a5b4-4fad-b830-bbcec18ff84d";
+  const fixture = (version) => ({
+    name: "test-" + version + ".json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        catalog: {
+          uuid: id,
+          metadata: {
+            version,
+            title: "Local example " + version,
+            "oscal-version": "1.2.3",
+          },
+          controls: ["gov-01", "ast-04", "cry-04"].map((id) => ({
+            id,
+            title: "Example " + id,
+          })),
+        },
+      })
+    ),
+  });
+  await page.setInputFiles("#catalogfiles", [
+    fixture("2026.4"),
+    fixture("other"),
+  ]);
+  await expect(page.locator("#catalogstatus")).toContainText("test-other.json");
+  await page.keyboard.press("Escape");
+  await page.click("nav [data-page=report]");
+  const doc = JSON.parse(
+    require("node:fs").readFileSync(
+      require.resolve("../docs/tutorials/example.cdx.json")
+    )
+  );
+  const load = async (name) => {
+    doc.metadata.component.name = name;
+    await page.click("[data-act=assess]");
+    await page.setInputFiles("#cbomfile", {
+      name: name + ".json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(doc)),
+    });
+    await expect(page.locator("#drawer")).not.toBeVisible();
+  };
+  await load("First");
+  await page.selectOption("#pack", "catalog-" + id + "@other");
+  await expect(page.locator(".overview")).toContainText("Manual review only");
+  await page.click("#reassess");
+  await expect(page.locator("#dialogtitle")).toHaveText("CBOM coverage");
+  await expect(
+    page.locator("[data-coverage]").filter({ hasText: "Local example other" })
+  ).toContainText("No linked evidence");
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", { label: "SCF 2026.4" });
+  delete doc.components[0].cryptoProperties.protocolProperties.cipherSuites;
+  await load("Second");
+  await expect(page.locator("#pack")).toHaveValue("catalog-" + id + "@2026.4");
+  await page.click("nav [data-page=compare]");
+  await expect(page.locator("#reassess")).toHaveText("Reassess all");
+  await expect(page.locator(".overview")).toContainText(
+    "4 evidence checks · 3 passed · 1 gap"
+  );
+  await expect(page.locator(".overview")).toContainText(
+    "0 of 3 reviewed for both"
+  );
+  await expect(page.locator(".choiceCell")).toHaveCount(4);
+  await page.fill("#reviewquery", "gov-01");
+  await expect(page.locator(".choiceCell")).toHaveText([
+    "Unassessed",
+    "Unassessed",
+  ]);
+  await page.fill("#reviewquery", "cry-04");
+  const second = page.locator(".choiceCell[data-for=upload]");
+  await expect(second).toContainText("Evidence gap");
+  await expect(page.locator(".choiceCell[data-for=previous]")).toContainText(
+    "Fields present"
+  );
+  await second.click();
+  await expect(page.locator("#drawer")).toContainText(
+    "0 of 1 TLS records complete"
+  );
+  await page.fill("#reviewer", "Reviewer");
+  await page.fill("#rationale", "Request complete inventory");
+  await page.click("#reviewform button");
+  await page.click("#reassess");
+  await expect(page.locator("#reviewquery")).toHaveValue("cry-04");
+  await expect(second).toContainText("Needs evidence");
+  await expect(second).toContainText("Evidence gap");
+  await expect(page.locator("#asof")).toContainText("Reassessed");
+  await page.click("[data-act=export]");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("#reviewdownload"),
+  ]);
+  const { rows } = JSON.parse(
+    require("node:fs").readFileSync(await download.path())
+  );
+  expect(rows).toHaveLength(6);
+  expect(rows.filter((r) => r.evidence)).toHaveLength(4);
+  expect(rows.filter((r) => r.decision)).toHaveLength(1);
+  expect(rows.find((r) => r.decision)).toMatchObject({
+    control: "cry-04",
+    source: expect.stringMatching(/^[a-f0-9]{64}$/),
+    subject: "Second",
+    decision: "Needs evidence",
+    evidence: {
+      rule: "tls-inventory",
+      pass: false,
+      version: "1.0.0",
+      checkedAt: expect.any(String),
+    },
+  });
+  await page.keyboard.press("Escape");
+  await page.click("[data-scope=checks]");
+  await expect(page.locator(".choiceCell")).toHaveCount(4);
+});
+test("rerun both inventories from any baseline and inspect cross-catalog coverage", async ({
+  page,
+}) => {
+  await page.goto(url);
+  const inputs = require.resolve("../docs/tutorials/example.cdx.json");
+  const doc = JSON.parse(require("node:fs").readFileSync(inputs));
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", inputs);
+  await expect(page.locator("#reassess")).toBeVisible();
+  doc.metadata.component.name = "Second";
+  delete doc.components[0].cryptoProperties.protocolProperties.cipherSuites;
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", {
+    name: "second.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
+  await expect(page.locator("#reassess")).toHaveText("Reassess all");
+  await page.click("nav [data-page=compare]");
+  await page.selectOption("#pack", { label: "NIST SP 800-53 Rev. 5 · HIGH" });
+  await expect(page.locator(".overview")).toContainText(
+    "2 of 370 controls with CBOM evidence"
+  );
+  await expect(page.locator(".overview")).toContainText(
+    "0 of 370 reviewed for both"
+  );
+  await expect(page.locator(".reviewtitle small")).toHaveText([
+    "CM-8",
+    "SC-13",
+  ]);
+  await page.click("#reassess");
+  await expect(
+    page.locator(".choiceCell[data-for=upload]").last()
+  ).toContainText("Evidence gap");
+  await expect(
+    page.locator(".choiceCell[data-for=previous]").last()
+  ).toContainText("Fields present");
+  await page.locator(".choiceCell[data-for=previous]").last().click();
+  await expect(page.locator("#dcontent")).toContainText(
+    "Verify what is actually enforced"
+  );
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", {
+    label: "NIST SP 800-53 Rev. 5 · PRIVACY",
+  });
+  await expect(page.locator("#reviewrows .checkstate")).toHaveCount(0);
+  await page.click("#reassess");
+  await expect(page.locator("#dcontent")).toContainText(
+    "2 CBOMs · 4 checks · 1 gap"
+  );
+  await expect(page.locator("#dcontent")).toContainText(
+    "7 of 10 catalogs with evidence"
+  );
+  await expect(page.locator(".sourcechecks")).toHaveCount(2);
+  await expect(page.locator("[data-coverage]")).toHaveCount(10);
+  await expect(
+    page.locator("[data-coverage]").filter({ hasText: "PRIVACY" })
+  ).toContainText("No linked evidence");
+  await page.locator("[data-coverage]").filter({ hasText: "MODERATE" }).click();
+  await expect(page.locator(".reviewtitle small")).toHaveText([
+    "CM-8",
+    "SC-13",
+  ]);
+  await expect(page.locator("#reviewrows .choiceCell")).toHaveCount(4);
+  await page.click("nav [data-page=library]");
+  await page.click("#reassess");
+  await expect(page.locator("#dialogtitle")).toHaveText("CBOM coverage");
+  await page.locator("[data-coverage]").filter({ hasText: "800-171" }).click();
+  await expect(page.locator("#reviewrows .checkstate")).toHaveCount(2);
+  await page.selectOption("#pack", { label: "NIST SP 800-172 Rev. 3" });
+  await expect(page.locator("#reviewrows .checkstate")).toHaveCount(1);
+});
+test("trace the local SCF objectives through evidence, policy review and exported OSCAL", async ({
+  page,
+}) => {
+  const { unzipSync, strFromU8 } = require("fflate");
+  const ids = [
+    "cry-04",
+    "qts-07",
+    "qts-07.1",
+    "qts-07.2",
+    "qts-09.3",
+    "qts-09.5",
+    "tda-21.1",
+  ];
+  const catalog = {
+    uuid: "bc69f498-c2c8-4f79-90ba-5487e4f8e744",
+    metadata: {
+      version: "2026.4-dev.1",
+      title: "Seven example controls",
+      "oscal-version": "1.2.3",
+    },
+    controls: ids.map((id) => ({ id, title: "Example " + id })),
+  };
+  const file = (obj) => ({
+    name: "example.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(obj)),
+  });
+  await page.goto(url + "#library");
+  await page.click("#addpack");
+  await page.setInputFiles("#catalogfiles", file({ catalog }));
+  await expect(page.locator("#catalogstatus")).toContainText(
+    "7 controls loaded"
+  );
+  await page.keyboard.press("Escape");
+  await page.click(".overview [data-apply]");
+  const doc = JSON.parse(
+    require("node:fs").readFileSync(
+      require.resolve("../docs/tutorials/example.cdx.json")
+    )
+  );
+  const tool = { type: "application", name: "Test collector" };
+  doc.metadata.timestamp = timestamp;
+  doc.metadata.component["bom-ref"] = "subject";
+  doc.metadata.tools = { components: [tool] };
+  doc.annotations = [
+    { timestamp, annotator: { component: tool }, subjects: ["example-tls"] },
+    { timestamp, annotator: { component: tool }, subjects: ["absent"] },
+  ];
+  doc.components.push(
+    {
+      name: "Algorithm",
+      type: "cryptographic-asset",
+      "bom-ref": "a",
+      cryptoProperties: { assetType: "algorithm" },
+    },
+    {
+      name: "Certificate",
+      type: "cryptographic-asset",
+      "bom-ref": "c",
+      cryptoProperties: {
+        assetType: "certificate",
+        certificateProperties: {
+          notValidBefore: timestamp,
+          notValidAfter: "2027-01-01T00:00:00Z",
+        },
+      },
+    }
+  );
+  doc.dependencies = [{ ref: "subject", provides: ["example-tls", "a", "c"] }];
+  const input = file(doc);
+  await page.setInputFiles("#cbomfile", input);
+  await expect(page.locator(".overview")).toContainText(
+    "5 of 7 controls with CBOM evidence"
+  );
+  await expect(page.locator(".overview")).toContainText("0 of 7 reviewed");
+  await expect(page.locator(".checkstate")).toHaveCount(5);
+  await page.click("[data-scope=all]");
+  await expect(page.getByText("Policy review", { exact: true })).toHaveCount(2);
+  await page.locator("[data-review]").nth(1).click();
+  await expect(page.locator("#dcontent")).toContainText("QTS-07_A02");
+  await expect(page.locator("#dcontent")).toContainText(
+    "1 linked annotation from Test collector"
+  );
+  await page.click("#dcontent summary");
+  await expect(page.locator("#dcontent details")).toContainText(
+    "annotations[].subjects[]"
+  );
+  await page.keyboard.press("Escape");
+  await page.click("[data-act=export]");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("[data-scoped]"),
+  ]);
+  const zip = unzipSync(require("node:fs").readFileSync(await download.path()));
+  expect(Object.keys(zip)).toHaveLength(5);
+  const r = JSON.parse(strFromU8(zip["assessment-results.json"]))[
+    "assessment-results"
+  ].results[0];
+  expect(r.findings).toHaveLength(5);
+  const f = r.findings.find(
+    (f) => f.target["target-id"] === "discovery-record_obj"
+  );
+  const obs = r.observations.find(
+    (o) => o.uuid === f["related-observations"][0]["observation-uuid"]
+  );
+  const props = Object.fromEntries(obs.props.map((p) => [p.name, p.value]));
+  expect(props).toMatchObject({
+    "review-catalog-uuid": catalog.uuid,
+    "review-control": "qts-07",
+    "supporting-step": "QTS-07_A02",
+    sha256: require("node:crypto")
+      .createHash("sha256")
+      .update(input.buffer)
+      .digest("hex"),
+  });
+  expect(
+    r.findings.every((f) => !f.target["target-id"].startsWith("qts-"))
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  doc.annotations[0].subjects = ["absent"];
+  doc.dependencies[0].provides = ["example-tls"];
+  doc.components[2].cryptoProperties.certificateProperties.notValidAfter =
+    timestamp;
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", file(doc));
+  await expect(page.locator(".overview")).toContainText(
+    "5 evidence checks · 2 passed · 3 gaps"
+  );
+});

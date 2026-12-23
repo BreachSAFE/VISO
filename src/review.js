@@ -1,0 +1,513 @@
+const catalogKey = (c) =>
+  c.short === "NIST CSF 2.0" ? "csf-2" : "catalog-" + c.uuid + "@" + c.version;
+const availableCatalogs = () => library.filter((c) => !c.historical);
+let applied = availableCatalogs().find(
+  (c) => catalogKey(c) === query.get("pack")
+);
+const reviews = new Map();
+const inventoryScope =
+  "Reconcile these records with the full system inventory. Verify completeness, ownership and updates after changes.";
+const cryptoScope =
+  "Compare the recorded TLS versions and suites with the required uses of cryptography. Verify what is actually enforced for each use.";
+const signals = {
+  "cm-8": inventoryScope,
+  "sc-13": cryptoScope,
+  "SP_800_171_03.04.10": inventoryScope,
+  "SP_800_171_03.13.11":
+    "Identify the flows carrying CUI and confirm the required protection is enforced on those flows. This inventory only records TLS fields.",
+  "SP_800_172_03.04.03E":
+    "Inspect the automated inventory process and its update history. A single file cannot establish ongoing maintenance.",
+  "ID.AM-02":
+    "Reconcile the service with the managed inventory. Verify ownership, coverage and update history.",
+  "PR.DS-02":
+    "Check the scope of protected data flows, enforcement, integrity and availability evidence. A protocol inventory alone cannot establish protection.",
+  "ast-04":
+    "Reconcile these entries with the authorized asset inventory. Confirm ownership, coverage and currency.",
+  "cry-04":
+    "Confirm the inventory covers deployed protocols and suites and is kept up to date. This check covers recorded TLS fields only.",
+  "qts-07":
+    "Verify the documented discovery process, scope and manual review records. Tool attribution alone covers only the automated part.",
+  "qts-07.1":
+    "Confirm key lengths, libraries, algorithm coverage, validation records and update history. An asset link alone cannot establish completeness.",
+  "qts-07.2":
+    "Apply the organization's lifetime policy to these dates. Review key lifetimes, the exposure register and upgrade constraints separately.",
+  "tda-21.1":
+    "Check hardware, firmware and software coverage and how the CBOM is maintained. This check covers recorded protocols only.",
+};
+// Step IDs from the local SCF 2026.4 assessment plan. Each is a partial evidence link.
+const scfObjectives = new Map([
+  ["cry-04", ["tls-inventory", "CRY-04_A03"]],
+  ["qts-07", ["discovery-record", "QTS-07_A02"]],
+  [
+    "qts-07.1",
+    ["subject-inventory", "QTS-07.1_A02", "QTS-07.1_A05", "QTS-07.1_A06"],
+  ],
+  ["qts-07.2", ["certificate-dates", "QTS-07.2_A03"]],
+  ["tda-21.1", ["cbom-protocols", "TDA-21.1_A05"]],
+]);
+function manualEvidence(c, id) {
+  if (!scfName(c)) return;
+  if (id === "qts-09.3")
+    return "Attach the approved algorithm policy and its required validation levels. A CBOM records use, not approval.";
+  if (id === "qts-09.5")
+    return "Attach the prohibition policy and evidence of enforcement. A single inventory cannot establish that use is blocked.";
+}
+let queuedSelection;
+// Explicit links to evidence. No verdicts are inferred from catalog crosswalks.
+function ruleFor(c, id) {
+  // Only the pinned NIST indexes have a source path. Evaluate existing active
+  // controls in the selected baseline, never the parent catalog by default.
+  if (c.source?.startsWith("nist.gov/SP800-53/rev5/")) {
+    if (id === "cm-8") return "asset-identity";
+    if (id === "sc-13") return "tls-inventory";
+  }
+  if (c.source?.startsWith("nist.gov/SP800-171/rev3/")) {
+    if (id === "SP_800_171_03.04.10") return "asset-identity";
+    if (id === "SP_800_171_03.13.11") return "tls-inventory";
+  }
+  if (
+    c.source?.startsWith("nist.gov/SP800-172/rev3/") &&
+    id === "SP_800_172_03.04.03E"
+  )
+    return "asset-identity";
+  if (c.short === "NIST CSF 2.0") {
+    if (id === "ID.AM-02") return "asset-identity";
+    if (id === "PR.DS-02") return "tls-inventory";
+  }
+  if (scfName(c)) {
+    if (id === "ast-04") return "asset-identity";
+    return scfObjectives.get(id)?.[0];
+  }
+}
+function evidenceCheck(c, id, who) {
+  const rule = ruleFor(c, id);
+  if (!rule) return;
+  const evaluation = bundle[who].evaluation;
+  const check =
+    evaluation?.checks.find((r) => r.id === rule) ||
+    evaluation?.supplemental?.find((r) => r.id === rule);
+  if (check)
+    return {
+      ...check,
+      control: id,
+      steps: scfName(c) ? scfObjectives.get(id)?.slice(1) || [] : [],
+    };
+}
+function sourceId(who) {
+  return bundle[who]?.hash || (uploaded(who) ? data(who).doc.uuid : "");
+}
+const reviewKey = (c, id, who) =>
+  JSON.stringify([c.uuid, c.version, id, sourceId(who)]);
+function packOptions() {
+  const auto = uploaded()
+    ? {
+        imported: current().native
+          ? "CBOM evidence checks"
+          : "Local OSCAL report",
+      }
+    : packs;
+  const frameworks = Object.fromEntries(
+    availableCatalogs().map((c) => [catalogKey(c), caption(c)])
+  );
+  return `<optgroup label="Assessment results">${opts(
+    auto,
+    applied ? "" : k
+  )}</optgroup><optgroup label="Framework review">${opts(
+    frameworks,
+    applied ? catalogKey(applied) : ""
+  )}</optgroup>`;
+}
+function applyCatalog(c, selected) {
+  if (!bundle[t]) {
+    if (activeRows(c).some(([id]) => ruleFor(c, id))) {
+      assessPicker(c, selected);
+      return;
+    }
+    pick();
+    queuedSelection = { c, selected };
+    return;
+  }
+  applied = c;
+  selectedCatalog = c;
+  page = "report";
+  render();
+  scrollTo(0, 0);
+  if (selected) reviewControl(c, selected, t);
+}
+function activeRows(c) {
+  return c.controls.filter((r) => !r[2]);
+}
+function state(c, id, who) {
+  const decision = reviews.get(reviewKey(c, id, who))?.decision;
+  if (decision) return decision;
+  const check = evidenceCheck(c, id, who);
+  if (check) return check.pass ? "Fields present" : "Evidence gap";
+  return "Unassessed";
+}
+function reviewTargets() {
+  return page === "compare" ? peers() : [t];
+}
+function linkedControls(c, targets) {
+  return activeRows(c).filter(([id]) =>
+    targets.some((w) => evidenceCheck(c, id, w))
+  );
+}
+function framework({ query = "", scope, limit = 40 } = {}) {
+  const c = applied,
+    all = activeRows(c),
+    targets = reviewTargets();
+  const csf = c.short === "NIST CSF 2.0";
+  const noun = csf ? "outcomes" : "controls";
+  const mapped = all.filter(([id]) => ruleFor(c, id));
+  const sources = targets.filter((w) => bundle[w].cbom);
+  const checks = mapped
+    .flatMap(([id]) => sources.map((w) => evidenceCheck(c, id, w)))
+    .filter(Boolean);
+  const gaps = checks.filter((r) => !r.pass).length;
+  const matched = linkedControls(c, sources);
+  const highlighted = new Set(matched.map(([id]) => id));
+  const n = all.filter(([id]) =>
+    targets.every((w) => reviews.has(reviewKey(c, id, w)))
+  ).length;
+  const name = (w) => bundle[w].name;
+  const skipped =
+    mapped.some(([id]) => ruleFor(c, id) === "tls-inventory") &&
+    sources.some((w) => bundle[w].evaluation.tls === 0);
+  const error = sources.find((w) => bundle[w].evaluation.error);
+  const summary = [
+    matched.length
+      ? `${matched.length} of ${num(all.length)} ${noun} with CBOM evidence`
+      : `${num(all.length)} active ${noun}`,
+    ...(checks.length
+      ? [
+          quantity(checks.length, "evidence check"),
+          `${checks.length - gaps} passed`,
+          quantity(gaps, "gap"),
+        ]
+      : []),
+    ...(!mapped.length
+      ? ["No linked CBOM checks", "Manual review only"]
+      : !sources.length
+      ? ["Load a CBOM to check evidence"]
+      : []),
+    ...(skipped
+      ? ["TLS check skipped for inventories without TLS records"]
+      : []),
+    ...(error ? [`${name(error)} · ${bundle[error].evaluation.error}`] : []),
+  ];
+  if (sources.length) {
+    const times = sources.map((w) => bundle[w].evaluation.checkedAt);
+    if (error) $("asof").textContent = "Check incomplete";
+    else if (times.some((time) => time.slice(0, 19) !== times[0].slice(0, 19)))
+      $("asof").textContent = "Both CBOMs checked";
+    else
+      $("asof").textContent =
+        "Checked at " + new Date(times[0]).toLocaleTimeString("en-GB");
+  }
+  const both = targets.length === 2;
+  $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
+    scfName(c) ? "SCF development copy" : "Framework review"
+  } · ${esc(targets.map(name).join(" / "))}</div><h2>${esc(caption(c))}</h2>
+    <div class="hint">${esc(summary.join(" · "))}</div></div>
+    <div class="summary"><strong>${num(n)} of ${num(all.length)} reviewed${
+    both ? " for both" : ""
+  }</strong>
+    <div class="meter"><i class="pass" style="width:${
+      (100 * n) / (all.length || 1)
+    }%"></i></div>
+    <span>Manual decisions · ${num(
+      all.length - n
+    )} remaining</span></div></section>
+    <article class="panel rules"><div class="panelhead row">
+    ${
+      matched.length
+        ? `<div class="reviewtabs" role="group" aria-label="Control filter">
+      <button data-scope="checks">CBOM evidence (${matched.length})</button>
+      <button data-scope="all">All ${noun} (${num(all.length)})</button></div>`
+        : `<h2>${csf ? "CSF outcomes" : "Control review"}</h2>`
+    }
+    <label class="search">${icon(
+      "search"
+    )}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search all ${noun}"></label></div>
+    <div id="reviewrows"></div>
+    <div class="row endnote">${icon("info")}<span>${
+    matched.length ? "Checks cover inventory fields only. " : ""
+  }Export your review draft before closing this tab.</span></div></article>`;
+  const search = $("reviewquery");
+  search.value = query;
+  scope = scope || (matched.length ? "checks" : "all");
+  function restore() {
+    framework({ query: search.value, scope, limit });
+  }
+  function label(id, w) {
+    const check = evidenceCheck(c, id, w);
+    const status = esc(state(c, id, w));
+    if (!check)
+      return `<span class="manualstate">${
+        status === "Unassessed" && manualEvidence(c, id)
+          ? "Policy review"
+          : status
+      }</span>`;
+    const description = check.summary;
+    const manual = reviews.has(reviewKey(c, id, w));
+    const result = check.pass ? "Fields present" : "Evidence gap";
+    return `<span class="checkstate"><span class="pill ${
+      check.pass ? "pass" : "warning"
+    }">${
+      check.pass ? icon("check") : icon("alert")
+    }${result}</span><small>${esc(description)}${
+      manual ? ` · Review: ${status}` : ""
+    }</small></span>`;
+  }
+  function draw() {
+    for (const b of document.querySelectorAll("[data-scope]"))
+      b.setAttribute("aria-pressed", String(b.dataset.scope === scope));
+    const q = search.value.trim().toLowerCase();
+    const visible = (scope === "checks" ? matched : all)
+      .filter((row) => row.join(" ").toLowerCase().includes(q))
+      .sort(
+        (a, b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0]))
+      );
+    const cell = (r, w) =>
+      `<button class="choiceCell" data-review="${c.controls.indexOf(
+        r
+      )}" data-for="${w}">${label(r[0], w)}${icon("chev")}</button>`;
+    const title = (r) =>
+      `<span><b>${esc(r[1])}</b><small class="mono">${esc(
+        r[0].toUpperCase()
+      )}</small></span>`;
+    $("reviewrows").innerHTML =
+      (both
+        ? `<div class="cr hdr"><span>${
+            csf ? "Outcome" : "Control"
+          }</span>${targets
+            .map((w) => `<span>${esc(name(w))}</span>`)
+            .join("")}</div>`
+        : "") +
+      visible
+        .slice(0, limit)
+        .map((r) =>
+          both
+            ? `<div class="cr"><button class="reviewtitle" data-review="${c.controls.indexOf(
+                r
+              )}" data-for="${t}">${title(r)}</button>${targets
+                .map((w) => cell(r, w))
+                .join("")}</div>`
+            : `<button class="fileline librow" data-review="${c.controls.indexOf(
+                r
+              )}" data-for="${t}">${title(r)}${label(r[0], t)}${icon(
+                "chev"
+              )}</button>`
+        )
+        .join("") +
+      (visible.length > limit
+        ? '<button class="btn" id="morelib">Show more</button>'
+        : "") +
+      (!visible.length
+        ? '<div class="empty">No matching active controls.</div>'
+        : "");
+    if ($("morelib"))
+      $("morelib").onclick = () => {
+        limit += 60;
+        draw();
+      };
+  }
+  for (const b of document.querySelectorAll("[data-scope]"))
+    b.onclick = () => {
+      scope = b.dataset.scope;
+      search.value = "";
+      limit = 40;
+      draw();
+    };
+  search.oninput = () => {
+    scope = search.value.trim() || !matched.length ? "all" : "checks";
+    limit = 40;
+    draw();
+  };
+  $("reviewrows").addEventListener("reviewchange", restore);
+  draw();
+}
+function reviewControl(c, [id, title], who) {
+  const x = bundle[who],
+    key = reviewKey(c, id, who),
+    previous = reviews.get(key);
+  const csf = c.short === "NIST CSF 2.0",
+    check = evidenceCheck(c, id, who);
+  const detail =
+    manualEvidence(c, id) ||
+    (check
+      ? (check.pass ? "Evidence check satisfied · " : "Evidence gap · ") +
+        check.detail
+      : x.evaluation?.tls === 0 && ruleFor(c, id) === "tls-inventory"
+      ? "TLS check skipped. No TLS records in this CBOM."
+      : x.evaluation && ruleFor(c, id) === "certificate-dates"
+      ? "Check skipped. No certificate records in this CBOM."
+      : x.evaluation && ruleFor(c, id) === "cbom-protocols"
+      ? "Check skipped. No protocol records in this CBOM."
+      : "No automatic evidence match. Review the source and document supporting evidence.");
+  const refs = csf
+    ? library
+        .map((q) => q.refs.find((r) => r.id === "general-nist-csf-2-0"))
+        .find(Boolean)
+        ?.rows.filter((row) => row[1] === id)
+        .map((row) => row[0].toUpperCase())
+    : [];
+  const choices = {
+    "Needs evidence": "Needs evidence",
+    Satisfied: "Satisfied",
+    "Not satisfied": "Not satisfied",
+    "Out of scope": "Out of scope",
+  };
+  panel(
+    id.toUpperCase(),
+    `<span class="drawerbadge">${esc(caption(c))}</span><h2>${esc(
+      title
+    )}</h2><p>${esc(x.name)} · ${date(x.at)}</p>
+ <div class="factcard">${
+   check
+     ? `<p>${esc(check.title)}${
+         check.steps.length ? " · " + esc(check.steps.join(", ")) : ""
+       }</p>`
+     : ""
+ }<b>${esc(detail)}</b>${check ? `<p>${esc(check.objective)}</p>` : ""}<p>${esc(
+      (ruleFor(c, id) && signals[id]) ||
+        "Confirm applicability, evidence scope and review period."
+    )}</p>
+ ${refs?.length ? `<p>SCF references · ${esc(refs.join(", "))}</p>` : ""}${
+      check
+        ? `<details><summary>${icon(
+            "chev"
+          )}How this was checked</summary><div class="linehint"><p>Rule ${esc(
+            check.id
+          )} · v${checkVersion} · ${date(
+            x.evaluation.checkedAt
+          )}</p><p class="mono">${check.paths.map(esc).join("<br>")}</p>`
+        : ""
+    }<small class="mono">${x.hash ? "CBOM SHA-256" : "Assessment UUID"} ${esc(
+      sourceId(who)
+    )}</small>${check ? "</div></details>" : ""}</div>
+ <form id="reviewform"><label>Decision<select id="decision">${opts(
+   choices,
+   previous?.decision
+ )}</select></label><label>Reviewer<input id="reviewer" required maxlength="180" value="${esc(
+      previous?.reviewer
+    )}" placeholder="Name or team"></label><label>Evidence and rationale<textarea id="rationale" required maxlength="5000" rows="4" placeholder="Record evidence, scope or what is missing">${esc(
+      previous?.rationale
+    )}</textarea></label>
+ <button class="btn primary">Save review</button><p class="sub">Manual review draft · Stored in this tab only</p></form>`
+  );
+  $("reviewform").onsubmit = (e) => {
+    e.preventDefault();
+    const reviewer = $("reviewer").value.trim(),
+      rationale = $("rationale").value.trim();
+    if (!reviewer || !rationale) {
+      $("reviewform").querySelector(".sub").textContent =
+        "Provide a reviewer and rationale.";
+      return;
+    }
+    reviews.set(key, {
+      control: id,
+      title,
+      source: sourceId(who),
+      subject: x.name,
+      decision: $("decision").value,
+      reviewer,
+      rationale,
+      time: new Date().toISOString(),
+    });
+    dialog.close();
+    $("reviewrows").dispatchEvent(new Event("reviewchange"));
+  };
+}
+function exportReview() {
+  const c = applied,
+    targets = reviewTargets();
+  const rows = targets.flatMap((w) =>
+    activeRows(c).map(([id, title]) => {
+      const check = evidenceCheck(c, id, w);
+      const row = reviews.get(reviewKey(c, id, w)) || {
+        control: id,
+        title,
+        source: sourceId(w),
+        subject: bundle[w].name,
+        status: state(c, id, w),
+      };
+      return check
+        ? {
+            ...row,
+            evidence: {
+              rule: check.id,
+              paths: check.paths,
+              supportingSteps: check.steps,
+              version: checkVersion,
+              checkedAt: bundle[w].evaluation.checkedAt,
+              pass: check.pass,
+              objective: check.objective,
+              detail: check.detail,
+            },
+          }
+        : manualEvidence(c, id)
+        ? { ...row, needed: manualEvidence(c, id) }
+        : row;
+    })
+  );
+  const exports = targets.flatMap((w) => {
+    const checks = activeRows(c)
+      .map(([id]) => evidenceCheck(c, id, w))
+      .filter(Boolean);
+    return checks.length ? [{ w, checks }] : [];
+  });
+  panel(
+    "Export framework review",
+    `<p>${esc(caption(c))} · ${
+      rows.filter((r) => r.decision).length
+    } manual reviews</p><button id="reviewdownload" class="choice">Review draft JSON ${icon(
+      "download"
+    )}</button>${exports
+      .map(
+        ({ w, checks }, index) =>
+          `<button class="choice" data-scoped="${index}"><div>OSCAL evidence (.zip) · ${esc(
+            bundle[w].name
+          )}<span>${quantity(
+            checks.length,
+            "field check"
+          )} · Five linked documents</span></div>${icon("download")}</button>`
+      )
+      .join(
+        ""
+      )}<button class="choice" data-out="print">Print current view ${icon(
+      "download"
+    )}</button><p>Drafts keep reviewer decisions separate from the original OSCAL findings and evidence pack.</p>`
+  );
+  for (const b of $("dcontent").querySelectorAll("[data-scoped]"))
+    b.onclick = () => {
+      const { w, checks } = exports[+b.dataset.scoped];
+      const { name, hash, evaluation } = bundle[w];
+      const docs = makeResults(name, hash, { ...evaluation, checks }, c);
+      save(
+        "BreachSAFE-" + w + "-evidence.zip",
+        oscalZip(docs),
+        "application/zip"
+      );
+    };
+  $("reviewdownload").onclick = () =>
+    save(
+      "BreachSAFE-review.json",
+      JSON.stringify(
+        { catalog: c.uuid, version: c.version, title: c.title, rows },
+        null,
+        2
+      )
+    );
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-review],[data-apply]");
+  if (!b) return;
+  if (b.dataset.apply !== undefined)
+    applyCatalog(
+      selectedCatalog,
+      b.dataset.apply === "" ? null : selectedCatalog.controls[+b.dataset.apply]
+    );
+  else
+    reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for);
+});
