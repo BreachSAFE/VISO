@@ -171,3 +171,68 @@ test("manual rationale closes a review without inventing an inventory result", a
   await page.click("#remediationlink");
   await expect(page.locator(".remediation-list")).toContainText("No open items");
 });
+
+test("Catalogs separates reference material from the assessment and preserves the list", async ({ page }) => {
+  await page.click('nav [data-page=library]');
+  await expect(page.locator(".catalog-heading h2")).toHaveText("Catalogs");
+  await expect(page.locator(".tools button:visible")).toHaveCount(1);
+  await expect(page.locator("#startfromcatalog, #catalogsource, [data-lib=controls]")).toHaveCount(0);
+  await page.selectOption("#libgroup", "NIST");
+  await page.fill("#libquery", "800-53");
+  await page.locator("[data-catalog]").filter({ has: page.getByText("NIST SP 800-53 Rev. 5", {exact:true}) }).click();
+  await expect(page.locator("[data-lib=mappings]")).toHaveCount(0);
+  await page.fill("#libquery", "CM-8");
+  await page.locator("[data-control]").first().click();
+  await expect(page.locator("#drawer")).toContainText("System Component Inventory");
+  await expect(page.locator("#drawer")).toContainText("Assessment methods");
+  await expect(page.locator("#drawer [data-step], #reviewform")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.goBack();
+  await expect(page.locator("#libgroup")).toHaveValue("NIST");
+  await expect(page.locator("#libquery")).toHaveValue("800-53");
+  await page.click("#reviewlink");
+  await expect(page.locator("#target")).toContainText("Payments");
+  await expect(page.locator("#pack")).toContainText("SCF 2026.4");
+});
+
+test("New from Catalogs uses the inspected framework and keeps the earlier assessment separate", async ({ page }) => {
+  await page.click('nav [data-page=library]');
+  await page.fill("#libquery", "CSF 2.0");
+  await page.click("[data-catalog]");
+  await page.click("#startfromcatalog");
+  await expect(page.locator("#framework")).toHaveValue("csf-2");
+  await page.fill("#subject", "Warehouse");
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("#pack")).toContainText("NIST CSF 2.0");
+  await page.click("nav [data-page=dashboard]");
+  await page.locator(".dash-name", { hasText: "Payments" }).click();
+  await expect(page.locator("#pack")).toContainText("SCF 2026.4");
+  await expect(page.locator("#target")).toContainText("Payments");
+});
+
+test("Catalogs keeps the assessment navigation, version, About and footer links", async ({ page }) => {
+  await page.click("nav [data-page=library]");
+  for (const width of [1440, 1080, 390]) {
+    await page.setViewportSize({width, height: 844});
+    for (const id of ["reviewlink", "remediationlink", "reviewsummary"]) {
+      await expect(page.locator("#" + id)).toBeVisible();
+    }
+    const about = page.locator("[data-act=notices]:visible");
+    const version = require("../package.json").version;
+    await expect(page.locator(".appversion:visible")).toHaveText(version);
+    await expect(page.locator(".community svg:visible")).toHaveCount(7);
+    await about.click();
+    await expect(page.locator("#dcontent h3")).toHaveText("BreachSAFE VISO " + version);
+    await page.keyboard.press("Escape");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test("New from Results ignores a previously inspected catalog", async ({ page }) => {
+  await page.click("nav [data-page=library]");
+  await page.locator("[data-catalog]", {hasText:"NIST CSF 2.0"}).click();
+  await page.click("#reviewsummary");
+  await expect(page.locator("#pack")).toContainText("SCF 2026.4");
+  await page.click("#newassessment");
+  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+});

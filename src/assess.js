@@ -407,10 +407,10 @@ function inventoryKind(ids) {
   return kinds.size === 1 ? [...kinds][0] : "Inventory";
 }
 function activeInventories(selecting = false) {
-  if (selecting || page === "compare" || (applied && page !== "library"))
+  if (selecting || page === "compare" || applied)
     return reviewTargets().filter(w => bundle[w].cbom);
   if (bundle[t]?.reviewId && bundle[t].cbom) return [t];
-  if (page !== "library" && !bundle[t]?.cbom) return [];
+  if (!bundle[t]?.cbom) return [];
   const all = loadedInventories();
   return all.filter(
     (id, i) => all.findIndex((w) => bundle[w].hash === bundle[id].hash) === i
@@ -430,10 +430,10 @@ function evaluateSource(x, refresh) {
   }
 }
 function showReassess() {
+  if (page === "library") return;
   const sources = activeInventories(),
     button = $("reassess");
-  button.hidden = !sources.length || Boolean(applied && page !== "library");
-  $("coverage").hidden = page !== "library" || !sources.length;
+  button.hidden = !sources.length || Boolean(applied);
   if (!sources.length) return;
   for (const w of loadedInventories()) {
     if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
@@ -448,20 +448,18 @@ function showReassess() {
 function reassess() {
   const sources = activeInventories();
   for (const w of sources) bundle[w] = evaluateSource(bundle[w], true);
-  const reviewing = applied && page !== "library";
-  if (reviewing) render(reviewView);
-  else if (page !== "library" && current().native) render();
+  if (applied) render(reviewView);
+  else if (current().native) render();
   const problems = sources.filter((w) => bundle[w].evaluation.error);
   $("asof").textContent = problems.length
     ? `${problems.length} of ${sources.length} files could not be checked`
-    : (reviewing || (page !== "library" && current().native)
+    : (applied || current().native
         ? "Reassessed at "
         : "Files checked at ") + new Date().toLocaleTimeString("en-GB");
   // Keep the review in place. For saved reports or unrelated catalogs,
   // show the actual rerun without implying a new third-party assessment.
   if (
     problems.length ||
-    page === "library" ||
     (applied
       ? !linkedControls(applied, reviewTargets()).length
       : !current().native)
@@ -503,7 +501,6 @@ function showSubjects(assessing) {
   if (assessing) rows.push(choiceRow("open", "Open files…"));
   choicePanel("Select subject", subjects.length > 1 && "Search subjects", rows.join(""), target);
 }
-$("coverage").onclick = () => showFrameworks();
 function showFrameworks(selecting = false) {
   const sources = activeInventories(selecting);
   const catalogs = availableCatalogs().map((c) => {
@@ -576,7 +573,6 @@ function showFrameworks(selecting = false) {
     evidence + (reportRows ? heading("Assessment results", reportRows) : "") + groups, value => {
       if (selecting) return selectReport(value);
       const c = availableCatalogs().find(c => catalogKey(c) === value);
-      selectedCatalog = c;
       selectFramework(c);
       if (page !== "compare" || peers().length < 2) page = "report";
       render();

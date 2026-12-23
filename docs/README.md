@@ -1,6 +1,6 @@
 # BreachSAFE VISO documentation
 
-[Assessment workflow and OSCAL terms](reference/assessment-workflow.md) · **[Learn OSCAL](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [Project home](../README.md)
+[Assessment workflow and OSCAL terms](reference/assessment-workflow.md) · **[Learn OSCAL](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/VISO-OSS/releases) · [Project home](../README.md)
 
 Follow a finding from a CycloneDX inventory to a reviewer’s decision. All practice files use fictional records. You can complete the lessons offline after downloading the viewer and examples.
 

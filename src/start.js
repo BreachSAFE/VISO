@@ -12,6 +12,12 @@ function fileAction(sources, framework) {
 }
 // Keep the one form and its staged files in memory until submission.
 let pendingSetup;
+function startFromCatalog(starterCatalog) {
+  page = "new";
+  render({ starterCatalog });
+  $("framework").focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
 function showAssessmentForm() {
   if (pendingSetup) {
     $("screen").replaceChildren(...pendingSetup);
@@ -23,7 +29,7 @@ function showAssessmentForm() {
       select.value = selected;
     }
     const requested = reviewView.starterCatalog;
-    if (requested && !select.disabled && catalogKey(requested) !== selected) {
+    if (requested && catalogKey(requested) !== selected) {
       select.value = catalogKey(requested);
       select.onchange();
     }
@@ -216,6 +222,9 @@ function startReview(reviewId, c, name, assessmentName, inventory, records = [])
     row.source = sourceId(t);
     reviews.set(reviewKey(c, row.control, t), row);
   }
-  applyCatalog(c);
+  selectFramework(c);
+  page = "report";
+  render();
+  scrollTo(0, 0);
   $("reviewquery").focus({ preventScroll: true });
 }

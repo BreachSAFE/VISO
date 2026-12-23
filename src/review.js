@@ -64,22 +64,6 @@ function selectFramework(c) {
   applied = scopedCatalog(c);
   bundle[t].framework = applied;
 }
-function applyCatalog(c, selected) {
-  if (c.historical) return;
-  if (!bundle[t]) {
-    openFiles({ catalog: c, selected });
-    return;
-  }
-  selectFramework(c);
-  selectedCatalog = library.find(item => catalogKey(item) === catalogKey(c)) || c;
-  page = "report";
-  render();
-  scrollTo(0, 0);
-  if (selected) {
-    const row = activeRows(applied).find(([id]) => id === selected[0]);
-    if (row) reviewControl(applied, row, t);
-  }
-}
 function activeRows(c) {
   return c.controls.filter((r) => !r[2]);
 }
@@ -556,7 +540,3 @@ function exportReview() {
     file.zip(others.length ? `BreachSAFE-assessment-${label}-${scope.sha256.slice(0, 8)}.zip` : undefined);
   };
 }
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-apply]");
-  if (b) applyCatalog(selectedCatalog, b.dataset.apply === "" ? null : selectedCatalog.controls[+b.dataset.apply]);
-});

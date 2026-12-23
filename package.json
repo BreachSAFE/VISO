@@ -1,11 +1,11 @@
 {
   "name": "@breachsafe/compliance-viewer",
-  "version": "0.9.30-dev",
+  "version": "0.9.31-dev",
   "private": true,
   "description": "Offline CycloneDX CBOM evidence checks and OSCAL assessment review",
   "homepage": "https://breachsafe.io",
   "contactEmail": "secure@breachsafe.io",
-  "repository": "github:BreachSAFE/BreachSAFE-Compliance-Viewer",
+  "repository": "github:BreachSAFE/VISO-OSS",
   "scripts": {
     "build": "node src/build.cjs",
     "start": "npm run build && python3 -m http.server 5180 --bind 127.0.0.1 --directory dist",

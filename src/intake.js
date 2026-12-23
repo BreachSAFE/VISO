@@ -94,23 +94,19 @@ function picker({ prefix = "", comparing, side } = {}) {
     ${fileLimit(inputLimitMiB)}`;
 }
 
-function openFiles({ catalog, selected, comparing = false, side } = {}) {
+function openFiles({ comparing = false, side } = {}) {
   const addSecond = comparing && uploaded() && peers().length === 1;
   const options = {
     prefix: "cbom",
     comparing,
     addSecond,
     side,
-    catalog,
-    selected,
   };
   const title =
     side !== undefined
       ? side
         ? "Replace right inventory"
         : "Replace left inventory"
-      : catalog
-      ? "Open files · " + caption(catalog)
       : comparing
       ? "Compare files"
       : "Open files";
@@ -127,17 +123,7 @@ function openFiles({ catalog, selected, comparing = false, side } = {}) {
       : comparing
       ? "Choose two CycloneDX inventories or two OSCAL Assessment Results. Comparison starts when both files are ready."
       : "Open one file to review it or two to compare.";
-  const canStart = catalog && !bundle[t];
-  panel(title, "<p>" + hint + "</p>" + picker(options) +
-    (canStart ? '<button class="btn" id="startfromcatalog">New assessment</button>' : ""));
-  if (canStart) $("startfromcatalog").onclick = () => {
-    dialog.close();
-    page = "report";
-    render();
-    $("framework").value = catalogKey(catalog);
-    $("framework").dispatchEvent(new Event("change"));
-    $("subject").focus();
-  };
+  panel(title, "<p>" + hint + "</p>" + picker(options));
   wirePicker(options);
 }
 
@@ -176,22 +162,20 @@ async function readFiles(files) {
 }
 function validatePair([left, right]) {
   if (left.catalog || right.catalog)
-    throw Error("Open a catalog separately in Catalogs, then apply it to your files.");
+    throw Error("Open the catalog separately in Catalogs.");
   if (Boolean(left.cbom) !== Boolean(right.cbom))
     throw Error("Compare two inventories or two Assessment Results files.");
   if (left.hash === right.hash)
     throw Error("These files are identical. Choose two different files.");
 }
 
-function openSources(staged, { comparing, side, catalog, selected } = {}) {
+function openSources(staged, { comparing, side } = {}) {
   if (staged[0].catalog) {
     const c = staged[0].catalog;
-    selectedCatalog = c;
     if (!library.includes(c)) library.unshift(c);
-    view = selectedCatalog.refs.length ? "mappings" : "controls";
     page = "library";
     dialog.close();
-    render();
+    render({ browse: c });
     return;
   }
   const leavingReview = Boolean(bundle[t]?.reviewId);
@@ -222,11 +206,6 @@ function openSources(staged, { comparing, side, catalog, selected } = {}) {
   if (leavingReview || page === "library" || page === "new" || !inventory) applied = undefined;
   page = pair ? "compare" : "report";
   dialog.close();
-  if (catalog && !pair) return applyCatalog(catalog, selected);
-  if (catalog) {
-    selectedCatalog = catalog;
-    selectFramework(catalog);
-  }
   render();
   scrollTo(0, 0);
 }
@@ -237,8 +216,6 @@ function wirePicker({
   comparing,
   addSecond,
   side,
-  catalog,
-  selected,
 } = {}) {
   const split = comparing && side === undefined;
   const drops = split ? [$(prefix + "drop"), $(prefix + "drop2")] : [$(prefix + "drop")];
@@ -277,8 +254,8 @@ function wirePicker({
       let staged = saved
         ? [{ resume: await readReviewZip(files[0]) }] : await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
-      if (staged[0].catalog && (comparing || catalog))
-        throw Error("Open a catalog separately in Catalogs, then apply it to your files.");
+      if (staged[0].catalog && comparing)
+        throw Error("Open the catalog separately in Catalogs.");
       if (split && staged.length === 1) {
         const other = pending[1 - index];
         if (!other) {
@@ -290,7 +267,7 @@ function wirePicker({
         validatePair(staged);
       }
       if (onReady) onReady(staged, files);
-      else openSources(staged, { comparing, side, catalog, selected });
+      else openSources(staged, { comparing, side });
     } catch (e) {
       err.textContent = e.message;
       if (retry) retry.hidden = false;

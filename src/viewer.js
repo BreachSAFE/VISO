@@ -92,7 +92,7 @@ const date = (d) =>
     minute: "2-digit",
   }) + " UTC";
 const readDoc = (p) => p.docs["assessment-results.json"]["assessment-results"];
-const quantity = (n, s) => n + " " + s + (n === 1 ? "" : "s");
+const quantity = (n, s) => num(n) + " " + s + (n === 1 ? "" : "s");
 const plural = (c, n) =>
   c === "error"
     ? n === 1
@@ -266,11 +266,14 @@ function panel(h, s) {
   dialog.querySelector("button").focus({ preventScroll: true });
 }
 const topNav = matchMedia("(max-width:1130px)");
+function catalogForSetup() {
+  return page === "library" && !reviewView.browse?.historical ? reviewView.browse : undefined;
+}
 function placeNew() {
   const button = $("newassessment");
   const host = topNav.matches ? document.querySelector(".tools") : $("nav");
   if (button.parentElement !== host) host.prepend(button);
-  button.hidden = topNav.matches && (!$("openfiles").hidden || button.disabled);
+  button.hidden = topNav.matches && (!$("openfiles").hidden || button.disabled || catalogForSetup());
 }
 topNav.onchange = placeNew;
 function markPage(current) {
@@ -295,20 +298,14 @@ function top() {
   showReassess();
   showPairInputs();
   const filters = document.querySelector(".filters");
-  const actions = document.querySelector(".checktools");
   const inLibrary = page === "library";
   const showReport = hasReport && !inLibrary && page !== "learn" && page !== "dashboard";
   const assessing = page === "report" || page === "proof" || page === "new";
   const starting = page === "new" || (!bundle[t] && page === "report");
   $("newassessment").disabled = starting;
-  $("openfiles").hidden = assessing || page === "dashboard";
+  $("openfiles").hidden = assessing || page === "dashboard" || inLibrary;
   placeNew();
-  // The library has no selectors. Keep the same buttons and tab order in its header.
-  const host = inLibrary ? document.querySelector(".tools") : filters;
-  if (actions.parentElement !== host)
-    host.insertBefore(actions, inLibrary ? $("theme") : null);
   filters.hidden = !showReport;
-  actions.hidden = inLibrary && $("reassess").hidden;
   $("reviewsummary").hidden = !bundle[t] || !applied;
   $("remediationlink").hidden = $("reviewsummary").hidden;
   $("remediationlink").querySelector("small").textContent = "";
@@ -373,7 +370,7 @@ function render(view = {}) {
   term = "";
   top();
   if (page === "dashboard") return showDashboard();
-  if (page === "library") return showLibrary();
+  if (page === "library") return showLibrary(view.browse);
   if (page === "learn") return showLearn();
   if (page === "new" || !bundle[t]) return showAssessmentForm();
   if (applied) return framework(reviewView);
@@ -805,6 +802,7 @@ document.addEventListener("click", (e) => {
   if (a.page) {
     e.preventDefault();
     if (dialog.open) dialog.close();
+    if (a.page === "new") return startFromCatalog(catalogForSetup());
     if (a.page === "compare" && peers().length < 2) return openFiles({ comparing: true });
     if (a.page === "summary" || a.page === "remediation") {
       if (page !== "compare") page = "report";
@@ -817,7 +815,6 @@ document.addEventListener("click", (e) => {
       render();
     }
     scrollTo(0, 0);
-    if (a.page === "new") $("framework").focus({ preventScroll: true });
   }
   if (a.act) act(a.act);
   if (a.target) target(a.target);

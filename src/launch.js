@@ -4,13 +4,14 @@
 function rememberView(route, prepared) {
   const review = bundle[t]?.reviewId;
   const state = { route, review, catalog: review && applied && catalogKey(applied),
+    browse: route === "library" && reviewView.browse ? catalogKey(reviewView.browse) : undefined,
     bucket: reviewView.bucket };
   const params = prepared ? "?" + new URLSearchParams({
     target: t, pack: applied ? catalogKey(applied) : k,
   }) : "";
   const path = location.protocol === "file:" ? "" : location.pathname + params;
   const previous = history.state;
-  const move = previous?.route && previous.route !== route;
+  const move = previous?.route && (previous.route !== route || previous.browse !== state.browse);
   history[move ? "pushState" : "replaceState"](state, "", path + "#" + route);
 }
 window.addEventListener("popstate", ({state}) => {
@@ -33,5 +34,6 @@ window.addEventListener("popstate", ({state}) => {
     selectSubject(review);
     selectFramework(c);
   }
-  render({ section, bucket });
+  const browse = state.browse && library.find(c => catalogKey(c) === state.browse);
+  render({ section, bucket, browse });
 });

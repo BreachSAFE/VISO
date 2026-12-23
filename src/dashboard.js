@@ -74,12 +74,7 @@ function showDashboard() {
   }
   bindPicker("frameworks", "Choose a framework", "Search frameworks", frameworks,
     ({c, linked}) => [caption(c), num(activeRows(c).length) + " controls · " + inventoryCoverage(linked)],
-    ({c}) => {
-      page = "new";
-      render({ starterCatalog: c });
-      $("framework").focus({preventScroll:true});
-      scrollTo(0,0);
-    });
+    ({c}) => startFromCatalog(c));
   bindPicker("assessments", "Resume assessment", "Search assessments", items,
     x => [assessmentLabel(x.subject), `${caption(x.subject.framework)} · ${num(x.reviewed)} of ${num(x.count)} reviewed`],
     x => target(x.who, { section: "summary" }));

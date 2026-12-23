@@ -5,7 +5,7 @@ const { bundledCatalogs } = require("./bundled-catalogs.js");
 const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
-const { version, homepage, contactEmail } = require("../package.json");
+const { version, homepage, contactEmail, repository } = require("../package.json");
 const { h } = require("vue");
 const { renderToString } = require("vue/server-renderer");
 const {
@@ -64,11 +64,12 @@ function validator() {
 }
 // Render the Carbon icons once. The portable HTML needs no Vue runtime.
 function community() {
+  const project = repository.replace(/^github:/, "https://github.com/");
   const links = [
     [
       LogoGithub20,
       "BreachSAFE on GitHub",
-      "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer",
+      project,
     ],
     [
       LogoLinkedin20,
@@ -79,7 +80,7 @@ function community() {
     [
       Book20,
       "BreachSAFE documentation",
-      "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/tree/main/docs",
+      project + "/tree/main/docs",
     ],
     [
       ContainerSoftware20,

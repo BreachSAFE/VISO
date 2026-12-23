@@ -18,7 +18,7 @@ function reviewContext(c, id, rules = rulesFor(c, id)) {
 }
 
 // Render source references locally. Follow nested choices once per ID, even in a cycle.
-function sourcePanel(record, title, checks, previous, proof) {
+function sourcePanel(record, title, checks, previous, proof = "") {
   if (!record) return { heading: esc(title), body: proof };
   const { statement, question, suggestion, guidance, steps, methods, parameters, evidence = [], related = [],
     cadence, implementation = [], maturity = [], objectives = [] } = record;
@@ -44,18 +44,19 @@ function sourcePanel(record, title, checks, previous, proof) {
   const heading = text(title);
   const inTitle = statement.length === 1 && statement[0][2] === title;
   const requirement = inTitle ? "" : section("Control statement", prose(statement), cadence ? "Review · " + esc(cadence) : "",
-    !question && statement.length <= 5 && statement.reduce((n, line) => n + line[2].length, 0) < 600);
+    !question && (!checks || statement.length <= 5 && statement.reduce((n, line) => n + line[2].length, 0) < 600));
   const prompt = (label, value) => value ?
     `<div class="source-question"><b class="kicker">${label}</b><div class="source-prose">${text(value)}</div></div>` : "";
   let present = 0, gaps = 0;
   const stepRows = steps.map((s, i) => {
+    const name = esc(s.label || s.id || "Step " + (i + 1));
+    if (!checks) return `<li class="review-step"><b>${name}</b><div class="source-prose">${text(s.text)}</div></li>`;
     const matches = checks.filter(r => s.rules.includes(r.id));
     const pass = matches.length && matches.every(r => r.pass);
     const tone = pass ? "pass" : matches.length ? "warning" : "";
     if (pass) present++;
     else if (matches.length) gaps++;
     const state = matches.length ? fieldStatus(pass) : s.rules.length ? "No inventory result" : "No linked check";
-    const name = esc(s.label || s.id || "Step " + (i + 1));
     return `<li class="review-step"><div class="step-heading">
       <span class="step-label ${tone}">${name} · ${state}</span>
       <select data-step="${esc(s.reviewId)}" form="reviewform" aria-label="Review ${name}">
@@ -98,8 +99,8 @@ function sourcePanel(record, title, checks, previous, proof) {
     ${requirement}
     ${section("Parameters", ids.size && `<ul>${parameterRows.join("")}</ul>`, ids.size, ids.size <= 3)}
     ${proof}
-    ${section(question ? "Assessment steps" : "Assessment objectives", stepRows && `<ol>${stepRows}</ol>`, coverage)}
-    ${section("Assessment methods", methodRows && `<small>Suggested by the catalog. Record the work performed under Evidence.</small><ul>${methodRows}</ul>`, methodNames.length <= 30 ? esc(methodNames) : methods.length)}
+    ${section(question ? "Assessment steps" : "Assessment objectives", stepRows && `<ol>${stepRows}</ol>`, checks ? coverage : steps.length)}
+    ${section("Assessment methods", methodRows && `${checks ? "<small>Suggested by the catalog. Record the work performed under Evidence.</small>" : ""}<ul>${methodRows}</ul>`, methodNames.length <= 30 ? esc(methodNames) : methods.length)}
     ${section("Evidence requests", requests && `<ul>${requests}</ul>`, evidence.length)}
     ${section("Guidance", notes, parts.map(([label]) => label).join(" · ") || guidance.length)}
     ${section("Related controls", references && `<ul>${references}</ul><small>Each control requires a separate assessment.</small>`, related.length)}
