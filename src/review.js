@@ -79,9 +79,15 @@ function ruleFor(c, id) {
   }
 }
 function evidenceCheck(c, id, who) {
-  const rule = ruleFor(c, id);
+  let rule = ruleFor(c, id);
   if (!rule) return;
   const evaluation = bundle[who].evaluation;
+  // Software identity only supports selected inventory outcomes. Never
+  // project a software record onto a TLS or SCF cryptography objective.
+  if (evaluation?.kind === "SBOM") {
+    if (rule !== "asset-identity" || !["ID.AM-02", "cm-8"].includes(id)) return;
+    rule = "software-identity";
+  }
   const check =
     evaluation?.checks.find((r) => r.id === rule) ||
     evaluation?.supplemental?.find((r) => r.id === rule);
@@ -101,7 +107,7 @@ function packOptions() {
   const auto = uploaded()
     ? {
         imported: current().native
-          ? "CBOM evidence checks"
+          ? inventoryKind(reviewTargets()) + " evidence checks"
           : "Local OSCAL report",
       }
     : packs;
@@ -154,6 +160,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   const noun = csf ? "outcomes" : "controls";
   const mapped = all.filter(([id]) => ruleFor(c, id));
   const sources = targets.filter((w) => bundle[w].cbom);
+  const kind = inventoryKind(sources);
   const checks = mapped
     .flatMap(([id]) => sources.map((w) => evidenceCheck(c, id, w)))
     .filter(Boolean);
@@ -178,9 +185,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
         ]
       : []),
     ...(!mapped.length
-      ? ["No linked CBOM checks", "Manual review only"]
+      ? ["No linked inventory checks", "Manual review only"]
       : !sources.length
-      ? ["Load a CBOM to check evidence"]
+      ? ["Open an inventory to check evidence"]
       : []),
     ...(skipped
       ? ["TLS check skipped for inventories without TLS records"]
@@ -191,7 +198,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
     const times = sources.map((w) => bundle[w].evaluation.checkedAt);
     if (error) $("asof").textContent = "Check incomplete";
     else if (times.some((time) => time.slice(0, 19) !== times[0].slice(0, 19)))
-      $("asof").textContent = "Both CBOMs checked";
+      $("asof").textContent = "Both files checked";
     else
       $("asof").textContent =
         "Checked at " + new Date(times[0]).toLocaleTimeString("en-GB");
@@ -204,7 +211,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   // A gap is evidence too. Neither the meter nor the reviewer count is a score.
   const hasEvidence = matched.length > 0;
   const headline = hasEvidence
-    ? `${num(matched.length)} of ${num(all.length)} ${noun} with CBOM evidence`
+    ? `${num(matched.length)} of ${num(all.length)} ${noun} with ${
+        kind === "Inventory" ? "inventory" : kind
+      } evidence`
     : manual;
   const progress = hasEvidence ? matched.length : reviewed;
   $("screen").innerHTML = `<section class="overview"><div><div class="kicker">${
@@ -222,7 +231,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
     ${
       matched.length
         ? `<div class="reviewtabs" role="group" aria-label="Control filter">
-      <button data-scope="checks">CBOM evidence (${matched.length})</button>
+      <button data-scope="checks">${kind} evidence (${matched.length})</button>
       <button data-scope="all">All ${noun} (${num(all.length)})</button></div>`
         : `<h2>${csf ? "CSF outcomes" : "Control review"}</h2>`
     }
@@ -340,6 +349,8 @@ function reviewControl(c, [id, title], who) {
         check.detail
       : x.evaluation?.tls === 0 && ruleFor(c, id) === "tls-inventory"
       ? "TLS check skipped. No TLS records in this CBOM."
+      : x.evaluation?.kind === "SBOM"
+      ? "Software inventory only. No linked check for this control."
       : x.evaluation && ruleFor(c, id) === "certificate-dates"
       ? "Check skipped. No certificate records in this CBOM."
       : x.evaluation && ruleFor(c, id) === "cbom-protocols"
@@ -383,9 +394,9 @@ function reviewControl(c, [id, title], who) {
             x.evaluation.checkedAt
           )}</p><p class="mono">${check.paths.map(esc).join("<br>")}</p>`
         : ""
-    }<small class="mono">${x.hash ? "CBOM SHA-256" : "Assessment UUID"} ${esc(
-      sourceId(who)
-    )}</small>${check ? "</div></details>" : ""}</div>
+    }<small class="mono">${
+      x.hash ? inventoryKind([who]) + " SHA-256" : "Assessment UUID"
+    } ${esc(sourceId(who))}</small>${check ? "</div></details>" : ""}</div>
  <form id="reviewform"><label>Decision<select id="decision">${opts(
    choices,
    previous?.decision

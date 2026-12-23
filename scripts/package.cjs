@@ -19,6 +19,7 @@ async function main() {
   const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
   for (const path of [
     "docs/tutorials/example.cdx.json",
+    "docs/tutorials/example.sbom.json",
     "docs/tutorials/example-gap.cdx.json",
     "docs/tutorials/example-assessment.json",
     "LICENSE.txt",

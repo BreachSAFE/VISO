@@ -923,3 +923,79 @@ test("Open files routes by content and explains incompatible OSCAL models", asyn
   );
   await expect(page.locator(".overview h2")).toHaveText("Example report");
 });
+
+test("software inventories get software checks and no TLS or PQC credit", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.setInputFiles(
+    "#file",
+    require.resolve("../docs/tutorials/example.sbom.json")
+  );
+  await expect(page.locator(".overview")).toContainText(
+    "2 software components"
+  );
+  await expect(page.locator(".overview")).not.toContainText(
+    /TLS|CBOM|cryptographic/
+  );
+  await expect(page.locator("[data-filter=warning] strong")).toHaveText("1");
+  await page.click("[data-act=export]");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("[data-out=zip]"),
+  ]);
+  const { unzipSync, strFromU8 } = require("fflate");
+  const zip = unzipSync(require("node:fs").readFileSync(await download.path()));
+  expect(Object.keys(zip)).toHaveLength(5);
+  const ar = JSON.parse(strFromU8(zip["assessment-results.json"]))[
+    "assessment-results"
+  ];
+  expect(
+    ar.results[0].findings.map((f) => [
+      f.target["target-id"],
+      f.target.status.state,
+    ])
+  ).toEqual([
+    ["software-identity_obj", "satisfied"],
+    ["software-version_obj", "not-satisfied"],
+  ]);
+  for (const bytes of Object.values(zip))
+    expect(strFromU8(bytes)).not.toMatch(/CBOM|TLS|QTS-|PR.DS-02/);
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", "csf-2");
+  await expect(page.locator(".summary strong")).toHaveText(
+    "1 of 106 outcomes with SBOM evidence"
+  );
+  await expect(page.locator("#reviewrows .checkstate")).toHaveCount(1);
+  await page.click("#reassess");
+  await expect(page.locator("#reviewrows")).toContainText("ID.AM-02");
+  await page.fill("#reviewquery", "PR.DS-02");
+  await expect(page.locator("#reviewrows")).toContainText("Unassessed");
+});
+
+test("mixed inventories retain independent software and crypto findings", async ({
+  page,
+}) => {
+  await page.goto(url);
+  const data = JSON.parse(cbomFile("Example").buffer);
+  data.components.push({
+    type: "application",
+    name: "Nested",
+    version: "2.0",
+    "bom-ref": "abc",
+    components: [{ type: "library", name: "Library", "bom-ref": "def" }],
+  });
+  await page.setInputFiles("#file", {
+    name: "mixed.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await expect(page.locator(".overview")).toContainText(
+    "2 software components"
+  );
+  await expect(page.locator(".overview")).toContainText(
+    "1 cryptographic asset"
+  );
+  await expect(page.locator("[data-filter=warning] strong")).toHaveText("1");
+  await expect(page.locator("[data-filter=pass] strong")).toHaveText("3");
+});

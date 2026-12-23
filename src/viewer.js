@@ -278,7 +278,7 @@ function top() {
         ? "Two local files"
         : applied
         ? "Two saved CBOMs"
-        : "Same profile · Two saved CBOMs"
+        : "Saved reports"
       : (uploaded() ? "Modified " : x.example ? "Example · " : "Observed ") +
         date(x.at);
 
@@ -331,12 +331,20 @@ function render() {
     (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
   );
   const msg = current().native
-    ? quantity(x.count, "cryptographic asset") +
-      " · " +
-      (x.tls
-        ? x.tls + (x.tls === 1 ? " TLS entry" : " TLS entries")
-        : "No TLS entries · TLS check skipped") +
-      " · Evidence checks only"
+    ? [
+        x.evaluation.software &&
+          quantity(x.evaluation.software, "software component"),
+        x.evaluation.cryptoAssets &&
+          quantity(x.evaluation.cryptoAssets, "cryptographic asset"),
+        x.tls
+          ? quantity(x.tls, "TLS record")
+          : x.tls === 0
+          ? "TLS check skipped"
+          : "",
+        "Evidence checks only",
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : upload
     ? `${quantity(d.obs, "observation")} · ${quantity(
         d.risks,
@@ -508,9 +516,9 @@ function compare() {
   };
   $(
     "screen"
-  ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessments</h2><span class="muted">${esc(
-    packs[k] || (current().native ? "CBOM evidence checks" : "Local files")
-  )}</span></div><section class="pair">${summary(left)}${summary(
+  ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessments</h2></div><section class="pair">${summary(
+    left
+  )}${summary(
     right
   )}</section><article class="panel rules"><div class="panelhead"><h2>Rule comparison</h2><p class="sub">Rows match rule IDs or control targets. Check scope and version before comparing. Missing records remain unassessed.</p></div>
  <div class="cr hdr"><span>Rule</span><span>${esc(
@@ -551,7 +559,7 @@ function evidence() {
   }</span></div><p>${esc(a.doc.metadata.title)}</p>
  ${
    current().native
-     ? `<p>Native evidence checks v${checkVersion} · The CBOM is identified by its SHA-256 digest. Retain the original file separately.</p><p class="mono" style="overflow-wrap:anywhere">${x.hash}</p>`
+     ? `<p>Native evidence checks v${checkVersion} · The inventory is identified by its SHA-256 digest. Retain the original file separately.</p><p class="mono" style="overflow-wrap:anywhere">${x.hash}</p>`
      : local
      ? "<p>Schema validation only. No external documents were loaded.</p>"
      : `<div class="kv"><b>Saved CBOM</b><span>${x.count} components · ${
@@ -690,11 +698,15 @@ function act(v) {
             t
           )}</select></label><p>${esc(
             packs[k] ||
-              (current().native ? "CBOM evidence checks" : "Local files")
+              (current().native
+                ? inventoryKind(reviewTargets()) + " evidence checks"
+                : "Local files")
           )}</p>`
         : `<p>${esc(bundle[t].name)} · ${esc(
             packs[k] ||
-              (current().native ? "CBOM evidence checks" : "Imported file")
+              (current().native
+                ? inventoryKind(reviewTargets()) + " evidence checks"
+                : "Imported file")
           )}</p>`) +
         choices
           .map(
@@ -756,7 +768,7 @@ document.addEventListener("click", (e) => {
     const prefix = t + "-" + k;
     if (a.out === "zip" && current().native)
       save(
-        "BreachSAFE-CBOM-OSCAL.zip",
+        "BreachSAFE-" + inventoryKind([t]) + "-OSCAL.zip",
         oscalZip(current().docs),
         "application/zip"
       );

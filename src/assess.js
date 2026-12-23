@@ -9,14 +9,26 @@ function inventoryChecks(doc) {
     !Array.isArray(doc.components)
   )
     throw Error(
-      "Choose a CycloneDX 1.7 CBOM JSON file with a components array."
+      "Choose a CycloneDX 1.7 inventory JSON file with a components array."
     );
-  const assets = [];
+  const assets = [],
+    software = [];
+  const softwareTypes = new Set([
+    "application",
+    "framework",
+    "library",
+    "container",
+    "platform",
+    "operating-system",
+    "device-driver",
+    "firmware",
+  ]);
   function visit(list) {
     for (const c of list) {
       if (!c || typeof c !== "object" || Array.isArray(c) || !hasText(c.type))
         throw Error("Invalid component in the inventory.");
       if (c.type === "cryptographic-asset") assets.push(c);
+      if (softwareTypes.has(c.type)) software.push(c);
       if (c.components !== undefined) {
         if (!Array.isArray(c.components))
           throw Error("Invalid child components.");
@@ -25,9 +37,9 @@ function inventoryChecks(doc) {
     }
   }
   visit(doc.components);
-  if (!assets.length)
+  if (!assets.length && !software.length)
     throw Error(
-      "No cryptographic assets in this inventory. No assessment was generated."
+      "No cryptographic assets or supported software components in this inventory."
     );
   const refs = assets.map((a) => a["bom-ref"]).filter(hasText);
   const unique = new Set(refs);
@@ -48,25 +60,27 @@ function inventoryChecks(doc) {
     if (hasText(a["bom-ref"]) && hasText(p.version) && suites.length)
       complete++;
   }
-  const checks = [
-    {
-      id: "asset-identity",
-      paths: ["components[].name", "components[].bom-ref"],
-      summary: quantity(assets.length, "asset"),
-      title: "Cryptographic asset identity",
-      objective:
-        "Every cryptographic asset has a name and a distinct nonblank BOM reference.",
-      pass: unique.size === assets.length && named === assets.length,
-      detail: `${quantity(
-        assets.length,
-        "cryptographic asset"
-      )}, ${named} named, ${quantity(
-        unique.size,
-        "distinct nonblank reference"
-      )}.`,
-      related: "ID.AM-02",
-    },
-  ];
+  const checks = assets.length
+    ? [
+        {
+          id: "asset-identity",
+          paths: ["components[].name", "components[].bom-ref"],
+          summary: quantity(assets.length, "asset"),
+          title: "Cryptographic asset identity",
+          objective:
+            "Every cryptographic asset has a name and a distinct nonblank BOM reference.",
+          pass: unique.size === assets.length && named === assets.length,
+          detail: `${quantity(
+            assets.length,
+            "cryptographic asset"
+          )}, ${named} named, ${quantity(
+            unique.size,
+            "distinct nonblank reference"
+          )}.`,
+          related: "ID.AM-02",
+        },
+      ]
+    : [];
   if (tls.length)
     checks.push({
       id: "tls-inventory",
@@ -89,11 +103,47 @@ function inventoryChecks(doc) {
       )}.`,
       related: "PR.DS-02",
     });
+  if (software.length) {
+    const namedSoftware = software.filter((item) => hasText(item.name)).length;
+    const versioned = software.filter((item) => hasText(item.version)).length;
+    const refs = new Set(
+      software.map((item) => item["bom-ref"]).filter(hasText)
+    );
+    checks.push(
+      {
+        id: "software-identity",
+        title: "Software component identity",
+        paths: ["components[].name", "components[].bom-ref"],
+        objective:
+          "Each recorded software component has a name and a distinct nonblank BOM reference.",
+        pass:
+          namedSoftware === software.length && refs.size === software.length,
+        detail: `${quantity(
+          software.length,
+          "software component"
+        )}, ${namedSoftware} named, ${refs.size} distinct nonblank references.`,
+        summary: quantity(software.length, "software component"),
+        related: "ID.AM-02",
+      },
+      {
+        id: "software-version",
+        title: "Software version coverage",
+        paths: ["components[].version"],
+        objective: "Each recorded software component has a nonblank version.",
+        pass: versioned === software.length,
+        detail: `${versioned} of ${software.length} software components have a recorded version.`,
+        summary: `${versioned} of ${software.length} versioned`,
+      }
+    );
+  }
   return {
+    kind: software.length ? (assets.length ? "Inventory" : "SBOM") : "CBOM",
+    software: software.length,
+    cryptoAssets: assets.length,
     checks,
-    supplemental: scfInventoryChecks(doc, assets),
-    count: assets.length,
-    tls: tls.length,
+    supplemental: assets.length ? scfInventoryChecks(doc, assets) : [],
+    count: assets.length + software.length,
+    tls: assets.length ? tls.length : undefined,
     suites: names.size,
     checkedAt: new Date().toISOString(),
   };
@@ -121,10 +171,10 @@ function makeResults(name, hash, assessment, context) {
     value,
     ns: "urn:breachsafe:compliance:inventory",
   });
-  const { checks, tls } = assessment;
+  const { checks, tls, kind } = assessment;
   const scope =
-    "Evidence fields in one saved CBOM. No organizational compliance determination." +
-    (!tls ? " No TLS entries recorded. The TLS check was skipped." : "");
+    "Recorded fields in one CycloneDX inventory. No organizational compliance determination." +
+    (tls === 0 ? " No TLS entries recorded. The TLS check was skipped." : "");
   const catalog = {
     catalog: {
       uuid: uuid(),
@@ -146,7 +196,7 @@ function makeResults(name, hash, assessment, context) {
   const profile = {
     profile: {
       uuid: uuid(),
-      metadata: meta("CBOM evidence profile"),
+      metadata: meta(kind + " evidence profile"),
       imports: [{ href: "catalog.json", "include-all": {} }],
       merge: { "as-is": true },
     },
@@ -166,7 +216,7 @@ function makeResults(name, hash, assessment, context) {
           "information-types": [
             {
               uuid: uuid(),
-              title: "CBOM",
+              title: kind,
               description: "One CycloneDX document.",
             },
           ],
@@ -220,7 +270,7 @@ function makeResults(name, hash, assessment, context) {
   const plan = {
     "assessment-plan": {
       uuid: uuid(),
-      metadata: meta("Offline CBOM assessment plan"),
+      metadata: meta("Offline " + kind + " assessment plan"),
       "import-ssp": { href: "ssp.json" },
       "reviewed-controls": controls,
       "assessment-subjects": subjects,
@@ -268,7 +318,7 @@ function makeResults(name, hash, assessment, context) {
       {
         href: "urn:sha256:" + hash,
         description:
-          "SHA-256 of the exact input bytes. Retain the original CBOM separately.",
+          "SHA-256 of the exact input bytes. Retain the original inventory separately.",
       },
     ],
   }));
@@ -287,7 +337,7 @@ function makeResults(name, hash, assessment, context) {
   const ar = {
     "assessment-results": {
       uuid: uuid(),
-      metadata: meta(name + " · CBOM evidence"),
+      metadata: meta(name + " · " + kind + " evidence"),
       "import-ap": { href: "assessment-plan.json" },
       results: [
         {
@@ -333,7 +383,21 @@ function assessedSource(name, hash, cbom, evaluation) {
     packs: { imported: p },
   };
 }
-// A CBOM is the input. Catalogs are different views of the same evidence.
+// Scope counts to the displayed pair so a saved and a local copy cannot double count.
+function inventoryKind(ids) {
+  const kinds = new Set(
+    ids.map((w) => bundle[w].evaluation?.kind).filter(Boolean)
+  );
+  return kinds.size === 1 ? [...kinds][0] : "Inventory";
+}
+function activeInventories() {
+  if (page === "compare") return peers().filter((w) => bundle[w].cbom);
+  if (page !== "library" && !bundle[t]?.cbom) return [];
+  const all = loadedInventories();
+  return all.filter(
+    (id, i) => all.findIndex((w) => bundle[w].hash === bundle[id].hash) === i
+  );
+}
 const loadedInventories = () =>
   Object.keys(bundle).filter((w) => bundle[w].cbom);
 function evaluateSource(x, refresh) {
@@ -348,32 +412,32 @@ function evaluateSource(x, refresh) {
   }
 }
 function showReassess() {
-  const sources = loadedInventories(),
+  const sources = activeInventories(),
     button = $("reassess");
   button.hidden = $("coverage").hidden = !sources.length;
   if (!sources.length) return;
-  for (const w of sources) {
+  for (const w of loadedInventories()) {
     if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
   }
   button.querySelector("span").textContent =
     sources.length > 1 ? "Reassess all" : "Reassess";
   button.title = `Run local checks on ${quantity(
     sources.length,
-    "loaded CBOM"
+    "loaded file"
   )} across all active catalogs`;
 }
 $("reassess").onclick = () => {
-  const sources = loadedInventories();
+  const sources = activeInventories();
   for (const w of sources) bundle[w] = evaluateSource(bundle[w], true);
   const reviewing = $("reviewrows");
   if (reviewing) reviewing.dispatchEvent(new Event("reviewchange"));
   else if (page !== "library" && current().native) render();
   const problems = sources.filter((w) => bundle[w].evaluation.error);
   $("asof").textContent = problems.length
-    ? `${problems.length} of ${sources.length} CBOMs could not be checked`
+    ? `${problems.length} of ${sources.length} files could not be checked`
     : (reviewing || (page !== "library" && current().native)
         ? "Reassessed at "
-        : "CBOMs checked at ") + new Date().toLocaleTimeString("en-GB");
+        : "Files checked at ") + new Date().toLocaleTimeString("en-GB");
   // Keep the review in place. For saved reports or unrelated catalogs,
   // show the actual rerun without implying a new third-party assessment.
   if (
@@ -387,7 +451,7 @@ $("reassess").onclick = () => {
 };
 $("coverage").onclick = showCoverage;
 function showCoverage() {
-  const sources = loadedInventories();
+  const sources = activeInventories();
   const catalogs = availableCatalogs().map((c) => ({
     c,
     rows: linkedControls(c, sources),
@@ -434,11 +498,11 @@ function showCoverage() {
     })
     .join("");
   panel(
-    "CBOM coverage",
-    `<h3>${quantity(sources.length, "CBOM")} · ${quantity(
-      checks.length,
-      "check"
-    )} · ${quantity(gaps, "gap")}</h3>
+    inventoryKind(sources) + " coverage",
+    `<h3>${quantity(
+      sources.length,
+      inventoryKind(sources) === "Inventory" ? "file" : inventoryKind(sources)
+    )} · ${quantity(checks.length, "check")} · ${quantity(gaps, "gap")}</h3>
     ${details}
     <p class="coveragenote">Local inventory checks only. Saved reports and manual decisions stay unchanged.</p>
     <h3>${linked.length} of ${catalogs.length} catalogs with evidence</h3>` +
@@ -474,7 +538,7 @@ async function readInventory(file, bytes, doc) {
   const summary = inventoryChecks(doc);
   if (!globalThis.crypto?.subtle || !globalThis.crypto?.randomUUID)
     throw Error(
-      "Open the viewer as a local file, on localhost or over HTTPS to calculate the CBOM digest."
+      "Open the viewer as a local file, on localhost or over HTTPS to calculate the inventory digest."
     );
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),

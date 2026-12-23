@@ -7,7 +7,7 @@ let savedProfile = k;
 // available under their original IDs and never inherit new local findings.
 function setInventorySources(staged) {
   if (staged[1] && staged[0].hash === staged[1].hash)
-    throw Error("These files are identical. Choose two different CBOMs.");
+    throw Error("These files are identical. Choose two different inventories.");
   const sameName = staged[1] && staged[0].name === staged[1].name;
   const local = staged.map((source) => {
     if (source.packs.imported?.native && !sameName) return source;
@@ -32,7 +32,7 @@ function replaceComparedSource(side, source) {
   const pair = peers().map((id) => bundle[id]);
   pair[side] = source;
   if (pair[0].hash === pair[1].hash)
-    throw Error("These files are identical. Choose two different CBOMs.");
+    throw Error("These files are identical. Choose two different inventories.");
   const originals = pair.map((entry) =>
     ["first", "second"].find((id) => bundle[id]?.hash === entry.hash)
   );

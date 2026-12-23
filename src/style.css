@@ -3317,7 +3317,7 @@ button.rr:hover,
   min-width: 0;
 }
 #pairinputs select {
-  width: clamp(128px, 12vw, 196px);
+  width: clamp(123px, 10.5vw, 186px);
   text-overflow: ellipsis;
 }
 #swapsources {
@@ -3353,5 +3353,30 @@ button.rr:hover,
 @media print {
   #swapsources {
     display: none;
+  }
+}
+
+#swapsources .ico {
+  display: block;
+  width: 16px;
+}
+@media (min-width: 961px) and (max-width: 1460px) {
+  .filters:has(#pairinputs:not([hidden])) .selects {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .filters:has(#pairinputs:not([hidden])) #pack {
+    max-width: min(16vw, 220px);
+    text-overflow: ellipsis;
+  }
+}
+@media (min-width: 961px) and (max-width: 1270px) {
+  .filters:has(#pairinputs:not([hidden])) #asof {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

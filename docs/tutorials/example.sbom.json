@@ -1,0 +1,10 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": { "component": { "type": "application", "name": "Example checkout" } },
+  "components": [
+    { "type": "library", "bom-ref": "lib-cart", "name": "Example cart", "version": "1.0" },
+    { "type": "library", "bom-ref": "lib-tax", "name": "Example tax" }
+  ]
+}
