@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BreachSAFE Compliance Viewer</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><title>BreachSAFE Compliance Viewer</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml;base64,@@ICON@@"><style>
 @font-face{font-family:Atkinson;src:url(data:font/woff2;base64,@@FONT@@);font-weight:100 900}
 @font-face{font-family:Jet;src:url(data:font/woff2;base64,@@MONO@@);font-weight:100 900}
@@ -9,10 +9,10 @@
 <div class="kicker railtitle">Compliance</div>
 <nav id="nav"><a href="#report" data-page="report"><i data-i="grid"></i>Assessment</a><a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a><a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a><a href="#library" data-page="library"><i data-i="shield"></i>Pack library</a></nav>
 <div class="railfooter"><button class="plain railaction" data-act="notices"><i data-i="info"></i>About &amp; licenses</button>
-<button class="plain railaction" data-act="mode"><i data-i="moon"></i><span id="mode">Dark mode</span></button>
+<button class="plain railaction" data-act="mode"><i data-i="sun"></i><span id="mode">Light mode</span></button>
 <div id="appversion" class="appversion">@@VERSION@@</div></div>
 </aside><main>
-<header class="row pagehead"><h1>BreachSAFE Compliance Viewer</h1><div class="row tools"><button class="btn square" id="mobiletheme" data-act="mode" aria-label="Appearance"><i data-i="moon"></i></button><button class="btn" data-act="assess"><i data-i="upload"></i>Open files</button><button class="btn primary" data-act="export"><i data-i="download"></i>Export</button></div></header>
+<header class="row pagehead"><h1>BreachSAFE Compliance Viewer</h1><div class="row tools"><button class="btn square" id="mobiletheme" data-act="mode" aria-label="Light mode"><i data-i="sun"></i></button><button class="btn" data-act="assess"><i data-i="upload"></i>Open files</button><button class="btn primary" data-act="export"><i data-i="download"></i>Export</button></div></header>
 <div class="row filters"><div class="row selects">
 <div id="pairinputs" hidden>
 <label><i data-i="globe"></i><select id="leftsource" aria-label="Left inventory"></select></label>

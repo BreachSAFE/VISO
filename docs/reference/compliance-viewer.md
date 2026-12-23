@@ -50,6 +50,7 @@ breachsafe-compliance-viewer/
 │   ├── assess.js, scf.js                   evidence checks and OSCAL output
 │   ├── index-nist.cjs, nist-index.json     reference extraction and index
 │   ├── oscal_assessment-results_schema.json
+│   ├── evidence-pack.js                    original pack selection and downloads
 │   ├── prepare.py                          private evidence preparation
 │   ├── brand/, fonts/                      embedded assets
 │   └── notices/                            upstream acknowledgments

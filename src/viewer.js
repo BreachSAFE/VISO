@@ -630,9 +630,12 @@ function act(v) {
   if (v === "close") dialog.close();
   if (v === "reset") render();
   if (v === "mode") {
-    $("mode").textContent = document.documentElement.classList.toggle("dark")
-      ? "Light mode"
-      : "Dark mode";
+    const dark = document.documentElement.classList.toggle("dark");
+    const label = dark ? "Light mode" : "Dark mode";
+    $("mode").textContent = label;
+    $("mobiletheme").setAttribute("aria-label", label);
+    for (const glyph of document.querySelectorAll("[data-act=mode] i"))
+      glyph.innerHTML = icon(dark ? "sun" : "moon");
   }
   if (v === "notices")
     panel(
@@ -678,12 +681,7 @@ function act(v) {
         "Full OSCAL bundle (.zip)",
         "All five linked documents for this assessment",
       ]);
-    if (current().epack)
-      choices.unshift([
-        "epack",
-        "Download evidence pack",
-        "Unsigned .epack · PDF, CBOM, original reports and five linked OSCAL files",
-      ]);
+    const evidencePack = evidencePackChoice([t], uploaded() ? undefined : k);
     if (current().pdf)
       choices.unshift([
         "pdf",
@@ -708,17 +706,17 @@ function act(v) {
                 ? inventoryKind(reviewTargets()) + " evidence checks"
                 : "Imported file")
           )}</p>`) +
+        evidencePack.html +
         choices
           .map(
             ([id, n, d]) =>
-              `<button class="choice ${
-                id === "epack" ? "downloadpack" : ""
-              }" data-out="${id}"><div>${n}<span>${d}</span></div>${icon(
+              `<button class="choice" data-out="${id}"><div>${n}<span>${d}</span></div>${icon(
                 "download"
               )}</button>`
           )
           .join("")
     );
+    evidencePack.bind();
     if ($("exportsource"))
       $("exportsource").onchange = (event) => {
         t = event.target.value;
@@ -791,16 +789,6 @@ document.addEventListener("click", (e) => {
           ".pdf",
         Uint8Array.from(atob(current().pdf), (c) => c.charCodeAt(0)),
         "application/pdf"
-      );
-    if (a.out === "epack" && current().epack)
-      save(
-        "BreachSAFE-" +
-          bundle[t].name.replace(/[^a-z0-9.-]+/gi, "-") +
-          "-" +
-          k +
-          ".epack",
-        Uint8Array.from(atob(current().epack), (c) => c.charCodeAt(0)),
-        "application/octet-stream"
       );
     if (a.out === "raw")
       save(

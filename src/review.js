@@ -468,11 +468,14 @@ function exportReview() {
       .filter(Boolean);
     return checks.length ? [{ w, checks }] : [];
   });
+  const evidencePack = evidencePackChoice(targets);
   panel(
     "Export framework review",
     `<p>${esc(caption(c))} · ${
       rows.filter((r) => r.decision).length
-    } manual reviews</p><button id="reviewdownload" class="choice">Review draft JSON ${icon(
+    } manual reviews</p>${
+      evidencePack.html
+    }<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"
     )}</button>${exports
       .map(
@@ -488,8 +491,9 @@ function exportReview() {
         ""
       )}<button class="choice" data-out="print">Print current view ${icon(
       "download"
-    )}</button><p>Drafts keep reviewer decisions separate from the original OSCAL findings and evidence pack.</p>`
+    )}</button><p class="sub">The draft includes manual decisions. OSCAL exports include field checks.</p>`
   );
+  evidencePack.bind();
   for (const b of $("dcontent").querySelectorAll("[data-scoped]"))
     b.onclick = () => {
       const { w, checks } = exports[+b.dataset.scoped];

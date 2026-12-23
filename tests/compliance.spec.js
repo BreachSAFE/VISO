@@ -113,6 +113,7 @@ test("compare local reports, inspect evidence and export without fetching import
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(380);
   await page.click("[data-act=export]");
+  await expect(page.locator(".unavailablepack")).toBeDisabled();
   await expect(page.locator("[data-out=epack]")).toHaveCount(0);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -271,6 +272,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   await page.click("nav [data-page=proof]");
   await expect(page.locator("[data-doc]")).toHaveCount(5);
   await page.click("[data-act=export]");
+  await expect(page.locator(".unavailablepack")).toBeDisabled();
   await expect(page.locator("[data-out=epack]")).toHaveCount(0);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -998,4 +1000,35 @@ test("mixed inventories retain independent software and crypto findings", async 
   );
   await expect(page.locator("[data-filter=warning] strong")).toHaveText("1");
   await expect(page.locator("[data-filter=pass] strong")).toHaveText("3");
+});
+
+test("dark mode is the default, with a working light mode and mobile toggle", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await expect(page.locator("html")).toHaveClass("dark");
+  await expect(page.locator(".logo .night")).toBeVisible();
+  await page.getByRole("button", { name: "Light mode" }).click();
+  await expect(page.locator(".logo .day")).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 845 });
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await expect(page.locator("html")).toHaveClass("dark");
+  await expect(page.locator("#mobiletheme")).toHaveAttribute(
+    "aria-label",
+    "Light mode"
+  );
+});
+
+test("framework export explains when no evidence pack is attached", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.setInputFiles("#file", cbomFile("Standalone"));
+  await page.selectOption("#pack", "csf-2");
+  await page.click("[data-act=export]");
+  await expect(
+    page.getByRole("button", { name: /Download evidence pack/ })
+  ).toBeDisabled();
+  await expect(page.locator("#dcontent")).toContainText("No original .epack");
+  await expect(page.locator("[data-scoped]")).toHaveCount(1);
 });

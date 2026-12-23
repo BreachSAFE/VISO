@@ -135,6 +135,8 @@ async function viewerHTML(bundle = {}, extra = []) {
       "\n" +
       read("scf.js") +
       "\n" +
+      read("evidence-pack.js") +
+      "\n" +
       read("intake.js") +
       "\n" +
       read("compare.js") +
