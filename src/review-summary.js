@@ -43,7 +43,7 @@ const reviewOrder = [
   ["attention", rows => rows.some(r => r.decision === "Not satisfied")],
   ["active", rows => rows.some(r => r.decision === "Needs evidence")],
   ["active", (rows, all) => all.some(r => r.check || r.decision) &&
-    !rows.every(r => r.decision === satisfiedLabel && r.supported)],
+    !rows.every(r => r.decision === satisfiedLabel)],
   ["idle", rows => rows.some(r => !r.decision)],
   ["complete", rows => rows.length],
   ["excluded", () => true],

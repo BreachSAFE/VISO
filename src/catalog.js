@@ -4,9 +4,18 @@
 function controlText(rule) {
   const property = (part, name) => part.props?.find(x => x.name === name)?.value;
   const statement = [], guidance = [], steps = [], methods = [], implementation = [], objectives = [];
+  const prompts = {};
   const sections = new Map([["statement", statement], ["guidance", guidance], ["assessment-objective", steps],
     ["implementation-guidance", implementation], ["objective", objectives]]);
   function walk(part, lines) {
+    // These optional prompts describe review work. They never create a check or a decision.
+    if (part.ns === "https://breachsafe.ai/ns/oscal" && typeof part.prose === "string" && part.prose.trim()) {
+      if (part.name === "question" || part.name === "suggestion") prompts[part.name] = part.prose;
+      if (part.name === "evidence-request")
+        (prompts.evidence ||= []).push([property(part, "label") || "", part.title || "", part.prose]);
+      if (part.name === "related-control" && part.title)
+        (prompts.related ||= []).push([part.title, part.prose]);
+    }
     if (part.name === "assessment-method") {
       lines = [];
       methods.push({ name: property(part, "method") || part.title || part.id || "Method", objects: lines });
@@ -19,7 +28,7 @@ function controlText(rule) {
   }
   for (const part of rule.parts || []) walk(part);
   const parameterIds = (rule.params || []).map(p => p.id);
-  return { statement, guidance, steps, methods, parameterIds,
+  return { statement, guidance, steps, methods, parameterIds, ...prompts,
     ...(implementation.length ? { implementation } : {}),
     ...(objectives.length ? { objectives } : {}) };
 }

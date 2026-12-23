@@ -84,7 +84,7 @@ function reviewDownloads(catalog, rows, assessment, inventoryBytes) {
   return {
     count,
     json: () => save("BreachSAFE-review.json", draft),
-    zip: () => save(assessment ? "BreachSAFE-assessment.zip" : "BreachSAFE-review-evidence.zip", fflate.zipSync({
+    zip: (name = assessment ? "BreachSAFE-assessment.zip" : "BreachSAFE-review-evidence.zip") => save(name, fflate.zipSync({
       ...(inventoryBytes ? { "inventory.cdx.json": inventoryBytes } : {}),
       "BreachSAFE-review.json": fflate.strToU8(draft), ...files,
     }, { level: 0 }), "application/zip"),

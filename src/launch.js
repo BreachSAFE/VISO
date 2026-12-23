@@ -30,6 +30,41 @@ function navigate(destination) {
     page = destination;
   }
 }
+// History holds navigation keys only. Never serialize evidence, searches or subject names.
+function rememberView(route, prepared) {
+  const review = !inWorkbook && bundle[t]?.reviewId || undefined;
+  const state = { route, review, catalog: review && applied && catalogKey(applied),
+    bucket: reviewView.bucket };
+  const params = prepared ? "?" + new URLSearchParams({
+    target: t, pack: applied ? catalogKey(applied) : k,
+  }) : "";
+  const path = location.protocol === "file:" ? "" : location.pathname + params;
+  const previous = history.state;
+  const move = previous?.route && previous.route !== route && !inWorkbook;
+  history[move ? "pushState" : "replaceState"](state, "", path + "#" + route);
+}
+window.addEventListener("popstate", ({state}) => {
+  if (!state?.route) return;
+  if (dialog.open) dialog.close();
+  const {route, review, catalog, bucket} = state;
+  const section = route === "remediation" || route === "summary" ? route : undefined;
+  navigate(section ? "report" : route);
+  if (review && page === "report") {
+    const c = availableCatalogs().find(item => catalogKey(item) === catalog);
+    if (!c || !bundle[review] || bundle[review].archived) {
+      // Replace a stale entry instead of adding a loop to the back stack.
+      history.replaceState(null, "");
+      navigate("dashboard");
+      render();
+      $("dashboard").querySelector(".summary-head").insertAdjacentHTML("afterend",
+        '<p role="status">That assessment is unavailable. Choose an active assessment or restore an archived one.</p>');
+      return;
+    }
+    selectSubject(review);
+    selectFramework(c);
+  }
+  render({ section, bucket });
+});
 function loadPractice() {
   const sources = examples[$("sampletopic").value].map(({ cbom, hash }) => {
     const name = cbom.metadata.component.name.replace(/^Example /, "");

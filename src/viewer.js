@@ -118,7 +118,7 @@ const palette = ["error", "warning", "info", "pass", "other"];
 // A ring is always a partition of the total on its own button.
 function splitMetric(total, first, label, rest) {
   const share = total ? 100 * first / total : 0;
-  return `<strong style="--fill:${share}%">${num(total)}</strong>
+  return `<strong style="--fill:${share}%;--digits:${num(total).length}">${num(total)}</strong>
     <small><span>${num(first)} ${esc(label)}</span><span>${num(total - first)} ${esc(rest)}</span></small>`;
 }
 // Filters toggle in place. Summary tiles navigate to the matching controls.
@@ -216,6 +216,7 @@ function build(p) {
     items,
     totals,
     fcount,
+    details: items.length ? [] : [...totals, ...doc.results.flatMap(r => r.observations || [])],
     docs,
     obs: doc.results.reduce((n, r) => n + (r.observations || []).length, 0),
     risks: doc.results.reduce((n, r) => n + (r.risks || []).length, 0),
@@ -276,9 +277,12 @@ function placeNew() {
 }
 topNav.onchange = placeNew;
 function markPage(current) {
+  document.body.dataset.view = current;
   for (const item of document.querySelectorAll(".rail [data-page]:not(.logo), #newassessment")) {
-    if (item.dataset.page === current) item.setAttribute("aria-current", "page");
-    else item.removeAttribute("aria-current");
+    if (item.dataset.page === current) {
+      item.setAttribute("aria-current", "page");
+      $("pageicon").innerHTML = icon(item.querySelector("[data-i]").dataset.i);
+    } else item.removeAttribute("aria-current");
   }
   $("navmore").classList.toggle("active", Boolean($("nav").querySelector("#reviewsummary ~ a[aria-current]")));
 }
@@ -320,15 +324,9 @@ function top() {
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
   const activePage = starting ? "new" : inWorkbook && page === "report" ? "workbook" : page;
-  markPage(reviewView.section || activePage);
-  if (location.protocol !== "file:") {
-    const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId;
-    const route = inWorkbook ? "workbook" : starting ? "report" : activePage;
-    const params = prepared ? new URLSearchParams({
-      target: t, pack: applied ? catalogKey(applied) : k,
-    }) : null;
-    history.replaceState(null, "", location.pathname + (params ? "?" + params : "") + "#" + route);
-  }
+  const route = reviewView.section || activePage;
+  markPage(route);
+  rememberView(route, showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId);
   if (!showReport) return;
   const x = bundle[t];
   function selector(id, title, value, key, open) {
@@ -394,6 +392,8 @@ function render(view = {}) {
   let groups = grouping(a),
     bad = a.filter((i) => i.state === "not-satisfied").length;
   const title = upload ? d.doc.metadata.title : x.name;
+  const detail = d.details.length > 0;
+  const heading = detail ? (d.obs ? "Observations" : "Report summary") : "Results by rule";
   const checks = palette.filter(
     (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
   );
@@ -439,13 +439,13 @@ function render(view = {}) {
     a,
     "pass"
   )} satisfied</span></div></div></section>
- ${metricTiles("filter", [
+ ${detail ? "" : metricTiles("filter", [
     ["", "All results", a.length],
     ...checks.map(c => [c, pretty[c], count(a, c), c]),
   ], filter)}
- <article class="panel rules"><div class="panelhead row"><div><h2>Results by rule</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
+ <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
- )}<input type="search" id="search" aria-label="Search results" placeholder="Search rule or component"></label></div><div id="resultlist"></div>
+ )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label></div><div id="resultlist"></div>
  <div class="row endnote">${icon("info")}<span>${
     d.totals.length
       ? `${d.fcount} OSCAL findings include ${
@@ -480,7 +480,18 @@ const matched = () =>
           .toLowerCase()
           .includes(term))
   );
+// OSCAL observations can stand alone. Only individual findings count as rule results.
+function drawReportDetails(d) {
+  const matches = d.details.filter(x => [x.title, x.description].join(" ").toLowerCase().includes(term));
+  $("ctx").textContent = term ? quantity(matches.length, "record") + " matching your search" :
+    quantity(d.obs, "observation") + " · " + quantity(d.fcount, "finding");
+  $("resultlist").innerHTML = matches.map(x =>
+    `<section class="panelhead"><b>${esc(x.title || x.collected || "Observation")}</b><p class="sub">${esc(x.description || "")}</p></section>`
+  ).join("") || '<div class="empty">No matching records.</div>';
+}
 function drawRows() {
+  const d = data();
+  if (d.details.length) return drawReportDetails(d);
   const a = matched(),
     rows = grouping(a),
     max = Math.max(1, ...rows.map((g) => g.length));
@@ -800,6 +811,7 @@ document.addEventListener("click", (e) => {
   if (a.page) {
     e.preventDefault();
     if (dialog.open) dialog.close();
+    if (a.page === "compare" && peers().length < 2) return openFiles({ comparing: true });
     if (a.page === "summary" || a.page === "remediation") {
       if (page !== "compare") page = "report";
       render({ ...reviewView, section: a.page, only: undefined, bucket: "" });

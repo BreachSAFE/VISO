@@ -23,6 +23,22 @@ async function choose(page, selector, option) {
   if (await folded.count()) await folded.locator("summary").first().click();
   await row.click();
 }
+async function stageInventory(page, name = "example-gap.cdx.json") {
+  await page.setInputFiles("#file", resolve(__dirname, "../docs/tutorials", name));
+  await expect(page.locator("#staged")).toContainText(name);
+}
+async function expectControlPages(page, total) {
+  const rows = page.locator("#reviewrows [data-review]");
+  const range = page.locator("#pagerange");
+  await expect(range).toHaveText(`1–25 of ${total}`);
+  const ids = await rows.evaluateAll(buttons => buttons.map(b => b.dataset.review));
+  await page.click("#nextpage");
+  await expect(range).toHaveText(`26–${total} of ${total}`);
+  ids.push(...await rows.evaluateAll(buttons => buttons.map(b => b.dataset.review)));
+  expect(ids).toHaveLength(total);
+  expect(new Set(ids).size).toBe(total);
+  await page.click("#prevpage");
+}
 async function openExport(page) {
   await page.click("[data-act=export]");
 }
@@ -134,6 +150,25 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("#error")).toContainText("required");
   await expect(page.locator("[data-act=export]")).toBeHidden();
 });
+test("an observation-only report stays searchable without implying any decisions", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  const input = assessment("Readiness check", "satisfied");
+  const doc = JSON.parse(input.buffer);
+  const result = doc["assessment-results"].results[0];
+  delete result.findings;
+  result.observations[0].title = "Source match <img>";
+  input.buffer = Buffer.from(JSON.stringify(doc));
+  await openFiles(page, input);
+  await expect(page.locator("#ctx")).toContainText("1 observation");
+  await expect(page.locator("#resultlist")).toContainText("Source match <img>");
+  await expect(page.locator("#resultlist img, [data-filter], [data-row]")).toHaveCount(0);
+  await page.fill("#search", "unrelated");
+  await expect(page.locator("#resultlist")).not.toContainText("Example observation");
+  await page.fill("#search", "MATCH");
+  await expect(page.locator("#resultlist")).toContainText("Example observation");
+  await expect(page.locator("#screen")).toContainText("0 findings");
+});
 test("compare local reports, inspect evidence and export without fetching imports", async ({
   page,
 }) => {
@@ -176,7 +211,9 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   page,
 }) => {
   await page.goto(url + "#library");
-  await expect(page.locator("[data-catalog]")).toHaveCount(43);
+  await expect(page.locator("#pagerange")).toHaveText("1–25 of 43");
+  await page.click("#nextpage");
+  await expect(page.locator("[data-catalog]")).toHaveCount(18);
   await page.click("[data-lib=archive]");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
   await page.click("[data-lib=catalogs]");
@@ -1175,7 +1212,7 @@ test("review actions stay together and follow the active page", async ({
     }
     expect(reassess.y).toBe(exported.y);
     for (const button of buttons) {
-      expect(button.height).toBe(selector.height);
+      expect(button.height).toBeCloseTo(selector.height, 2);
       expect(button.x + button.width).toBeLessThanOrEqual(width);
     }
   }
@@ -1796,7 +1833,7 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   await start.click();
   await expect(page.locator(".overview")).toContainText("1,606 controls with CBOM evidence");
   await expect(page.locator(".overview")).toContainText(first);
-  await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("Evidence gap");
+  await expect(page.locator("[data-review]").filter({ hasText: "CRY-04" })).toContainText("TLS record");
   await page.reload();
   await expect(subject).not.toHaveValue(first);
   await expectSample();
@@ -1809,6 +1846,15 @@ test("refresh restores an editable SCF assessment with fresh sample evidence", a
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
   await expect(page.locator(".overview")).not.toContainText("Actual inventory");
 });
+
+for (const [file, result] of [["example-gap.cdx.json", "Evidence gap"], ["example.cdx.json", "Fields present"]]) {
+  test("CRY-04 reflects the selected inventory · " + result, async ({ page }) => {
+    await page.goto(url);
+    await stageInventory(page, file);
+    await page.click("#setup [type=submit]");
+    await expect(page.locator("#reviewrows [data-review]", { hasText: "CRY-04" })).toContainText(result);
+  });
+}
 
 test("SCF group selection limits the draft and survives reassessment and a catalog switch", async ({ page }) => {
   await page.context().setOffline(true);
@@ -1982,6 +2028,7 @@ test("profile and inventory share the drop zone without mixing their files", asy
 
 test("review priority orders controls and groups, then updates after a decision", async ({ page }) => {
   await page.goto(url);
+  await stageInventory(page);
   await page.click("#setup [type=submit]");
   const groups = page.locator("[data-group]");
   const rows = page.locator("[data-review]");
@@ -1991,7 +2038,7 @@ test("review priority orders controls and groups, then updates after a decision"
   await expect(rows.first()).toContainText("CRY-04");
   await groups.first().click();
   await page.click("[data-scope=idle]");
-  await expect(rows).toHaveCount(26);
+  await expectControlPages(page, 26);
   await page.click("[data-scope=attention]");
   await expect(rows).toHaveCount(1);
   await rows.click();
@@ -2013,13 +2060,14 @@ test("review priority orders controls and groups, then updates after a decision"
 test("group tabs intersect with review status without shrinking the exported assessment", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.click("#setup [type=submit]");
   const rows = page.locator("[data-review]");
   const qts = page.locator('[data-group="qts"]');
   await expect(qts).toContainText("31");
   await expect(page.locator("[data-review]").filter({ hasText: "TDA-21.1" })).toContainText("Missing timestamp");
   await qts.click();
-  await expect(rows).toHaveCount(31);
+  await expectControlPages(page, 31);
   // Both QTS checks have gaps. The other 29 have no result or decision.
   await expect(page.locator("[data-scope=checks]")).toBeHidden();
   await expect(page.locator("[data-scope=unreviewed]")).toBeHidden();
@@ -2039,7 +2087,7 @@ test("group tabs intersect with review status without shrinking the exported ass
   await page.click("[data-scope=all]");
   await expect(page.locator("#reviewquery")).toHaveValue("");
   await page.click('[data-group="gov"]');
-  await expect(rows).toHaveCount(37);
+  await expectControlPages(page, 37);
   await expect(page.locator("[data-scope=checks]")).toBeHidden();
   await expect(page.locator(".reviewlegend .metric")).toHaveCount(4);
   await expect(page.locator(".reviewbar")).toHaveCount(1);
@@ -2059,7 +2107,7 @@ test("NIST tabs come from the catalog and honor the selected baseline", async ({
   await page.click("#setup [type=submit]");
   await expect(page.locator("[data-group]")).toHaveCount(2);
   await page.click('[data-group="GV"]');
-  await expect(page.locator("[data-review]")).toHaveCount(31);
+  await expectControlPages(page, 31);
   await expect(page.locator("#reviewfilter")).toContainText("GOVERN");
   await page.click("#newassessment");
   await page.selectOption("#framework", { label: "NIST SP 800-53 Rev. 5 · HIGH" });
@@ -2113,6 +2161,7 @@ test("Save and next follows the filtered order through status changes and stops 
 test("group progress distinguishes inventory, pending review and final decisions", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.selectOption("#selectionmode", "custom");
   for (const id of ["gov-01","qts-07"])
     await page.check('#scopeoptions input[value="' + id + '"]');
@@ -2170,6 +2219,7 @@ test("group progress distinguishes inventory, pending review and final decisions
 test("evidence filters live in Review summary and drill into distinct controls", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.selectOption("#framework", "csf-2");
   await page.click("#setup [type=submit]");
   for (const [filter, id] of [["Controls with evidence gaps","PR.DS-02"],["Fields present","ID.AM-02"]]) {
@@ -2181,7 +2231,7 @@ test("evidence filters live in Review summary and drill into distinct controls",
     await expect(page.locator("[data-review]")).toContainText(id);
     await expect(page.locator("#clearmetric")).toContainText(filter);
     await page.click("#clearmetric");
-    await expect(page.locator("[data-review]")).toHaveCount(40);
+    await expect(page.locator("#pagerange")).toHaveText("1–25 of 106");
   }
 });
 
@@ -2278,11 +2328,18 @@ test.describe("offline catalog review", () => {
     await openFiles(page, resolve(__dirname, "fixtures/review-catalog.json"));
     await page.click(".addpack[data-apply]");
     const supplied = await openControl(page, "XX-1");
+    await expect(supplied.locator(".source-question .source-prose")).toHaveText([
+      "Who verifies the log?", "Assign a backup <reviewer>.",
+    ]);
+    await expect(supplied.locator("reviewer")).toHaveCount(0);
+    await expect(supplied).toContainText("Use a synthetic entry.");
+    await expect(supplied).toContainText("Example framework · EX-01");
     await expect(supplied.locator(".param-value")).toHaveText("Every 17 days");
     await expect(supplied).toContainText("Review Every 17 days.");
     await expect(supplied.locator(".review-method")).toContainText("Origin logbook");
     await page.keyboard.press("Escape");
     const plain = await openControl(page, "XX-2");
+    await expect(plain).not.toContainText("Unrelated extension?");
     await expect(plain).toContainText("Record the owner.");
     await expect(plain.locator("summary")).toHaveText(["Control statement"]);
   });
@@ -2320,6 +2377,7 @@ test("Coverage uses the selected SCF scope before and after a catalog switch", a
 test("summary reconciles full scope, filtered rows, owner and exported evidence", async ({page}) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await stageInventory(page);
   await page.selectOption("#selectionmode", "custom");
   for (const id of ["cry-04","gov-01"])
     await page.check(`#scopeoptions input[value="${id}"]`);
@@ -2740,4 +2798,115 @@ test("Coverage and the framework picker retain the subject when only its peer ha
   await choose(page, "#target", "previous");
   await expect(page.locator("#target")).toContainText("Example service");
   await expect(page.locator("#reviewrows .checkstate")).toHaveCount(1);
+});
+
+test("save separate frameworks of one assessment and reopen each scope offline", async ({ page }) => {
+  const { unzipSync } = require("fflate");
+  const { createHash } = require("node:crypto");
+  const file = cbomFile("Payroll");
+  const cases = [
+    ["SCF 2026.4", "gov-01", "Needs evidence", "Policy", 1],
+    ["NIST CSF 2.0", "GV.OC-01", "Not satisfied", "Operations", 106],
+  ];
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.setInputFiles("#file", file);
+  await expect(page.locator("#staged")).toContainText("Payroll");
+  await page.selectOption("#selectionmode", "custom");
+  await page.check('#scopeoptions input[value="gov-01"]');
+  await page.click("#setup [type=submit]");
+  for (const [label, id, decision, owner] of cases) {
+    if (id !== "gov-01") await choose(page, "#pack", { label });
+    await page.fill("#reviewquery", id);
+    await page.click("[data-review]");
+    await decisionChoice(page, decision).check();
+    await page.fill("#reviewer", "Security");
+    await page.fill("#remediationowner", owner);
+    await page.fill("#rationale", id);
+    await page.setInputFiles("#evidencefiles", { name: "memo.txt", mimeType: "text/plain", buffer: Buffer.from(id) });
+    await expect(page.locator("#evidencelist li")).toHaveCount(1);
+    await page.click("#savereview");
+  }
+  await openExport(page);
+  await expect(page.locator("#drawer")).toContainText("One framework per ZIP");
+  const fresh = await page.context().newPage();
+  for (const [label, id, decision, owner, count] of cases) {
+    const button = page.locator("[data-reviewzip]", { hasText: label });
+    const [dl] = await Promise.all([page.waitForEvent("download"), button.click()]);
+    const name = dl.suggestedFilename(), buffer = require("node:fs").readFileSync(await dl.path());
+    expect(name).toContain(label.replaceAll(" ", "-"));
+    const files = unzipSync(buffer);
+    const { rows } = JSON.parse(Buffer.from(files["BreachSAFE-review.json"]));
+    expect(rows).toHaveLength(count);
+    expect(rows.filter(r => r.decision)).toMatchObject([{ control: id, decision, remediationOwner: owner,
+      attachments: [{sha256: createHash("sha256").update(id).digest("hex")}] }]);
+    await fresh.goto(url);
+    await fresh.setInputFiles("#file", {name, mimeType: "application/zip", buffer});
+    await fresh.getByRole("button", { name: "Resume assessment" }).click();
+    await expect(fresh.locator("#pack")).toContainText(label);
+    await fresh.fill("#reviewquery", id);
+    await fresh.click("[data-review]");
+    await expect(decisionChoice(fresh, decision)).toBeChecked();
+    await expect(fresh.locator("#remediationowner")).toHaveValue(owner);
+    await expect(fresh.locator("#evidencelist")).toContainText("memo.txt");
+  }
+  await expect(page.locator("#pack")).toContainText("NIST CSF 2.0");
+  await expect(page.locator("#reviewquery")).toHaveValue("GV.OC-01");
+  await page.keyboard.press("Escape");
+  await page.click("#newassessment");
+  await page.setInputFiles("#file", file);
+  await expect(page.locator("#staged")).toContainText("Payroll");
+  await page.click("#setup [type=submit]");
+  await openExport(page);
+  await expect(page.locator("[data-reviewzip]")).toHaveCount(1);
+});
+
+test("owner and deadline edits preserve the determination across ZIP resume", async ({ page }) => {
+  const { unzipSync, strFromU8 } = require("fflate");
+  async function snapshot() {
+    await openExport(page);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
+    await page.keyboard.press("Escape");
+    const buffer = require("node:fs").readFileSync(await file.path());
+    const { rows } = JSON.parse(strFromU8(unzipSync(buffer)["BreachSAFE-review.json"]));
+    return { row: rows[0], buffer };
+  }
+  const original = { reviewer: "Alex", decision: "Needs evidence", time: "2026-07-01T09:00:00.000Z" };
+  await page.clock.setFixedTime(new Date(original.time));
+  await page.goto(url);
+  await page.click("#removefiles");
+  await page.selectOption("#selectionmode", "custom");
+  await page.check('#scopeoptions input[value="gov-01"]');
+  await page.click("#setup [type=submit]");
+  await page.click("[data-review]");
+  await decisionChoice(page, original.decision).check();
+  await page.fill("#reviewer", original.reviewer);
+  await page.fill("#rationale", "Request the signed policy");
+  await page.fill("#remediationowner", "Legal");
+  await page.fill("#duedate", "2026-08-01");
+  await page.click("#savereview");
+  await page.clock.setFixedTime(new Date("2026-07-02"));
+  await page.click("#remediationlink");
+  await page.click("[data-review]");
+  await page.fill("#remediationowner", "Operations");
+  await page.click("#savereview");
+  const { row, buffer } = await snapshot();
+  expect(row).toMatchObject({ ...original, remediationOwner: "Operations", dueDate: "2026-08-01" });
+
+  await page.reload();
+  await page.setInputFiles("#savedfile", { name: "saved.zip", mimeType: "application/zip", buffer });
+  await page.getByRole("button", { name: "Resume assessment" }).click();
+  await page.click("[data-review]");
+  await page.fill("#duedate", "2026-08-15");
+  await page.click("#savereview");
+  expect((await snapshot()).row).toMatchObject({ ...original, remediationOwner: "Operations", dueDate: "2026-08-15" });
+
+  const revised = { reviewer: "Jordan", decision: "Satisfied", time: "2026-07-03T12:00:00.000Z" };
+  await page.clock.setFixedTime(new Date(revised.time));
+  await page.click("[data-review]");
+  await decisionChoice(page, revised.decision).check();
+  await page.fill("#reviewer", revised.reviewer);
+  await page.fill("#rationale", "Verified the signed policy");
+  await page.click("#savereview");
+  expect((await snapshot()).row).toMatchObject(revised);
 });

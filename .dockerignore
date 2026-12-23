@@ -15,6 +15,7 @@
 !src/build.cjs
 !src/shell.html
 !src/style.css
+!src/layout.css
 !src/nist-index.json
 !src/catalog-groups.json
 !policies/compile.sh

@@ -27,6 +27,28 @@
             "prose": "Review {{ insert: param, xx-interval }}."
           },
           {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "question",
+            "prose": "Who verifies the log?"
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "suggestion",
+            "prose": "Assign a backup <reviewer>."
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "evidence-request",
+            "title": "Review log",
+            "prose": "Use a synthetic entry."
+          },
+          {
+            "ns": "https://breachsafe.ai/ns/oscal",
+            "name": "related-control",
+            "title": "Example framework",
+            "prose": "EX-01"
+          },
+          {
             "id": "xx-1_method",
             "name": "assessment-method",
             "props": [
@@ -52,6 +74,11 @@
           {
             "name": "statement",
             "prose": "Record the owner."
+          },
+          {
+            "ns": "https://example.org",
+            "name": "question",
+            "prose": "Unrelated extension?"
           }
         ]
       }

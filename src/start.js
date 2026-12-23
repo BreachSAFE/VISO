@@ -10,7 +10,25 @@ function fileAction(sources, framework) {
   if (!sources[0].cbom) return "Open assessment results";
   if (!framework) return "View inventory checks";
 }
+// Keep the one form and its staged files in memory until submission.
+let pendingSetup;
 function showAssessmentForm() {
+  if (pendingSetup) {
+    $("screen").replaceChildren(...pendingSetup);
+    const select = $("framework");
+    const selected = select.value;
+    if (select.options.length !== availableCatalogs().length + 1) {
+      select.replaceChildren(select.options[0]);
+      select.insertAdjacentHTML("beforeend", frameworkOptions());
+      select.value = selected;
+    }
+    const requested = reviewView.starterCatalog;
+    if (requested && !select.disabled && catalogKey(requested) !== selected) {
+      select.value = catalogKey(requested);
+      select.onchange();
+    }
+    return;
+  }
   const reviewId = globalThis.crypto?.randomUUID?.();
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
@@ -60,6 +78,7 @@ function showAssessmentForm() {
       </div>
     </form>`;
 
+  pendingSetup = [...$("screen").children];
   const form = $("setup"), subject = $("subject"), framework = $("framework");
   const drop = $("drop"), staged = $("staged"), error = $("error"), skip = $("skipfiles");
   const start = form.querySelector('[type="submit"]');
@@ -170,7 +189,10 @@ function showAssessmentForm() {
       return startReview(reviewId, resumed.catalog, resumed.subject, resumed.name, resumed.inventory, resumed.records);
     }
     const name = subject.value.trim(), c = selected();
-    if (start.formNoValidate) return openSources(sources);
+    if (start.formNoValidate) {
+      pendingSetup = undefined;
+      return openSources(sources);
+    }
     if (!name || !c || !activeRows(c).length) return;
     const [inventory] = sources;
     if (!reviewId) {
@@ -182,6 +204,7 @@ function showAssessmentForm() {
   };
 }
 function startReview(reviewId, c, name, assessmentName, inventory, records = []) {
+  pendingSetup = undefined;
   const matches = Object.values(bundle).filter((x) => x.name === name && x.assessmentName === assessmentName);
   bundle[reviewId] = {
     ...inventory, inventoryName: inventory?.name,

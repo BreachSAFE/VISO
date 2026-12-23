@@ -92,7 +92,7 @@ function linkedControls(c, targets) {
     return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
   });
 }
-function framework({ query = "", group = "", scope = "", limit = 40, drill, section } = {}) {
+function framework({ query = "", group = "", scope = "", offset = 0, drill, section } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
@@ -189,10 +189,11 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
       <label class="search">${icon("search")}<input id="reviewquery" aria-label="Search all ${noun}" type="search" placeholder="Search ID or title"></label>
     </div>
     <div id="reviewfilter" class="sr-only" role="status"></div>
-    <div id="reviewrows"></div>
+    <div id="reviewrows"></div>${pageButtons()}
     <div class="row endnote">${icon("info")}<span>${
     highlighted.size ? "Field checks do not determine control satisfaction. " : ""
   }Use Export before closing this tab.</span></div></article>`;
+  const pages = paginate($("reviewrows"), draw, offset);
   const search = $("reviewquery");
   search.value = query;
   const allButton = document.querySelector('[data-scope="all"]');
@@ -203,15 +204,17 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
     const count = review?.attachments?.length;
     const progress = reviewProgress([record]);
     const owner = followUp && "Owner " + (review?.remediationOwner || "unassigned");
-    const detail = [check && fieldStatus(check.pass), check?.summary, count && quantity(count, "file"), owner]
+    const detail = [check?.summary, count && quantity(count, "file"), owner]
       .filter(Boolean).map(esc).join(" · ");
-    const label = decision || (reviewRequired ? "Review required" : check ? "Review pending" : manualEvidence(c, id) ? "Policy review" : "Unassessed");
+    const fields = check ? `<span class="pill ${check.pass ? "pass" : "warning"}">${fieldStatus(check.pass)}</span>` : "";
+    const result = decision ? `<span class="pill ${decisionTone[decision]}">${esc(decision)}</span>` :
+      reviewRequired ? "Review required" : check ? "Review pending" :
+      manualEvidence(c, id) ? "Policy review" : "Unassessed";
     return `<span class="${check ? "checkstate" : "manualstate"}" data-progress="${progress.marker}" title="${progress.label}">
-      <i aria-hidden="true"></i>${esc(label)}${record.conflict ? " · Review required" : ""}
+      <i aria-hidden="true"></i>${result}${record.conflict ? " · Review required" : ""} ${fields}
       ${detail ? `<small>${detail}</small>` : ""}</span>`;
   }
   function draw() {
-    reviewView = { query: search.value, group, scope, limit, drill };
     const selected = groups.find(g => g.id === group);
     for (const b of document.querySelectorAll("[data-group]"))
       b.setAttribute("aria-pressed", String(b.dataset.group === group));
@@ -258,8 +261,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
             .map((w) => `<span>${esc(name(w))}</span>`)
             .join("")}</div>`
         : "") +
-      visible
-        .slice(0, limit)
+      pages.slice(visible)
         .map((r) =>
           both
             ? `<div class="cr"><button class="reviewtitle" data-review="${c.controls.indexOf(
@@ -274,22 +276,11 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
               )}</button>`
         )
         .join("") +
-      (visible.length > limit
-        ? '<button class="btn" id="morelib">Show more</button>'
-        : "") +
       (!visible.length
         ? '<div class="empty">No matching active controls.</div>'
         : "");
     bindReviewRows($("reviewrows"), visible);
-    if ($("morelib"))
-      $("morelib").onclick = () => {
-        limit += 60;
-        draw();
-      };
-  }
-  function filterRows() {
-    limit = 40;
-    draw();
+    reviewView = { query: search.value, group, scope, offset: pages.offset, drill };
   }
   const strip = $("groupstrip");
   if (strip) {
@@ -300,13 +291,13 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
       if (b.dataset.group === group) strip.scrollLeft = b.offsetLeft;
       b.onclick = () => {
         group = group === b.dataset.group ? "" : b.dataset.group;
-        filterRows();
+        pages.reset();
       };
     }
   }
   for (const b of statusButtons) b.onclick = () => {
     scope = scope === b.dataset.scope ? "" : b.dataset.scope;
-    filterRows();
+    pages.reset();
   };
   function clearMetric() {
     drill = undefined;
@@ -314,16 +305,16 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
   }
   if (drill) $("clearmetric").onclick = () => {
     clearMetric();
-    filterRows();
+    pages.reset();
     allButton.focus();
   };
   allButton.onclick = () => {
     clearMetric();
     scope = group = search.value = "";
     if (strip) strip.scrollLeft = 0;
-    filterRows();
+    pages.reset();
   };
-  search.oninput = filterRows;
+  search.oninput = pages.reset;
   draw();
 }
 // Preserve the filtered order and comparison side even when a save re-sorts the table.
@@ -420,6 +411,12 @@ function reviewControl(c, row, who, order) {
     }
     const remediationOwner = $("remediationowner").value.trim();
     const dueDate = !$("duedate").disabled && $("duedate").value;
+    // Owner and deadline edits do not renew a determination. reviewFiles keeps unchanged file objects.
+    const sameDecision = previous?.decision === radios.value &&
+      previous.reviewer === reviewer && previous.rationale === rationale &&
+      steps.every(s => s.value === (previous.stepDecisions.get(s.dataset.step) || "")) &&
+      attachments.length === previous.attachments.length &&
+      attachments.every((file, i) => file === previous.attachments[i]);
     reviews.set(key, {
       stepDecisions: new Map(steps.filter(s => s.value).map(s => [s.dataset.step, s.value])),
       control: id,
@@ -432,7 +429,7 @@ function reviewControl(c, row, who, order) {
       ...(dueDate && { dueDate }),
       rationale,
       attachments,
-      time: new Date().toISOString(),
+      time: sameDecision ? previous.time : new Date().toISOString(),
     });
     const advance = next && e.submitter?.id === "savenext";
     if (!advance) dialog.close();
@@ -440,8 +437,8 @@ function reviewControl(c, row, who, order) {
     if (advance) reviewControl(c, next, who, order);
   };
 }
-function exportReview() {
-  const c = applied, targets = reviewTargets(), all = activeRows(c);
+function buildReviewFiles(c, targets) {
+  const all = activeRows(c);
   const exports = [];
   const rows = targets.flatMap(w => {
     const checks = [];
@@ -488,6 +485,17 @@ function exportReview() {
   const downloads = reviewDownloads(c, rows, reviewId
     ? { id: reviewId, subject: name, name: assessmentName, inventoryName, sha256: hash }
     : undefined, reviewId && bundle[t].inventoryBytes);
+  return { rows, exports, downloads };
+}
+function exportReview() {
+  const c = applied, targets = reviewTargets();
+  const { reviewId, hash } = bundle[t];
+  const { rows, exports, downloads } = buildReviewFiles(c, targets);
+  // Match this assessment's review keys, never another review of the same inventory.
+  const others = reviewId && reviews.size ? availableCatalogs().map(scopedCatalog).filter(other =>
+    catalogKey(other) !== catalogKey(c) && activeRows(other).some(([id]) => reviews.has(reviewKey(other, id, t)))
+  ) : [];
+  const scopes = [c, ...others];
   const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
   const zipLabel = reviewId ? "Save assessment (.zip)" : "Review with evidence (.zip)";
   const zipContents = ["Review draft", reviewId && hash && "original inventory",
@@ -496,10 +504,15 @@ function exportReview() {
     "Export framework review",
     `<p>${esc(caption(c))} · ${
       quantity(rows.filter((r) => r.decision).length, "manual review")
-    }</p>${reviewId || downloads.count
-      ? `<button class="choice" id="reviewzip"><div>${zipLabel}
-          <span>${zipContents}${reviewId ? " · New → Open saved assessment" : ""}</span></div>${icon("download")}</button>`
-      : ""}
+    }</p>${others.length ? '<p role="status">One framework per ZIP. Save each framework below before closing this tab. Open each separately from New.</p>' : ""}
+    ${reviewId || downloads.count ? scopes.map((scope, i) => {
+      const label = others.length ? zipLabel + " · " + esc(caption(scope)) : zipLabel;
+      const detail = others.length ? esc(scope.scope || "All active controls") + " · Review draft and evidence"
+        : zipContents + (reviewId ? " · New → Open saved assessment" : "");
+      return `<button class="choice" data-reviewzip="${i}" ${i ? "" : 'id="reviewzip"'}>
+        <div>${label}<span>${detail}</span></div>${icon("download")}</button>`;
+    }).join("") : ""}
+    ${others.length ? `<h3>${esc(caption(c))} only</h3>` : ""}
     ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"
     )}</button>${exports
@@ -533,7 +546,12 @@ function exportReview() {
       }
     };
   $("reviewdownload").onclick = downloads.json;
-  if ($("reviewzip")) $("reviewzip").onclick = downloads.zip;
+  for (const button of $("dcontent").querySelectorAll("[data-reviewzip]")) button.onclick = () => {
+    const scope = scopes[button.dataset.reviewzip];
+    const file = scope === c ? downloads : buildReviewFiles(scope, targets).downloads;
+    const label = caption(scope).replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 80);
+    file.zip(others.length ? `BreachSAFE-assessment-${label}-${scope.sha256.slice(0, 8)}.zip` : undefined);
+  };
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-apply]");
