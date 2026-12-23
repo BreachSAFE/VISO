@@ -6,7 +6,7 @@ const { test, expect } = require("@playwright/test");
 const { randomUUID } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
-const { version } = require("../package.json");
+const { version, contactEmail } = require("../package.json");
 const url = pathToFileURL(resolve(__dirname, "../dist/index.html")).href;
 const decisionChoice = (page, name) => page.getByRole("radio", { name, exact: true });
 async function rerunInventory(page) {
@@ -98,12 +98,13 @@ test("open a clean standalone file offline", async ({ page }) => {
   for (const [width, height] of [[1440, 900], [1152, 510], [390, 844]]) {
     await page.setViewportSize({ width, height });
     const info = page.locator(".buildinfo:visible");
-    const site = info.getByRole("link", { name: "breachsafe.io" });
-    await expect(site).toHaveAttribute("href", "https://breachsafe.io");
-    await site.scrollIntoViewIfNeeded();
-    await expect(site).toBeInViewport();
+    const contact = info.getByRole("link", { name: "Contact " + contactEmail });
+    await expect(contact).toHaveText(contactEmail);
+    await expect(contact).toHaveAttribute("href", "mailto:" + contactEmail);
+    await contact.scrollIntoViewIfNeeded();
+    await expect(contact).toBeInViewport();
     const label = await info.locator(".appversion").boundingBox();
-    const link = await site.boundingBox();
+    const link = await contact.boundingBox();
     expect(link.y).toBeGreaterThanOrEqual(label.y + label.height);
     expect(link.x).toBeCloseTo(label.x, 0);
   }
@@ -1040,7 +1041,7 @@ test("Open files routes by content and explains incompatible OSCAL models", asyn
       },
     })
   );
-  await page.getByRole("button", { name: "Open in Library" }).click();
+  await page.getByRole("button", { name: "Open in Frameworks" }).click();
   await expect(page.locator(".overview h2")).toHaveText("Example baseline");
   await page.getByRole("button", { name: "Open files" }).click();
   await page.setInputFiles(
@@ -1587,11 +1588,14 @@ test("workbook cannot clear or export real evidence for identical source bytes",
   await expect(page.locator("#evidencelist li")).toContainText("owner.txt");
 });
 
-test("Library can start a manual review and Compare never auto-loads a pair", async ({ page }) => {
+test("Frameworks can start a manual review and Compare never auto-loads a pair", async ({ page }) => {
   await page.goto(url + "#compare");
   await expect(page.locator("#cbomdrop2")).toBeVisible();
   await expect(page.locator(".peer")).toHaveCount(0);
   await page.keyboard.press("Escape");
+  await expect(page.locator("nav .railtitle:visible")).toHaveText(["Analysis", "Learn"]);
+  await expect(page.locator("nav .railtitle + [data-page=compare]")).toBeVisible();
+  await expect(page.locator("nav .railtitle + [data-page=library]")).toHaveText("Frameworks");
   await page.click("nav [data-page=library]");
   await page.click('[data-apply=""]');
   await page.click("#startfromcatalog");
@@ -2540,6 +2544,8 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(page.locator("#target")).toHaveAttribute("title","Payroll");
   await page.setViewportSize({width:390,height:844});
   await page.click("#navmore");
+  await expect(page.locator("#drawer h3 + [data-page=compare]")).toBeVisible();
+  await expect(page.locator("#drawer h3 + [data-page=library]")).toHaveText("Frameworks");
   await page.click("#drawer [data-page=workbook]");
   await expect(page.locator("#launch")).toBeVisible();
   await dashboard.click();
@@ -2571,7 +2577,7 @@ test("saved assessment requires the exact local catalog, including its control t
   await page.goto(url + "#report");
   await page.reload();
   await page.setInputFiles("#file", source());
-  await page.getByRole("button", {name:"Open in Library"}).click();
+  await page.getByRole("button", {name:"Open in Frameworks"}).click();
   await page.click("#newassessment");
   await page.setInputFiles("#savedfile", {name:"saved.zip",mimeType:"application/zip",buffer});
   await expect(page.locator("#error")).toContainText("original framework");

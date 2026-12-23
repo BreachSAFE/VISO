@@ -16,7 +16,7 @@ A framework mapping says where to look. The test says which field was present. T
 
 ## The local SCF profiles
 
-The build includes the SCF 2026.4 development index. The seven-control cryptography preview is an optional separate input. The preview can supply evidence for CRY-04, QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 when their necessary records are present. The preview excludes AST-04. The larger catalog includes it. Open **Library → SCF 2026.4 → Mapped references** to explore the development mappings.
+The build includes the SCF 2026.4 development index. The seven-control cryptography preview is an optional separate input. The preview can supply evidence for CRY-04, QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 when their necessary records are present. The preview excludes AST-04. The larger catalog includes it. Open **Frameworks → SCF 2026.4 → Mapped references** to explore the development mappings.
 
 QTS-09.3 and QTS-09.5 need policy and enforcement records. A list of algorithms cannot supply an approval decision or establish that prohibited use was prevented. The [trace](assessment-trace.md) identifies the exact fields and remaining questions for each control.
 

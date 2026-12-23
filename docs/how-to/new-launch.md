@@ -31,12 +31,12 @@ Go directly to **Choose or drop files** under **Add evidence** for existing work
 | One CycloneDX 1.7 SBOM or CBOM with a framework | **Start assessment** with linked inventory checks where available |
 | One inventory with **Inventory checks only** selected | **View inventory checks** using the subject in the file |
 | One OSCAL 1.2.3 results file | **Open assessment results** |
-| One OSCAL catalog | **Open in Library** |
+| One OSCAL catalog | **Open in Frameworks** |
 | Two inventories or two results files | **Compare files** |
 
 **Remove** clears the selection and keeps your typed scope. Opening a report, catalog or pair leaves this setup. During a review, **Open files…** in the subject menu opens other sources. To attach a PDF, screenshot or other supporting file to a specific control, open that control and select **Add evidence**.
 
-Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. Choose **Open saved assessment** on the setup page, select the original ZIP and choose **Resume assessment**. This restores your scope, decisions, owners and attachments in a separate assessment. The viewer reruns checks on the included inventory. If you used a local catalog, import the exact original file in Library first.
+Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. Choose **Open saved assessment** on the setup page, select the original ZIP and choose **Resume assessment**. This restores your scope, decisions, owners and attachments in a separate assessment. The viewer reruns checks on the included inventory. If you used a local catalog, import the exact original file in Frameworks first.
 
 ## Learn → workbook-old
 
@@ -48,6 +48,6 @@ The first service inventory is missing a cipher suite name. The second records a
 
 **Clear examples** removes practice decisions and opens the workbook drop area. **Load examples** restores the samples. A successful file import in **workbook-old** replaces the examples and removes their practice notes. Export any practice work you want to keep first.
 
-Choose **Back to assessment** to return to your real assessment. Compare, Evidence and Library use the active workspace while the practice label is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
+Choose **Back to assessment** to return to your real assessment. Compare, Evidence and Frameworks use the active workspace while the practice label is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
 
 [File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)

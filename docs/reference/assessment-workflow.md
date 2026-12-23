@@ -9,9 +9,9 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | Identify the target | [Assessment subject](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-plan/) | The subject identifies what you assess. The optional name identifies this review. Naming a subject alone does not author an OSCAL System Security Plan or Assessment Plan. |
 | Add evidence | Inventory source | A CycloneDX 1.7 inventory supplies fields for automated checks. Attach supporting documents to a control during review. Existing OSCAL results and catalogs open separately. |
 | Controls | Evidence, observations and reviewer decisions | The review table links field checks to controls. The manual decision is a local review record. |
-| Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
-| Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
-| Library | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
+| Analysis → Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
+| Analysis → Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
+| Learn → Frameworks | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
 | workbook-old and Learn OSCAL | Practice and reference | These are viewer features. Practice uses independent state. |
 
 ## Read a control

@@ -13,7 +13,7 @@ async function localCatalog(bytes, doc = JSON.parse(new TextDecoder("utf-8", {fa
 async function readInput(file) {
   if (file.size > inputLimitMiB * 1024 * 1024)
     throw Error(
-      `Choose files up to ${inputLimitMiB} MiB each. Use Library for larger catalogs.`
+      `Choose files up to ${inputLimitMiB} MiB each. Use Frameworks for larger catalogs.`
     );
   const bytes = await file.arrayBuffer();
   const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -37,7 +37,7 @@ async function readInput(file) {
   if (kinds[0] === "catalog") return { catalog: await localCatalog(bytes, doc) };
   if (kinds[0] === "profile")
     throw Error(
-      "This OSCAL profile selects controls. Open its resolved catalog in Library."
+      "This OSCAL profile selects controls. Open its resolved catalog in Frameworks."
     );
   if (kinds[0] === "bomFormat") return readInventory(file, bytes, doc);
   if (kinds[0] !== "assessment-results")
@@ -173,7 +173,7 @@ async function readFiles(files) {
 }
 function validatePair([left, right]) {
   if (left.catalog || right.catalog)
-    throw Error("Open a catalog separately in Library, then apply it to your files.");
+    throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
   if (Boolean(left.cbom) !== Boolean(right.cbom))
     throw Error("Compare two inventories or two Assessment Results files.");
   if (left.cbom && left.hash === right.hash)
@@ -277,7 +277,7 @@ function wirePicker({
         ? [{ resume: await readReviewZip(files[0]) }] : await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged[0].catalog && (comparing || catalog))
-        throw Error("Open a catalog separately in Library, then apply it to your files.");
+        throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
       if (split && staged.length === 1) {
         const other = pending[1 - index];
         if (!other) {

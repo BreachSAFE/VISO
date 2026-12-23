@@ -5,7 +5,7 @@ const { bundledCatalogs } = require("./bundled-catalogs.js");
 const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
-const { version, homepage } = require("../package.json");
+const { version, homepage, contactEmail } = require("../package.json");
 const { h } = require("vue");
 const { renderToString } = require("vue/server-renderer");
 const {
@@ -179,12 +179,8 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
   const parts = {
     VERSION: version,
     ...await launchGuide(),
-    WEBSITE: await renderToString(
-      h(
-        "a",
-        { href: homepage, target: "_blank", rel: "noopener noreferrer" },
-        new URL(homepage).hostname
-      )
+    CONTACT: await renderToString(
+      h("a", { href: "mailto:" + contactEmail, "aria-label": "Contact " + contactEmail }, contactEmail)
     ),
     COMMUNITY: await community(),
     PRODUCT: "BreachSAFE VISO",

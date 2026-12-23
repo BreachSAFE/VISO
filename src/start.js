@@ -6,7 +6,7 @@ function fileAction(sources, framework) {
   if (!sources.length) return;
   if (sources[0].resume) return "Resume assessment";
   if (sources.length === 2) return "Compare files";
-  if (sources[0].catalog) return "Open in Library";
+  if (sources[0].catalog) return "Open in Frameworks";
   if (!sources[0].cbom) return "Open assessment results";
   if (!framework) return "View inventory checks";
 }

@@ -31,7 +31,7 @@ In Compare, confirm which file you are exporting. Framework review offers one OS
 ## Resume a saved assessment
 
 1. Keep the original ZIP intact. It contains the draft, any attachments and the original inventory if supplied. Anyone who receives it can read those files.
-2. If you used an imported catalog, load the same version in Library first. Open **New assessment → Open saved assessment** and choose the saved assessment.
+2. If you used an imported catalog, load the same version in Frameworks first. Open **New assessment → Open saved assessment** and choose the saved assessment.
 3. Confirm the subject and select **Resume assessment**. The viewer creates a separate review, validates the stored scope and file digests and reruns inventory checks locally. Review the results before exporting again.
 
 Use the unmodified **Save assessment** ZIP, up to 60 MiB. The tab still has a shared 20 MiB attachment limit. Close or reload only after saving other work. An OSCAL ZIP, comparison ZIP or standalone draft cannot resume a session. This archive is unsigned. File checks cannot establish who made a decision.
