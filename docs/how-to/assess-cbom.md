@@ -1,17 +1,17 @@
 # Check CycloneDX inventories
 
-For a specific framework, [start an assessment](new-launch.md) and provide the inventory under **Add evidence**. For standalone checks, leave the framework blank, select the file under **Add evidence** and choose **View inventory checks** to create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
+To review a framework, [start an assessment](new-launch.md) with your inventory. For standalone OSCAL 1.2.3 Assessment Results, choose **New** and select **Inventory checks only**. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
 
 ## Contents
 
 1. [Choose an inventory](#choose-an-inventory)
 2. [Interpret the checks](#interpret-the-checks)
-3. [Review and reassess](#review-and-reassess)
+3. [Review and compare](#review-and-compare)
 4. [Export and verify](#export-and-verify)
 
 ## Choose an inventory
 
-Open the [development build](../../README.md#quick-start) as a local HTML file, over HTTPS or on localhost. Use **Choose or drop files** to select [example.cdx.json](../tutorials/example.cdx.json) or one CycloneDX 1.7 JSON file up to 20 MiB. Select **View inventory checks**.
+Open the [development build](../../README.md#quick-start) as a local HTML file, over HTTPS or on localhost. Drop [example.cdx.json](../tutorials/example.cdx.json) or your own CycloneDX 1.7 JSON file (up to 20 MiB) on **Evidence** under **Source files**. Select **View inventory checks**.
 
 The viewer reads the components array and its children. It checks the fields it uses. For full CycloneDX schema validation, run the CycloneDX CLI separately. Raw scanner JSON and JSONL need conversion to CycloneDX first.
 
@@ -19,7 +19,7 @@ For a software inventory, open [example.sbom.json](../tutorials/example.sbom.jso
 
 ![One software identity check and one version gap](../images/compliance-viewer-sbom.png)
 
-The software checks cover applications, frameworks, libraries, containers, platforms, operating systems, drivers and firmware. A software-only inventory can supply identity evidence for CSF ID.AM-02 and SP 800-53 CM-8. The version check stays in the inventory report. A mixed file gets both sets of checks. Framework review uses the crypto identity check for a mixed file. Software components never supply TLS or post-quantum evidence.
+The software checks cover applications, frameworks, libraries, containers, platforms, operating systems, drivers and firmware. A software-only inventory can supply identity evidence for CSF ID.AM-02 and SP 800-53 CM-8. SCF TDA-21 links version and supplier checks. Mixed files can supply both identity checks. Software components never supply TLS or post-quantum evidence.
 
 ## Interpret the checks
 
@@ -32,27 +32,27 @@ The [cryptographic example](../tutorials/example.cdx.json) yields two satisfied 
 | Asset identity | Every cryptographic asset has a nonblank name and a distinct, nonblank BOM reference | ID.AM-02 |
 | TLS inventory | Every recorded TLS component has a reference, protocol version and at least one named suite | PR.DS-02 |
 
-To see a gap, remove the `cipherSuites` property from a copy of the example and assess it again. The TLS check now reports a warning. A file with other cryptographic assets and no TLS records skips the TLS check entirely. A file with no cryptographic assets produces no assessment.
+To see a gap, remove the `cipherSuites` property from a copy of the example and assess it again. The TLS check now reports a warning. A file with other cryptographic assets and no TLS records skips the TLS check entirely. A file needs cryptographic assets or supported software components.
 
-## Review and reassess
+## Review and compare
 
-Select **NIST CSF 2.0** under **Framework review**. **CBOM evidence** opens automatically. The example supports two outcomes and starts with **0 of 106 manually reviewed**. Open a result to see the rule, recorded counts and source digest. Use **All outcomes** or search to find the remaining outcomes.
+Open the framework selector and choose **NIST CSF 2.0**. The example supports two outcomes and starts with **0 of 106 manually reviewed**. In **Controls**, search for PR.DS-02. Open the row and expand **How this was checked** for the rule, counts and source digest.
 
-Choose **Reassess** to run the checks again on the same file. Choose **Compare** to add a second inventory, or open two files together. Select a source name and **Choose file** to replace that side. Use the arrows to swap columns. When a saved profile has no report for an imported file, the comparison uses local inventory checks on both sides. **Reassess all** checks both displayed inventories and keeps your search and reviewer decisions. It runs locally without contacting either service. A saved OSCAL report alone has no CBOM to recheck.
+Choose **Compare** to add a second inventory. Select a source name and **Choose file…** to replace that side. Use the arrows to swap columns. Each inventory is checked automatically when loaded. Switching frameworks reuses the results. Saved OSCAL reports alone contain no inventory to check.
 
-Open **Coverage** and select **NIST SP 800-53 Rev. 5 · HIGH**. The viewer links asset identity to **CM-8** and TLS inventory to **SC-13**. The two files produce four checks across two controls. The manual review count starts at zero. Select a catalog without links to see where manual evidence is needed.
+In the framework selector, choose **NIST SP 800-53 Rev. 5 · HIGH**. The viewer links asset identity to **CM-8** and TLS inventory to **SC-13**. The two files produce four checks across two controls. The manual review count starts at zero. Select a catalog without links to see where manual evidence is needed.
 
 ![The copy missing cipher suites shows one evidence gap. The original file has both fields present. Neither file has a reviewer decision.](../images/compliance-viewer-compare.png)
 
 Select **SCF 2026.4** and open **QTS-07 → How this was checked** for the tool and annotation fields. Inspect **QTS-09.3** and **QTS-09.5** for policy evidence requests. The bundled catalog also maps asset identity to **AST-04**.
 
-Record a reviewer, decision and rationale for each control you review. **Export → Review draft JSON** saves the evidence checks and manual decisions separately in one file. Export before leaving the tab.
+Record a reviewer, decision and rationale. In **Remediation**, choose **Unassigned** and open a follow-up to set **Remediation owner**. Select **Save review**. **Summary → Export → Review draft JSON** keeps checks and manual decisions separate in one file.
 
 ## Export and verify
 
-For the selected framework, **Export → OSCAL Assessment Results** downloads a ZIP for one inventory. Select the source by name in Compare. Each finding targets a local field objective and references an observation with the source digest and review context. See [the baseline and code walkthrough](../explanation/assessment-trace.md).
+For the selected framework, **Summary → Export → OSCAL Assessment Results** downloads a ZIP for one inventory. Select the source by name in Compare. Each finding targets a local field objective and references an observation with the source digest and review context. See [the baseline and code walkthrough](../explanation/assessment-trace.md).
 
-Switch the selector back to **CBOM evidence checks**. Choose **Export → Full OSCAL bundle (.zip)** and extract all five files into the same directory. Keep the original CBOM separately. The ZIP holds the results, assessment plan, SSP, profile and catalog. The results alone retain relative links to those files.
+For a standalone CBOM, switch the selector back to **CBOM evidence checks**. Choose **Export → Full OSCAL bundle (.zip)** and extract all five files into the same directory. Keep the original CBOM separately. The ZIP holds the results, assessment plan, SSP, profile and catalog. The results alone retain relative links to those files.
 
 With OSCAL CLI installed, run the following from the extracted directory.
 

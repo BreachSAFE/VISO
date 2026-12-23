@@ -15,10 +15,7 @@ function showAssessmentForm() {
   const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
   const defaultFramework = availableCatalogs().find(scfName);
   $("screen").innerHTML = `
-    <section class="overview setup-heading">
-      <div><div class="kicker">Assess</div><h2>New assessment</h2></div>
-      ${icon("shield")}
-    </section>
+    <div class="summary-head setup-heading"><h2>New assessment</h2></div>
     <form id="setup" class="panel">
       <section>
         <h3><span>1</span><label for="framework">Choose a framework</label>
@@ -172,7 +169,7 @@ function showAssessmentForm() {
     };
     t = reviewId;
     applyCatalog(c);
-    if (inventory) $("reviewsummary").click();
+    if (inventory) openReviewPage("summary");
     else $("reviewquery").focus({ preventScroll: true });
   };
 }

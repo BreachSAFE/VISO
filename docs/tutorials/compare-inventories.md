@@ -6,12 +6,12 @@ Follow one missing field through a pair of fictional service inventories. You wi
 
 ## 1. Open the two files
 
-Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Open the HTML. Choose both inventories under **Add evidence** and select **Compare files**. For the included practice examples, select **Learn → Workbook**, then **Compare**.
+Open the viewer from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Choose **Compare** for local files or **Learn → Workbook-old → Compare** for the built-in examples.
 
 - **File 1** supplies the left side. Choose [example-gap.cdx.json](example-gap.cdx.json).
 - **File 2** supplies the right side. Choose [example.cdx.json](example.cdx.json).
 
-The comparison starts when both files are valid. You can fill either box first or drop both files together. If you started with a single uploaded inventory, it appears in **File 1**. You can replace it before adding **File 2**.
+Drop both files together or fill either box first. Checks run automatically as files load. Comparison starts when both files are valid.
 
 You should see **Incomplete inventory** and **Example service**. Find **TLS inventory fields**. The first example has a warning. The second has a satisfied finding. The asset identity check passes in both files.
 
@@ -27,10 +27,10 @@ Select **Evidence gap** on PR.DS-02. The entry includes a version but has no rec
 
 Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save review**.
 
-The count for both sources remains zero. Only one source has a decision. Select **Reassess all**. The review stays in place and the gap remains.
+The count reviewed for both stays at zero. Only the first source has a decision. In **Summary**, choose its **Needs evidence** count to see the matching control.
 
 ## 4. Change the view
 
-Use the swap arrows. The decision travels with the source. Select **Export → Review draft JSON**. The file contains one reviewer decision and separate evidence entries. Your original input files have not changed.
+Use the swap arrows. The decision travels with the source. Select **Summary → Export → Review draft JSON**. The file contains one reviewer decision and separate evidence entries. Your original input files have not changed.
 
 [Next lesson · Read a software inventory](software-inventory.md) · [How the counts work](../explanation/oscal-overview.md#what-the-counts-mean)

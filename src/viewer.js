@@ -13,6 +13,7 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  repair: '<path d="M21.4 6.6A6 6 0 0 1 14 14L6.7 21.3a2.8 2.8 0 0 1-4-4L10 10a6 6 0 0 1 7.4-7.4L13 7l4 4z"/>',
   review: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   workbook: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h4"/>',
@@ -20,8 +21,6 @@ const icons = {
   clip: '<path d="m20 12-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8"/>',
   book: '<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
   swap: '<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
-  refresh:
-    '<path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14.7 2.4M19 16A8 8 0 0 1 4.3 13.6"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   shield:
     '<path d="M12 2 3.7 5v6.1q0 7.1 8.3 10.9 8.3-3.8 8.3-10.9V5z"/><path d="m8.5 12 2.4 2.3 4.7-5"/>',
@@ -106,6 +105,15 @@ const pretty = {
   other: "Other",
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
+// Filters stay on this page. Cards without a selection open a matching list.
+function metricCards(action, cards, selected) {
+  const buttons = cards.map(([key, label, count, tone = "", glyph = resultIcons[tone] || "grid"]) => {
+    const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${key === selected}"`;
+    return `<button class="metric" data-${action}="${esc(key)}" data-tone="${tone}" ${state}>
+      <span>${icon(glyph)}${esc(label)}</span><strong>${num(count)}</strong>${icon("arrow")}</button>`;
+  });
+  return `<div class="metrics" style="--n:${cards.length}">${buttons.join("")}</div>`;
+}
 const palette = ["error", "warning", "info", "pass", "other"];
 const human = {
   "SBOM-PQC-001": "Algorithm transition",
@@ -255,13 +263,16 @@ function placeNew() {
 topNav.onchange = placeNew;
 function markPage(current) {
   for (const item of document.querySelectorAll(".rail [data-page]:not(.logo), #newassessment")) {
-    if (item.dataset.page === current) item.setAttribute("aria-current", "page");
-    else item.removeAttribute("aria-current");
+    if (item.dataset.page === current) {
+      item.setAttribute("aria-current", "page");
+      $("pageicon").innerHTML = icon(item.querySelector("[data-i]").dataset.i);
+    } else item.removeAttribute("aria-current");
   }
+  document.body.dataset.view = current;
   $("navmore").classList.toggle("active", ["compare","library","proof","workbook","learn"].includes(current));
 }
 $("navmore").onclick = () => {
-  const links = [...$("nav").children], split = links.indexOf($("reviewlink")) + 1;
+  const links = [...$("nav").children], split = links.indexOf($("remediationlink")) + 1;
   panel("More",links.slice(split).filter(el => el !== $("navmore") && !el.hidden)
     .map(el => el.tagName === "A" ? `<button class="choice" data-page="${el.dataset.page}"><div>${el.innerHTML}</div>${icon("chev")}</button>` :
       `<h3>${el.textContent}</h3>`).join(""));
@@ -270,7 +281,7 @@ $("navmore").onclick = () => {
 function top() {
   const hasReport = Boolean(bundle[t]) && page !== "new";
   showLaunch(hasReport);
-  showReassess();
+  prepareInventories();
   showPairInputs();
   const filters = document.querySelector(".filters");
   const actions = document.querySelector(".checktools");
@@ -279,15 +290,15 @@ function top() {
   const assessing = !inWorkbook && (page === "report" || page === "proof" || page === "new");
   const starting = page === "new" || (!bundle[t] && page === "report" && !inWorkbook);
   $("newassessment").disabled = starting;
-  $("openfiles").hidden = assessing || page === "dashboard";
+  $("openfiles").hidden = assessing || page === "dashboard" || page === "learn";
   placeNew();
   // The library has no selectors. Keep the same buttons and tab order in its header.
   const host = inLibrary ? document.querySelector(".tools") : filters;
   if (actions.parentElement !== host)
     host.insertBefore(actions, inLibrary ? $("theme") : null);
   filters.hidden = !showReport;
-  actions.hidden = inLibrary && $("reassess").hidden;
-  $("reviewsummary").hidden = !bundle[t] || !applied || (inWorkbook && !showReport);
+  actions.hidden = inLibrary ? $("coverage").hidden : Boolean(applied);
+  $("remediationlink").hidden = $("reviewsummary").hidden = !bundle[t] || !applied || (inWorkbook && !showReport);
   $("reviewlink").hidden = !bundle[t] && !inWorkbook;
   document.querySelector('[data-act="export"]').hidden = !showReport || Boolean(applied);
   if (!showReport) $("asof").textContent = "";
@@ -388,19 +399,10 @@ function render() {
     : "Software inventory checks · Applicability requires review for a TLS endpoint";
   $("screen").innerHTML = `<div class="result-caption">
     <h2${current().native ? ' class="visually-hidden"' : ""}>${esc(title)}</h2><span>${esc(msg)}</span></div>
- <div class="metrics" style="--n:${checks.length + 1}">${[
-    ["", "All results"],
-    ...checks.map((c) => [c, pretty[c]]),
-  ]
-    .map(
-      ([c, n]) =>
-        `<button class="metric" data-filter="${c}" aria-pressed="${!c}"><span>${
-          icon(resultIcons[c] || "grid")
-        }${n}</span><strong>${c ? count(a, c) : a.length}</strong>${icon(
-          "arrow"
-        )}</button>`
-    )
-    .join("")}</div>
+ ${metricCards("filter", [
+    ["", "All results", a.length],
+    ...checks.map(c => [c, pretty[c], count(a, c), c]),
+  ], filter)}
  <article class="panel rules"><div class="panelhead row"><div><h2>Results by rule</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
  )}<input type="search" id="search" aria-label="Search results" placeholder="Search rule or component"></label></div><div id="resultlist"></div>
@@ -627,21 +629,26 @@ function save(name, content, mime = "application/json") {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+function renderSelection() {
+  const view = document.body.dataset.view;
+  render();
+  if (applied && (view === "summary" || view === "remediation")) openReviewPage(view);
+}
 function target(v) {
   if (v === "open") return openFiles();
   const previous = bundle[t];
   t = v;
-  if (bundle[t].reviewId || previous.reviewId) applied = bundle[t].framework;
+  if (bundle[t].reviewId || previous?.reviewId) applied = bundle[t].framework;
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
   if (page === "compare") page = "report";
-  render();
+  renderSelection();
 }
 function selectReport(value) {
   selectFramework(availableCatalogs().find((c) => catalogKey(c) === value));
   if (!applied) k = value;
   if (page === "proof") page = "report";
-  render();
+  renderSelection();
 }
 function act(v) {
   if (v === "open") openFiles({ comparing: page === "compare" });
@@ -658,7 +665,7 @@ function act(v) {
   if (v === "notices")
     panel(
       "About & licenses",
-      `<h3>BreachSAFE Compliance Viewer ${esc($("appversion").textContent)}</h3>
+      `<h3>${esc(document.title)} ${esc($("appversion").textContent)}</h3>
       <p>Inventory checks and Assessment Results validation run offline. Saved reports stay unchanged.</p>
       <p>CycloneDX ${cycloneDxVersion} · OSCAL ${oscalVersion} · NIST OSCAL Content 1.6.0</p>
       <p>BreachSAFE evidence checks ${checkVersion} · Prepared reports from sbom-tools 0.4.0</p>${dump(
@@ -750,12 +757,15 @@ document.addEventListener("click", (e) => {
   if (a.page) {
     e.preventDefault();
     if (dialog.open) dialog.close();
-    if (a.page === "summary") {
+    if (a.page === "summary" || a.page === "remediation") {
       if (!$("controlsview")) { navigate("report"); render(); }
-      $("controlsview")?.dispatchEvent(new Event("summary"));
+      openReviewPage(a.page);
       return;
     }
-    if (a.page === page && $("summaryview") && !$("summaryview").hidden) return history.back();
+    if (a.page === "report" && $("controlsview") && !inWorkbook) {
+      openReviewPage("report");
+      return;
+    }
     navigate(a.page);
     render();
     scrollTo(0, 0);
@@ -863,6 +873,7 @@ document.addEventListener("click", (e) => {
   }
 });
 dialog.onclick = (e) => {
-  if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
-    dialog.close();
+  if (e.target !== dialog) return;
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) dialog.close();
 };

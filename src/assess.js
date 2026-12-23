@@ -417,56 +417,19 @@ function activeInventories() {
 }
 const loadedInventories = () =>
   Object.keys(bundle).filter((w) => bundle[w].cbom && !bundle[w].reviewId);
-function evaluateSource(x, refresh) {
-  try {
-    const evaluation = inventoryChecks(x.cbom);
-    if (refresh && x.packs.imported?.native) {
-      return assessedSource(x.name, x.hash, x.cbom, evaluation);
+// Uploaded inventories are checked by readInventory. Prepared files need one initial evaluation.
+function prepareInventories() {
+  $("coverage").hidden = page !== "library" || !activeInventories().length;
+  for (const id of loadedInventories()) {
+    const source = bundle[id];
+    if (source.evaluation) continue;
+    try {
+      source.evaluation = inventoryChecks(source.cbom);
+    } catch (error) {
+      source.evaluation = { checks: [], error: error.message };
     }
-    return { ...x, evaluation };
-  } catch (e) {
-    return { ...x, evaluation: { checks: [], error: e.message } };
   }
 }
-function showReassess() {
-  const sources = activeInventories(),
-    button = $("reassess");
-  button.hidden = !sources.length;
-  $("coverage").hidden = page !== "library" || !sources.length;
-  if (!sources.length) return;
-  for (const w of loadedInventories()) {
-    if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
-  }
-  button.querySelector("span").textContent =
-    sources.length > 1 ? "Reassess all" : "Reassess";
-  button.title = `Run local checks on ${quantity(
-    sources.length,
-    "loaded file"
-  )} across all active catalogs`;
-}
-$("reassess").onclick = () => {
-  const sources = activeInventories();
-  for (const w of sources) bundle[w] = evaluateSource(bundle[w], true);
-  const reviewing = $("reviewrows");
-  if (reviewing) reviewing.dispatchEvent(new Event("reviewchange"));
-  else if (page !== "library" && current().native) render();
-  const problems = sources.filter((w) => bundle[w].evaluation.error);
-  $("asof").textContent = problems.length
-    ? `${problems.length} of ${sources.length} files could not be checked`
-    : (reviewing || (page !== "library" && current().native)
-        ? "Reassessed at "
-        : "Files checked at ") + new Date().toLocaleTimeString("en-GB");
-  // Keep the review in place. For saved reports or unrelated catalogs,
-  // show the actual rerun without implying a new third-party assessment.
-  if (
-    problems.length ||
-    page === "library" ||
-    (applied
-      ? !linkedControls(applied, reviewTargets()).length
-      : !current().native)
-  )
-    showFrameworks();
-};
 function choiceRow(value, label, hint, current) {
   return `<button class="choice" data-choice="${esc(value)}"${current ? ' aria-current="true"' : ''}>
     <div>${esc(label)}${hint ? "<span>" + esc(hint) + "</span>" : ""}</div>${icon(current ? "check" : "chev")}</button>`;
@@ -492,7 +455,7 @@ function choicePanel(title, placeholder, content, choose) {
   };
 }
 function showSubjects(assessing) {
-  const subjects = Object.entries(bundle);
+  const subjects = Object.entries(bundle).filter(([, x]) => !x.archived);
   const rows = subjects.map(([id, x]) => choiceRow(id, assessmentLabel(x),
     [x.framework && caption(x.framework), x.evaluation?.kind].filter(Boolean).join(" · "), id === t));
   if (assessing) rows.push(choiceRow("open", "Open files…"));
@@ -566,8 +529,10 @@ function showFrameworks(selecting = false) {
     evidence + (reportRows ? heading("Assessment results", reportRows) : "") + groups, value => {
       if (selecting) return selectReport(value);
       const c = availableCatalogs().find(c => catalogKey(c) === value);
-      if (!bundle[t]?.cbom) {
-        t = sources[0];
+      const scope = scopedCatalog(c);
+      const linked = sources.find(w => linkedControls(scope, [w]).length);
+      if (!bundle[t]?.cbom || (linked && !linkedControls(scope, [t]).length)) {
+        t = linked || sources[0];
         k = uploaded() ? "imported" : "pqc";
       }
       selectedCatalog = c;

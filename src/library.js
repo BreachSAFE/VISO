@@ -67,10 +67,10 @@ function showLibrary() {
   const refs = selectedCatalog.refs;
   const total = refs.reduce((sum, r) => sum + r.rows.length, 0);
   const cards = [
-    ["catalogs", "Catalogs & baselines", active.length, "book"],
-    ["archive", "Historical", archived.length, "calendar"],
-    ["controls", "Active controls", activeRows(selectedCatalog).length, "shield"],
-    ["mappings", "Mapped references", refs.length, "swap"],
+    ["catalogs", "Catalogs & baselines", active.length, "", "book"],
+    ["archive", "Historical", archived.length, "warning", "calendar"],
+    ["controls", "Active controls", activeRows(selectedCatalog).length, "pass", "shield"],
+    ["mappings", "Mapped references", refs.length, "info", "swap"],
   ];
   $("screen").innerHTML = `<section class="summary-head spread framework-head">
     <div><h2>${esc(caption(selectedCatalog))}</h2>
@@ -83,16 +83,7 @@ function showLibrary() {
   }<button class="btn addpack" id="addpack">${icon(
     "upload"
   )} Load catalogs</button></div></section>
- <div class="metrics" style="--n:4">${cards
-   .map(
-     ([key, title, n, glyph]) =>
-       `<button data-lib="${key}" class="metric" aria-pressed="${
-         key === view
-       }"><span>${icon(glyph)}${title}</span><strong>${num(n)}</strong>${icon(
-         "arrow"
-       )}</button>`
-   )
-   .join("")}</div>
+ ${metricCards("lib", cards, view)}
  <article class="panel rules"><div class="panelhead row"><div><h2>${esc(
    {
      mappings: "Control crosswalk",
@@ -214,8 +205,7 @@ function showLibrary() {
                 : ""
             )
         );
-      $("libcount").textContent =
-        num(rows.length) + " active controls · " + caption(selectedCatalog);
+      $("libcount").textContent = term ? num(rows.length) + " matching controls" : "";
     } else {
       const group = $("libgroup").value;
       rows = collection
@@ -230,9 +220,7 @@ function showLibrary() {
               `data-catalog="${library.indexOf(c)}"`
             )
         );
-      $("libcount").textContent =
-        num(rows.length) +
-        " catalogs and resolved profiles · Select to inspect";
+      $("libcount").textContent = term || group ? num(rows.length) + " matching catalogs" : "";
     }
     const visible = pages.slice(rows);
     $("librows").innerHTML = visible.length

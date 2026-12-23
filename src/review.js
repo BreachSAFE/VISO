@@ -97,7 +97,7 @@ const decisionTone = {
 const decisions = Object.keys(decisionTone);
 const outcomes = Object.fromEntries(decisions.map(value => [value, value]));
 const { Satisfied: satisfiedLabel, ...otherOutcomes } = outcomes;
-function framework({ query = "", group = "", offset = 0, drill } = {}) {
+function framework({ query = "", group = "", offset = 0, drill, subset = "all" } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
@@ -184,9 +184,10 @@ function framework({ query = "", group = "", offset = 0, drill } = {}) {
     <span>${
       hasEvidence ? manual : num(all.length - reviewed) + " remaining"
     }</span></div></section>
+    <div id="controlmetrics"></div>
     <article class="panel rules">
     <div class="groupbar" role="group" aria-label="Filter by control group">
-      <button data-scope="all">All ${noun} (${num(all.length)})</button>
+      <button data-scope="all">All groups</button>
       ${groups.length ? `<button id="prevgroup" aria-label="Previous groups">‹</button>
       <div id="groupstrip">${groups.map(g => {
         const { state, text } = groupProgress(g);
@@ -201,19 +202,18 @@ function framework({ query = "", group = "", offset = 0, drill } = {}) {
       <span id="reviewfilter" role="status" hidden></span>
     </div>
     <div id="reviewrows"></div>
-    <div class="row review-footer">
-      ${reviewStep("summary")}
-      ${pageButtons()}
-    </div></article>
+    ${pageButtons()}</article>
     ${highlighted.size ? `<div class="row endnote">${icon("info")}Field checks do not determine control satisfaction.</div>` : ""}</div>
-  <section id="summaryview" hidden></section>`;
+  <section id="summaryview" hidden></section><section id="remediationview" hidden></section>`;
   reviewPages(c, targets, results, groups, groupProgress);
   const search = $("reviewquery"), list = $("reviewrows");
   const pages = paginate(list, draw, offset);
   search.value = query;
   function restore() {
     const position = list.scrollTop;
-    framework({ query: search.value, group, offset: pages.offset, drill });
+    const activeQueue = document.querySelector("[data-queue][aria-pressed=true]");
+    framework({ query: search.value, group, offset: pages.offset, drill, subset });
+    if (activeQueue) openReviewPage("remediation", activeQueue.dataset.queue);
     $("reviewrows").scrollTop = position;
   }
   function label(id, w) {
@@ -239,9 +239,22 @@ function framework({ query = "", group = "", offset = 0, drill } = {}) {
       b.setAttribute("aria-pressed", String(b.dataset.group === group));
     reset.setAttribute("aria-pressed", String(!group && !drill));
     const q = search.value.trim().toLowerCase();
-    const visible = rows.filter(row =>
-      row.join(" ").toLowerCase().includes(q)
-    ).sort((a,b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0])));
+    // A control can need follow-up even after a decision. Count it once per card.
+    const subsets = { all: [], unreviewed: [], reviewed: [], pending: [] };
+    for (const row of rows) {
+      if (q && !row.join(" ").toLowerCase().includes(q)) continue;
+      const records = results.get(row[0]);
+      subsets.all.push(row);
+      subsets[reviewedByAll(records) ? "reviewed" : "unreviewed"].push(row);
+      if (records.some(r => r.followUp)) subsets.pending.push(row);
+    }
+    $("controlmetrics").innerHTML = metricCards("subset", [
+      ["all", drill || q ? "All matches" : "All " + noun, subsets.all.length],
+      ["unreviewed", "Unreviewed", subsets.unreviewed.length, "info", "book"],
+      ["reviewed", "Reviewed", subsets.reviewed.length, "pass", "review"],
+      ["pending", "Needs follow-up", subsets.pending.length, "warning"],
+    ], subset);
+    const visible = subsets[subset].sort((a,b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0])));
     const status = $("reviewfilter");
     status.hidden = !selected && !q && !drill;
     status.textContent = [
@@ -284,6 +297,13 @@ function framework({ query = "", group = "", offset = 0, drill } = {}) {
         ? '<div class="empty">No matching active controls.</div>'
         : "");
   }
+  $("controlmetrics").onclick = e => {
+    const button = e.target.closest("[data-subset]");
+    if (!button) return;
+    subset = button.dataset.subset;
+    pages.reset();
+    $("controlmetrics").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+  };
   const strip = $("groupstrip");
   if (strip) {
     const scroll = direction => strip.scrollBy({left: direction * strip.clientWidth * 0.8});
@@ -300,6 +320,7 @@ function framework({ query = "", group = "", offset = 0, drill } = {}) {
   }
   reset.onclick = () => {
     drill = undefined;
+    subset = "all";
     group = search.value = "";
     if (strip) strip.scrollLeft = 0;
     pages.reset();

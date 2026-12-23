@@ -2,22 +2,24 @@
 
 ## Assess your own subject
 
-Choose **+ New**. Open **Dashboard** to return to any assessment in this tab.
-
-The starter is ready to run with sample evidence. For a real review, confirm all four steps.
+Choose **New** to start a review. On **Dashboard**, select an assessment name for **Summary** or a nonzero follow-up count for **Remediation**.
 
 1. **Choose a framework.** Select a control catalog or resolved baseline.
 2. **Choose controls.** Include all active controls, select groups, select individual controls or import explicit control IDs from one OSCAL profile. The viewer does not fetch external imports or apply tailoring.
 3. **Identify the target.** Replace the suggested subject with the system, service or organization you are assessing. An assessment name distinguishes repeated reviews.
 4. **Source files.** Replace the sample with a CycloneDX 1.7 SBOM or CBOM in JSON, up to 20 MiB. Remove it for a manual review.
 
-Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control to record a decision, reviewer, rationale and supporting files. A field check alone cannot establish compliance.
+Choose **Start assessment**. Inventory checks run automatically and open **Summary**. Manual reviews open **Controls**. Each assessment has its own ID, even when the inventory digest matches.
 
-An inventory opens **Summary**. A manual assessment opens **Controls**. Use **Controls →** to review the list and **← Summary** to export. Search and group filters reset the list to its first page. Neither changes the assessment scope. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
+- **Controls** lets you filter by review status, group or search without changing scope. **Needs follow-up** can include reviewed and unreviewed controls. Open a control, record a decision, reviewer and rationale, then **Save review**.
+- **Remediation** lists gaps and follow-ups. Filter by **All open**, **Unassigned** or **Assigned**. Open a row to set **Remediation owner**.
+- **Summary** shows progress. Select a decision count to open matching **Controls**. Use **Export** to save your work.
+
+**Archive** asks for confirmation and hides an assessment from the active list and subject picker. Expand **Archived** on Dashboard to **Restore** it. Archived work stays in the same tab. Export before reloading or closing.
 
 ## Open existing work
 
-Go directly to **Evidence** under **Source files** for existing work. Choose up to two JSON files of 20 MiB each. Confirm the action after the viewer identifies the contents.
+Under **Source files**, drop up to two JSON files on **Evidence** (20 MiB each). Confirm the suggested action.
 
 | Selection | Action |
 | --- | --- |
@@ -46,6 +48,6 @@ The first service inventory is missing a cipher suite name. The second records a
 
 **Clear examples** removes practice decisions and opens the workbook drop area. **Load examples** restores the samples. A successful file import in Workbook replaces the examples and removes their practice notes. Export any practice work you want to keep first.
 
-Choose **Back to Controls** to return to your assessment. Compare, Evidence and Frameworks use the practice workspace while the Workbook-old heading is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
+Choose **Dashboard** to return to your assessments. Compare, Evidence and Frameworks use the practice workspace while the Workbook-old heading is visible. Both workspaces use the same 20 MiB attachment allowance for the tab.
 
 [File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)

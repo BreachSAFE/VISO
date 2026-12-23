@@ -47,6 +47,7 @@ const notices = [
   [`NIST OSCAL ${oscalVersion} · Assessment Results schema`, "notices/oscal.txt"],
   ["Ajv", "../node_modules/ajv/LICENSE"],
   ["Ajv formats", "../node_modules/ajv-formats/LICENSE"],
+  ["Space Grotesk", "notices/SpaceGrotesk-LICENSE.txt"],
   ["Atkinson Hyperlegible Next", "notices/Atkinson-LICENSE.txt"],
   ["JetBrains Mono", "notices/JetBrains-LICENSE.txt"],
 ];
@@ -224,6 +225,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
     ICON: b64("brand/icon-breachsafe.svg"),
     LOGO: b64("brand/breachsafe-on-light.svg"),
     NIGHT: b64("brand/breachsafe-on-dark.svg"),
+    DISPLAY: b64("fonts/space-grotesk.woff2"),
     FONT: b64("fonts/atkinson-hyperlegible-next.woff2"),
     MONO: b64("fonts/jetbrains-mono.woff2"),
   };

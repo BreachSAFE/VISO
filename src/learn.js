@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 const guide = "https://pages.nist.gov/OSCAL/learn/concepts/layer/";
 function showLearn() {
-  $("screen").innerHTML = `<section class="overview learnhero">
-    <div><div class="kicker">Open Security Controls Assessment Language</div>
-    <h2>Learn OSCAL</h2>
-    <div class="hint">OSCAL gives teams a common format for security requirements, system descriptions and assessment results.</div></div>
-    <a class="btn addpack" href="${guide}" target="_blank" rel="noopener noreferrer">OSCAL models at NIST ${icon(
-    "arrow"
-  )}</a>
+  $("screen").innerHTML = `<section class="learnhero">
+    <div class="summary-head spread">
+      <h2>Learn OSCAL</h2>
+      <a class="link" href="${guide}" target="_blank" rel="noopener noreferrer">OSCAL models at NIST ${icon("arrow")}</a>
+    </div>
+    <p class="muted">The Open Security Controls Assessment Language gives teams a common format for security requirements, system descriptions and assessment results.</p>
   </section>
   <div class="lesson">
     <article class="panel">
