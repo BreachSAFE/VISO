@@ -118,10 +118,8 @@ function showEvidence(c, controls, rows) {
   ]);
   const passed = checks.filter(check => check.pass).length;
   $("screen").innerHTML = `<section id="register" class="summary-page">
-    <div class="row spread summary-head"><h2>Evidence</h2>
-      ${fileBox({ button:"addproof", input:"prooffiles", label:"Add evidence", hint:"", multiple:true, accept:"" })}
-    </div>
-    <div id="prooferror" role="alert"></div>${tiles}
+    <div class="summary-head"><h2>Evidence</h2></div>
+    ${tiles}
     <div class="panel proof-list">
       <div class="panelhead spread"><div><h3>Evidence register</h3>
         <p class="sub">${fileSize(attachmentBytes())} of ${attachmentBudgetMiB} MiB used for attachments in this tab</p></div>
@@ -137,6 +135,8 @@ function showEvidence(c, controls, rows) {
     <details class="panel inventory-summary" id="proofdocs"><summary>Linked OSCAL documents ${icon("chev")}</summary>
       <p class="sub">Generated for these inventory checks. Manual decisions and attachments stay in the assessment ZIP.</p>
       <div></div></details>` : ""}
+    ${evidenceBox("addproof", "prooffiles")}
+    <div id="prooferror" role="alert"></div>
     <div class="row endnote">${icon("info")}<span>Use Export to keep files before closing or reloading this tab.</span></div>
   </section>`;
   bindWorklist();

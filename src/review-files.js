@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 const attachmentBudgetMiB = 20;
+function evidenceBox(button, input) {
+  return fileBox({ button, input, multiple: true, accept: "", label: "Add evidence",
+    hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` });
+}
+
 // Links share the original file object, including after a ZIP restore.
 function attachmentBytes(except, extra = []) {
   const files = new Set(extra);

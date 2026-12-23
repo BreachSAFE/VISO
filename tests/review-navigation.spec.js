@@ -248,7 +248,13 @@ test("Evidence links on save, preserves a draft during preview and restores the 
     return require("node:fs").readFileSync(await item.path());
   };
   await navigate();
-  await page.locator("#addproof").drop({files:file});
+  const add = page.getByRole("button", { name: /^Add evidence/ });
+  const register = await page.locator(".proof-list").boundingBox();
+  const drop = await add.boundingBox();
+  expect(drop.y).toBeGreaterThanOrEqual(register.y + register.height);
+  expect(drop.width).toBeCloseTo(register.width, 0);
+  await expect(add).toContainText("Choose or drop files");
+  await add.drop({files:file});
   await expect(row).toContainText("Unlinked");
   await page.click('[data-bucket=unlinked]');
   await expect(page.locator("[data-file]")).toHaveCount(1);

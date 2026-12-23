@@ -361,8 +361,7 @@ function reviewControl(c, row, who, order, suggestedFile) {
  <label>Due date (optional)<input id="duedate" type="date" max="9999-12-31" value="${esc(previous?.dueDate)}"></label>
  </div>
  <label><span>Rationale</span><textarea id="rationale" required maxlength="5000" rows="2" placeholder="Document the evidence, scope or gaps">${esc(previous?.rationale)}</textarea></label>
- ${fileBox({ button: "addevidence", input: "evidencefiles", multiple: true, accept: "",
-    label: "Add evidence", hint: `Choose or drop files · ${attachmentBudgetMiB} MiB total per tab` })}
+ ${evidenceBox("addevidence", "evidencefiles")}
  <ul id="evidencelist" class="attachment-list" aria-live="polite"></ul>
  <span id="reviewerror" role="alert"></span>
  <div class="row spread"><small class="sub">Export a ZIP to keep your review.</small>
