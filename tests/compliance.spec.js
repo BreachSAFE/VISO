@@ -150,6 +150,25 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("#error")).toContainText("required");
   await expect(page.locator("[data-act=export]")).toBeHidden();
 });
+test("Part 748 starts unassessed with source conditions, manual steps and a limited SCF link", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await openFiles(page, resolve(__dirname, "../docs/tutorials/ncua-part-748.json"));
+  await page.click(".addpack[data-apply]");
+  await page.click("#startfromcatalog");
+  await expect(page.locator("#framework option:checked")).toHaveText("NCUA · 12 CFR Part 748");
+  await page.click("#removefiles");
+  await page.fill("#subject", "Example credit union");
+  await startReview(page);
+  await expect(page.locator('[data-subset="unreviewed"]')).toContainText("61");
+  await page.locator("[data-review]").filter({ hasText: "72-hour limit" }).click();
+  const source = page.locator(".source-review");
+  await expect(source).toContainText("earlier applicable trigger");
+  await expect(source).toContainText("performed in good faith");
+  await expect(source).toContainText("Notification timeline");
+  await expect(source).toContainText("SCF 2026.4 · partial · IRO-16.3");
+  await expect(source.locator(".review-step", { hasText: "No linked check" })).toHaveCount(2);
+});
 test("an observation-only report stays searchable without implying any decisions", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
