@@ -19,11 +19,13 @@ const {
 } = require("@carbon/icons-vue");
 const file = (f) => path.join(__dirname, f);
 const read = (f) => fs.readFileSync(file(f), "utf8");
+const wasm = fs.readFileSync(file("../policies/inventory.wasm"));
 const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
 const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
 const oscalVersion = schema.$id.match(/\/oscal\/(\d+\.\d+\.\d+)\//)?.[1];
 if (!oscalVersion) throw Error("Missing version in OSCAL schema ID");
 const notices = [
+  ["OPA/Wasm SDK", "../node_modules/@open-policy-agent/opa-wasm/LICENSE"],
   ["OSCAL catalog sources and licenses", "notices/catalogs.txt"],
   ["Apache License 2.0 · community catalog structures", "../LICENSE.txt"],
   ["fflate · browser ZIP export", "../node_modules/fflate/LICENSE"],
@@ -193,6 +195,10 @@ async function viewerHTML(bundle = {}, extra = []) {
       "\n" +
       read("compare.js") +
       "\n" +
+      read("../node_modules/@open-policy-agent/opa-wasm/dist/opa-wasm-browser.js") +
+      "\n;const policyBytes = " + JSON.stringify(wasm.toString("base64")) + ";\n" +
+      "const policySha256 = " + JSON.stringify(createHash("sha256").update(wasm).digest("hex")) + ";\n" +
+      read("opa.js") + "\n" +
       read("assess.js") +
       "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",

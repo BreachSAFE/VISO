@@ -51,15 +51,14 @@ function inventoryChecks(doc) {
       a.cryptoProperties.protocolProperties?.type?.toLowerCase?.() === "tls"
   );
   const names = new Set();
-  let complete = 0;
+  const verdict = decideInventory(assets, software, tls);
+  const complete = verdict?.["tls-inventory"]?.matched ?? 0;
   for (const a of tls) {
     const p = a.cryptoProperties.protocolProperties;
     const suites = Array.isArray(p.cipherSuites)
       ? p.cipherSuites.filter((s) => hasText(s?.name))
       : [];
     for (const s of suites) names.add(s.name.trim());
-    if (hasText(a["bom-ref"]) && hasText(p.version) && suites.length)
-      complete++;
   }
   const checks = assets.length
     ? [
@@ -70,7 +69,6 @@ function inventoryChecks(doc) {
           title: "Cryptographic asset identity",
           objective:
             "Every cryptographic asset has a name and a distinct nonblank BOM reference.",
-          pass: unique.size === assets.length && named === assets.length,
           detail: `${quantity(
             assets.length,
             "cryptographic asset"
@@ -97,7 +95,6 @@ function inventoryChecks(doc) {
       title: "TLS inventory fields",
       objective:
         "Each recorded TLS entry has a reference, protocol version and at least one named cipher suite.",
-      pass: complete === tls.length,
       detail: `${complete} of ${tls.length} TLS records complete. ${quantity(
         names.size,
         "distinct named suite"
@@ -106,7 +103,7 @@ function inventoryChecks(doc) {
     });
   if (software.length) {
     const namedSoftware = software.filter((item) => hasText(item.name)).length;
-    const versioned = software.filter((item) => hasText(item.version)).length;
+    const versioned = verdict?.["software-version"]?.matched;
     const refs = new Set(
       software.map((item) => item["bom-ref"]).filter(hasText)
     );
@@ -117,8 +114,6 @@ function inventoryChecks(doc) {
         paths: ["components[].name", "components[].bom-ref"],
         objective:
           "Each recorded software component has a name and a distinct nonblank BOM reference.",
-        pass:
-          namedSoftware === software.length && refs.size === software.length,
         detail: `${quantity(
           software.length,
           "software component"
@@ -131,11 +126,18 @@ function inventoryChecks(doc) {
         title: "Software version coverage",
         paths: ["components[].version"],
         objective: "Each recorded software component has a nonblank version.",
-        pass: versioned === software.length,
         detail: `${versioned} of ${software.length} software components have a recorded version.`,
         summary: `${versioned} of ${software.length} versioned`,
       }
     );
+  }
+  for (const check of checks) {
+    const result = verdict?.[check.id];
+    if (typeof result?.pass !== "boolean")
+      throw Error("OPA returned no decision for " + check.id);
+    check.pass = result.pass;
+    check.engine = "opa-wasm";
+    check.policySha256 = policySha256;
   }
   return {
     kind: software.length ? (assets.length ? "Inventory" : "SBOM") : "CBOM",
@@ -301,6 +303,7 @@ function makeResults(name, hash, assessment, context) {
       prop("rule-id", r.id),
       prop("rule-version", checkVersion),
       prop("sha256", hash),
+      ...(r.engine ? [prop("engine", r.engine), prop("policy-sha256", r.policySha256)] : []),
       prop("severity", r.pass ? "pass" : "warning"),
       prop("requirement", r.objective),
       ...(r.related && (!context || context.short === "NIST CSF 2.0")

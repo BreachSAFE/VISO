@@ -9,10 +9,12 @@
     "build": "node src/build.cjs",
     "start": "npm run build && python3 -m http.server 5180 --bind 127.0.0.1 --directory dist",
     "test": "npm run build && playwright test",
-    "package": "npm run build && node scripts/package.cjs"
+    "package": "npm run build && node scripts/package.cjs",
+    "prebuild": "bash policies/compile.sh"
   },
   "devDependencies": {
     "@carbon/icons-vue": "^10.143.0",
+    "@open-policy-agent/opa-wasm": "1.10.0",
     "@playwright/test": "^1.62.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

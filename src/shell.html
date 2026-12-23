@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><title>BreachSAFE Compliance Viewer</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><title>BreachSAFE Compliance Viewer</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml;base64,@@ICON@@"><style>
 @font-face{font-family:Atkinson;src:url(data:font/woff2;base64,@@FONT@@);font-weight:100 900}
 @font-face{font-family:Jet;src:url(data:font/woff2;base64,@@MONO@@);font-weight:100 900}
@@ -54,7 +54,9 @@
 </div>
 <div id="screen"></div><footer class="foot row"><button data-act="notices">About &amp; licenses</button><div class="buildinfo"><span class="appversion">@@VERSION@@</span>@@WEBSITE@@</div>@@COMMUNITY@@</footer></main>
 <dialog id="drawer" aria-labelledby="dialogtitle"><div class="dhead row"><h2 id="dialogtitle"></h2><button class="iconbtn" data-act="close" aria-label="Close"><i data-i="close"></i></button></div><div id="dcontent"></div></dialog>
-<script type="application/json" id="payload">@@DATA@@</script><script>(()=>{'use strict';
+<script type="application/json" id="payload">@@DATA@@</script><script>(async()=>{'use strict';
 @@VALIDATE@@
 @@APP@@
-})();</script></body></html>
+})().catch(error => {
+  document.getElementById("screen").textContent = "Cannot start the policy engine. " + error.message;
+});</script></body></html>
