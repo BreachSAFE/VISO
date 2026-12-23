@@ -3319,13 +3319,8 @@ button.rr:hover,
   background: var(--surface);
 }
 #reviewform { grid-template-columns: minmax(0, 1fr); }
-.evidencebox {
-  border: 1px dashed var(--teal);
-  background: var(--mint);
-  padding: 10px;
-  border-radius: 8px;
-}
-#addevidence, #reviewzip {
+#addevidence { margin: 0; padding: 13px; }
+#reviewzip {
   border-color: var(--teal);
   color: var(--accent);
   font-weight: 650;
@@ -3902,3 +3897,37 @@ button.rr:hover,
 .source-review .review-param li { list-style: disc; padding: 3px 0; border: 0; }
 .review-method b { color: var(--accent); font-size: 13px; }
 .review-method .source-prose { margin-top: 5px; white-space: pre-line; }
+
+/* The selectors carry the interactive heading. Keep the full heading for print and speech. */
+@media screen {
+  .overview.review-overview {
+    display: flex; flex-flow: row wrap; justify-content: flex-start; align-items: center;
+    padding: 0; margin: 0 0 12px; gap: 5px 16px; background: none; color: var(--sub);
+    min-height: 0; border: 0; box-shadow: none; overflow-wrap: anywhere;
+  }
+  .review-overview :is(h2, .kicker, .meter, .summary strong) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0;
+  }
+  .review-overview :is(.hint, .summary) {
+    width: auto; min-width: 0; max-width: none; padding: 0; margin: 0; border: 0;
+    color: var(--sub); font-size: 13px;
+  }
+  .review-overview .summary { margin-left: auto; }
+  #reviewsummary { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .review-overview .summary { margin-left: 0; }
+    #reviewsummary { margin-left: auto; }
+  }
+}
+#groupstrip [data-progress="attention"] i {
+  background: var(--gold); border: none; color: var(--surface); width: 15px; height: 15px;
+  font: 800 12px/15px sans-serif; text-align: center;
+}
+#groupstrip [data-progress="attention"] i::before { content: "!"; }
+.review-results { margin: 16px 0; overflow-wrap: anywhere; }
+.review-results h4 { margin: 18px 0 5px; color: var(--sub); font-size: 14px; }
+#dcontent .review-results .choice { padding: 9px 0; }
+.review-results .choice:disabled { color: var(--sub); cursor: default; background: none; }
+.review-results .choice b { display: inline-flex; align-items: center; gap: 6px; }
+.review-results .attention { color: var(--gold); font-weight: 650; }
+.review-results .choice:disabled b { padding-right: 22px; }

@@ -54,11 +54,12 @@ async function readInput(file) {
   };
 }
 
-function fileBox(prefix, label, hint, multiple = false, suffix = "") {
-  return `<button type="button" class="drop" id="${prefix}drop${suffix}">${icon("upload")}
+function fileBox({ prefix = "", label, hint, multiple = false, suffix = "",
+  button = prefix + "drop" + suffix, input = prefix + "file" + suffix, json = true }) {
+  return `<button type="button" class="drop" id="${button}">${icon("upload")}
     <b>${label}</b><span>${hint}</span></button>
-    <input type="file" id="${prefix}file${suffix}" ${multiple ? "multiple" : ""}
-      accept=".json,application/json" hidden>`;
+    <input type="file" id="${input}" ${multiple ? "multiple" : ""}
+      ${json ? 'accept=".json,application/json"' : ""} hidden>`;
 }
 function fileLimit(limitMiB) {
   return `<p class="sub">JSON · Up to ${limitMiB} MiB per file · Files stay on this device</p>`;
@@ -71,7 +72,7 @@ function fileStatus(id, removeId) {
 }
 function picker({ prefix = "", comparing, side } = {}) {
   const split = comparing && side === undefined;
-  const box = (suffix, label, hint) => fileBox(prefix, label, hint, side === undefined, suffix);
+  const box = (suffix, label, hint) => fileBox({ prefix, suffix, label, hint, multiple: side === undefined });
   const fields = split
     ? `<div class="comparefiles">${box("", "File 1", "Choose or drop a file")}
         ${box("2", "File 2", "Choose or drop a file")}</div>`
@@ -137,9 +138,14 @@ function bindFileDrop(drop, input, read) {
   }
   drop.onclick = () => input.click();
   input.onchange = () => accept(input.files);
-  drop.ondragover = (e) => e.preventDefault();
+  drop.ondragover = e => {
+    e.preventDefault();
+    if (!drop.disabled) drop.classList.add("hover");
+  };
+  drop.ondragleave = () => drop.classList.remove("hover");
   drop.ondrop = (e) => {
     e.preventDefault();
+    drop.classList.remove("hover");
     accept(e.dataTransfer.files);
   };
 }

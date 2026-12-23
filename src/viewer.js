@@ -287,6 +287,10 @@ function top() {
     t
   ) + (assessing ? '<option value="open">Open files…</option>' : "");
   $("pack").innerHTML = packOptions();
+  for (const id of ["target", "pack", "leftsource", "rightsource"]) {
+    const select = $(id);
+    select.title = select.selectedOptions[0]?.text || "";
+  }
   const label = x.reviewId ? "Started"
     : practicing || x.example ? "Example"
     : uploaded() ? "Modified" : "Observed";

@@ -27,7 +27,7 @@ function chooseControls(c, update) {
       <input type="search" id="controlfilter" aria-label="Filter choices" hidden>
       <div id="scopeoptions" hidden></div>
       <div id="profileimport" hidden>
-        ${fileBox("scope", "Choose or drop an OSCAL profile", "One import · Explicit control IDs only")}
+        ${fileBox({ prefix: "scope", label: "Choose or drop an OSCAL profile", hint: "One import · Explicit control IDs only" })}
         ${fileLimit(limitMiB)}
         ${fileStatus("profilestaged", "removeprofile")}
         <p id="profileerror" role="alert"></p>

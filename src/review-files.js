@@ -30,10 +30,7 @@ function reviewFiles(key, previous) {
     draw();
     add.focus();
   };
-  add.onclick = () => input.click();
-  input.onchange = async () => {
-    const selected = Array.from(input.files);
-    input.value = "";
+  bindFileDrop(add, input, async selected => {
     error.textContent = "";
     if (otherBytes + total(files) + total(selected) > attachmentBudgetMiB * 1024 * 1024) {
       error.textContent = `Evidence exceeds ${attachmentBudgetMiB} MiB in this tab. Choose smaller files or remove an attachment.`;
@@ -55,7 +52,7 @@ function reviewFiles(key, previous) {
     } finally {
       add.disabled = submit.disabled = false;
     }
-  };
+  });
   return files;
 }
 
@@ -75,7 +72,7 @@ function reviewDownloads(catalog, rows, assessment) {
     return row;
   });
   const { uuid, version, title } = catalog;
-  const draft = JSON.stringify({ catalog: uuid, version, title, assessment, rows: records }, null, 2);
+  const draft = JSON.stringify({ catalog: uuid, version, title, scope: catalog.scope, assessment, rows: records }, null, 2);
   return {
     count,
     json: () => save("BreachSAFE-review.json", draft),

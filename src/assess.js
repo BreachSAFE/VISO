@@ -469,10 +469,11 @@ $("reassess").onclick = () => {
 $("coverage").onclick = showCoverage;
 function showCoverage() {
   const sources = activeInventories();
-  const catalogs = availableCatalogs().map((c) => ({
-    c,
-    rows: linkedControls(c, sources),
-  }));
+  const catalogs = availableCatalogs().map((c) => {
+    const scope = scopedCatalog(c);
+    return { c, scope, rows: linkedControls(scope, sources) };
+  });
+  const selected = catalogs.find(({ scope }) => scope.scope);
   const linked = catalogs.filter(({ rows }) => rows.length);
   const rules = new Set(
     linked.flatMap(({ c, rows }) => rows.flatMap(([id]) => Object.keys(rulesFor(c, id) || {})))
@@ -521,27 +522,25 @@ function showCoverage() {
       inventoryKind(sources) === "Inventory" ? "file" : inventoryKind(sources)
     )} · ${quantity(checks.length, "check")} · ${quantity(gaps, "gap")}</h3>
     ${details}
-    <p class="coveragenote">Local inventory checks only. Saved reports and manual decisions stay unchanged.</p>
-    <h3>${linked.length} of ${catalogs.length} catalogs with evidence</h3>` +
-      [...linked, ...catalogs.filter(({ rows }) => !rows.length)]
-        .map(
-          ({ c, rows }) =>
-            `<button class="choice" data-coverage="${library.indexOf(
-              c
-            )}"><div>${esc(caption(c))}<span>${
-              rows.length
-                ? esc(rows.map(([id]) => id.toUpperCase()).join(" · "))
-                : "No linked evidence"
-            }</span></div>${icon("chev")}</button>`
-        )
-        .join("")
+    <p class="coveragenote">Inventory checks across catalogs. Saved reports and manual decisions stay unchanged.</p>
+    ${selected ? `<p class="coveragenote"><b>${esc(caption(selected.c))} · ${esc(selected.scope.scope)}</b> · ${selected.rows.length
+      ? quantity(selected.rows.length, "control") + " with evidence in scope" : "No linked evidence in this scope."}</p>` : ""}
+    <h3>${linked.length} of ${catalogs.length} catalogs with evidence</h3>
+    ${linked.map(catalogButton).join("")}
+    ${linked.length === catalogs.length ? "" : `<details><summary>${icon("chev")}No linked evidence (${num(catalogs.length - linked.length)})</summary>
+      ${catalogs.filter(x => !x.rows.length).map(catalogButton).join("")}</details>`}`
   );
+  function catalogButton({ c, scope, rows }) {
+    return `<button class="choice" data-coverage="${library.indexOf(c)}"><div>${esc(caption(c))}${scope.scope ? " · " + esc(scope.scope) : ""}
+      <span>${rows.length ? esc(rows.map(([id]) => id.toUpperCase()).join(" · ")) : "No linked evidence"}</span></div>${icon("chev")}</button>`;
+  }
   for (const b of $("dcontent").querySelectorAll("[data-coverage]"))
     b.onclick = () => {
       dialog.close();
       const c = library[+b.dataset.coverage];
-      const linkedSource = sources.find((w) => linkedControls(c, [w]).length);
-      if (!bundle[t].cbom || (linkedSource && !linkedControls(c, [t]).length)) {
+      const scope = scopedCatalog(c);
+      const linkedSource = sources.find((w) => linkedControls(scope, [w]).length);
+      if (!bundle[t].cbom || (linkedSource && !linkedControls(scope, [t]).length)) {
         t = linkedSource || sources[0];
         k = uploaded() ? "imported" : "pqc";
       }

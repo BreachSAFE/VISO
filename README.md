@@ -20,7 +20,8 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 1. Open the HTML. Click **Start assessment** to explore the included SCF example.
 2. For your own work, select **New assessment**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
-3. Filter the table by group or evidence status. Open a control, record your decision and [export the review](docs/how-to/verify-exports.md) before leaving the tab.
+3. Filter the table by group or evidence status. Open a control, record your decision and name a remediation owner if follow-up is needed.
+4. Open **Review summary** to see gaps, unassigned follow-ups and decisions for the selected scope. Select a count to return to its controls. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
 
@@ -52,6 +53,8 @@ To document a control, choose **Add evidence**, select files and click **Save re
 Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. Compare aligns rule IDs or control target IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
 
 The reviewer can download the selected source file, save the individual finding rows as CSV or print to PDF. The page never runs a scan, launches a policy engine, writes to PostgreSQL or asserts organizational compliance. Schema validity says nothing about evidence quality.
+
+[Compliance administration](docs/explanation/compliance-administration.md) describes the local review workflow and the planned Enterprise capabilities.
 
 ## Apply a framework
 

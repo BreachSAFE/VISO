@@ -24,6 +24,14 @@ Choose **NIST SP 800-53 Rev. 5**, remove the sample for a manual assessment and 
 
 In SCF reviews, **Assessment steps** comes from the assessment plan. For TDA-21, two of five steps have software inventory checks. **No linked check** means no inventory rule covers the step. **No inventory result** means a linked check yielded no result for this source. Evidence requests describe documents to collect. Related controls require separate review.
 
+## Review summary and follow-up
+
+Open **Review summary** beside the review counts. The drawer uses the full scope of the assessment, even when a group or search hides controls. Each subject in Compare has separate counts. Select a nonzero count to show matching rows. Choose **All controls** to clear that view. **Coverage** shows inventory applicability across catalogs and respects the selected subset for its own catalog.
+
+A control needs follow-up if it has an inventory gap or a manual decision of **Needs evidence** or **Not satisfied**. **Out of scope** excludes it from follow-up. A control without a decision is unreviewed. Missing a linked check alone does not imply failure. A control can have several field checks but counts once in each matching control category. Follow-up categories overlap.
+
+An optional **Remediation owner** identifies the person or team responsible for follow-up. A draft row stores the name in `remediationOwner` when supplied. No ticket or notification is sent. Manual decisions and the supporting files stay separate from automated field findings. See [Compliance administration](../explanation/compliance-administration.md).
+
 ## Interpret the group strip
 
 Group membership follows the source catalog, including nested controls. Setup limits the review. Clicking a group, searching or filtering changes only the table. **All controls** clears the table filters. The draft still contains all controls in scope. Groups with inventory results appear first. A filter is hidden when it would show no rows or duplicate an existing result, even when that result is the entire group. Different subsets with equal counts remain distinct. An inventory can have multiple checks for one control.
@@ -32,7 +40,8 @@ Group membership follows the source catalog, including nested controls. Setup li
 | --- | --- |
 | Red ring · Not started | No linked inventory result or saved review on any selected control in this group. |
 | Amber semicircle · In progress | Evidence or review work exists. A pending decision, **Needs evidence** or **Not satisfied** keeps the group here. |
-| Green check · Review complete | Every selected control has **Satisfied** or **Out of scope** recorded for each assessment under review. This is a viewer progress indicator. It is not an OSCAL status or a compliance certification. |
+| Amber exclamation · Needs attention | A reviewer chose **Satisfied** while an inventory field check for that same control and subject still reports a gap. Review the supporting evidence. |
+| Green check · Review complete | Every selected control has **Satisfied** or **Out of scope** recorded for each assessment under review with no outstanding disagreement. This is a viewer progress indicator. It is not an OSCAL status or a compliance certification. |
 
 **Fields present** means the linked field requirements were met. **Evidence gap** means at least one applicable check failed. **No inventory result** means the selected file provided no applicable check result for the control. **Unreviewed** tracks absent manual records independently. In Compare a control counts as manually reviewed only after both sides have records.
 

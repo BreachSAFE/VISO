@@ -229,8 +229,14 @@ test("apply CSF to two files, save an isolated review and export the draft", asy
   await page.fill("#rationale", "Waiting for evidence of full scope");
   await page.click("#savereview");
   await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText(
-    "Needs evidence"
+    "Needs evidence · Owner unassigned"
   );
+  await page.click("#reviewsummary");
+  const pair = page.locator(".review-results");
+  await expect(pair).toHaveCount(2);
+  await expect(pair.locator("[data-metric]", {hasText:"Unreviewed"}).locator("b")).toHaveText(["105", "106"]);
+  await expect(pair.locator("[data-metric]", {hasText:"Without a remediation owner"}).locator("b")).toHaveText(["1","0"]);
+  await page.keyboard.press("Escape");
   await expect(page.locator("[data-review][data-for=previous]")).toHaveText(
     "Unassessed"
   );
@@ -2108,4 +2114,109 @@ test.describe("offline catalog review", () => {
     await expect(plain).toContainText("Record the owner.");
     await expect(plain.locator("summary")).toHaveText(["Control statement"]);
   });
+});
+
+test("Coverage uses the selected SCF scope before and after a catalog switch", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  for (const group of ["gov", "qts"]) {
+    await page.selectOption("#selectionmode", "groups");
+    await page.check(`#scopeoptions input[value="${group}"]`);
+    await page.click("#setup [type=submit]");
+    await page.selectOption("#pack", { label: "NIST CSF 2.0" });
+    await page.click("#coverage");
+    const scf = page.locator("[data-coverage]", {hasText:"SCF 2026.4"});
+    await expect(scf).not.toContainText(/AST-04|CRY-04|TDA-21/);
+    if (group === "gov") {
+      await expect(page.locator(".coveragenote").last()).toContainText("No linked evidence in this scope");
+      await expect(scf).toContainText("No linked evidence");
+      await page.locator("#drawer summary").filter({hasText:"No linked evidence"}).click();
+    } else {
+      await expect(scf).toContainText("QTS-07");
+    }
+    await scf.click();
+    await expect(page.locator(".overview h2")).toContainText(group.toUpperCase());
+    await page.click("#reassess");
+    if (group === "gov") {
+      await expect(scf).toContainText("No linked evidence");
+      await page.keyboard.press("Escape");
+    }
+    await page.click("#newassessment");
+  }
+});
+
+test("summary reconciles full scope, filtered rows, owner and exported evidence", async ({page}) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#selectionmode", "custom");
+  for (const id of ["cry-04","gov-01"])
+    await page.check(`#scopeoptions input[value="${id}"]`);
+  await page.click("#setup [type=submit]");
+  await page.locator("[data-review]").filter({hasText:"CRY-04"}).click();
+  await page.selectOption("#decision","Satisfied");
+  await page.fill("#reviewer","Compliance");
+  await page.fill("#rationale","Follow up on the missing inventory fields");
+  await page.click("#savereview");
+  const group = page.locator('[data-group="cry"]');
+  await expect(group).toHaveAttribute("data-progress","attention");
+  await expect(group).toHaveAttribute("aria-label", /1 satisfied with an evidence gap/);
+  await page.click('[data-group="gov"]');
+  await page.fill("#reviewquery","gov-01");
+  await page.locator("#reviewsummary").press("Enter");
+  const metric = text => page.locator("button[data-metric]",{hasText:text});
+  await expect(metric("Unreviewed").locator("b")).toHaveText("1");
+  await expect(metric("Without a remediation owner").locator("b")).toHaveText("1");
+  await metric("Satisfied with an evidence gap").click();
+  await expect(page.locator("[data-review]")).toHaveCount(1);
+  await expect(page.locator("[data-review]")).toContainText("CRY-04");
+  await page.click("[data-review]");
+  await page.fill("#remediationowner","  Platform & Ops  ");
+  await page.locator("#addevidence").evaluate(el => {
+    const dataTransfer = new DataTransfer();
+    for (let i=0;i<4;i++) dataTransfer.items.add(new File(["policy-"+i], i+".txt"));
+    el.dispatchEvent(new DragEvent("drop", { dataTransfer, cancelable:true }));
+  });
+  await expect(page.locator("#evidencelist li")).toHaveCount(4);
+  await page.click("#savereview");
+  await page.click("#reassess");
+  await expect(group).toHaveAttribute("data-progress","attention");
+  await expect(page.locator("[data-review]")).toContainText("Platform & Ops");
+  await page.click("#reviewsummary");
+  await expect(metric("Without a remediation owner")).toBeDisabled();
+  await expect(metric("Controls needing follow-up").locator("b")).toHaveText("1");
+  await page.click("#summaryexport");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
+  const files = require("fflate").unzipSync(require("node:fs").readFileSync(await download.path()));
+  const draft = JSON.parse(Buffer.from(files["BreachSAFE-review.json"]));
+  expect(draft.rows).toHaveLength(2);
+  expect(draft.scope).toBe("Custom selection");
+  const row = draft.rows.find(r=>r.control==="cry-04");
+  expect(row).toMatchObject({reviewer:"Compliance",remediationOwner:"Platform & Ops",decision:"Satisfied",evidence:{pass:false}});
+  expect(row.attachments.map(a=>Buffer.from(files[a.path]).toString())).toEqual(["policy-0","policy-1","policy-2","policy-3"]);
+});
+
+test("manual summary separates work from assignments and preserves the printed scope", async ({page}) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.click("#removefiles");
+  const subject = "Administration ".repeat(9).trim();
+  await page.fill("#subject",subject);
+  await page.selectOption("#selectionmode","groups");
+  await page.check('#scopeoptions input[value="gov"]');
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("#target")).toHaveAttribute("title",subject);
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:930});
+    await page.locator("#reviewsummary").press("Enter");
+    await expect(page.locator(".review-results")).toContainText("No inventory supplied.");
+    await expect(page.locator("[data-metric]",{hasText:"Unreviewed"}).locator("b")).toHaveText("37");
+    await expect(page.locator("[data-metric]",{hasText:"Controls needing follow-up"})).toBeDisabled();
+    expect(await page.locator("#drawer").evaluate(e=>e.scrollWidth<=e.clientWidth)).toBeTruthy();
+    await page.keyboard.press("Escape");
+    await page.click("#theme");
+  }
+  await page.emulateMedia({media:"print"});
+  await expect(page.locator(".review-overview .kicker")).toContainText(subject);
+  await expect(page.locator(".review-overview h2")).toHaveText("SCF 2026.4 · GOV");
+  expect(await page.locator(".review-overview h2").evaluate(el=>getComputedStyle(el).clipPath)).toBe("none");
 });
