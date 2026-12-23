@@ -136,9 +136,9 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("[data-act=export]")).toBeHidden();
   const payload = JSON.parse(await page.locator("#payload").textContent());
   expect(payload.bundle).toEqual({});
-  expect(payload.library).toHaveLength(48);
+  expect(payload.library).toHaveLength(50);
   expect(payload.library.filter(c => c.source)).toHaveLength(14);
-  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(48);
+  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(50);
   expect(payload.licenses).toContain("CC BY-SA 4.0");
   await page.setInputFiles("#file", {
     name: "wrong.json",
@@ -150,6 +150,16 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("#error")).toContainText("required");
   await expect(page.locator("[data-act=export]")).toBeHidden();
 });
+test("both NCUA scopes ship offline with no imported files", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.click("#removefiles");
+  for (const [label, count] of [["NCUA · 12 CFR Part 748", 61], ["NCUA Part 748 · Cybersecurity selection", 42]]) {
+    await page.selectOption("#framework", { label });
+    await expect(page.locator("#scopeinfo")).toContainText(count + " selected · 0 with inventory checks");
+  }
+});
+
 test("Part 748 starts unassessed with source conditions, manual steps and a limited SCF link", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
@@ -230,9 +240,11 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   page,
 }) => {
   await page.goto(url + "#library");
-  await expect(page.locator("#pagerange")).toHaveText("1–25 of 43");
+  await expect(page.locator("[data-catalog]")).toHaveCount(25);
+  await expect(page.locator("#pagerange")).toHaveText("1–25 of 45");
   await page.click("#nextpage");
-  await expect(page.locator("[data-catalog]")).toHaveCount(18);
+  await expect(page.locator("[data-catalog]")).toHaveCount(20);
+  await expect(page.locator("#pagerange")).toHaveText("26–45 of 45");
   await page.click("[data-lib=archive]");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
   await page.click("[data-lib=catalogs]");
@@ -701,10 +713,10 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
     "2 CBOMs · 10 checks · 7 gaps"
   );
   await expect(page.locator("#dcontent")).toContainText(
-    "8 of 43 catalogs with evidence"
+    "8 of 45 catalogs with evidence"
   );
   await expect(page.locator(".sourcechecks")).toHaveCount(2);
-  await expect(page.locator("[data-choice]")).toHaveCount(43);
+  await expect(page.locator("[data-choice]")).toHaveCount(45);
   await expect(
     page.locator("[data-choice]").filter({ hasText: "SCF 2026.4" })
   ).toContainText("AST-04 · CRY-04 · QTS-07 · QTS-07.1 · TDA-21.1");
@@ -1453,7 +1465,7 @@ test("additional catalogs support manual comparison without inheriting NIST cred
   await page.goto(url);
   await openFiles(page, [cbomFile("One"), cbomFile("Two")]);
   await page.click("#pack");
-  await expect(page.locator("[data-choice]")).toHaveCount(44);
+  await expect(page.locator("[data-choice]")).toHaveCount(46);
   const picker = page.locator(".choices");
   await expect(picker).not.toContainText("September 2026");
   await expect(picker).toContainText("SCF 2026.4");
@@ -1514,7 +1526,7 @@ test("Assess can remove the sample and create separate manual reviews without an
   await page.goto(url);
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
-  await expect(page.locator("#framework optgroup option")).toHaveCount(43);
+  await expect(page.locator("#framework optgroup option")).toHaveCount(45);
   await page.click("#removefiles");
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");

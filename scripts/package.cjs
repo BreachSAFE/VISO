@@ -23,10 +23,10 @@ async function main() {
     services: [expectedSample("example-gap.cdx.json"), expectedSample("example.cdx.json")],
     software: [expectedSample("example.sbom.json")],
   });
-  assert.deepEqual(payload.library, bundledCatalogs());
-  assert.equal(payload.library.length, 48);
-  assert.equal(payload.library.filter(c => !c.historical).length, 43);
-  assert.equal(payload.library.filter(c => c.sourceUrl).length, 34);
+  assert.deepEqual(payload.library, JSON.parse(JSON.stringify(bundledCatalogs())));
+  assert.equal(payload.library.length, 50);
+  assert.equal(payload.library.filter(c => !c.historical).length, 45);
+  assert.equal(payload.library.filter(c => c.sourceUrl).length, 36);
 
   const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
   for (const path of [

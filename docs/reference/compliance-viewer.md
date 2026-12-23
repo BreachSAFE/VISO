@@ -17,7 +17,7 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Choose or drop files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Choose or drop files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
-| Frameworks | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
+| Catalogs | 45 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
 | Apply catalog | A selected source and an active catalog | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 

@@ -6,11 +6,12 @@
 
 ## Included in the download
 
-This build includes **43 selectable entries** and **five historical references**. In **Catalogs**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
+This build includes **45 selectable entries** and **five historical references**. In **Catalogs**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
 
 | Collection | Selectable | Historical | What it covers |
 | --- | ---: | ---: | --- |
 | Secure Controls Framework | 1 | 0 | SCF 2026.4 development copy with 1,606 controls and 275 mapped references |
+| NCUA · Credit unions | 2 | 0 | [Part 748](https://github.com/BreachSAFE/breachsafe-oscal-ncua) with 61 review items and a 42-item cybersecurity selection. Both require manual assessment. |
 | AWS | 1 | 0 | Security Hub, 452 controls. The source has 452 validation warnings about missing method properties |
 | ComplianceAsCode | 1 | 0 | CUSP Fedora, 25 controls. Test data only |
 | NIST | 10 | 4 | Six catalog families and four current SP 800-53 baselines |
@@ -19,7 +20,7 @@ This build includes **43 selectable entries** and **five historical references**
 | Australia · E4EIT | 9 | 0 | [Enterprise IT evidence guide](https://www.cyber.gov.au/e4eit/oscal/v2026.10.15) and eight resolved domains |
 | Community | 5 | 0 | DORA requirements and implementation drafts, EU AI Act, CIRMP Rules and SOCI Act interpretations |
 
-SCF and seven NIST selections support automatic inventory links. The other 35 selectable indexes support manual review. The publisher, original source URL and hash in the [audit](oscal-catalog-audit.csv) identify the underlying files. Some copies came through a community mirror. See [credits and licenses](../../src/notices/catalogs.txt) for attribution. Always check the authoritative text before relying on a draft or interpretation.
+SCF and seven NIST selections support automatic inventory links. The other 37 selectable indexes support manual review. The [NCUA manifest](../../src/catalogs/ncua.json) records both catalog paths, the upstream revision and SHA-256 digests. The [source audit](oscal-catalog-audit.csv) covers the other external catalog indexes. Some copies came through a community mirror. See [credits and licenses](../../src/notices/catalogs.txt) for attribution. Always check the authoritative text before relying on a draft or interpretation.
 
 ### NIST coverage
 
@@ -76,7 +77,7 @@ Open **Catalogs → SCF 2026.4 → Mapped references**. Set **Source control** t
 | --- | --- | --- |
 | FFIEC | 217 mapping rows from 184 SCF controls | The September 2016 Information Security booklet of the IT Examination Handbook. This scope excludes the rest of the handbook. |
 | PCI DSS | 1,209 mapping rows from 369 SCF controls in the main 4.0.1 reference | The self-assessment questionnaires appear separately. The viewer’s saved 6.3.2 inventory report has a narrower scope. |
-| NCUA | No named reference in this copy | See [NCUA's ACET resources](https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/acet-and-other-assessment-tools). We found no issuer-published OSCAL catalog for NCUA or FFIEC in the sources checked. |
+| NCUA | No named reference in the upstream SCF catalog | Select **NCUA · Credit unions** for the bundled Part 748 catalogs. BreachSAFE supplies an independent [SCF crosswalk and audit](https://github.com/BreachSAFE/breachsafe-oscal-ncua/blob/main/audit/quality.md). [ACET](https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/acet-and-other-assessment-tools) is a separate assessment tool. |
 
 A mapping indicates where to investigate. A claim about compliance requires applicable requirements, supporting evidence and a decision for that scope.
 
