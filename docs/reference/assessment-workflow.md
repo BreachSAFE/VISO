@@ -20,9 +20,24 @@ Choose **NIST SP 800-53 Rev. 5**, remove the sample for a manual assessment and 
 
 * **Parameters** shows two unassigned definitions. The organization must identify the inventory information and the review frequency. A [parameter label](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/catalog/json-reference/) describes what to supply. Only explicit values count as assignments. Choices remain options. **Definition missing** means the referenced ID could not be found in this catalog.
 * **Assessment objectives** lists the six objectives from the [NIST catalog](https://github.com/usnistgov/oscal-content/blob/v1.6.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json). **Assessment methods** describes what to examine, whom to interview and what to test. These sections describe proposed work. Opening them creates no evidence or findings.
-* **Evidence** contains available inventory results. Record work performed, attach files and save a manual decision. Export the review draft or ZIP before refreshing. The draft records step IDs and rule links. Consult the same catalog revision for full instructions.
+* Open **How this was checked** for the rule, field paths and digests when an inventory check ran. Record your decision, reviewer and rationale, then attach any supporting files. Export the review draft or ZIP before refreshing. The draft preserves step IDs, rule links and recorded step decisions. The ZIP also contains the files.
 
-In SCF reviews, **Assessment steps** comes from the assessment plan. For TDA-21, two of five steps have software inventory checks. **No linked check** means no inventory rule covers the step. **No inventory result** means a linked check yielded no result for this source. Evidence requests describe documents to collect. Related controls require separate review.
+In SCF reviews, **Assessment steps** comes from the assessment plan. The collapsed row counts each step once. **Present** means all matching checks passed, **gap** means at least one failed, and **manual** means there was no field result. Expand the row to distinguish **No linked check** from **No inventory result**. The counts describe inventory coverage even after you record a decision. **Control statement** shows the catalog's review cadence when supplied. **Guidance** separates implementation suggestions from maturity criteria. Neither is evidence that the organization meets a requirement.
+
+## Record a control decision
+
+Opening a control leaves it unreviewed. **Save review** records the displayed choice. **Satisfied** hides the other choices. Clearing the checkbox restores the prior selection in the open drawer. A new drawer defaults to **Needs evidence**. An untouched step stays **Unreviewed** and has no decision in the draft.
+
+| Choice | What it records |
+| --- | --- |
+| Needs evidence | The review is pending. Record what to obtain. |
+| Satisfied | The reviewer concludes the requirement is met. |
+| Not satisfied | The reviewer concludes the requirement is unmet or cannot be established. Explain why. |
+| Out of scope | The reviewer records an exclusion and its rationale. The control stays in the draft for traceability. |
+
+An explicit **Needs evidence** or **Not satisfied** step blocks saving the control as **Satisfied** until the reviewer resolves the discrepancy. An automated gap triggers a warning and remains visible alongside the saved decision. The viewer never promotes a step result to a control decision.
+
+[OSCAL 1.2.3 Assessment Results](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/) limits a finding's target status to `satisfied` or `not-satisfied`. [NIST SP 800-53A Rev. 5, p. 31](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf#page=42) allows an assessor to document an adverse determination when evidence is insufficient. A pending request alone makes no such determination. The viewer exports manual decisions in the draft and limits OSCAL findings to inventory check objectives.
 
 ## Review summary and follow-up
 
@@ -34,7 +49,9 @@ An optional **Remediation owner** identifies the person or team responsible for 
 
 ## Interpret the group strip
 
-Group membership follows the source catalog, including nested controls. Setup limits the review. Clicking a group, searching or filtering changes only the table. **All controls** clears the table filters. The draft still contains all controls in scope. Groups with inventory results appear first. A filter is hidden when it would show no rows or duplicate an existing result, even when that result is the entire group. Different subsets with equal counts remain distinct. An inventory can have multiple checks for one control.
+Group membership follows the catalog, including nested controls. Groups with inventory results appear first. Click a legend marker to filter controls within the current group or summary selection. Click it again to clear that filter. **All controls** resets the table. The four progress counts include each control once, even in Compare. The evidence tabs hide empty or duplicate subsets. Search and filters leave the exported assessment scope intact.
+
+**Needs remediation** selects explicit **Not satisfied** control decisions. **Unassigned owner** selects any follow-up without an owner on the same subject, including pending evidence requests. These filters appear when matching work exists and can overlap with progress counts.
 
 | Marker | Meaning |
 | --- | --- |

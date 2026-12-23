@@ -10,17 +10,18 @@ function reviewContext(c, id) {
   const index = c.context || packs[c.sha256];
   if (!index || !Object.hasOwn(index.records, id)) return;
   const record = index.records[id], bindings = Object.entries(rulesFor(c, id) || {});
-  const steps = record.steps.map(([key, label, text]) => ({
-    id: key, label, text,
+  const steps = record.steps.map(([key, label, text], index) => ({
+    id: key, reviewId: key || "#" + index, label, text,
     rules: bindings.filter(([, ids]) => ids.includes(key)).map(([rule]) => rule),
   }));
   return { ...record, steps, parameters: index.parameters };
 }
 
 // Render source references locally. Follow nested choices once per ID, even in a cycle.
-function sourcePanel(record, check, title) {
-  if (!record) return { heading: esc(title), body: "" };
-  const { statement, question, guidance, steps, methods, parameters, evidence = [], related = [] } = record;
+function sourcePanel(record, title, checks, previous, proof) {
+  if (!record) return { heading: esc(title), body: proof };
+  const { statement, question, guidance, steps, methods, parameters, evidence = [], related = [],
+    cadence, implementation = [], maturity = [], objectives = [] } = record;
   const ids = new Set(record.parameterIds);
   const parameter = id => Object.hasOwn(parameters, id) ? parameters[id] : undefined;
   const inserts = /\{\{\s*insert:\s*param,\s*([^\s,{}]+)\s*\}\}/g;
@@ -42,18 +43,30 @@ function sourcePanel(record, check, title) {
     `<div class="source-prose">${label ? "<b>" + esc(label) + "</b> " : ""}${text(line)}</div>`).join("");
   const heading = text(title);
   const inTitle = statement.length === 1 && statement[0][2] === title;
-  const requirement = inTitle ? "" : section("Control statement", prose(statement), "", !question && statement.length <= 5 && statement.reduce((n, line) => n + line[2].length, 0) < 600);
+  const requirement = inTitle ? "" : section("Control statement", prose(statement), cadence ? "Review · " + esc(cadence) : "",
+    !question && statement.length <= 5 && statement.reduce((n, line) => n + line[2].length, 0) < 600);
   const prompt = question ? `<div class="source-question"><b class="kicker">Control question</b><div class="source-prose">${text(question)}</div></div>` : "";
-  const linked = steps.filter(s => s.rules.length).length;
-  const checks = individualChecks(check);
-  const stepRows = steps.map(s => {
+  let present = 0, gaps = 0;
+  const stepRows = steps.map((s, i) => {
     const matches = checks.filter(r => s.rules.includes(r.id));
-    const state = !s.rules.length ? "No linked check" : !matches.length ? "No inventory result" :
-      matches.every(r => r.pass) ? "Fields present" : "Evidence gap";
-    const tone = !matches.length ? "" : matches.every(r => r.pass) ? "pass" : "warning";
-    return `<li class="review-step"><div class="step-label ${tone}">${esc(s.label || s.id)} · ${state}</div>
+    const pass = matches.length && matches.every(r => r.pass);
+    const tone = pass ? "pass" : matches.length ? "warning" : "";
+    if (pass) present++;
+    else if (matches.length) gaps++;
+    const state = matches.length ? fieldStatus(pass) : s.rules.length ? "No inventory result" : "No linked check";
+    const name = esc(s.label || s.id || "Step " + (i + 1));
+    return `<li class="review-step"><div class="step-heading">
+      <span class="step-label ${tone}">${name} · ${state}</span>
+      <select data-step="${esc(s.reviewId)}" form="reviewform" aria-label="Review ${name}">
+      ${opts(stepOutcomes, previous?.stepDecisions?.get(s.reviewId))}</select></div>
       <div class="source-prose">${text(s.text)}</div>${matches.map(r => `<small>${esc(r.detail)}</small>`).join("")}</li>`;
   }).join("");
+  const manual = steps.length - present - gaps;
+  const coverage = [
+    present && `<span class="pass">${num(present)} present</span>`,
+    gaps && `<span class="warning">${quantity(gaps, "gap")}</span>`,
+    manual && num(manual) + " manual",
+  ].filter(Boolean).join(" · ");
   const methodNames = methods.map(m => m.name).join(" · ");
   const methodRows = methods.map(m =>
     `<li class="review-method"><b>${text(m.name)}</b>${prose(m.objects)}</li>`).join("");
@@ -61,7 +74,12 @@ function sourcePanel(record, check, title) {
     `<li><b class="mono">${esc(key)}</b> ${text(name)}<small>${text(description)}</small></li>`).join("");
   const references = related.map(([name, key]) =>
     `<li>${esc(name)} · <b class="mono">${esc(key)}</b></li>`).join("");
-  const notes = prose(guidance);
+  const parts = [
+    ["Implementation", "Implementation guidance", implementation],
+    ["Maturity", "Maturity criteria", maturity],
+    ["Objectives", "Objectives", objectives],
+  ].filter(([, , lines]) => lines.length);
+  const notes = prose(guidance) + parts.map(([, name, lines]) => section(name, prose(lines), lines.length)).join("");
   const parameterRows = [];
   for (const id of ids) {
     const p = parameter(id);
@@ -77,10 +95,11 @@ function sourcePanel(record, check, title) {
   const body = `<section class="source-review">
     ${prompt}${requirement}
     ${section("Parameters", ids.size && `<ul>${parameterRows.join("")}</ul>`, ids.size, ids.size <= 3)}
-    ${section(question ? "Assessment steps" : "Assessment objectives", stepRows && `<ol>${stepRows}</ol>`, linked ? linked + " of " + steps.length + " linked" : steps.length, Boolean(linked))}
+    ${proof}
+    ${section(question ? "Assessment steps" : "Assessment objectives", stepRows && `<ol>${stepRows}</ol>`, coverage)}
     ${section("Assessment methods", methodRows && `<small>Suggested by the catalog. Record the work performed under Evidence.</small><ul>${methodRows}</ul>`, methodNames.length <= 30 ? esc(methodNames) : methods.length)}
     ${section("Evidence requests", requests && `<ul>${requests}</ul>`, evidence.length)}
-    ${section("Guidance", notes, guidance.length)}
+    ${section("Guidance", notes, parts.map(([label]) => label).join(" · ") || guidance.length)}
     ${section("Related controls", references && `<ul>${references}</ul><small>Each control requires a separate assessment.</small>`, related.length)}
   </section>`;
   return { heading, body };

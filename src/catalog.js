@@ -3,8 +3,9 @@
 // Preserve source clauses separately from observations and decisions.
 function controlText(rule) {
   const property = (part, name) => part.props?.find(x => x.name === name)?.value;
-  const statement = [], guidance = [], steps = [], methods = [];
-  const sections = new Map([["statement", statement], ["guidance", guidance], ["assessment-objective", steps]]);
+  const statement = [], guidance = [], steps = [], methods = [], implementation = [], objectives = [];
+  const sections = new Map([["statement", statement], ["guidance", guidance], ["assessment-objective", steps],
+    ["implementation-guidance", implementation], ["objective", objectives]]);
   function walk(part, lines) {
     if (part.name === "assessment-method") {
       lines = [];
@@ -18,7 +19,9 @@ function controlText(rule) {
   }
   for (const part of rule.parts || []) walk(part);
   const parameterIds = (rule.params || []).map(p => p.id);
-  return { statement, guidance, steps, methods, parameterIds };
+  return { statement, guidance, steps, methods, parameterIds,
+    ...(implementation.length ? { implementation } : {}),
+    ...(objectives.length ? { objectives } : {}) };
 }
 
 function indexCatalog(doc, options = {}) {

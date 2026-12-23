@@ -1796,6 +1796,11 @@ test("TDA-21 exports separate field results and provenance for the same control"
   await expect(page.locator(".overview")).toContainText("2 evidence checks · 1 passed · 1 gap");
   await expect(page.locator(".summary")).toContainText("1 of 1 controls with SBOM evidence");
   await page.click("[data-review]");
+  const steps = page.locator("summary", {hasText:"Assessment steps"});
+  await expect(steps).toContainText("1 present · 1 gap · 3 manual");
+  await expect(page.locator(".review-step").first()).toBeHidden();
+  await steps.press("Enter");
+  await expect(page.locator(".review-step").first()).toBeVisible();
   await expect(page.locator("#dcontent")).toContainText("TDA-21_A03 · Fields present");
   await expect(page.locator("#dcontent")).toContainText("TDA-21_A04 · Evidence gap");
   await expect(page.locator(".review-step")).toHaveCount(5);
@@ -1804,11 +1809,26 @@ test("TDA-21 exports separate field results and provenance for the same control"
   await page.locator("summary", {hasText:"Evidence requests"}).click();
   await expect(page.getByText("E-TDA-12", {exact:true})).toBeVisible();
   await expect(page.getByText("E-TDA-19", {exact:true})).toBeVisible();
+  const step = page.locator("[data-step]").first();
+  await expect(step).toHaveValue("");
+  await step.selectOption("Needs evidence");
+  await expect(step).toHaveAttribute("data-tone","warning");
+  await page.check("#satisfied");
+  await expect(page.locator("#reviewnotice")).toContainText("TDA-21_A01");
+  expect(await page.locator("#reviewform").evaluate(form => form.checkValidity())).toBe(false);
+  await page.uncheck("#satisfied");
+  await page.fill("#reviewer","Audit team");
+  await page.fill("#rationale","Request supporting documentation.");
+  await page.click("#savereview");
+  await page.click("[data-review]");
+  await steps.click();
+  await expect(step).toHaveValue("Needs evidence");
   await page.keyboard.press("Escape");
   await page.click("[data-act=export]");
   const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
   const { rows } = JSON.parse(require("node:fs").readFileSync(await draft.path()));
   expect(rows[0].steps.map(s => s.rules)).toEqual([[], [], ["software-version"], ["software-supplier"], []]);
+  expect(rows[0].steps.filter(s => s.decision)).toEqual([{id:"TDA-21_A01",rules:[],decision:"Needs evidence"}]);
   expect(rows[0].evidenceRequests).toEqual(["E-TDA-12", "E-TDA-19"]);
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("[data-scoped]")]);
   const fs = require("node:fs"), { unzipSync } = require("fflate");
@@ -1980,6 +2000,20 @@ test("group progress distinguishes inventory, pending review and final decisions
   const gov = page.locator("[data-group=gov]");
   await expect(gov).toHaveAttribute("data-progress", "idle");
   await expect(page.locator("[data-group=qts]")).toHaveAttribute("data-progress", "active");
+  await page.click("[data-scope=idle]");
+  await expect(page.locator("[data-review]")).toContainText("GOV-01");
+  await page.click("[data-scope=active]");
+  await expect(page.locator("[data-review]")).toContainText("QTS-07");
+  await expect(page.locator("[data-scope=complete]")).toBeDisabled();
+  await page.click("[data-review]");
+  const summary = name => page.locator(".source-review summary", {hasText:new RegExp("^" + name)});
+  await expect(summary("Control statement")).toContainText("Review · Annual");
+  await expect(summary("How this was checked")).toContainText("OPA · Wasm");
+  await expect(summary("Guidance")).toContainText("Implementation · Maturity");
+  await summary("Guidance").click();
+  await summary("Maturity criteria").click();
+  await expect(page.getByText("SCR-CMM Level 0 Not Performed", {exact:true})).toBeVisible();
+  await page.keyboard.press("Escape");
   await gov.click();
   await expect(page.locator("#reviewfilter")).toContainText("Not started");
   for (const [decision, expected] of [
@@ -1987,11 +2021,17 @@ test("group progress distinguishes inventory, pending review and final decisions
     ["Satisfied", "complete"], ["Out of scope", "complete"],
   ]) {
     await page.click("[data-review]");
-    await page.selectOption("#decision", decision);
+    await page.locator("#satisfied").setChecked(decision === "Satisfied");
+    if (decision !== "Satisfied") await page.selectOption("#decision", decision);
     await page.fill("#reviewer", "Reviewer");
     await page.fill("#rationale", "Scope documented");
     await page.click("#savereview");
     await expect(gov).toHaveAttribute("data-progress", expected);
+    await expect(page.locator(`[data-scope=${expected}]`)).toContainText("(1)");
+    if (decision === "Not satisfied") {
+      await page.click("[data-scope=remediation]");
+      await expect(page.locator("[data-review]")).toContainText("GOV-01");
+    } else await expect(page.locator("[data-scope=remediation]")).toBeHidden();
   }
   await page.click("#reassess");
   await expect(gov).toHaveAttribute("aria-label", /Review complete.*1 of 1 manually reviewed/);
@@ -2153,13 +2193,26 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
     await page.check(`#scopeoptions input[value="${id}"]`);
   await page.click("#setup [type=submit]");
   await page.locator("[data-review]").filter({hasText:"CRY-04"}).click();
-  await page.selectOption("#decision","Satisfied");
+  await expect(page.locator("#decision")).toHaveAttribute("data-tone","warning");
+  await page.selectOption("#decision","Not satisfied");
+  await expect(page.locator("#decision")).toHaveAttribute("data-tone","error");
+  await page.check("#satisfied");
+  await expect(page.locator("#decision")).toBeHidden();
+  await expect(page.locator("#reviewnotice")).toContainText("Inventory evidence gap");
+  await page.uncheck("#satisfied");
+  await expect(page.locator("#decision")).toHaveValue("Not satisfied");
+  await expect(page.locator("#reviewnotice")).toBeHidden();
+  await page.check("#satisfied");
   await page.fill("#reviewer","Compliance");
   await page.fill("#rationale","Follow up on the missing inventory fields");
   await page.click("#savereview");
   const group = page.locator('[data-group="cry"]');
   await expect(group).toHaveAttribute("data-progress","attention");
   await expect(group).toHaveAttribute("aria-label", /1 satisfied with an evidence gap/);
+  for (const key of ["attention","unassigned"]) {
+    await page.click(`[data-scope=${key}]`);
+    await expect(page.locator("[data-review]")).toContainText("CRY-04");
+  }
   await page.click('[data-group="gov"]');
   await page.fill("#reviewquery","gov-01");
   await page.locator("#reviewsummary").press("Enter");
@@ -2170,6 +2223,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
   await page.click("[data-review]");
+  await expect(page.locator("#satisfied")).toBeChecked();
   await page.fill("#remediationowner","  Platform & Ops  ");
   await page.locator("#addevidence").evaluate(el => {
     const dataTransfer = new DataTransfer();
@@ -2181,6 +2235,8 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await page.click("#reassess");
   await expect(group).toHaveAttribute("data-progress","attention");
   await expect(page.locator("[data-review]")).toContainText("Platform & Ops");
+  await expect(page.locator("[data-scope=unassigned]")).toBeHidden();
+  await expect(page.locator("[data-scope=remediation]")).toBeHidden();
   await page.click("#reviewsummary");
   await expect(metric("Without a remediation owner")).toBeDisabled();
   await expect(metric("Controls needing follow-up").locator("b")).toHaveText("1");

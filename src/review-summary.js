@@ -1,15 +1,37 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+const decisionTone = {
+  "Needs evidence": "warning", "Satisfied": "pass", "Not satisfied": "error", "Out of scope": "other",
+};
+const decisions = Object.keys(decisionTone);
+const outcomes = Object.fromEntries(decisions.map(d => [d, d]));
+const { Satisfied: satisfiedLabel, ...otherOutcomes } = outcomes;
+const stepOutcomes = { "": "Unreviewed", ...outcomes };
+const needsFollowUp = d => d === "Needs evidence" || d === "Not satisfied";
+const fieldStatus = pass => pass ? "Fields present" : "Evidence gap";
+const hasConflict = (check, decision) => check?.pass === false && decision === satisfiedLabel;
 // Keep the manual decision and the field result independent for each subject.
 function controlResult(c, id, who) {
+  const key = reviewKey(c, id, who);
   const check = evidenceCheck(c, id, who);
-  const review = reviews.get(reviewKey(c, id, who));
+  const review = reviews.get(key);
   const decision = review?.decision;
   const gap = check?.pass === false;
-  const conflict = gap && decision === "Satisfied";
-  const followUp = decision !== "Out of scope" && (gap || decision === "Needs evidence" || decision === "Not satisfied");
-  const status = decision || (check ? gap ? "Evidence gap" : "Fields present" : "Unassessed");
-  return { check, review, decision, status, gap, conflict, followUp };
+  const conflict = hasConflict(check, decision);
+  const followUp = decision !== "Out of scope" && (gap || needsFollowUp(decision));
+  const unassigned = followUp && !review?.remediationOwner;
+  const status = decision || (check ? fieldStatus(check.pass) : "Unassessed");
+  return { key, check, review, decision, status, gap, conflict, followUp, unassigned };
+}
+
+// Apply the same precedence to one control, a comparison or an entire group.
+const progressLabels = {
+  idle: "Not started", active: "In progress", complete: "Complete", attention: "Needs attention",
+};
+function reviewProgress(records) {
+  if (records.some(r => r.conflict)) return "attention";
+  if (records.every(r => r.decision && !r.followUp)) return "complete";
+  return records.some(r => r.decision || r.check) ? "active" : "idle";
 }
 
 // Table filters never reduce the assessment scope. Reuse each predicate when
@@ -32,7 +54,7 @@ function reviewSummary(c, targets, results) {
       <h4>Follow-up</h4>
       ${rows.some(r => r.conflict) ? metric("Satisfied with an evidence gap", r => r.conflict, "attention") : ""}
       ${metric("Controls needing follow-up", r => r.followUp)}
-      ${metric("Without a remediation owner", r => r.followUp && !r.review?.remediationOwner)}
+      ${metric("Without a remediation owner", r => r.unassigned)}
       <h4>Manual decisions</h4>
       ${metric("Unreviewed", r => !r.decision)}
       ${decisions.map(d => metric(d, r => r.decision === d)).join("")}

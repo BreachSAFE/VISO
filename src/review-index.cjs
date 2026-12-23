@@ -53,7 +53,10 @@ module.exports = function reviewIndex(scfDoc, plan, scf, hash, catalogs, sources
       assert(expected.delete(r.id + "/" + key), link.href);
       return [key, requests[key][0], requests[key][1]];
     });
-    Object.assign(record, { question: guidance[0][2], guidance: [], steps, evidence });
+    // SCF's CMM objectives describe maturity. The assessment plan supplies the steps.
+    Object.assign(record, { question: guidance[0][2], guidance: [], steps, evidence,
+      cadence: property(r, "conformity-cadence"), maturity: record.objectives });
+    delete record.objectives;
   }
   assert.equal(expected.size, 0);
   assert.deepEqual(controls.map(r => [r.id, r.title]), scf.controls);
