@@ -475,6 +475,8 @@ function exportReview() {
             ...row,
             evidence: {
               rule: check.id,
+              engine: check.engine,
+              policySha256: check.policySha256,
               paths: check.paths,
               supportingSteps: check.steps,
               version: checkVersion,

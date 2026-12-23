@@ -11,3 +11,4 @@ __pycache__/
 *.html
 !src/shell.html
 .env*
+policies/inventory.wasm
