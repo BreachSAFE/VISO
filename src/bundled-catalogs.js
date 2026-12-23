@@ -34,22 +34,19 @@ function catalogSources() {
   return library;
 }
 
-// Build the two manual NCUA selections from the exact offline files in the pack.
-function ncuaCatalogs() {
+function financialCatalogs() {
   const { readFileSync } = require("node:fs");
-  const { createHash } = require("node:crypto");
   const { join } = require("node:path");
-  const { indexCatalog } = require("./catalog.js");
-  const { repo, revision, catalogs } = require("./catalogs/ncua.json");
-  return [[catalogs.full, "ncua-part-748.json"], [catalogs.cyber, "ncua-cyber.json"]].map(([ref, file]) => {
-    const bytes = readFileSync(join(__dirname, "../docs/tutorials", file));
-    const sha256 = createHash("sha256").update(bytes).digest("hex");
-    if (sha256 !== ref.sha256) throw Error("Unexpected NCUA catalog digest for " + file);
-    const catalog = indexCatalog(JSON.parse(bytes), { text: true });
-    if (catalog.controls.length !== ref.controls) throw Error("Unexpected NCUA scope for " + file);
-    const path = ref.file.split("/").map(encodeURIComponent).join("/");
-    return { ...catalog, sha256, collection: "NCUA · Credit unions",
-      sourceUrl: "https://github.com/" + repo + "/blob/" + revision + "/" + path };
+  const { packs, verifiedCatalog } = require("./financial-catalogs.js");
+  return packs.flatMap(({ name, collection, files }) => {
+    const { repo, revision, catalogs } = require("./catalogs/" + name + ".json");
+    return Object.entries(files).map(([key, file]) => {
+      const ref = catalogs[key];
+      const bytes = readFileSync(join(__dirname, "../docs/tutorials", file));
+      const path = ref.file.split("/").map(encodeURIComponent).join("/");
+      return { ...verifiedCatalog(bytes, ref), collection,
+        sourceUrl: "https://github.com/" + repo + "/blob/" + revision + "/" + path };
+    });
   });
 }
 
@@ -58,7 +55,7 @@ function bundledCatalogs() {
   return catalogSources().map(c => {
     if (!groups[c.sha256]) throw Error("Refresh group metadata for " + c.short);
     return { ...c, groups: groups[c.sha256] };
-  }).concat(ncuaCatalogs());
+  }).concat(financialCatalogs());
 }
 
 module.exports = { bundledCatalogs, catalogSources };

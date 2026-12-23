@@ -135,9 +135,9 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("[data-act=export]")).toBeHidden();
   const payload = JSON.parse(await page.locator("#payload").textContent());
   expect(payload.bundle).toEqual({});
-  expect(payload.library).toHaveLength(50);
+  expect(payload.library).toHaveLength(51);
   expect(payload.library.filter(c => c.source)).toHaveLength(14);
-  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(50);
+  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(51);
   expect(payload.licenses).toContain("CC BY-SA 4.0");
   await page.setInputFiles("#file", {
     name: "wrong.json",
@@ -157,6 +157,24 @@ test("both NCUA scopes ship offline with no imported files", async ({ page }) =>
     await page.selectOption("#framework", { label });
     await expect(page.locator("#scopeinfo")).toContainText(count + " selected · 0 with inventory checks");
   }
+});
+
+test("FFIEC keeps all 79 procedures unassessed and labels indirect section links", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.click("#removefiles");
+  await page.selectOption("#framework", { label: "FFIEC · Information Security" });
+  await expect(page.locator("#scopeinfo")).toContainText("79 selected · 0 with inventory checks");
+  await page.fill("#subject", "Example financial institution");
+  await startReview(page);
+  await expect(page.locator('[data-subset="unreviewed"]')).toContainText("79");
+  await page.fill("#reviewquery", "ffiec-is-06-12");
+  await page.locator("[data-review]").first().click();
+  const source = page.locator(".source-review");
+  await expect(source).toContainText("Suggested handbook section · II.C.10.a");
+  await expect(source).toContainText("SCF 2026.4 via section only · CFG-02");
+  await expect(source).toContainText("baseline register");
+  await expect(source.locator(".review-step", { hasText: "No linked check" })).toHaveCount(1);
 });
 
 test("Part 748 starts unassessed with source conditions, manual steps and a limited SCF link", async ({ page }) => {
@@ -240,10 +258,10 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
 }) => {
   await page.goto(url + "#library");
   await expect(page.locator("[data-catalog]")).toHaveCount(25);
-  await expect(page.locator("#pagerange")).toHaveText("1–25 of 45");
+  await expect(page.locator("#pagerange")).toHaveText("1–25 of 46");
   await page.click("#nextpage");
-  await expect(page.locator("[data-catalog]")).toHaveCount(20);
-  await expect(page.locator("#pagerange")).toHaveText("26–45 of 45");
+  await expect(page.locator("[data-catalog]")).toHaveCount(21);
+  await expect(page.locator("#pagerange")).toHaveText("26–46 of 46");
   await page.click("[data-lib=archive]");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
   await page.click("[data-lib=catalogs]");
@@ -706,10 +724,10 @@ test("inspect both inventories and cross-catalog coverage from any baseline", as
     "2 CBOMs · 10 checks · 7 gaps"
   );
   await expect(page.locator("#dcontent")).toContainText(
-    "8 of 45 with linked evidence"
+    "8 of 46 with linked evidence"
   );
   await expect(page.locator(".sourcechecks .sourcechecks")).toHaveCount(2);
-  await expect(page.locator("[data-choice^=catalog-], [data-choice=csf-2]")).toHaveCount(45);
+  await expect(page.locator("[data-choice^=catalog-], [data-choice=csf-2]")).toHaveCount(46);
   await expect(
     page.locator("[data-choice]").filter({ hasText: "SCF 2026.4" })
   ).toContainText("AST-04 · CRY-04 · QTS-07 · QTS-07.1 · TDA-21.1");
@@ -1505,7 +1523,7 @@ test("additional catalogs support manual comparison without inheriting NIST cred
   await openFiles(page, [cbomFile("One"), cbomFile("Two")]);
   await page.click("#pack");
   const picker = page.locator("#drawer");
-  await expect(picker.locator("[data-choice]")).toHaveCount(46);
+  await expect(picker.locator("[data-choice]")).toHaveCount(47);
   await expect(picker).not.toContainText("September 2026");
   await expect(picker).toContainText("SCF 2026.4");
   await page.keyboard.press("Escape");
@@ -1563,7 +1581,7 @@ test("Assess can remove the sample and create separate manual reviews without an
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
   await expect(page.locator("#launch")).toBeHidden();
-  await expect(page.locator("#framework optgroup option")).toHaveCount(45);
+  await expect(page.locator("#framework optgroup option")).toHaveCount(46);
   await page.click("#removefiles");
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");

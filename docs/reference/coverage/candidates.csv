@@ -1,0 +1,9 @@
+url,revision,oscal,sha256,full_validation,errors,warnings,constraints
+https://www.openkritis.de/oscal/cer-guidelines.oscal.json,2026-07-18,1.2.3,62d5efd717c349bf95fa82e155726e873afede36f7f3aacb070c8a14e3c8d2ff,Failed,23,0,oscal-unique-link-in-context-location
+https://www.openkritis.de/oscal/gwa-03109-6.oscal.json,2026-11-19,1.2.3,85395bd4532299562104afa94f8fc3bfa9c7535fb2b35e0228bdb6fa0e0541ef,Failed,116,0,oscal-unique-link-in-context-location
+https://www.openkritis.de/oscal/implementing-act.oscal.json,2026-11-18,1.2.3,068c8fa144a8cb4f4b592ecfa6f005df7d60db56e94626acea74ff99257b22cf,Failed,96,0,"oscal-catalog-control-require-statement-when-not-withdrawn, oscal-control-statement-part-name, oscal-group-part-name, oscal-unique-link-in-context-location"
+https://www.openkritis.de/oscal/nccs.oscal.json,2026-12-17,1.2.3,a697f9737d0b37395b96ba58385fc7b92dee760756a05407d2d1ea90f429e46b,Failed,15,0,oscal-unique-link-in-context-location
+https://www.openkritis.de/oscal/okat-cloud.oscal.json,2026-11-18,1.2.3,b1ea37a535a9110d9e3ec51e33ae87f2ae746f85351daf897c78ca56e0fc4c3c,Failed,6,0,oscal-unique-link-in-context-location
+https://www.openkritis.de/oscal/okat-energie.oscal.json,2026-12-03,1.2.3,2aec475d1ce7876f17dafaff759654a157fb52a45081403c46e045cf0bc97ed6,Failed,3,0,oscal-unique-link-in-context-location
+https://www.openkritis.de/oscal/okat-kritis.oscal.json,2026-12-03,1.2.3,4331720ec62f0c2b3dd46b1dda11e114a34a48310670cfb84c85b9ec22699fec,Failed,3,0,oscal-unique-link-in-context-location
+https://www.openkritis.de/oscal/tk-sicherheitskatalog.oscal.json,2026-11-26,1.2.3,93d3319eb0bd112cfa4aeb181e484f0e9d920bfe185641fcb6f3f5e83fe6c15b,Failed,2,3,oscal-catalog-control-require-statement-when-not-withdrawn
