@@ -16,7 +16,7 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Open files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Open files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
-| Pack library | 40 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
+| Pack library | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
 | Apply catalog | A selected source and an active catalog | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 
@@ -30,13 +30,13 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Packaging | fflate | Compress the five linked OSCAL documents |
 | Browser | HTML, CSS, JavaScript, native File and Blob APIs | Local import, search, comparison, review, downloads and print |
 | Build | Node.js, Ajv 8.20.0, ajv-formats 3.0.1 | Compile the [NIST OSCAL 1.2.3 schema](https://github.com/usnistgov/OSCAL/releases/tag/v1.2.3) into the page |
-| Reference data | [NIST, Australian, German and community collections](oscal-sources.md) | Versioned catalog and resolved baseline indexes |
+| Reference data | [SCF, NIST, AWS, ComplianceAsCode, Australian, German and community collections](oscal-sources.md) | Versioned catalog and resolved baseline indexes |
 | Optional preparation | Python 3, Node.js, Go epack-core 0.14.3 | Verify trusted prepared packs and embed their original bytes |
 | External evaluation used in the examples | CycloneDX 1.7 CBOM, sbom-tools 0.4.0, OSCAL CLI 3.2.0 | Evaluate a saved file and check linked OSCAL documents |
 | Separate policy experiment | Lula 0.16.0, embedded OPA, Rego | Evaluate a narrow inventory evidence rule |
 | Tests | Playwright | Chromium, Firefox and WebKit viewer tests |
 
-No database, scanner, policy server or Go executable runs inside the HTML. The local SCF development copy and customer evidence stay outside the standard release.
+No database, scanner, policy server or Go executable runs inside the HTML. The standard build includes the SCF 2026.4 reference index. Customer evidence stays outside the build.
 
 ## Source tree
 

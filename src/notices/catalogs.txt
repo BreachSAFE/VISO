@@ -6,8 +6,25 @@ display names are shortened or translated. Publishers do not endorse the
 viewer, its evidence mappings or any decisions made with it. Each collection
 retains its own terms. The indexes are provided without warranty.
 
-The exact input URL and SHA-256 for each additional catalog are included with
-its index and in the source register.
+The source register identifies the catalogs and their publishers. Bundled
+indexes include a SHA-256 digest of the catalog file used for indexing.
+
+Secure Controls Framework® (SCF) 2026.4
+© Secure Controls Framework Council, LLC · https://securecontrolsframework.com/
+Creative Commons Attribution-NoDerivatives 4.0 International
+https://creativecommons.org/licenses/by-nd/4.0/
+https://securecontrolsframework.com/terms-and-conditions
+This local build indexes SCF control IDs, titles and crosswalks. The development
+copy has its own metadata and moves two non-URL notes to resource remarks.
+The indexed controls and crosswalks match the source. BreachSAFE supplies the
+evidence checks independently.
+
+AWS Security Hub · Apache License 2.0
+https://github.com/awslabs/oscal-content-for-aws-services
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+CUSP Fedora · ComplianceAsCode test data · Apache License 2.0
+https://github.com/ComplianceAsCode/oscal-content
 https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/blob/main/docs/reference/oscal-catalog-audit.csv
 
 Australian ISM and Assessment evidence guide for enterprise IT (E4EIT)

@@ -29,7 +29,7 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
 | OSCAL catalog or resolved profile in catalog form | Controls in Pack library, ready to apply |
 
-This build includes **40 selectable catalogs and baselines** plus **five historical references**. See the [source register](docs/reference/oscal-sources.md) for the NIST, Australian, German and community collections. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
+This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Pack library** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
 
 ## Compare two sources
 
@@ -55,7 +55,7 @@ The reviewer can download the selected source file, save the individual finding 
 
 Choose a framework from the grouped report selector, or open **Pack library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
-The viewer bundles searchable indexes of control IDs and labels. Seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
+The viewer bundles searchable indexes of control IDs and labels. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
 
 **Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
@@ -69,12 +69,12 @@ Selecting a saved PQC, PCI DSS or NTIA report leaves the original report and evi
 | NIST SP 800-53 Rev. 5, full catalog and Low, Moderate and High baselines | CM-8 | SC-13 |
 | NIST SP 800-171 Rev. 3 | 03.04.10 | 03.13.11 |
 | NIST SP 800-172 Rev. 3 | 03.04.03E | No link |
-| Local SCF 2026.4 development copy | AST-04 | CRY-04 |
+| Bundled SCF 2026.4 development copy | AST-04 | CRY-04 |
 | Local SCF 2026.4 cryptographic preview | Outside profile | CRY-04 |
 
-Both supported local SCF copies also link tool attribution, subject associations, certificate dates and protocol records to QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 respectively. Approval and enforcement require separate records.
+Both supported SCF copies also link tool attribution, subject associations, certificate dates and protocol records to QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 respectively. Approval and enforcement require separate records.
 
-These are BreachSAFE evidence links. A field check cannot establish whether protection is enforced or inventories are maintained. The NIST indexes use the recorded catalog revision and active baseline controls. The Privacy baseline, AI RMF and SSDF currently have no linked checks. The local SCF copies are selected by UUID and version. These identifiers do not authenticate the source. A crosswalk never grants credit. Other catalogs support manual review. SCF content stays outside the repository.
+These are BreachSAFE evidence links. A field check cannot establish whether protection is enforced or inventories are maintained. The NIST indexes use the recorded catalog revision and active baseline controls. The Privacy baseline, AI RMF and SSDF currently have no linked checks. The SCF copies are selected by UUID and version. These identifiers do not authenticate the source. A crosswalk never grants credit. Other catalogs support manual review. Review [SCF terms](https://securecontrolsframework.com/terms-and-conditions) before redistributing this local build.
 
 ## Prepare a private, portable copy
 
@@ -105,7 +105,7 @@ The published example below predates the expanded library and review attachments
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
 ```
 
-To build from source, run these commands from the repository root. The build checks the three example inventories, 45 reference indexes and an empty private evidence bundle.
+To build from source, run these commands from the repository root. The build checks the three example inventories, 48 reference indexes and an empty private evidence bundle.
 
 ```sh
 version=$(node -p "require('./package.json').version")

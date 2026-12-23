@@ -23,7 +23,7 @@ The reader visits the top-level `components` array and nested child components. 
 | SP 800-53 Rev. 5 full, Low, Moderate, High | CM-8 | SC-13 | CM-8 |
 | SP 800-171 Rev. 3 | 03.04.10 | 03.13.11 | — |
 | SP 800-172 Rev. 3 | 03.04.03E | — | — |
-| Local SCF development catalog | AST-04 | CRY-04 | — |
+| Bundled SCF 2026.4 development catalog | AST-04 | CRY-04 | — |
 | Local SCF cryptographic preview | — | CRY-04 | — |
 
 A dash indicates no mapping. The Privacy baseline, AI RMF and SSDF have no mapped inventory checks. Software version coverage is available in the inventory report. A mixed document retains both kinds of checks in that report. Its framework identity mapping uses the cryptographic population. [SCF-specific evidence](../explanation/assessment-trace.md) has additional applicability rules.

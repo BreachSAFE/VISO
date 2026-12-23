@@ -3,8 +3,8 @@ let selectedCatalog =
   library.find((x) => x.refs.length) ||
   library.find((x) => x.short === "NIST SP 800-53 Rev. 5") ||
   library[0];
-let view = selectedCatalog.refs.length ? "mappings" : "catalogs";
-// These two local development catalogs have different scopes.
+let view = "catalogs";
+// The bundled development catalog and the optional crypto preview have different scopes.
 const scfCopies = new Map([
   ["3dff4331-a5b4-4fad-b830-bbcec18ff84d@2026.4", "SCF 2026.4"],
   [
@@ -92,10 +92,13 @@ function showLibrary() {
       <p>${esc(collectionName(c))} · ${esc(catalogDetail(c))}</p>
       <p>Version ${esc(c.version)} · OSCAL ${esc(c.oscal)}</p>
       ${c.source ? "<p>NIST OSCAL Content 1.6.0</p>" + dump(c.source) : ""}
-      ${c.sha256 ? "<p>SHA-256 of the original catalog</p>" + dump(c.sha256) : ""}
-      ${c.sourceUrl ? `<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(c.sourceUrl)}">View original JSON on GitHub ↗</a>` : ""}`);
+      ${c.collection === "AWS" ? "<p>Validation reported 452 missing method properties. Manual review only.</p>" : ""}
+      ${c.collection === "ComplianceAsCode" ? "<p>Test data for ComplyTime. Manual review only.</p>" : ""}
+      ${c.sha256 ? "<p>SHA-256 of the indexed catalog file</p>" + dump(c.sha256) : ""}
+      ${c.sourceUrl ? `<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(c.sourceUrl)}">${scfName(c) ? "Secure Controls Framework" : "View original JSON on GitHub"} ↗</a>` : ""}`);
   };
-  let limit = 40;
+  const pageSize = view === "catalogs" ? 50 : 40;
+  let limit = pageSize;
   const collection = view === "archive" ? archived : active;
   if (view === "catalogs" || view === "archive") {
     const groups = groupedCatalogs(collection);
@@ -104,7 +107,7 @@ function showLibrary() {
         `<option value="${esc(label)}">${esc(label)} (${list.length})</option>`
       ).join("")}</select></label>`;
     $("libgroup").onchange = () => {
-      limit = 40;
+      limit = pageSize;
       draw();
     };
   }
@@ -122,7 +125,7 @@ function showLibrary() {
       )
       .join("")}</select></label>`;
     $("sourcecontrol").onchange = () => {
-      limit = 40;
+      limit = pageSize;
       draw();
     };
   }
@@ -231,7 +234,7 @@ function showLibrary() {
       };
   }
   $("libquery").oninput = () => {
-    limit = 40;
+    limit = pageSize;
     draw();
   };
   draw();

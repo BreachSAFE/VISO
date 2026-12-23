@@ -88,9 +88,9 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("[data-act=export]")).toBeHidden();
   const payload = JSON.parse(await page.locator("#payload").textContent());
   expect(payload.bundle).toEqual({});
-  expect(payload.library).toHaveLength(45);
+  expect(payload.library).toHaveLength(48);
   expect(payload.library.filter(c => c.source)).toHaveLength(14);
-  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(45);
+  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(48);
   expect(payload.licenses).toContain("CC BY-SA 4.0");
   await page.setInputFiles("#file", {
     name: "wrong.json",
@@ -145,7 +145,7 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   page,
 }) => {
   await page.goto(url + "#library");
-  await expect(page.locator("[data-catalog]")).toHaveCount(40);
+  await expect(page.locator("[data-catalog]")).toHaveCount(43);
   await page.click("[data-lib=archive]");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
   await page.click("[data-lib=catalogs]");
@@ -420,6 +420,22 @@ test("apply a framework first, then reassess the loaded CBOM without another upl
   await expect(page.locator("[data-doc]")).toHaveCount(5);
   await expect(page.locator("#reassess")).toBeVisible();
 });
+test("the bundled SCF crosswalk is available offline without importing a catalog", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url + "#library");
+  await expect(page.locator(".overview")).toContainText("SCF 2026.4");
+  await expect(page.locator(".overview")).toContainText("1,606 active controls");
+  await expect(page.locator("[data-lib=mappings] strong")).toHaveText("275");
+  await page.click("#catalogsource");
+  await expect(page.locator("#dcontent a")).toHaveAttribute("href", "https://securecontrolsframework.com/");
+  await page.keyboard.press("Escape");
+  await page.click("[data-lib=mappings]");
+  await page.selectOption("#sourcecontrol", "");
+  await page.fill("#libquery", "FFIEC");
+  await expect(page.locator("[data-ref]")).toContainText("217 mapped");
+  await expect(page.locator("[data-ref]")).toContainText("Information Security");
+});
+
 test("SCF compares only mapped evidence and preserves the review when rerun", async ({
   page,
 }) => {
@@ -447,7 +463,6 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
     ),
   });
   await page.setInputFiles("#catalogfiles", [
-    fixture("2026.4"),
     fixture("other"),
   ]);
   await expect(page.locator("#catalogstatus")).toContainText("test-other.json");
@@ -484,12 +499,12 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   await page.click("nav [data-page=compare]");
   await expect(page.locator("#reassess")).toHaveText("Reassess all");
   await expect(page.locator(".overview")).toContainText(
-    "4 evidence checks · 3 passed · 1 gap"
+    "10 evidence checks · 3 passed · 7 gaps"
   );
   await expect(page.locator(".overview")).toContainText(
-    "0 of 3 manually reviewed for both"
+    "0 of 1,606 manually reviewed for both"
   );
-  await expect(page.locator(".choiceCell")).toHaveCount(4);
+  await expect(page.locator(".choiceCell")).toHaveCount(10);
   await page.fill("#reviewquery", "gov-01");
   await expect(page.locator(".choiceCell")).toHaveText([
     "Unassessed",
@@ -521,8 +536,8 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   const { rows } = JSON.parse(
     require("node:fs").readFileSync(await download.path())
   );
-  expect(rows).toHaveLength(6);
-  expect(rows.filter((r) => r.evidence)).toHaveLength(4);
+  expect(rows).toHaveLength(3212);
+  expect(rows.filter((r) => r.evidence)).toHaveLength(10);
   expect(rows.filter((r) => r.decision)).toHaveLength(1);
   expect(rows.find((r) => r.decision)).toMatchObject({
     control: "cry-04",
@@ -538,7 +553,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   });
   await page.keyboard.press("Escape");
   await page.click("[data-scope=checks]");
-  await expect(page.locator(".choiceCell")).toHaveCount(4);
+  await expect(page.locator(".choiceCell")).toHaveCount(10);
 });
 test("rerun both inventories from any baseline and inspect cross-catalog coverage", async ({
   page,
@@ -588,13 +603,16 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
   await expect(page.locator("#reviewrows .checkstate")).toHaveCount(0);
   await page.click("#reassess");
   await expect(page.locator("#dcontent")).toContainText(
-    "2 CBOMs · 4 checks · 1 gap"
+    "2 CBOMs · 10 checks · 7 gaps"
   );
   await expect(page.locator("#dcontent")).toContainText(
-    "7 of 40 catalogs with evidence"
+    "8 of 43 catalogs with evidence"
   );
   await expect(page.locator(".sourcechecks")).toHaveCount(2);
-  await expect(page.locator("[data-coverage]")).toHaveCount(40);
+  await expect(page.locator("[data-coverage]")).toHaveCount(43);
+  await expect(
+    page.locator("[data-coverage]").filter({ hasText: "SCF 2026.4" })
+  ).toContainText("AST-04 · CRY-04 · QTS-07 · QTS-07.1 · TDA-21.1");
   await expect(
     page.locator("[data-coverage]").filter({ hasText: "PRIVACY" })
   ).toContainText("No linked evidence");
@@ -1243,6 +1261,7 @@ test("inspect published and community indexes offline, with the previous ISM kep
   await page.goto(url + "#library");
   const rows = page.locator("[data-catalog]");
   for (const [label, count] of [
+    ["Secure Controls Framework", 1], ["AWS", 1], ["ComplianceAsCode", 1],
     ["NIST", 10], ["Australia · ISM", 6], ["Australia · E4EIT", 9],
     ["Germany · BSI", 10], ["Community", 5],
   ]) {
@@ -1272,12 +1291,12 @@ test("additional catalogs support manual comparison without inheriting NIST cred
   await page.goto(url);
   await page.click("#clearpractice");
   await page.setInputFiles("#file", [cbomFile("One"), cbomFile("Two")]);
-  await expect(page.locator("#pack option")).toHaveCount(41);
+  await expect(page.locator("#pack option")).toHaveCount(44);
   const picker = page.locator("#pack");
   await expect(picker).not.toContainText("September 2026");
-  await expect(picker).not.toContainText("AWS Security Hub");
-  await expect(picker).not.toContainText("cusp_fedora");
+  await expect(picker).toContainText("SCF 2026.4");
   for (const [label, count] of [
+    ["AWS Security Hub · 452 warnings", "452"], ["CUSP Fedora · Test data", "25"],
     ["Australian ISM", "1,228"], ["BSI TLS minimum standard · Draft", "17"],
     ["E4EIT · Governance and culture", "9"], ["EU AI Act · Community", "50"],
     ["DORA implementation · Draft", "12"],

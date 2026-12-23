@@ -4,6 +4,12 @@ Select the control population for a review and keep it tied to the appropriate s
 
 [Documentation](../README.md) · [How-to guides](README.md)
 
+## Start with SCF
+
+From the standard start page, choose **Pack library → Apply catalog** to review the loaded example against **SCF 2026.4**. Opening the viewer directly at `#library` starts with no examples. In that case, **Apply catalog** opens **Open files** so you can select an inventory or assessment. The viewer keeps the selected catalog.
+
+To browse the crosswalks without an inventory, choose **Mapped references**. Set **Source control** to **All controls** and search for **FFIEC**.
+
 ## Apply a bundled baseline
 
 1. Open the inventory or assessment. For a comparison, select both files together.

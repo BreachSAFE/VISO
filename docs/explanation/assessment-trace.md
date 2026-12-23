@@ -41,7 +41,7 @@ These links are BreachSAFE judgments about relevance. The publisher supplies the
 
 - **asset-identity** counts cryptographic assets, names and distinct nonblank asset references.
 - **tls-inventory** checks that each recorded TLS entry includes a reference, version and at least one named suite. With no TLS entries, it skips the check.
-- [The SCF checks](../../src/scf.js) test additional fields. They appear under their mapped controls when a supported local SCF copy is loaded.
+- [The SCF checks](../../src/scf.js) test additional fields. They appear under their mapped controls in the bundled SCF 2026.4 index and the optional cryptography preview.
 
 The viewer runs JavaScript in the tab. It has no OPA, Lula or sbom-tools runtime. It does not connect to the target or PostgreSQL.
 

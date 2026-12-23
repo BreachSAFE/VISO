@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "docs/reference/oscal-catalog-audit.csv"
 OUT = ROOT / "src/catalogs"
 # Publisher and original source filename form the allowlist. Preserve stable order.
+SCF_SHA256 = "4b5d413784578057c00e610131a54ad011d8977ce82d60a29f40ffb69007e7b1"
+AWS_SHA256 = "916b0d94359061632f068b2c131c0538c59231c1a065026f83a898f1a4334d33"
 SOURCES = {
+    "aws": [("awslabs", "aws_security-hub.oscal", "AWS Security Hub · 452 warnings")],
+    "fedora": [("ComplianceAsCode", "catalog", "CUSP Fedora · Test data")],
     "ism": [
         ("AustralianCyberSecurityCentre", "ISM_catalog", "Australian ISM"),
         *[("AustralianCyberSecurityCentre", f"ISM_{code}-baseline-resolved-profile_catalog",
@@ -66,11 +70,16 @@ process.stdout.write(JSON.stringify(input.map(indexCatalog)));
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Directory containing audited catalog JSON")
+    parser.add_argument("--scf", type=Path, required=True, help="Validated SCF 2026.4 catalog JSON")
     args = parser.parse_args()
     approved = {}
     with AUDIT.open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
-            if row["validation"] != "passed" or row["warnings"] != "0":
+            # Only this exact AWS revision has been reviewed with warnings.
+            if row["sha256"] == AWS_SHA256:
+                if row["validation"] != "passed with warnings" or row["warnings"] != "452":
+                    raise ValueError("Unexpected AWS validation result")
+            elif row["validation"] != "passed" or row["warnings"] != "0":
                 continue
             url = urlsplit(row["source_url"])
             key = row["publisher"], unquote(Path(url.path).stem)
@@ -90,8 +99,17 @@ def main():
     if required - files.keys():
         raise ValueError(f"Missing or modified catalog(s) by SHA-256: {sorted(required - files.keys())}")
 
+    scf = args.scf.read_bytes()
+    if hashlib.sha256(scf).hexdigest() != SCF_SHA256:
+        raise ValueError("Missing or modified SCF 2026.4 development catalog")
+    files[SCF_SHA256] = scf
+    approved["SCF", "catalog"] = {
+        "sha256": SCF_SHA256, "source_url": "https://securecontrolsframework.com/",
+        "uuid": "3dff4331-a5b4-4fad-b830-bbcec18ff84d", "version": "2026.4", "index_rows": "1606",
+    }
     output = {}
-    for group, specs in SOURCES.items():
+    groups = {**SOURCES, "scf": [("SCF", "catalog", "SCF 2026.4")]}
+    for group, specs in groups.items():
         records = [approved[pub, name] for pub, name, _ in specs]
         data = b"[" + b",".join(files[r["sha256"]] for r in records) + b"]"
         result = subprocess.run(["node", "-e", INDEX], input=data, cwd=ROOT,
@@ -101,7 +119,7 @@ def main():
             raise ValueError(f"Missing index for {group}")
         for index, row, (publisher, _, label) in zip(indexes, records, specs):
             if (index["uuid"] != row["uuid"] or index["version"] != row["version"]
-                    or len(index["controls"]) != int(row["index_rows"]) or index["refs"]):
+                    or len(index["controls"]) != int(row["index_rows"]) or len(index["refs"]) != (275 if group == "scf" else 0)):
                 raise ValueError(f"Unexpected metadata or crosswalks for {label}")
             index.update(short=label, sha256=row["sha256"], sourceUrl=row["source_url"],
                          historical=group == "ism" and publisher == "monch1962")
@@ -112,7 +130,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     for group, text in output.items():
         (OUT / f"{group}.json").write_text(text, encoding="utf-8")
-        print(group, len(SOURCES[group]))
+        print(group, len(groups[group]))
 
 
 if __name__ == "__main__":

@@ -16,6 +16,9 @@
 !src/shell.html
 !src/style.css
 !src/nist-index.json
+!src/catalogs/aws.json
+!src/catalogs/fedora.json
+!src/catalogs/scf.json
 !src/catalogs/bsi.json
 !src/catalogs/community.json
 !src/catalogs/e4eit.json

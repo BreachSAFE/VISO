@@ -1,6 +1,6 @@
 {
   "name": "@breachsafe/compliance-viewer",
-  "version": "0.9.7-dev",
+  "version": "0.9.8-dev",
   "private": true,
   "description": "Offline CycloneDX CBOM evidence checks and OSCAL assessment review",
   "homepage": "https://breachsafe.io",
