@@ -1,4 +1,4 @@
-# BreachSAFE vCISO
+# BreachSAFE VISO
 
 Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens **New assessment** with SCF 2026.4 and a sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
 

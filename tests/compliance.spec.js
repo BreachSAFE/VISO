@@ -121,9 +121,11 @@ test("open a clean standalone file offline", async ({ page }) => {
       /OSCAL|CycloneDX|sbom-tools|evidence checks/
     );
   }
+  await expect(page).toHaveTitle("BreachSAFE VISO");
+  await expect(page.locator(".pagehead h1")).toHaveText(await page.title());
   await page.click("[data-act=notices]:visible");
   await expect(page.locator("#dcontent h3")).toHaveText(
-    "BreachSAFE vCISO " + version
+    (await page.title()) + " " + version
   );
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-act=export]")).toBeHidden();
