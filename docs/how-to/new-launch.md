@@ -2,7 +2,7 @@
 
 ## Assess your own subject
 
-Choose **Assess → New**. On smaller screens, **+ New** sits beside the theme button.
+Choose **+ New**. On smaller screens, **+ New** sits beside the theme button.
 
 The starter is ready to run with sample evidence. For a real review, confirm all four steps.
 

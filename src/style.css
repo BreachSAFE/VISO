@@ -283,12 +283,7 @@ nav a,
   border-radius: 7px;
   white-space: nowrap;
 }
-nav a[aria-current] {
-  background: var(--mint);
-  color: var(--accent);
-  font-weight: 670;
-}
-nav a:hover,
+nav a:not([aria-current]):hover,
 .railaction:hover {
   background: var(--soft);
   text-decoration: none;
@@ -3405,13 +3400,12 @@ button.rr:hover,
   border-color: #54ac8b;
 }
 #newassessment {
-  color: #452209;
-  background: #ffac5c;
-  border-color: #ed913b;
+  color: var(--bg);
+  background: var(--brand);
+  border-color: transparent;
 }
-#newassessment:is(:hover, :focus-visible) {
-  background: #ff993c;
-  border-color: #cd731e;
+#newassessment:enabled:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--brand) 86%, var(--ink));
 }
 .checktools [data-act="export"] {
   min-width: var(--review-action-width);
@@ -4036,7 +4030,12 @@ button.list-row:hover { background:var(--soft); }
 #navmore { display: none; }
 #nav .railtitle { margin: 18px 12px 5px; }
 #nav #newassessment { width:100%; min-height:43px; border-radius:8px; margin:0 0 3px; }
-#nav #newassessment:disabled { cursor:default; color:var(--accent); background:var(--mint); border-color:transparent; }
+#nav #newassessment:disabled { cursor:default; }
+#nav a[aria-current], #nav #newassessment:disabled, #navmore.active {
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 13%, var(--surface));
+  font-weight: 670;
+}
 #nav a { min-height:42px; }
 .railfooter .buildinfo, .railaction { padding-inline:12px; }
 #dcontent .choice div > i[data-i] { margin-right:10px; color:var(--accent); }
@@ -4053,7 +4052,7 @@ button.list-row:hover { background:var(--soft); }
   #nav #reviewlink ~ a { display:none; }
   #navmore { display:flex; align-items:center; justify-content:center; color:var(--sub);
     font-size:inherit; font-weight:550; min-height:42px; padding-inline:8px; }
-  #navmore.active { color:var(--accent); background:var(--mint); border-radius:7px; }
+  #navmore.active { border-radius:7px; }
   #nav a,#navmore { font-size:14px; }
 }
 @media (max-width:800px) {

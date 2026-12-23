@@ -1739,8 +1739,11 @@ test("setup fits narrow screens and the header leaves the logo clear in both the
     await expect(page.locator(width > 1130 ? "#nav #newassessment" : ".tools #newassessment")).toBeVisible();
     const logo = await page.locator(".rail .logo").boundingBox();
     const action = await page.locator("#newassessment").boundingBox();
-    if (width > 1130) expect(logo.y + logo.height).toBeLessThan(action.y);
-    else expect(logo.x + logo.width).toBeLessThan(action.x);
+    if (width > 1130) {
+      expect(logo.y + logo.height).toBeLessThan(action.y);
+      const dashboard = await page.locator("nav [data-page=dashboard]").boundingBox();
+      expect(action.y + action.height).toBeLessThan(dashboard.y);
+    } else expect(logo.x + logo.width).toBeLessThan(action.x);
     await page.click("#newassessment");
   }
 });

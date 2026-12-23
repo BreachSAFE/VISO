@@ -252,8 +252,8 @@ function panel(h, s) {
 const topNav = matchMedia("(max-width:1130px)");
 function placeNew() {
   const button = $("newassessment");
-  const next = topNav.matches ? $("openfiles") : $("reviewsummary");
-  if (button.nextElementSibling !== next) next.before(button);
+  const host = topNav.matches ? document.querySelector(".tools") : $("nav");
+  if (button.parentElement !== host) host.prepend(button);
   button.hidden = topNav.matches && (!$("openfiles").hidden || button.disabled);
 }
 topNav.onchange = placeNew;

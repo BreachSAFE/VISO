@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer
 
-Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens on **Assess** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
+Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens on **New assessment** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
 
 [Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
@@ -19,7 +19,7 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 ## Quick start
 
 1. Open the HTML. Click **Start assessment** to explore the included SCF example.
-2. For your own work, select **Assess → New**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
+2. For your own work, select **+ New**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
 3. In **Review**, filter the table by group or review status. Open a control, record your decision and name a remediation owner if follow-up is needed.
 4. Open **Summary** to see gaps, unassigned follow-ups and decisions for the selected scope. Select a count to return to its controls. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
