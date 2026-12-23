@@ -8,8 +8,11 @@ function reviewFiles(key, previous) {
   const submit = $("savereview"), error = $("reviewerror");
   const total = (items) => items.reduce((sum, f) => sum + f.size, 0);
   let otherBytes = 0;
-  for (const [id, review] of reviews)
-    if (id !== key && review.attachments) otherBytes += total(review.attachments);
+  // The attachment allowance is shared across this tab, including Workbook.
+  for (const store of [reviews, inactiveWorkspace.reviews])
+    for (const [id, review] of store)
+      if (review.attachments && (store !== reviews || id !== key))
+        otherBytes += total(review.attachments);
 
   function draw() {
     list.innerHTML = files.map(({ name, size }, i) =>

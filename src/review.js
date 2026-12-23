@@ -4,7 +4,7 @@ const availableCatalogs = () => library.filter((c) => !c.historical);
 let applied = availableCatalogs().find(
   (c) => catalogKey(c) === query.get("pack")
 );
-const reviews = new Map();
+let reviews = new Map();
 const inventoryScope =
   "Reconcile these records with the full system inventory. Verify completeness, ownership and updates after changes.";
 const cryptoScope =
@@ -99,11 +99,21 @@ function evidenceCheck(c, id, who) {
     };
 }
 function sourceId(who) {
-  return bundle[who]?.hash || (uploaded(who) ? data(who).doc.uuid : "");
+  const source = bundle[who];
+  return source?.reviewId || source?.hash || (uploaded(who) ? data(who).doc.uuid : "");
 }
 const reviewKey = (c, id, who) =>
   JSON.stringify([c.uuid, c.version, id, sourceId(who)]);
+function frameworkOptions(catalog) {
+  return [...groupedCatalogs(availableCatalogs())].map(([label, catalogs]) =>
+    `<optgroup label="${esc(label)}">${opts(
+      Object.fromEntries(catalogs.map((c) => [catalogKey(c), caption(c)])),
+      catalog ? catalogKey(catalog) : ""
+    )}</optgroup>`
+  ).join("");
+}
 function packOptions() {
+  if (bundle[t].manual) return frameworkOptions(applied);
   const auto = uploaded()
     ? {
         imported: current().native
@@ -111,16 +121,10 @@ function packOptions() {
           : "Local OSCAL report",
       }
     : packs;
-  const groups = groupedCatalogs(availableCatalogs());
   return `<optgroup label="Assessment results">${opts(
     auto,
     applied ? "" : k
-  )}</optgroup>` + [...groups].map(([label, catalogs]) =>
-    `<optgroup label="${esc(label)}">${opts(
-      Object.fromEntries(catalogs.map((c) => [catalogKey(c), caption(c)])),
-      applied ? catalogKey(applied) : ""
-    )}</optgroup>`
-  ).join("");
+  )}</optgroup>` + frameworkOptions(applied);
 }
 function applyCatalog(c, selected) {
   if (c.historical) return;
@@ -129,6 +133,7 @@ function applyCatalog(c, selected) {
     return;
   }
   applied = c;
+  if (bundle[t].manual) bundle[t].manual = c;
   selectedCatalog = c;
   page = "report";
   render();
@@ -185,7 +190,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
           quantity(gaps, "gap"),
         ]
       : []),
-    ...(!mapped.length
+    ...(bundle[t].manual
+      ? ["Manual review only"]
+      : !mapped.length
       ? ["No linked inventory checks", "Manual review only"]
       : !sources.length
       ? ["Open an inventory to check evidence"]
@@ -398,7 +405,7 @@ function reviewControl(c, [id, title], who) {
           )}</p><p class="mono">${check.paths.map(esc).join("<br>")}</p>`
         : ""
     }<small class="mono">${
-      x.hash ? inventoryKind([who]) + " SHA-256" : "Assessment UUID"
+      x.manual ? "Review ID" : x.hash ? inventoryKind([who]) + " SHA-256" : "Assessment UUID"
     } ${esc(sourceId(who))}</small>${check ? "</div></details>" : ""}</div>
  <form id="reviewform"><label>Decision<select id="decision">${opts(
    choices,
@@ -483,16 +490,16 @@ function exportReview() {
     return checks.length ? [{ w, checks }] : [];
   });
   const downloads = reviewDownloads(c, rows);
-  const evidencePack = evidencePackChoice(targets);
+  const evidencePack = bundle[t].manual ? null : evidencePackChoice(targets);
   panel(
     "Export framework review",
     `<p>${esc(caption(c))} · ${
-      rows.filter((r) => r.decision).length
-    } manual reviews</p>${downloads.count
+      quantity(rows.filter((r) => r.decision).length, "manual review")
+    }</p>${downloads.count
       ? `<button class="choice" id="reviewzip"><div>Review with evidence (.zip)
           <span>Review draft and ${quantity(downloads.count, "attached file")}</span></div>${icon("download")}</button>`
       : ""}
-    ${evidencePack.html}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
+    ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"
     )}</button>${exports
       .map(
@@ -508,9 +515,9 @@ function exportReview() {
         ""
       )}<button class="choice" data-out="print">Print current view ${icon(
       "download"
-    )}</button><p class="sub">The draft includes manual decisions. OSCAL exports include field checks.</p>`
+    )}</button><p class="sub">The draft includes manual decisions.${exports.length ? " OSCAL exports include field checks." : ""}</p>`
   );
-  evidencePack.bind();
+  evidencePack?.bind();
   for (const b of $("dcontent").querySelectorAll("[data-scoped]"))
     b.onclick = () => {
       const { w, checks } = exports[+b.dataset.scoped];

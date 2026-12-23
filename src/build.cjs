@@ -144,7 +144,7 @@ function viewerCatalogs(extra) {
   return [...local, ...bundled];
 }
 async function viewerHTML(bundle = {}, extra = []) {
-  const examples = Object.keys(bundle).length ? null : {
+  const examples = {
     services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
     software: [sample("example.sbom.json")],
   };

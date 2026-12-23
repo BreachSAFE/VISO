@@ -13,6 +13,8 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  workbook: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h4"/>',
+  coverage: '<path d="M4 20V10m8 10V4m8 16v-7"/>',
   clip: '<path d="m20 12-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8"/>',
   book: '<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
   swap: '<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
@@ -57,7 +59,9 @@ const esc = (v) =>
       ])
   );
 
-const { bundle, licenses, library, examples } = JSON.parse($("payload").textContent);
+const payload = JSON.parse($("payload").textContent);
+const { licenses, examples } = payload;
+let { bundle, library } = payload;
 const packs = {
   pqc: "NIST PQC readiness",
   "pci-dss": "PCI DSS 6.3.2 inventory",
@@ -240,51 +244,48 @@ function panel(h, s) {
   dialog.querySelector("button").focus({ preventScroll: true });
 }
 function top() {
-  const hasReport = Boolean(bundle[t]);
+  const hasReport = Boolean(bundle[t]) && page !== "new";
   showLaunch(hasReport);
   showReassess();
   showPairInputs();
-  document.querySelector(".filters").hidden = !hasReport;
-  document.querySelector(".selects").hidden = page === "library";
-  document.querySelector('[data-act="export"]').hidden = !hasReport;
+  const filters = document.querySelector(".filters");
+  const actions = document.querySelector(".checktools");
+  const inLibrary = page === "library";
+  const showReport = hasReport && !inLibrary && page !== "learn";
+  // The library has no selectors. Keep the same buttons and tab order in its header.
+  const host = inLibrary ? document.querySelector(".tools") : filters;
+  if (actions.parentElement !== host)
+    host.insertBefore(actions, inLibrary ? $("theme") : null);
+  filters.hidden = !showReport;
+  actions.hidden = inLibrary && $("reassess").hidden;
+  document.querySelector('[data-act="export"]').hidden = !showReport;
+  if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
+  const activePage =
+    page === "new" ? "report" : inWorkbook && page === "report" ? "workbook" : page;
   document.querySelectorAll("nav [data-page]").forEach((a) => {
-    if (a.dataset.page === page) a.setAttribute("aria-current", "page");
+    if (a.dataset.page === activePage) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  if (page === "learn") {
-    document.querySelector(".filters").hidden = true;
-    document.querySelector('[data-act="export"]').hidden = true;
-    if (location.protocol !== "file:") history.replaceState(null, "", "#learn");
-    return;
+  if (location.protocol !== "file:") {
+    const prepared = showReport && !inWorkbook && !uploaded() && !bundle[t].manual;
+    const route = inWorkbook ? "workbook" : activePage;
+    const params = prepared ? new URLSearchParams({
+      target: t, pack: applied ? catalogKey(applied) : k,
+    }) : null;
+    history.replaceState(null, "", location.pathname + (params ? "?" + params : "") + "#" + route);
   }
-  if (page === "library") {
-    document.querySelector(".filters").hidden = $("reassess").hidden;
-    $("asof").textContent = "";
-    document.querySelector('[data-act="export"]').hidden = true;
-    if (location.protocol !== "file:")
-      history.replaceState(null, "", "#library");
-    return;
-  }
-  if (!hasReport) {
-    if (location.protocol !== "file:")
-      history.replaceState(null, "", "#report");
-    $(
-      "screen"
-    ).innerHTML = `<section class="overview welcome"><div><span class="kicker">Local review</span><h2>Review an inventory or assessment</h2><div class="hint">Open one file to get started or two to compare.</div></div>${icon(
-      "shield"
-    )}</section><article class="panel welcome-panel">${picker()}</article>`;
-    wirePicker();
-    return;
-  }
+  if (!showReport) return;
   const x = bundle[t];
   $("target").innerHTML = opts(
     Object.fromEntries(Object.keys(bundle).map((z) => [z, bundle[z].name])),
     t
-  );
+  ) + (inWorkbook ? "" : '<option value="new">+ New assessment…</option>');
   $("pack").innerHTML = packOptions();
-  const label = practicing || x.example ? "Example" : uploaded() ? "Modified" : "Observed";
+  const label = x.manual ? "Started"
+    : practicing || x.example ? "Example"
+    : uploaded() ? "Modified" : "Observed";
   $("asof").textContent =
     page !== "compare" ? label + " · " + date(x.at)
     : practicing ? "Example data"
@@ -292,24 +293,12 @@ function top() {
     : applied ? "Two saved CBOMs"
     : "Saved reports";
 
-  if (location.protocol !== "file:")
-    history.replaceState(
-      null,
-      "",
-      uploaded()
-        ? location.pathname + "#" + page
-        : "?target=" +
-            t +
-            "&pack=" +
-            encodeURIComponent(applied ? catalogKey(applied) : k) +
-            "#" +
-            page
-    );
 }
 function uploaded(id = t) {
   return Boolean(bundle[id]?.packs.imported);
 }
 function peers() {
+  if (bundle[t]?.manual) return [];
   const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
   return reversed ? ids.reverse() : ids;
 }
@@ -327,7 +316,7 @@ function render() {
   top();
   if (page === "library") return showLibrary();
   if (page === "learn") return showLearn();
-  if (!bundle[t]) return;
+  if (page === "new" || !bundle[t]) return showStart();
   if (applied) return framework();
   const d = data(),
     x = bundle[t],
@@ -623,7 +612,13 @@ function save(name, content, mime = "application/json") {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function target(v) {
+  if (v === "new") {
+    page = "new";
+    render();
+    return;
+  }
   t = v;
+  if (bundle[t].manual) applied = bundle[t].manual;
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
   if (page === "compare") page = "report";
@@ -632,6 +627,7 @@ function target(v) {
 $("target").onchange = (e) => target(e.target.value);
 $("pack").onchange = (e) => {
   applied = availableCatalogs().find((c) => catalogKey(c) === e.target.value);
+  if (bundle[t].manual) bundle[t].manual = applied;
   if (!applied) k = e.target.value;
   if (page === "proof") page = "report";
   render();
@@ -643,10 +639,10 @@ function act(v) {
   if (v === "mode") {
     const dark = document.documentElement.classList.toggle("dark");
     const label = dark ? "Light mode" : "Dark mode";
-    $("mode").textContent = label;
-    $("mobiletheme").setAttribute("aria-label", label);
-    for (const glyph of document.querySelectorAll("[data-act=mode] i"))
-      glyph.innerHTML = icon(dark ? "sun" : "moon");
+    const theme = $("theme");
+    theme.title = label;
+    theme.setAttribute("aria-label", label);
+    theme.querySelector("i").innerHTML = icon(dark ? "sun" : "moon");
   }
   if (v === "notices")
     panel(
@@ -742,7 +738,7 @@ document.addEventListener("click", (e) => {
   const a = b.dataset;
   if (a.page) {
     e.preventDefault();
-    page = a.page;
+    navigate(a.page);
     render();
     scrollTo(0, 0);
   }

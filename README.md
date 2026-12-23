@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer
 
-Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens with fictional examples and needs no server or database.
+Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens on **Assess**. Review your files or start a manual assessment with a subject and framework. The app needs no server or database.
 
 [Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
@@ -18,18 +18,20 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 ## Quick start
 
-1. Download **BreachSAFE-Compliance-Viewer.html** and the examples from the newest [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases), including prereleases during development.
-2. Follow [Get started](docs/how-to/new-launch.md) in the app. Choose **Open files** to replace the examples with your own files, or **Clear examples** for the drop area.
-3. Choose a finding to see its observation. Choose a framework to see how that evidence relates to a control. Export a review draft before leaving the tab.
+1. Open **BreachSAFE-Compliance-Viewer.html** from a [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) or build it locally. The new Assess and Workbook pages require version 0.9.12-dev or later.
+2. In **Assess**, drop an inventory or an OSCAL report. For a manual review, enter an assessment subject, choose a framework and select **Start assessment**.
+3. Inspect a finding or open a control, record a decision and [export your work](docs/how-to/verify-exports.md) before leaving the tab.
+
+For guided practice, choose **Learn → Workbook**. Its sample data, decisions and attachments stay separate from Assess. [Get started](docs/how-to/new-launch.md) explains both paths.
 
 | Open | What you get |
 | --- | --- |
 | [CycloneDX CBOM](docs/tutorials/example.cdx.json) | Cryptographic asset identity and recorded TLS fields |
 | [CycloneDX SBOM](docs/tutorials/example.sbom.json) | Software names, references and version coverage |
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
-| OSCAL catalog or resolved profile in catalog form | Controls in Pack library, ready to apply |
+| OSCAL catalog or resolved profile in catalog form | Controls in Library, ready to apply |
 
-This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Pack library** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
+This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Library** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
 
 ## Compare two sources
 
@@ -53,7 +55,7 @@ The reviewer can download the selected source file, save the individual finding 
 
 [Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
 
-Choose a framework from the grouped report selector, or open **Pack library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+Choose a framework from the grouped report selector, or open **Library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
 The viewer bundles searchable indexes of control IDs and labels. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
 

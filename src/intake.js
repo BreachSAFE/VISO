@@ -4,7 +4,7 @@
 async function readInput(file) {
   if (file.size > 20 * 1024 * 1024)
     throw Error(
-      "Open files accepts up to 20 MiB each. Use Pack library for larger catalogs."
+      "Open files accepts up to 20 MiB each. Use Library for larger catalogs."
     );
   const bytes = await file.arrayBuffer();
   const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -26,7 +26,7 @@ async function readInput(file) {
   if (kinds[0] === "catalog") return { catalog: indexCatalog(doc) };
   if (kinds[0] === "profile")
     throw Error(
-      "This OSCAL profile selects controls. Open its resolved catalog in Pack library."
+      "This OSCAL profile selects controls. Open its resolved catalog in Library."
     );
   if (kinds[0] === "bomFormat") return readInventory(file, bytes, doc);
   if (kinds[0] !== "assessment-results")
@@ -102,7 +102,16 @@ function openFiles({ catalog, selected, comparing = false, side } = {}) {
       : comparing
       ? "Choose two CycloneDX inventories or two OSCAL Assessment Results. Comparison starts when both files are ready."
       : "Open one file to review it or two to compare.";
-  panel(title, "<p>" + hint + "</p>" + picker(options));
+  const manual = catalog && !inWorkbook && !bundle[t];
+  panel(title, "<p>" + hint + "</p>" + picker(options) +
+    (manual ? '<button class="btn" id="withoutfile">Start without a file</button>' : ""));
+  if (manual) $("withoutfile").onclick = () => {
+    dialog.close();
+    page = "report";
+    render();
+    $("framework").value = catalogKey(catalog);
+    $("subject").focus();
+  };
   wirePicker(options);
 }
 
@@ -160,7 +169,7 @@ function wirePicker({
       if (staged.some((s) => s.catalog)) {
         if (staged.length !== 1 || comparing || catalog)
           throw Error(
-            "Open a catalog separately in Pack library, then apply it to your files."
+            "Open a catalog separately in Library, then apply it to your files."
           );
         const c = staged[0].catalog;
         selectedCatalog =
@@ -215,7 +224,7 @@ function wirePicker({
         }
       }
       if (practicing) endPractice();
-      if (page === "library" || !inventory) applied = undefined;
+      if (page === "library" || page === "new" || !inventory) applied = undefined;
       page = pair ? "compare" : "report";
       dialog.close();
       if (catalog && !pair) return applyCatalog(catalog, selected);

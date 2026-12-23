@@ -259,6 +259,7 @@ function loadCatalogs() {
         const c = indexCatalog(
           JSON.parse((await f.text()).replace(/^\uFEFF/, ""))
         );
+        if (!dialog.open || !drop.isConnected) return;
         if (library.some((x) => x.uuid === c.uuid && x.version === c.version))
           throw Error("Already indexed.");
         library.unshift(c);

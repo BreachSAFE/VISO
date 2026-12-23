@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer reference
 
-The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer runs its field checks on the bundled practice inventories when opened. The first three steps come from [Get started](../how-to/new-launch.md) at build time. A prepared copy omits the practice inventories.
+The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens an empty Assess page. Prepared copies open their saved reports. Both load the practice inventories only when the user enters **Learn → Workbook**. The workbook guide comes from [Get started](../how-to/new-launch.md) at build time.
 
 ## Contents
 
@@ -13,10 +13,12 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 
 | Action | Input | Result |
 | --- | --- | --- |
+| Start assessment | Subject and active framework | Manual review keyed by a new review ID. The draft and optional attachment ZIP contain no generated OSCAL findings |
+| Workbook | Included practice data or a local test file | Separate sources, catalog selection, review decisions and attachments in the current tab |
 | Open files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Open files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
-| Pack library | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
+| Library | 43 selectable indexes, five historical references and local catalog JSON up to 100 MiB per file | Searchable IDs, labels and any supported SCF references |
 | Apply catalog | A selected source and an active catalog | Manual decisions by source and control. Export JSON for the draft or a review ZIP for the draft and attachments |
 | Prepared evidence export | A private HTML copy assembled with existing packs | Original .epack, prepared PDF, linked OSCAL ZIP, individual JSON and CSV |
 
@@ -45,7 +47,7 @@ breachsafe-compliance-viewer/
 ├── src/
 │   ├── build.cjs                          compiler and packaging
 │   ├── shell.html, style.css, viewer.js    page and report reader
-│   ├── launch.js                           practice inventories and first launch
+│   ├── launch.js                           Assess entry and workbook state
 │   ├── review-files.js                     in-memory attachments and review ZIP
 │   ├── intake.js, compare.js               file detection and source selection
 │   ├── catalog.js, library.js, review.js   controls and draft decisions

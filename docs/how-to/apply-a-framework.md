@@ -6,7 +6,7 @@ Select the control population for a review and keep it tied to the appropriate s
 
 ## Start with SCF
 
-From the standard start page, choose **Pack library → Apply catalog** to review the loaded example against **SCF 2026.4**. Opening the viewer directly at `#library` starts with no examples. In that case, **Apply catalog** opens **Open files** so you can select an inventory or assessment. The viewer keeps the selected catalog.
+Choose **Library → SCF 2026.4 → Apply catalog**. With an active source, the viewer opens the control review. Otherwise select a file or choose **Start without a file**, enter an assessment subject and select **Start assessment**. To practice with the built-in inventories, open **Learn → Workbook** before selecting the framework.
 
 To browse the crosswalks without an inventory, choose **Mapped references**. Set **Source control** to **All controls** and search for **FFIEC**.
 
@@ -24,7 +24,7 @@ Open a control and choose the source you are reviewing. Record the decision, rev
 
 ## Find a collection
 
-1. Choose **Pack library → Catalogs & baselines**. Set **Collection** to **Germany · BSI**.
+1. Choose **Library → Catalogs & baselines**. Set **Collection** to **Germany · BSI**.
 2. Search for **TLS** and select **BSI TLS minimum standard · Draft**. The index has 17 active controls. Open **Source details** for the original title, release, checksum and source link.
 3. Choose **Apply catalog** and open an inventory if needed. This draft starts in manual review. Select a control to record a decision. **Historical** entries are read-only.
 
@@ -33,7 +33,7 @@ Open a control and choose the source you are reviewing. Record the decision, rev
 The [catalog source register](../reference/oscal-sources.md) lists publishers, versions and validation results.
 
 1. Obtain an authorized OSCAL JSON catalog. For a profile, resolve the profile against its imports with your supported OSCAL tooling first.
-2. Choose **Pack library → Load catalogs**. Select the resolved catalog, then check the title, revision and identifiers. The library accepts multiple catalogs up to 100 MiB each.
+2. Choose **Library → Load catalogs**. Select the resolved catalog, then check the title, revision and identifiers. The library accepts multiple catalogs up to 100 MiB each.
 3. Select **Apply catalog**. If there is no open file, choose a source.
 4. Review the evidence or enter an applicability decision. A new catalog may have no automatic links.
 

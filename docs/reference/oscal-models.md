@@ -26,7 +26,7 @@ The [NIST control layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/contr
 | --- | --- | --- |
 | `bomFormat` equal to `CycloneDX`, `specVersion` equal to `1.7` and supported `components` | Check inventory fields | One or two files, 20 MiB each |
 | `assessment-results` | Validate and open findings | One or two files, 20 MiB each |
-| `catalog` | Index controls | One file up to 20 MiB through Open files. Multiple up to 100 MiB each through Pack library |
+| `catalog` | Index controls | One file up to 20 MiB through Open files. Multiple up to 100 MiB each through Library |
 | `profile` | Explain the resolution requirement | No remote imports |
 | `assessment-plan`, `system-security-plan`, `component-definition`, `plan-of-action-and-milestones` | Explain the document type | No standalone rendering |
 | Other JSON, JSONL, YAML, XML, ZIP, PDF, `.epack` | Unsupported as direct input | No implicit conversion |
