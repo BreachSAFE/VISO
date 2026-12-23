@@ -92,7 +92,7 @@ function linkedControls(c, targets) {
     return rules && targets.some(w => evidenceCheck(id, rules, bundle[w].evaluation));
   });
 }
-function framework({ query = "", group = "", scope = "", offset = 0, drill, section } = {}) {
+function framework({ query = "", group = "", scope = "", offset = 0, scrollTop = 0, drill, section } = {}) {
   const c = applied,
     all = activeRows(c),
     targets = reviewTargets();
@@ -193,7 +193,8 @@ function framework({ query = "", group = "", scope = "", offset = 0, drill, sect
     <div class="row endnote">${icon("info")}<span>${
     highlighted.size ? "Field checks do not determine control satisfaction. " : ""
   }Use Export before closing this tab.</span></div></article>`;
-  const pages = paginate($("reviewrows"), draw, offset);
+  const list = $("reviewrows");
+  const pages = paginate(list, draw, offset);
   const search = $("reviewquery");
   search.value = query;
   const allButton = document.querySelector('[data-scope="all"]');
@@ -253,7 +254,7 @@ function framework({ query = "", group = "", scope = "", offset = 0, drill, sect
       `<span><b>${esc(r[1])}</b><small class="mono">${esc(
         r[0].toUpperCase()
       )}</small></span>`;
-    $("reviewrows").innerHTML =
+    list.innerHTML =
       (both
         ? `<div class="cr hdr"><span>${
             csf ? "Outcome" : "Control"
@@ -279,8 +280,9 @@ function framework({ query = "", group = "", scope = "", offset = 0, drill, sect
       (!visible.length
         ? '<div class="empty">No matching active controls.</div>'
         : "");
-    bindReviewRows($("reviewrows"), visible);
-    reviewView = { query: search.value, group, scope, offset: pages.offset, drill };
+    bindReviewRows(list, visible);
+    reviewView = { query: search.value, group, scope, offset: pages.offset, drill,
+      get scrollTop() { return list.scrollTop; } };
   }
   const strip = $("groupstrip");
   if (strip) {
@@ -316,6 +318,7 @@ function framework({ query = "", group = "", scope = "", offset = 0, drill, sect
   };
   search.oninput = pages.reset;
   draw();
+  list.scrollTop = scrollTop;
 }
 // Preserve the filtered order and comparison side even when a save re-sorts the table.
 function bindReviewRows(container, order) {

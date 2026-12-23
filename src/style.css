@@ -3004,6 +3004,17 @@ button.rr:hover,
 #pagebuttons .btn { width: 38px; padding: 0; }
 #pagebuttons .btn:disabled { opacity: .45; cursor: default; }
 #prevpage .ico { transform: rotate(180deg); }
+@media screen {
+  #screen:has(#pagebuttons), .rules:has(#pagebuttons) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  .rules:has(#pagebuttons) { padding: 0; margin-top: 0; }
+  .reviewlegend .metrics { margin-top: 0; }
+  #reviewrows, #librows { flex: 1 0 240px; overflow-y: auto; }
+}
 @media (max-width:740px) {
   #pagebuttons { gap:4px; padding:4px 8px; font-size:12px; }
   #pagebuttons .btn { width:44px; min-height:44px; }
@@ -3969,7 +3980,6 @@ button.list-row:hover { background:var(--soft); }
   .reviewlegend .metric strong { font-size:26px; }
   .reviewlegend .metric > .ico { width:22px; height:22px; }
   .reviewlegend .metrics { gap:7px; }
-  .rules:has(#reviewrows, #librows) { padding:0; }
   .groupbar .search { width:100%; }
   .pagehead #asof { font-size:12px; }
   .filters .checktools { flex-wrap: nowrap; }
