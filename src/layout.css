@@ -28,6 +28,9 @@
   --pink: #fff0f0;
   --gold: #975500;
   --sand: #fff3da;
+  --unreviewed: #725600;
+  --unreviewed-bg: #fff6c5;
+  --unreviewed-border: #896800;
   --blue: #366489;
   --sky: #edf4fd;
   --shadow: 0 2px 3px #0e263405;
@@ -55,6 +58,9 @@
   --pink: #442b34;
   --gold: #f7c779;
   --sand: #403423;
+  --unreviewed: #f7e17a;
+  --unreviewed-bg: #353424;
+  --unreviewed-border: #f5db69;
   --blue: #95c6fe;
   --sky: #203954;
   --shadow: none;

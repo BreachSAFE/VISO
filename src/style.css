@@ -3105,9 +3105,14 @@ button.rr:hover,
 @media (max-width: 620px) {
   #reviewform fieldset { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-#drawer select[data-tone]:not([data-tone=""]) {
+#drawer select[data-tone] {
   font-weight: 600;
   border-color: color-mix(in srgb, currentColor 44%, transparent);
+}
+#drawer select[data-step][data-tone=""] {
+  color: var(--unreviewed);
+  background: var(--unreviewed-bg);
+  border-color: color-mix(in srgb, var(--unreviewed-border) 55%, var(--surface));
 }
 #drawer select[data-tone] option { background: var(--surface); color: var(--ink); }
 #drawer [data-tone="other"] { color: var(--sub); background: var(--subtle); }
