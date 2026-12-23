@@ -1,0 +1,107 @@
+# BreachSAFE Compliance Viewer
+
+Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build starts empty and needs no server or database.
+
+[Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
+
+![Two sample inventories with one gap across four checks and two linked outcomes](docs/images/compliance-viewer-compare.png)
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [Compare two sources](#compare-two-sources)
+3. [Review](#review)
+4. [Apply a framework](#apply-a-framework)
+5. [Prepare a private, portable copy](#prepare-a-private-portable-copy)
+6. [Development](#development)
+
+## Quick start
+
+1. Download **BreachSAFE-Compliance-Viewer.html** and the examples from the newest [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases), including prereleases during development.
+2. Open the HTML and choose **Open files**. The viewer identifies the JSON by its contents.
+3. Choose a finding to see its observation. Choose a framework to see how that evidence relates to a control. Export a review draft before leaving the tab.
+
+| Open | What you get |
+| --- | --- |
+| [CycloneDX CBOM](docs/tutorials/example.cdx.json) | Cryptographic asset identity and recorded TLS fields |
+| [CycloneDX SBOM](docs/tutorials/example.sbom.json) | Software names, references and version coverage |
+| [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
+| OSCAL catalog or resolved profile in catalog form | Controls in Pack library, ready to apply |
+
+The standard build includes 14 NIST reference indexes. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
+
+## Compare two sources
+
+Open [the incomplete inventory](docs/tutorials/example-gap.cdx.json) and [the complete example](docs/tutorials/example.cdx.json) together. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
+
+Select either inventory name to replace that side, or use the arrows to swap columns. **Open files** also accepts two Assessment Results files. A report and a raw inventory require different workflows. The standalone app reads files and prepared copies. It has no access to an enterprise inventory database.
+
+## Review
+
+Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. Compare aligns rule IDs or control target IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
+
+The reviewer can download the selected source file, save the individual finding rows as CSV or print to PDF. The page never runs a scan, launches a policy engine, writes to PostgreSQL or asserts organizational compliance. Schema validity says nothing about evidence quality.
+
+## Apply a framework
+
+[Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
+
+Choose **Framework review** in the report selector or open **Pack library** and apply a catalog. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+
+The library includes ten current and four historical catalog indexes from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). Indexes contain IDs and labels. Regenerate with `node src/index-nist.cjs /path/to/inner/generated-content.zip` using the archive inside the release ZIP. The script checks the inner file hash and records the hash of each source catalog. **Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
+
+Select **Reassess all** to rerun the local field checks once per inventory in the comparison across all active catalogs. With a single inventory the button reads **Reassess**. **Coverage** shows the checks per file and the linked controls per catalog. The draft includes each linked check, rule version, run time and source digest alongside any reviewer decision.
+
+Selecting a saved PQC, PCI DSS or NTIA report leaves the original report and evidence pack intact. **Reassess all** there opens the CBOM coverage summary. The browser has no sbom-tools runtime. When only OSCAL results are loaded, choose **Open files** to supply an inventory.
+
+| Catalog | Asset identity | TLS inventory |
+| --- | --- | --- |
+| NIST CSF 2.0 (106 active outcomes) | ID.AM-02 | PR.DS-02 |
+| NIST SP 800-53 Rev. 5, full catalog and Low, Moderate and High baselines | CM-8 | SC-13 |
+| NIST SP 800-171 Rev. 3 | 03.04.10 | 03.13.11 |
+| NIST SP 800-172 Rev. 3 | 03.04.03E | No link |
+| Local SCF 2026.4 development copy | AST-04 | CRY-04 |
+| Local SCF 2026.4 cryptographic preview | Outside profile | CRY-04 |
+
+Both supported local SCF copies also link tool attribution, subject associations, certificate dates and protocol records to QTS-07, QTS-07.1, QTS-07.2 and TDA-21.1 respectively. Approval and enforcement require separate records.
+
+These are BreachSAFE evidence links. A field check cannot establish whether protection is enforced or inventories are maintained. The NIST indexes use the recorded catalog revision and active baseline controls. The Privacy baseline, AI RMF and SSDF currently have no linked checks. The local SCF copies are selected by UUID and version. These identifiers do not authenticate the source. A crosswalk never grants credit. Other catalogs support manual review. SCF content stays outside the repository.
+
+## Prepare a private, portable copy
+
+A prepared copy includes **all** evidence from both input sets. Only distribute it to people authorized to receive every file. Work outside the checkout with trusted, locally generated inputs. The helper requires Python 3, Node, the installed build dependencies and the Go `epack-core` CLI on PATH. It verifies integrity only, not signer identity.
+
+Each source has three BreachSAFE packs, one per sbom-tools 0.4.0 profile (PQC readiness, PCI DSS 6.3.2 inventory and NTIA). Each pack has a manifest and these nine files under `artifacts/crysp/`.
+
+- `source.cdx.json` is the saved CycloneDX 1.7 inventory.
+- `sbom-tools.json` and `sbom-tools.oscal.json` preserve the original reports. The inventory run can contain both PCI DSS and NTIA.
+- `assessment-results.json`, `assessment-plan.json`, `ssp.json`, `profile.json` and `catalog.json` are the linked local copy for the selected profile. The plan and rule index were reconstructed for viewing because the original export references a plan URN. Validate the linked copies with OSCAL CLI before packing.
+- `report.pdf` is the prepared summary for that profile.
+
+From this directory run the following with a fresh output name.
+
+```sh
+python3 src/prepare.py /private/path/viewer.html \
+  --first a/pqc.epack a/pci.epack a/ntia.epack \
+  --second b/pqc.epack b/pci.epack b/ntia.epack
+```
+
+Optionally append one or more `--catalog /path/to/catalog.json` arguments to embed local reference indexes in that private copy. The helper checks the CBOM digest against the JSON report, enforces the five relative references, compares selected findings with the original OSCAL export, and embeds the supplied packs and PDFs unchanged. The separate OSCAL ZIP includes only the five linked documents, with the Assessment Results file at its root. A single imported file cannot reproduce a full evidence pack.
+
+## Development
+
+Use Node.js 24 or later and npm. The standalone build runs from this repository alone.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npx playwright install chromium firefox webkit
+npm test
+npm run package
+```
+
+Open `dist/index.html` directly or use `npm start` for a loopback preview with Python 3. Tests exercise the file directly in Chromium, Firefox and WebKit. Packaging checks the empty payload and the complete reference index against the build inputs. It writes the HTML, synthetic samples, notices and SHA-256 checksums to `release/`. Only publish this clean output. Host applications can consume the latest published HTML without installing the source or including a browser runtime dependency.
+
+The [source tree](docs/reference/compliance-viewer.md) and [walkthrough](docs/explanation/cbom-to-oscal.md) document the boundaries of the assessment.
+
+The [NIST OSCAL 1.2.3 schema](https://github.com/usnistgov/OSCAL/releases/tag/v1.2.3) is pinned locally. Its SHA-256 is `4034e2032332dbf597e59e0646ec16c2c31df992962490371e91f47b219ff42c`. Local document traversal is adapted from [Easy Dynamics OSCAL Viewer](https://github.com/EasyDynamics/oscal-viewer/tree/fa21ffadc8ba5f3f7593ea3608a0af5f6c48a3b8). The BreachSAFE helmet and wordmarks come from the common brand repository at `697df7d`. See [NOTICE](NOTICE), [src/notices](src/notices) and **About & licenses** for attribution.
