@@ -22,13 +22,13 @@ Review controls, link evidence to decisions and assign remediation owners in one
 2. For your own work, select **+ New**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
 3. In **Controls**, filter the table by group or review status. Record your decision and rationale. Use **Save & Next** to continue in the filtered order.
 4. In **Remediation**, check **Overdue** and **Unassigned**. Open a control to set an owner and due date.
-5. Open **Summary** to see the decisions and evidence checks across the full scope. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
+5. Open **Results** to see the decisions and evidence checks across the full scope. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
 **Dashboard** lists the assessments you started or resumed in this tab. Choose an assessment to see its summary, or select its open count to see the remediation queue. Save each assessment you need before reloading.
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
 
-For guided practice, choose **Learn → workbook-old**. Its sample data, decisions and attachments stay separate from your assessments. [Get started](docs/how-to/new-launch.md) explains both paths.
+Choose **OSCAL** for inline examples or **New** to start a review with the sample inventory.
 
 | Open | What you get |
 | --- | --- |
@@ -37,7 +37,7 @@ For guided practice, choose **Learn → workbook-old**. Its sample data, decisio
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
 | OSCAL catalog or resolved profile in catalog form | Controls in Frameworks, ready to apply |
 
-This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Frameworks** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
+This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Catalogs** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
 
 ## Compare two sources
 
@@ -63,7 +63,7 @@ The reviewer can download the selected source file, save the individual finding 
 
 [Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
 
-Search by framework name or mapped control ID in the framework selector, or open **Frameworks**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+Search by framework name or mapped control ID in the framework selector, or open **Catalogs**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
 The viewer bundles 48 searchable catalog indexes. The 43 active indexes also carry [review instructions](docs/reference/assessment-workflow.md#read-a-control) for offline use. Open a control to see its source statement, parameters, objectives and suggested methods where available. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
 

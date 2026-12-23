@@ -23,7 +23,7 @@ In Compare, confirm which file you are exporting. Framework review offers one OS
 ## Keep the files behind a decision
 
 1. Open a control, select **Add evidence**, choose the files and select **Save review**. Attachments share a 20 MiB limit across the tab. Reloading clears the session.
-2. For an assessment started with **New**, choose **Export → Save assessment (.zip)** on **Controls**, **Remediation** or **Summary**. The ZIP includes the full assessment scope, even with a filter active. For a comparison or a directly opened report with attachments, use **Export → Review with evidence (.zip)**. Check both subjects before sharing.
+2. For an assessment started with **New**, choose **Export → Save assessment (.zip)** on **Controls**, **Remediation** or **Results**. The ZIP includes the full assessment scope, even with a filter active. For a comparison or a directly opened report with attachments, use **Export → Review with evidence (.zip)**. Check both subjects before sharing.
 3. Extract the ZIP. Open `BreachSAFE-review.json` and find the source and control. Each attachment records its original name, path under `evidence/`, byte count and SHA-256 digest. Compare the digest with the extracted file's SHA-256.
 
 **Review draft JSON** saves the decisions and file metadata only. The OSCAL ZIP covers field checks. The original prepared `.epack` stays unchanged.

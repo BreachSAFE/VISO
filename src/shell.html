@@ -13,13 +13,12 @@
 <div class="kicker railtitle" id="assessmentnav">Assessment</div>
 <a href="#report" data-page="report" id="reviewlink"><i data-i="review"></i><span>Controls</span></a>
 <a href="#remediation" data-page="remediation" id="remediationlink" hidden><i data-i="alert"></i>Remediation<small class="openitems"></small></a>
-<a href="#summary" data-page="summary" id="reviewsummary" hidden><i data-i="coverage"></i>Summary</a>
+<a href="#summary" data-page="summary" id="reviewsummary" hidden><i data-i="coverage"></i>Results</a>
 <div class="kicker railtitle">Analysis</div>
 <a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a>
 <a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a>
-<div class="kicker railtitle">Learn</div>
-<a href="#library" data-page="library"><i data-i="shield"></i>Frameworks</a>
-<a href="#workbook" data-page="workbook"><i data-i="workbook"></i>@@WORKBOOK@@</a>
+<div class="kicker railtitle">Reference</div>
+<a href="#library" data-page="library"><i data-i="shield"></i>Catalogs</a>
 <a href="#learn" data-page="learn"><i data-i="book"></i>OSCAL</a>
 <button class="plain" id="navmore" aria-haspopup="dialog">More</button>
 </nav>
@@ -34,18 +33,6 @@
     <button class="btn square" id="theme" data-act="mode" aria-label="Light mode" title="Light mode"><i data-i="sun"></i></button>
   </div>
 </header>
-<div id="launch" hidden>
-  <div class="row spread workbookbar">
-    <strong>@@WORKBOOK@@</strong>
-    <span>Practice only</span>
-    <button class="link" data-page="report">Back to assessment <i data-i="arrow"></i></button>
-  </div>
-  <div class="row spread" id="practice" hidden>
-    <label>Example data <select id="sampletopic" aria-label="Example inventory"><option value="services">Service comparison</option><option value="software">Software inventory</option></select></label>
-    <button class="link" id="clearpractice">Clear examples</button>
-  </div>
-  <details id="startguide"><summary>Get started</summary>@@STEPS@@<button class="link" id="restorepractice" hidden>Load examples</button></details>
-</div>
 <div class="row filters"><div class="row selects">
 <div id="pairinputs" hidden>
 <label><i data-i="globe"></i><select id="leftsource" aria-label="Left inventory"></select></label>

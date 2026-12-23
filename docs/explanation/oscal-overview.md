@@ -56,7 +56,7 @@ An **assessment plan** describes the intended work. **Assessment Results** recor
 
 ## Where the finding comes from
 
-In **Learn → OSCAL**, switch between **Field missing** and **Field recorded** in either practice inventory. Both examples use the same local checks as an imported file. They leave your current assessment and review draft untouched.
+In **OSCAL**, switch between **Field missing** and **Field recorded** in either practice inventory. Both examples use the same local checks as an imported file. They leave your current assessment and review draft untouched.
 
 ### Software versions
 

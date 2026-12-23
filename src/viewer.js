@@ -17,7 +17,6 @@ const icons = {
   archive: '<path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/>',
   review: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  workbook: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h4"/>',
   coverage: '<path d="M4 20V10m8 10V4m8 16v-7"/>',
   clip: '<path d="m20 12-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8"/>',
   book: '<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
@@ -64,14 +63,12 @@ const esc = (v) =>
   );
 
 const payload = JSON.parse($("payload").textContent);
-const { licenses, examples, oscalVersion } = payload;
+const { licenses, examples, oscalVersion, bundle, library } = payload;
 // Preserve the exact inventory bytes used for the assessment digest.
-for (const sample of [...examples.services, ...examples.software, examples.starter].filter(Boolean)) {
-  sample.cbom = JSON.parse(sample.inventoryText);
-  sample.inventoryBytes = fflate.strToU8(sample.inventoryText);
-  delete sample.inventoryText;
-}
-let { bundle, library } = payload;
+const starterSample = examples.starter || examples.services[0];
+starterSample.cbom = JSON.parse(starterSample.inventoryText);
+starterSample.inventoryBytes = fflate.strToU8(starterSample.inventoryText);
+delete starterSample.inventoryText;
 const packs = {
   pqc: "NIST PQC readiness",
   "pci-dss": "PCI DSS 6.3.2 inventory",
@@ -295,15 +292,14 @@ $("navmore").onclick = () => {
 
 function top() {
   const hasReport = Boolean(bundle[t]) && page !== "new";
-  showLaunch(hasReport);
   showReassess();
   showPairInputs();
   const filters = document.querySelector(".filters");
   const actions = document.querySelector(".checktools");
   const inLibrary = page === "library";
   const showReport = hasReport && !inLibrary && page !== "learn" && page !== "dashboard";
-  const assessing = !inWorkbook && (page === "report" || page === "proof" || page === "new");
-  const starting = page === "new" || (!bundle[t] && page === "report" && !inWorkbook);
+  const assessing = page === "report" || page === "proof" || page === "new";
+  const starting = page === "new" || (!bundle[t] && page === "report");
   $("newassessment").disabled = starting;
   $("openfiles").hidden = assessing || page === "dashboard";
   placeNew();
@@ -313,20 +309,19 @@ function top() {
     host.insertBefore(actions, inLibrary ? $("theme") : null);
   filters.hidden = !showReport;
   actions.hidden = inLibrary && $("reassess").hidden;
-  $("reviewsummary").hidden = !bundle[t] || !applied || (inWorkbook && !showReport);
+  $("reviewsummary").hidden = !bundle[t] || !applied;
   $("remediationlink").hidden = $("reviewsummary").hidden;
   $("remediationlink").querySelector("small").textContent = "";
-  $("reviewlink").hidden = !bundle[t] && !inWorkbook;
+  $("reviewlink").hidden = !bundle[t];
   $("assessmentnav").hidden = $("reviewlink").hidden;
   $("reviewlink").querySelector("span").textContent = applied ? "Controls" : "Results";
   document.querySelector('[data-act="export"]').hidden = !showReport;
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);
-  const activePage = starting ? "new" : inWorkbook && page === "report" ? "workbook" : page;
-  const route = reviewView.section || activePage;
+  const route = reviewView.section || (starting ? "new" : page);
   markPage(route);
-  rememberView(route, showReport && !inWorkbook && !uploaded() && !bundle[t].reviewId);
+  rememberView(route, showReport && !uploaded() && !bundle[t].reviewId);
   if (!showReport) return;
   const x = bundle[t];
   function selector(id, title, value, key, open) {
@@ -341,11 +336,10 @@ function top() {
   for (const id of ["leftsource", "rightsource"])
     $(id).title = $(id).selectedOptions[0]?.text || "";
   const label = x.reviewId ? "Started"
-    : practicing || x.example ? "Example"
+    : x.example ? "Example"
     : uploaded() ? "Modified" : "Observed";
   $("asof").textContent =
     page !== "compare" ? label + " · " + date(x.at)
-    : practicing ? "Example data"
     : uploaded() ? "Two local files"
     : applied ? "Two saved CBOMs"
     : "Saved reports";
@@ -381,7 +375,7 @@ function render(view = {}) {
   if (page === "dashboard") return showDashboard();
   if (page === "library") return showLibrary();
   if (page === "learn") return showLearn();
-  if (page === "new" || !bundle[t]) return showStart();
+  if (page === "new" || !bundle[t]) return showAssessmentForm();
   if (applied) return framework(reviewView);
   const d = data(),
     x = bundle[t],
@@ -422,7 +416,7 @@ function render(view = {}) {
     : "Software inventory checks · Applicability requires review for a TLS endpoint";
   $(
     "screen"
-  ).innerHTML = `<section class="overview${inWorkbook ? " practice-result" : ""}"><div><div class="row"><span class="kicker">${esc(
+  ).innerHTML = `<section class="overview"><div><div class="row"><span class="kicker">${esc(
     upload ? "OSCAL Assessment Results" : packs[k]
   )}</span><span class="flag">${
     bad ? "Needs review" : a.length ? "Review results" : "No checks"
@@ -819,7 +813,7 @@ document.addEventListener("click", (e) => {
       render({ ...reviewView, section: undefined });
       $("reviewquery").focus({ preventScroll: true });
     } else {
-      navigate(a.page);
+      page = a.page;
       render();
     }
     scrollTo(0, 0);

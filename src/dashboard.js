@@ -75,7 +75,7 @@ function showDashboard() {
   bindPicker("frameworks", "Choose a framework", "Search frameworks", frameworks,
     ({c, linked}) => [caption(c), num(activeRows(c).length) + " controls · " + inventoryCoverage(linked)],
     ({c}) => {
-      navigate("new");
+      page = "new";
       render({ starterCatalog: c });
       $("framework").focus({preventScroll:true});
       scrollTo(0,0);

@@ -6,7 +6,7 @@ function fileAction(sources, framework) {
   if (!sources.length) return;
   if (sources[0].resume) return "Resume assessment";
   if (sources.length === 2) return "Compare files";
-  if (sources[0].catalog) return "Open in Frameworks";
+  if (sources[0].catalog) return "Open in Catalogs";
   if (!sources[0].cbom) return "Open assessment results";
   if (!framework) return "View inventory checks";
 }
@@ -167,9 +167,8 @@ function showAssessmentForm() {
   // Show errors even if an inventory has already replaced the file picker.
   $("filepicker").after(error);
   wirePicker({ onReady: stageFiles, submit: start, retry: skip });
-  // Use the same bundled inventory and digest as Workbook.
   if (reviewId && inventoryPolicy) {
-    const sample = examples.starter || examples.services[0];
+    const sample = starterSample;
     try {
       stageFiles([{ ...sample, sample: true, name: "Sample · " + sample.cbom.metadata.component.name,
         evaluation: inventoryChecks(sample.cbom) }]);

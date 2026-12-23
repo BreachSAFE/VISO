@@ -6,7 +6,7 @@ Select the control population for a review and keep it tied to the appropriate s
 
 ## Start with SCF
 
-Choose **Frameworks → SCF 2026.4 → Apply catalog**. With an active source, the viewer opens the control review. With no active source, choose **New assessment** to preselect SCF. Enter the subject, optionally provide an inventory and select **Start assessment**. To practice with the built-in inventories, open **Learn → workbook-old** before selecting the framework.
+Choose **Catalogs → SCF 2026.4 → Apply catalog**. With an active source, the viewer opens the control review. With no active source, choose **New assessment** to preselect SCF. Enter the subject, optionally provide an inventory and select **Start assessment**.
 
 To browse the crosswalks without an inventory, choose **Mapped references**. Set **Source control** to **All controls** and search for **FFIEC**.
 
@@ -24,7 +24,7 @@ Open a control and choose the source you are reviewing. Record the decision, rev
 
 ## Find a collection
 
-1. Choose **Frameworks → Catalogs & baselines**. Set **Collection** to **Germany · BSI**.
+1. Choose **Catalogs → Catalogs & baselines**. Set **Collection** to **Germany · BSI**.
 2. Search for **TLS** and select **BSI TLS minimum standard · Draft**. The index has 17 active controls. Open **Source details** for the original title, release, checksum and source link.
 3. Choose **Apply catalog** and open an inventory if needed. This draft starts in manual review. Select a control to record a decision. **Historical** entries are read-only.
 
@@ -33,7 +33,7 @@ Open a control and choose the source you are reviewing. Record the decision, rev
 The [catalog source register](../reference/oscal-sources.md) lists publishers, versions and validation results.
 
 1. Obtain an authorized OSCAL JSON catalog. For a profile, resolve the profile against its imports with your supported OSCAL tooling first.
-2. Choose **Frameworks → Import catalogs**. Select the resolved catalog, then check the title, revision and identifiers. The library accepts multiple catalogs up to 100 MiB each.
+2. Choose **Catalogs → Import catalogs**. Select the resolved catalog, then check the title, revision and identifiers. The library accepts multiple catalogs up to 100 MiB each.
 3. Select **Apply catalog**. If there is no open file, choose a source.
 4. Review the evidence or enter an applicability decision. A new catalog may have no automatic links.
 

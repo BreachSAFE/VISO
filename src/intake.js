@@ -13,7 +13,7 @@ async function localCatalog(bytes, doc = JSON.parse(new TextDecoder("utf-8", {fa
 async function readInput(file) {
   if (file.size > inputLimitMiB * 1024 * 1024)
     throw Error(
-      `Choose files up to ${inputLimitMiB} MiB each. Use Frameworks for larger catalogs.`
+      `Choose files up to ${inputLimitMiB} MiB each. Use Catalogs for larger catalogs.`
     );
   const bytes = await file.arrayBuffer();
   const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -37,7 +37,7 @@ async function readInput(file) {
   if (kinds[0] === "catalog") return { catalog: await localCatalog(bytes, doc) };
   if (kinds[0] === "profile")
     throw Error(
-      "This OSCAL profile selects controls. Open its resolved catalog in Frameworks."
+      "This OSCAL profile selects controls. Open its resolved catalog in Catalogs."
     );
   if (kinds[0] === "bomFormat") return readInventory(file, bytes, doc);
   if (kinds[0] !== "assessment-results")
@@ -95,7 +95,7 @@ function picker({ prefix = "", comparing, side } = {}) {
 }
 
 function openFiles({ catalog, selected, comparing = false, side } = {}) {
-  const addSecond = comparing && !practicing && uploaded() && peers().length === 1;
+  const addSecond = comparing && uploaded() && peers().length === 1;
   const options = {
     prefix: "cbom",
     comparing,
@@ -127,7 +127,7 @@ function openFiles({ catalog, selected, comparing = false, side } = {}) {
       : comparing
       ? "Choose two CycloneDX inventories or two OSCAL Assessment Results. Comparison starts when both files are ready."
       : "Open one file to review it or two to compare.";
-  const canStart = catalog && !inWorkbook && !bundle[t];
+  const canStart = catalog && !bundle[t];
   panel(title, "<p>" + hint + "</p>" + picker(options) +
     (canStart ? '<button class="btn" id="startfromcatalog">New assessment</button>' : ""));
   if (canStart) $("startfromcatalog").onclick = () => {
@@ -176,7 +176,7 @@ async function readFiles(files) {
 }
 function validatePair([left, right]) {
   if (left.catalog || right.catalog)
-    throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
+    throw Error("Open a catalog separately in Catalogs, then apply it to your files.");
   if (Boolean(left.cbom) !== Boolean(right.cbom))
     throw Error("Compare two inventories or two Assessment Results files.");
   if (left.hash === right.hash)
@@ -203,7 +203,6 @@ function openSources(staged, { comparing, side, catalog, selected } = {}) {
     replaceComparedSource(side, staged[0]);
   } else {
     if (
-      !practicing &&
       staged.length === 1 &&
       uploaded() &&
       Boolean(bundle[t].cbom) === inventory &&
@@ -220,7 +219,6 @@ function openSources(staged, { comparing, side, catalog, selected } = {}) {
       k = "imported";
     }
   }
-  if (practicing) endPractice();
   if (leavingReview || page === "library" || page === "new" || !inventory) applied = undefined;
   page = pair ? "compare" : "report";
   dialog.close();
@@ -280,7 +278,7 @@ function wirePicker({
         ? [{ resume: await readReviewZip(files[0]) }] : await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
       if (staged[0].catalog && (comparing || catalog))
-        throw Error("Open a catalog separately in Frameworks, then apply it to your files.");
+        throw Error("Open a catalog separately in Catalogs, then apply it to your files.");
       if (split && staged.length === 1) {
         const other = pending[1 - index];
         if (!other) {

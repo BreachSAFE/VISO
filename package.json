@@ -4,7 +4,7 @@
   "private": true,
   "description": "Offline CycloneDX CBOM evidence checks and OSCAL assessment review",
   "homepage": "https://breachsafe.io",
-  "contactEmail": "gregg@breachsafe.io",
+  "contactEmail": "secure@breachsafe.io",
   "repository": "github:BreachSAFE/BreachSAFE-Compliance-Viewer",
   "scripts": {
     "build": "node src/build.cjs",

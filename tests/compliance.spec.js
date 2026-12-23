@@ -949,7 +949,6 @@ test("Compare stages either side first and preserves the current review on an in
   await expect(page.locator("#cbomerror")).toContainText("identical");
   await page.setInputFiles("#cbomfile", cbomFile("Left"));
   await expect(page.locator(".peer h2")).toHaveText(["Left", "Right"]);
-  await expect(page.locator("#practice")).toBeHidden();
 });
 
 test("Compare accepts individual drops, replaces a pending file and discards it on cancel", async ({ page }) => {
@@ -1077,7 +1076,7 @@ test("Open files routes by content and explains incompatible OSCAL models", asyn
       },
     })
   );
-  await page.getByRole("button", { name: "Open in Frameworks" }).click();
+  await page.getByRole("button", { name: "Open in Catalogs" }).click();
   await expect(page.locator(".overview h2")).toHaveText("Example baseline");
   await page.getByRole("button", { name: "Open files" }).click();
   await page.setInputFiles(
@@ -1262,9 +1261,12 @@ test("the offline OSCAL lesson runs the actual check without changing the review
   await decisionChoice(page, "Needs evidence").check();
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Waiting for maintenance evidence.");
+  await page.setInputFiles("#evidencefiles", {
+    name: "owner.txt", mimeType: "text/plain", buffer: Buffer.from("Private record"),
+  });
   await page.click("#savereview");
-  const heading = page.locator("nav .railtitle").filter({hasText:"Learn"});
-  await expect(heading).toHaveText("Learn");
+  const heading = page.locator("nav .railtitle").filter({hasText:"Reference"});
+  await expect(heading).toHaveText("Reference");
   await expect(heading).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(heading).toBeHidden();
@@ -1302,61 +1304,9 @@ test("the offline OSCAL lesson runs the actual check without changing the review
     "1 of 106 manually reviewed"
   );
   await expect(page.locator(".overview")).toContainText("Existing review");
-});
-
-test("the launch guide and assessed examples work offline without mixing with a real review", async ({ page }) => {
-  await page.context().setOffline(true);
-  await page.goto(url);
-  await page.click('nav [data-page=workbook]');
-  await expect(page.locator('[data-page=workbook]')).toHaveAttribute("aria-current", "page");
-  const guide = require("node:fs").readFileSync(
-    require.resolve("../docs/how-to/new-launch.md"), "utf8"
-  );
-  await expect(page.locator("nav [data-page=workbook]")).toHaveText("workbook-old");
-  await expect(page.locator(".workbookbar strong")).toHaveText("workbook-old");
-  await expect(page.locator(".practice-result")).toHaveCSS("background-image", "none");
-  await expect(page.locator("#startguide")).not.toHaveAttribute("open", "");
-  await page.click("#startguide summary");
-  const workbook = guide.split("## Learn → workbook-old")[1];
-  const steps = [...workbook.matchAll(/^\d+\. \*\*(.+?)\*\* (.+)$/gm)];
-  expect(steps).toHaveLength(3);
-  await expect(page.locator("#startguide li b")).toHaveText(steps.map((s) => s[1]));
-  await expect(page.locator("#startguide li span")).toHaveText(steps.map((s) => s[2]));
-  await expect(page.locator("#practice")).toBeVisible();
-  await page.click("#startguide summary");
-  await page.click("#clearpractice");
-  await expect(page.locator("#drop")).toBeVisible();
-  await page.click("#restorepractice");
-  await expect(page.locator("[data-filter=warning] strong")).toHaveText("1");
-  await page.click('nav [data-page=compare]');
-  await expect(page.locator(".peer")).toHaveCount(2);
-  await expect(page.locator('#leftsource [value=file]')).toHaveCount(0);
-  await page.selectOption("#sampletopic", "software");
-  await expect(page.locator(".overview")).toContainText("2 software components");
-  await choose(page, "#pack", "csf-2");
   await page.locator("[data-review]").first().click();
-  await decisionChoice(page, "Needs evidence").check();
-  await page.fill("#reviewer", "Practice");
-  await page.fill("#rationale", "Practice only");
-  await page.click("#savereview");
-  await expect(page.locator(".overview")).toContainText("1 of 106 manually reviewed");
-  await openFiles(page);
-  await page.setInputFiles("#cbomfile", {name:"invalid.json", mimeType:"application/json", buffer:Buffer.from("{}")});
-  await expect(page.locator("#cbomerror")).not.toBeEmpty();
-  await expect(page.locator("#practice")).toBeVisible();
-  await page.setInputFiles("#cbomfile", require.resolve("../docs/tutorials/example.sbom.json"));
-  await expect(page.locator("#practice")).toBeHidden();
-  await page.click("#target");
-  await expect(page.locator("[data-choice]:not([data-choice=open])")).toHaveCount(1);
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#pack")).toHaveJSProperty("value", "csf-2");
-  await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
-  await openExport(page);
-  const [download] = await Promise.all([
-    page.waitForEvent("download"), page.click("#reviewdownload"),
-  ]);
-  const draft = JSON.parse(require("node:fs").readFileSync(await download.path()));
-  expect(draft.rows.some((row) => row.decision)).toBe(false);
+  await expect(page.locator("#reviewer")).toHaveValue("Reviewer");
+  await expect(page.locator("#evidencelist li")).toContainText("owner.txt");
 });
 
 test("control evidence stays with its source and exports as a separate review ZIP", async ({ page }) => {
@@ -1431,7 +1381,8 @@ test("control evidence stays with its source and exports as a separate review ZI
 });
 
 test("colored tiles filter the assessment and open library sections", async ({ page }) => {
-  await page.goto(url + "#workbook");
+  await page.goto(url);
+  await openFiles(page, require.resolve("../docs/tutorials/example-gap.cdx.json"));
   for (const filter of ["warning", "pass", "error", ""]) {
     const tile = page.locator(`[data-filter="${filter}"]`);
     await tile.press("Enter");
@@ -1544,7 +1495,6 @@ test("Assess can remove the sample and create separate manual reviews without an
   await page.goto(url);
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
-  await expect(page.locator("#launch")).toBeHidden();
   await expect(page.locator("#framework optgroup option")).toHaveCount(43);
   await page.click("#removefiles");
   await expect(page.locator(".filters")).toBeHidden();
@@ -1586,54 +1536,14 @@ test("Assess can remove the sample and create separate manual reviews without an
   expect(Buffer.from(files[rows[0].attachments[0].path]).toString()).toBe("Payments");
 });
 
-test("workbook cannot clear or export real evidence for identical source bytes", async ({ page }) => {
-  await page.context().setOffline(true);
-  await page.goto(url);
-  await openFiles(page, require.resolve("../docs/tutorials/example-gap.cdx.json"));
-  const row = page.locator("[data-review]").first();
-  await choose(page, "#pack", "csf-2");
-  await row.click();
-  await decisionChoice(page, "Needs evidence").check();
-  await page.fill("#reviewer", "Real reviewer");
-  await page.fill("#rationale", "Only for this assessment");
-  await page.setInputFiles("#evidencefiles", {
-    name: "owner.txt", mimeType: "text/plain", buffer: Buffer.from("Private record"),
-  });
-  await page.click("#savereview");
-  await page.click("nav [data-page=workbook]");
-  await choose(page, "#pack", "csf-2");
-  await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
-  await row.click();
-  await expect(page.locator("#reviewer")).toHaveValue("");
-  await expect(page.locator("#evidencelist li")).toHaveCount(0);
-  await decisionChoice(page, "Needs evidence").check();
-  await page.fill("#reviewer", "Practice reviewer");
-  await page.fill("#rationale", "Practice only");
-  await page.click("#savereview");
-  await openExport(page);
-  await expect(page.locator("#reviewzip")).toHaveCount(0);
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
-  const draft = require("node:fs").readFileSync(await dl.path(), "utf8");
-  expect(draft).toContain("Practice reviewer");
-  expect(draft).not.toContain("Real reviewer");
-  await page.keyboard.press("Escape");
-  await page.click("#clearpractice");
-  await page.click(".workbookbar button");
-  await expect(page.locator("#pack")).toHaveJSProperty("value", "csf-2");
-  await expect(page.locator("#practice")).toBeHidden();
-  await row.click();
-  await expect(page.locator("#reviewer")).toHaveValue("Real reviewer");
-  await expect(page.locator("#evidencelist li")).toContainText("owner.txt");
-});
-
-test("Frameworks can start a manual review and Compare never auto-loads a pair", async ({ page }) => {
+test("Catalogs can start a manual review and Compare never auto-loads a pair", async ({ page }) => {
   await page.goto(url + "#compare");
   await expect(page.locator("#cbomdrop2")).toBeVisible();
   await expect(page.locator(".peer")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.locator("nav .railtitle:visible")).toHaveText(["Analysis", "Learn"]);
+  await expect(page.locator("nav .railtitle:visible")).toHaveText(["Analysis", "Reference"]);
   await expect(page.locator("nav .railtitle + [data-page=compare]")).toBeVisible();
-  await expect(page.locator("nav .railtitle + [data-page=library]")).toHaveText("Frameworks");
+  await expect(page.locator("nav .railtitle + [data-page=library]")).toHaveText("Catalogs");
   await page.click("nav [data-page=library]");
   await page.click('[data-apply=""]');
   await page.click("#startfromcatalog");
@@ -1655,7 +1565,7 @@ test("framework first setup checks the selected file, supports removal and never
   ]);
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
-  await expect(page.locator("#setup")).not.toContainText(/Workbook|Example data|Review a file/);
+  await expect(page.locator("#setup")).not.toContainText(/Example data|Review a file/);
   const suggestion = await page.inputValue("#subject");
   await page.click("#removefiles");
   await page.selectOption("#framework", "");
@@ -2517,7 +2427,7 @@ test("save and resume a scoped review offline, reject damaged files without repl
     await page.keyboard.press("Escape");
     return require("node:fs").readFileSync(await dl.path());
   };
-  await expect(page.locator("#nav #reviewlink, #remediationlink, #reviewsummary")).toHaveText(["Controls", /Remediation/, "Summary"]);
+  await expect(page.locator("#nav #reviewlink, #remediationlink, #reviewsummary")).toHaveText(["Controls", /Remediation/, "Results"]);
   await page.fill("#reviewquery","no matches");
   const fromControls = unzipSync(await download());
   await expect(page.locator("#reviewquery")).toHaveValue("no matches");
@@ -2661,12 +2571,11 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.setViewportSize({width:390,height:844});
   await page.click("#navmore");
   await expect(page.locator("#drawer h3 + [data-page=compare]")).toBeVisible();
-  await expect(page.locator("#drawer h3 + [data-page=library]")).toHaveText("Frameworks");
-  await page.click("#drawer [data-page=workbook]");
-  await expect(page.locator("#launch")).toBeVisible();
+  await expect(page.locator("#drawer h3 + [data-page=library]")).toHaveText("Catalogs");
+  await page.click("#drawer [data-page=learn]");
+  await expect(page.locator(".learnhero h2")).toHaveText("Learn OSCAL");
   await dashboard.click();
   await expect(page.locator(".dash-name")).toHaveCount(2);
-  await expect(page.locator("#launch")).toBeHidden();
 });
 
 test("saved assessment requires the exact local catalog, including its control text", async ({page}) => {
@@ -2693,7 +2602,7 @@ test("saved assessment requires the exact local catalog, including its control t
   await page.goto(url + "#report");
   await page.reload();
   await page.setInputFiles("#file", source());
-  await page.getByRole("button", {name:"Open in Frameworks"}).click();
+  await page.getByRole("button", {name:"Open in Catalogs"}).click();
   await page.click("#newassessment");
   await page.setInputFiles("#savedfile", {name:"saved.zip",mimeType:"application/zip",buffer});
   await expect(page.locator("#error")).toContainText("original framework");

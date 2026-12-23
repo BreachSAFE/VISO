@@ -66,7 +66,7 @@ function showPairInputs() {
     select.innerHTML =
       opts(names, here.hash) +
       '<optgroup label="From this device">' +
-      (practicing ? "" : '<option value="file">Choose file…</option>') +
+      '<option value="file">Choose file…</option>' +
       '<option value="pair">New comparison…</option></optgroup>';
     select.title = here.name;
     select.onchange = () => {

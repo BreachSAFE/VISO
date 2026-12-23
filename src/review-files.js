@@ -4,10 +4,9 @@
 const attachmentBudgetMiB = 20;
 function attachmentBytes(except) {
   let total = 0;
-  for (const store of [reviews, inactiveWorkspace.reviews])
-    for (const [id, review] of store)
-      if (store !== reviews || id !== except)
-        for (const file of review.attachments || []) total += file.size;
+  for (const [id, review] of reviews)
+    if (id !== except)
+      for (const file of review.attachments || []) total += file.size;
   return total;
 }
 // Keep edits local to this drawer until the reviewer submits the form.

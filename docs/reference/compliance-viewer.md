@@ -1,6 +1,6 @@
 # BreachSAFE VISO reference
 
-The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens **New assessment** with a removable sample inventory. Prepared copies open their saved reports. **Learn → workbook-old** keeps practice decisions separate from real assessments. The workbook guide comes from [Get started](../how-to/new-launch.md) at build time.
+The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens **New assessment** with a removable sample inventory. Prepared copies open their saved reports.
 
 ## Contents
 
@@ -14,7 +14,6 @@ The viewer runs as one portable HTML file. It uses the browser File API and Web 
 | Action | Input | Result |
 | --- | --- | --- |
 | Start assessment | Active framework and subject, optional name and CycloneDX 1.7 inventory | Independent review ID. Evidence checks run where the framework and inventory support them. Manual decisions and attachments stay in the review draft and evidence ZIP |
-| workbook-old | Included practice data or a local test file | Separate sources, catalog selection, review decisions and attachments in the current tab |
 | Choose or drop files | One or two CycloneDX 1.7 JSON inventories up to 20 MiB each | Field checks, local OSCAL bundle and evidence mappings |
 | Choose or drop files | One or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each | Schema check, finding detail, source JSON, CSV, print or save as PDF |
 | Compare | Two reports | Rule ID or control target alignment, with missing results visible |
@@ -52,7 +51,7 @@ breachsafe-compliance-viewer/
 │   ├── layout.css, style.css              shared theme, indicators and page styles
 │   ├── dashboard.js                       assessment list, archive and remediation
 │   ├── review-summary.js                  control state, progress and summary
-│   ├── launch.js, start.js                 workbook state and assessment setup
+│   ├── launch.js, start.js                 navigation history and assessment setup
 │   ├── review-files.js, resume.js          attachments, ZIP export and reopening
 │   ├── intake.js, compare.js               file detection and source selection
 │   ├── catalog.js, library.js, review.js   controls and draft decisions
