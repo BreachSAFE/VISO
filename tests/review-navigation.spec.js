@@ -237,6 +237,24 @@ test("New from Results ignores a previously inspected catalog", async ({ page })
   await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
 });
 
+test("Export makes room on desktop and restores the workspace when closed", async ({page}) => {
+  const main = page.locator("main");
+  const drawer = page.locator("#drawer");
+  await page.setViewportSize({width:1280, height:850});
+  const before = await main.boundingBox();
+  await page.click('[data-act="export"]');
+  const fit = await main.boundingBox();
+  expect(fit.x + fit.width).toBeLessThanOrEqual((await drawer.boundingBox()).x + 1);
+  await page.setViewportSize({width:390, height:844});
+  await expect(drawer).toBeVisible();
+  expect((await main.boundingBox()).width).toBeGreaterThan(350);
+  await page.setViewportSize({width:1280, height:850});
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  expect((await main.boundingBox()).width).toEqual(before.width);
+  await expect(page.locator('[data-act="export"]')).toBeFocused();
+});
+
 test("Evidence links on save, preserves a draft during preview and restores the original bytes", async ({page}) => {
   const contents = Buffer.from("<b>Quarterly minutes</b>");
   const file = {name:"minutes.txt", mimeType:"text/plain", buffer:contents};

@@ -125,7 +125,7 @@ h1, h2, h3, h4 { font-family: "Space Grotesk", Atkinson, sans-serif; }
   gap: 14px;
   margin: 16px 0;
 }
-.metrics { align-items: stretch; }
+.metrics { align-items: stretch; container-type: inline-size; }
 .metric, .peer { --tone: var(--brand); }
 .metric, .panel.peer {
   border: 1px solid color-mix(in srgb, var(--tone) 26%, var(--line));
@@ -178,6 +178,14 @@ h1, h2, h3, h4 { font-family: "Space Grotesk", Atkinson, sans-serif; }
   line-height: 1.08;
   color: var(--tone);
   font-variant-numeric: tabular-nums;
+}
+@container (max-width: 950px) {
+  .metric { padding: 14px 10px; }
+  .metric > span { font-size: 14px; }
+  .metric strong { font-size: 32px; }
+}
+@container (max-width: 760px) {
+  .metric > span .ico { display: none; }
 }
 .metric[aria-pressed="true"] {
   border-color: var(--tone);

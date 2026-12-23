@@ -258,7 +258,8 @@ const labelCat = (x) =>
 const titleCat = (x) =>
   `<span class="pill ${x.category}">${dot(x.category)}${labelCat(x)}</span>`;
 const dialog = $("drawer");
-function panel(h, s) {
+function panel(h, s, kind = "") {
+  dialog.dataset.panel = kind;
   $("dialogtitle").textContent = h;
   $("dcontent").innerHTML = s;
   dialog.querySelector("[data-act=close]").title = $("reviewform") ? "Close without saving" : "Close";
@@ -790,7 +791,8 @@ function act(v) {
                 "download"
               )}</button>`
           )
-          .join("")
+          .join(""),
+      "export"
     );
     evidencePack.bind();
     if ($("exportsource"))
@@ -822,6 +824,8 @@ document.addEventListener("click", (e) => {
     }
     scrollTo(0, 0);
   }
+  // Give the native dialog a return target even when a pointer click leaves focus behind.
+  if (a.act === "export") b.focus({ preventScroll: true });
   if (a.act) act(a.act);
   if (a.target) target(a.target);
   if (a.filter !== undefined) {

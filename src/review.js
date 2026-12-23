@@ -527,7 +527,8 @@ function exportReview() {
         ""
       )}<button class="choice" data-out="print">Print current view ${icon(
       "download"
-    )}</button><p class="sub">Manual decisions stay in the review draft.${exports.length ? " OSCAL findings cover inventory fields only." : ""}</p>`
+    )}</button><p class="sub">Manual decisions stay in the review draft.${exports.length ? " OSCAL findings cover inventory fields only." : ""}</p>`,
+    "export"
   );
   evidencePack?.bind();
   for (const b of $("dcontent").querySelectorAll("[data-scoped]"))

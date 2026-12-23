@@ -1000,6 +1000,19 @@ dialog::backdrop {
 body:has(dialog[open]) {
   overflow: hidden;
 }
+@media screen and (min-width: 1280px) {
+  body:has(#drawer[open][data-panel="export"]) {
+    --export-width: clamp(360px, 28vw, 515px);
+    padding-right: var(--export-width);
+  }
+  #drawer[data-panel="export"] { width: var(--export-width); }
+  #drawer[data-panel="export"]::backdrop { backdrop-filter: none; background: #102d381c; }
+  body:has(#drawer[open][data-panel="export"]) main {
+    margin-left: var(--rail);
+    width: calc(100% - var(--rail));
+    padding-inline: 24px;
+  }
+}
 .dhead {
   position: sticky;
   top: 0;
@@ -2569,9 +2582,6 @@ button.rr:hover,
   .overview {
     padding: 21px;
   }
-  .metric { padding: 15px; }
-  .metric > span { font-size: 14px; }
-  .metric strong { font-size: 32px; }
   .rr {
     grid-template-columns: minmax(200px, 1.5fr) 105px minmax(70px, 1fr) 54px 15px;
     gap: 10px;
