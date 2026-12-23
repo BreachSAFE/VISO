@@ -16,7 +16,7 @@ COPY LICENSE.txt NOTICE ./
 RUN npm run package
 
 FROM busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
-LABEL org.opencontainers.image.title="BreachSAFE vCISO" \
+LABEL org.opencontainers.image.title="BreachSAFE VISO" \
       org.opencontainers.image.url="https://breachsafe.io"
 WORKDIR /usr/share/doc/compliance-viewer
 COPY --chmod=0444 LICENSE.txt NOTICE LICENSES/PolyForm-Noncommercial-1.0.0.txt ./

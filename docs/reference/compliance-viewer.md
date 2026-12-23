@@ -1,4 +1,4 @@
-# BreachSAFE vCISO reference
+# BreachSAFE VISO reference
 
 The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer opens **New assessment** with a removable sample inventory. Prepared copies open their saved reports. **Learn → workbook-old** keeps practice decisions separate from real assessments. The workbook guide comes from [Get started](../how-to/new-launch.md) at build time.
 

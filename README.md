@@ -1,4 +1,4 @@
-# BreachSAFE vCISO
+# BreachSAFE VISO
 
 Review controls, link evidence to decisions and assign remediation owners in one offline browser app. Check a CycloneDX inventory or open existing OSCAL results. Open the HTML directly on your device. The standard build opens on **New assessment** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
 

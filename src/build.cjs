@@ -187,7 +187,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
       )
     ),
     COMMUNITY: await community(),
-    PRODUCT: "BreachSAFE vCISO",
+    PRODUCT: "BreachSAFE VISO",
     STYLE: [read("layout.css"), read("style.css")].join("\n"),
     VALIDATE: validator(),
     APP:

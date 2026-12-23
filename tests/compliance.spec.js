@@ -114,7 +114,7 @@ test("open a clean standalone file offline", async ({ page }) => {
   }
   await page.click("[data-act=notices]:visible");
   await expect(page.locator("#dcontent h3")).toHaveText(
-    "BreachSAFE vCISO " + version
+    "BreachSAFE VISO " + version
   );
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-act=export]")).toBeHidden();

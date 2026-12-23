@@ -1,6 +1,6 @@
 # Trace a control from baseline to evidence
 
-BreachSAFE vCISO evaluates recorded fields in a CycloneDX file. A passing check answers its own question. A reviewer decides whether the evidence covers the control for the system and period under review.
+BreachSAFE VISO evaluates recorded fields in a CycloneDX file. A passing check answers its own question. A reviewer decides whether the evidence covers the control for the system and period under review.
 
 ```text
 Catalog or resolved profile                  Saved CycloneDX CBOM
