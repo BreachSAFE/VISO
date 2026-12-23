@@ -908,6 +908,8 @@ test("Compare adds a second CBOM to an open inventory and retains the framework"
   await page.selectOption("#pack", "csf-2");
   await page.click("nav [data-page=compare]");
   await expect(page.locator("#cbomdrop")).toContainText("One");
+  // A previous Open files dialog can deliver its queued close event after Compare opens.
+  await page.locator("#drawer").evaluate(dialog => dialog.dispatchEvent(new Event("close")));
   await page.setInputFiles("#cbomfile2", cbomFile("Two"));
   await expect(page.locator(".overview .kicker")).toContainText("One / Two");
   await expect(page.locator("#pack")).toHaveValue("csf-2");

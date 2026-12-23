@@ -127,7 +127,14 @@ function wirePicker({
       <span>${esc(filename)}</span><small>Choose another file</small>`;
   }
   if (addSecond) stage(0, bundle[t], bundle[t].name);
-  if (split) dialog.addEventListener("close", () => { pending.length = 0; }, { once: true });
+  if (split) {
+    dialog.addEventListener("close", function discardPair() {
+      // A queued close from an earlier picker can arrive after this one opens.
+      if (dialog.open && drops[0].isConnected) return;
+      pending.length = 0;
+      dialog.removeEventListener("close", discardPair);
+    });
+  }
   async function read(files, index) {
     const drop = drops[index];
     if (!drop.isConnected || (prefix && !dialog.open)) return;
