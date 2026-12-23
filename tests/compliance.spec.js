@@ -98,7 +98,7 @@ test("open a clean standalone file offline", async ({ page }) => {
   for (const [width, height] of [[1440, 900], [1152, 510], [390, 844]]) {
     await page.setViewportSize({ width, height });
     const info = page.locator(".buildinfo:visible");
-    const contact = info.getByRole("link", { name: "Contact " + contactEmail });
+    const contact = info.getByRole("link", { name: contactEmail, exact: true });
     await expect(contact).toHaveText(contactEmail);
     await expect(contact).toHaveAttribute("href", "mailto:" + contactEmail);
     await contact.scrollIntoViewIfNeeded();

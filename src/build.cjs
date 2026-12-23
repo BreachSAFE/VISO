@@ -180,7 +180,7 @@ async function viewerHTML(bundle = {}, extra = [], starter) {
     VERSION: version,
     ...await launchGuide(),
     CONTACT: await renderToString(
-      h("a", { href: "mailto:" + contactEmail, "aria-label": "Contact " + contactEmail }, contactEmail)
+      h("a", { href: "mailto:" + contactEmail }, contactEmail)
     ),
     COMMUNITY: await community(),
     PRODUCT: "BreachSAFE VISO",
