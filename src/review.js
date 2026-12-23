@@ -193,7 +193,7 @@ function framework({ query = "", group = "", scope = "", limit = 40, drill, sect
     <div id="reviewrows"></div>
     <div class="row endnote">${icon("info")}<span>${
     highlighted.size ? "Field checks do not determine control satisfaction. " : ""
-  }Use Summary to export before closing this tab.</span></div></article>`;
+  }Use Export before closing this tab.</span></div></article>`;
   const search = $("reviewquery");
   search.value = query;
   const allButton = document.querySelector('[data-scope="all"]');
@@ -508,7 +508,7 @@ function exportReview() {
           )}<span>${quantity(
             checks.length,
             "field check"
-          )} · Results and four supporting documents</span></div>${icon("download")}</button>`
+          )} · Results and four supporting documents</span><span role="status"></span></div>${icon("download")}</button>`
       )
       .join(
         ""
@@ -521,12 +521,14 @@ function exportReview() {
     b.onclick = () => {
       const { w, checks } = exports[+b.dataset.scoped];
       const { name, hash, evaluation } = bundle[w];
-      const docs = makeResults(name, hash, { ...evaluation, checks }, c);
-      save(
-        "BreachSAFE-" + w + "-evidence.zip",
-        oscalZip(docs),
-        "application/zip"
-      );
+      const status = b.querySelector('[role="status"]');
+      try {
+        const docs = makeResults(name, hash, { ...evaluation, checks }, c);
+        save("BreachSAFE-" + w + "-evidence.zip", oscalZip(docs), "application/zip");
+        status.textContent = "Assessment Results schema checked.";
+      } catch (error) {
+        status.textContent = "Export failed. " + error.message;
+      }
     };
   $("reviewdownload").onclick = downloads.json;
   if ($("reviewzip")) $("reviewzip").onclick = downloads.zip;

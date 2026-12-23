@@ -49,7 +49,7 @@ Select either inventory name to replace that side, or use the arrows to swap col
 
 The viewer opens in dark mode. Use the sun icon at the top right to switch to light mode.
 
-To document a control, choose **Add evidence**, select files and click **Save review**. For a review started with **New**, choose **Summary → Export → Save assessment (.zip)**. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Open saved assessment** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
+To document a control, choose **Add evidence**, select files and click **Save review**. For a review started with **New**, choose **Export → Save assessment (.zip)** on Controls, Remediation or Summary. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Open saved assessment** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
 
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
 

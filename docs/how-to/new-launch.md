@@ -19,7 +19,7 @@ If you already have an assessment, **Controls** returns to it and discards unfin
 
 Open **Dashboard**. Select a subject or its progress bar to open **Summary**. Select the open count to see **Remediation**. Select **Overdue** or **Unassigned** to narrow the queue. Open a row, set the owner and due date, then select **Save review**. The open count stays the same until you resolve the issue.
 
-Use **Summary → Export → Save assessment (.zip)** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
+Use **Export → Save assessment (.zip)** on **Controls**, **Remediation** or **Summary** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
 
 ## Open existing work
 
@@ -36,7 +36,7 @@ Go directly to **Choose or drop files** under **Add evidence** for existing work
 
 **Remove** clears the selection and keeps your typed scope. Opening a report, catalog or pair leaves this setup. During a review, **Open files…** in the subject menu opens other sources. To attach a PDF, screenshot or other supporting file to a specific control, open that control and select **Add evidence**.
 
-Choose **Summary → Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. Choose **Open saved assessment** on the setup page, select the original ZIP and choose **Resume assessment**. This restores your scope, decisions, owners and attachments in a separate assessment. The viewer reruns checks on the included inventory. If you used a local catalog, import the exact original file in Frameworks first.
+Choose **Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. Choose **Open saved assessment** on the setup page, select the original ZIP and choose **Resume assessment**. This restores your scope, decisions, owners and attachments in a separate assessment. The viewer reruns checks on the included inventory. If you used a local catalog, import the exact original file in Frameworks first.
 
 ## Learn → workbook-old
 

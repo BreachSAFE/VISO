@@ -280,10 +280,10 @@ function markPage(current) {
     if (item.dataset.page === current) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   }
-  $("navmore").classList.toggle("active", Boolean($("nav").querySelector("#reviewlink ~ a[aria-current]")));
+  $("navmore").classList.toggle("active", Boolean($("nav").querySelector("#reviewsummary ~ a[aria-current]")));
 }
 $("navmore").onclick = () => {
-  const links = [...$("nav").children], split = links.indexOf($("reviewlink")) + 1;
+  const links = [...$("nav").children], split = links.indexOf($("reviewsummary")) + 1;
   panel("More",links.slice(split).filter(el => el !== $("navmore") && !el.hidden)
     .map(el => el.tagName === "A" ? `<button class="choice" data-page="${el.dataset.page}"><div>${el.innerHTML}</div>${icon("chev")}</button>` :
       `<h3>${el.textContent}</h3>`).join(""));
@@ -315,7 +315,7 @@ function top() {
   $("reviewlink").hidden = !bundle[t] && !inWorkbook;
   $("assessmentnav").hidden = $("reviewlink").hidden;
   $("reviewlink").querySelector("span").textContent = applied ? "Controls" : "Results";
-  document.querySelector('[data-act="export"]').hidden = !showReport || (applied && reviewView.section !== "summary");
+  document.querySelector('[data-act="export"]').hidden = !showReport;
   if (!showReport) $("asof").textContent = "";
   document.querySelector('nav [data-page="proof"]').hidden =
     !hasReport || Boolean(applied);

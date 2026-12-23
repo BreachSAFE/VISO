@@ -3199,12 +3199,12 @@ button.rr:hover,
 }
 .checktools [data-act="export"] {
   min-width: var(--review-action-width);
-  color: white;
-  background: #107249;
-  border-color: transparent;
+  color: #103c30;
+  background: var(--export);
+  border-color: #248460;
 }
 .checktools [data-act="export"]:is(:hover, :focus-visible) {
-  background: #095a39;
+  background: #4dd299;
 }
 .sourcechecks {
   overflow-wrap: anywhere;
@@ -3449,6 +3449,7 @@ button.rr:hover,
   }
 }
 @media screen and (max-width: 410px) {
+  #asof { flex-basis: 100%; text-align: left; }
   .filters .checktools {
     flex-wrap: wrap;
   }
@@ -3837,7 +3838,7 @@ button.list-row:hover { background:var(--soft); }
   #nav a { padding-inline:7px; }
 }
 @media (max-width:960px) {
-  #nav #reviewlink ~ a { display:none; }
+  #nav #reviewsummary ~ a { display:none; }
   #navmore { display:flex; align-items:center; justify-content:center; color:var(--sub);
     font-size:inherit; font-weight:550; min-height:42px; padding-inline:8px; }
   #navmore.active { border-radius:7px; }
@@ -3848,8 +3849,8 @@ button.list-row:hover { background:var(--soft); }
   #nav a, #navmore { min-height:44px; }
   .rail .logo { max-width:calc(100vw - 178px); }
 }
-@media (max-width:380px) {
-  #nav a,#navmore { padding-inline:4px; font-size:13px; }
+@media (max-width:388px) {
+  #nav a,#navmore { padding-inline:2px; font-size:13px; }
 }
 #dashboard { margin-top:24px; }
 #dashboard h2 { font-size:23px; }

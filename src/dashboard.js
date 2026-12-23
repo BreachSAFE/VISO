@@ -61,7 +61,7 @@ function showDashboard() {
     ${tiles}
     ${items.length ? `<article class="panel">
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body}
-    </article><div class="row endnote">${icon("info")}<span>Save each assessment from Summary → Export before closing or reloading this tab.</span></div>` : archived.length ? "" : '<p class="panel">No assessments in this tab. Choose <b>New</b> to start or open a saved assessment.</p>'}
+    </article><div class="row endnote">${icon("info")}<span>Open each assessment and choose Export before closing or reloading this tab.</span></div>` : archived.length ? "" : '<p class="panel">No assessments in this tab. Choose <b>New</b> to start or open a saved assessment.</p>'}
     ${archived.length ? `<details class="panel archived" ${items.length ? "" : "open"}>
       <summary>Archived in this tab (${num(archived.length)})</summary>
       <p class="sub">Restore and export any work you need before closing or reloading this tab.</p>

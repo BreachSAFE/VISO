@@ -79,7 +79,7 @@ In **Review summary**, use **Inventory evidence** to distinguish passing fields,
 
 ## Keep the correct artifact
 
-For an assessment started with **New**, choose **Summary → Export → Save assessment (.zip)**. The ZIP holds the selected control records, saved attachments and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare and Workbook exports are records of work only.
+For an assessment started with **New**, choose **Export → Save assessment (.zip)** on Controls, Remediation or Summary. The ZIP holds the selected control records, saved attachments and the original inventory if supplied. Treat it as sensitive. [Resume a saved review](../how-to/verify-exports.md#resume-a-saved-assessment) in a fresh tab. A draft JSON alone cannot restore attachments. Compare and Workbook exports are records of work only.
 
 The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
 

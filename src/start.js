@@ -19,7 +19,7 @@ function showAssessmentForm() {
     <div class="summary-head spread setup-heading">
       <h2>New assessment</h2>
       <input type="file" id="savedfile" accept=".zip,application/zip" hidden>
-      <button class="link" id="resumezip" title="Choose a ZIP from Summary → Export → Save assessment">${icon("upload")}Open saved assessment <small>.zip</small></button>
+      <button class="link" id="resumezip" title="Choose a ZIP from Export → Save assessment">${icon("upload")}Open saved assessment <small>.zip</small></button>
     </div>
     <form id="setup" class="panel">
       <section>

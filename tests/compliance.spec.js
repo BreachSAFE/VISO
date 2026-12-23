@@ -24,7 +24,6 @@ async function choose(page, selector, option) {
   await row.click();
 }
 async function openExport(page) {
-  if (await page.locator("#reviewrows").isVisible()) await page.click("#reviewsummary");
   await page.click("[data-act=export]");
 }
 async function openFiles(page, files) {
@@ -592,7 +591,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
     },
   });
   await page.keyboard.press("Escape");
-  await page.click("#reviewlink");
+  await expect(page.locator("#reviewquery")).toHaveValue("cry-04");
   await page.click("[data-scope=all]");
   await expect(page.locator(".choiceCell .checkstate")).toHaveCount(10);
 });
@@ -1381,10 +1380,11 @@ test("control evidence stays with its source and exports as a separate review ZI
     expect(Buffer.from(zip[item.path])).toEqual(notes[i].buffer);
   });
   const oscal = unzipSync(await readDownload("[data-scoped='0']"));
+  await expect(page.locator("[data-scoped='0'] [role=status]")).toHaveText("Assessment Results schema checked.");
   expect(Object.keys(oscal)).toHaveLength(5);
   expect(Object.keys(oscal).every((name) => name.endsWith(".json"))).toBe(true);
   await page.keyboard.press("Escape");
-  await page.click("#reviewlink");
+  await expect(page.locator("#reviewquery")).toHaveValue("GV.OC-01");
   await first.click();
   await page.locator("[data-remove]").first().click();
   await page.locator("[data-remove]").first().click();
@@ -1463,6 +1463,7 @@ test("additional catalogs support manual comparison without inheriting NIST cred
     await expect(page.locator(".overview")).toContainText("manually reviewed for both");
     await expect(page.locator("#reviewrows .checkstate")).toHaveCount(0);
   }
+  await page.click("#reviewsummary");
   await openExport(page);
   await expect(page.locator("[data-scoped]")).toHaveCount(0);
   await expect(page.locator("#reviewdownload")).toBeVisible();
@@ -2034,7 +2035,7 @@ test("group tabs intersect with review status without shrinking the exported ass
   const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
   expect(JSON.parse(require("node:fs").readFileSync(await draft.path())).rows).toHaveLength(1606);
   await page.keyboard.press("Escape");
-  await page.click("#reviewlink");
+  await expect(page.locator("#reviewquery")).toHaveValue("QTS-07.1");
   await page.click("[data-scope=all]");
   await expect(page.locator("#reviewquery")).toHaveValue("");
   await page.click('[data-group="gov"]');
@@ -2420,7 +2421,7 @@ test("selector drawer searches mapped IDs and returns to the same filtered contr
   await page.getByText("NIST SP 800-53 Rev. 5", {exact:true}).click();
   await expect(page.locator(".overview")).toContainText("1,014");
   await page.fill("#reviewquery","sc-13");
-  await expect(page.locator("[data-act=export]")).toBeHidden();
+  await expect(page.getByRole("button", {name:"Export", exact:true})).toBeVisible();
   await page.click("#reviewsummary");
   await expect(page.getByRole("heading",{name:"Review summary"})).toBeVisible();
   await expect(page.locator("[data-act=export]")).toBeVisible();
@@ -2451,13 +2452,28 @@ test("save and resume a scoped review offline, reject damaged files without repl
   await page.setInputFiles("#evidencefiles",{name:"memo.txt",mimeType:"text/plain",buffer:Buffer.from("signed memo")});
   await expect(page.locator("#evidencelist li")).toHaveCount(1);
   await page.click("#savereview");
-  await openExport(page);
-  const [dl] = await Promise.all([page.waitForEvent("download"),page.click("#reviewzip")]);
-  const buffer = require("node:fs").readFileSync(await dl.path());
+  const download = async () => {
+    await openExport(page);
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
+    expect(dl.suggestedFilename()).toBe("BreachSAFE-assessment.zip");
+    await page.keyboard.press("Escape");
+    return require("node:fs").readFileSync(await dl.path());
+  };
+  await expect(page.locator("#nav #reviewlink, #remediationlink, #reviewsummary")).toHaveText(["Controls", /Remediation/, "Summary"]);
+  await page.fill("#reviewquery","no matches");
+  const fromControls = unzipSync(await download());
+  await expect(page.locator("#reviewquery")).toHaveValue("no matches");
+  await page.click("#remediationlink");
+  await page.click("[data-bucket=owner]");
+  const fromRemediation = unzipSync(await download());
+  await expect(page.locator("[data-bucket=owner]")).toHaveAttribute("aria-pressed","true");
+  await page.click("#reviewsummary");
+  const buffer = await download();
   const files = unzipSync(buffer), draft=JSON.parse(Buffer.from(files["BreachSAFE-review.json"]));
+  expect(fromControls).toEqual(files);
+  expect(fromRemediation).toEqual(files);
   expect(Buffer.from(files["inventory.cdx.json"])).toEqual(file.buffer);
   const upload = data => page.setInputFiles("#file",{name:"review.zip",mimeType:"application/zip",buffer:Buffer.from(data)});
-  await page.keyboard.press("Escape");
   await page.click("#newassessment");
   expect(draft.rows[0].dueDate).toBe("2028-02-29");
   draft.rows[0].dueDate = "2027-02-29";
