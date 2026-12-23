@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Classify by document roots, then validate before touching either active source.
-async function readInput(file, expected) {
-  if (file.size > 20 * 1024 * 1024)
+const inputLimitMiB = 20;
+async function readInput(file) {
+  if (file.size > inputLimitMiB * 1024 * 1024)
     throw Error(
-      "Open files accepts up to 20 MiB each. Use Library for larger catalogs."
+      `Choose files up to ${inputLimitMiB} MiB each. Use Library for larger catalogs.`
     );
   const bytes = await file.arrayBuffer();
   const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -21,12 +22,10 @@ async function readInput(file, expected) {
   ].filter((key) => doc && Object.hasOwn(doc, key));
   if (kinds.length !== 1)
     throw Error(
-      "Choose a CycloneDX 1.7 inventory, OSCAL Assessment Results or an OSCAL catalog."
+      `Choose a CycloneDX ${cycloneDxVersion} inventory, OSCAL Assessment Results or an OSCAL catalog.`
     );
-  if (expected === "inventory" && kinds[0] !== "bomFormat")
-    throw Error("Choose a CycloneDX 1.7 SBOM or CBOM. Import existing OSCAL results separately.");
-  if (expected === "results" && kinds[0] !== "assessment-results")
-    throw Error("Choose OSCAL Assessment Results. Use Open files for inventories and catalogs.");
+  if (typeof doc.catalog === "string" && Array.isArray(doc.rows))
+    throw Error("This is a review draft. The viewer can export drafts but cannot reopen them.");
   if (kinds[0] === "catalog") return { catalog: indexCatalog(doc) };
   if (kinds[0] === "profile")
     throw Error(
@@ -39,8 +38,8 @@ async function readInput(file, expected) {
         kinds[0].replaceAll("-", " ") +
         ". Open Assessment Results to review findings."
     );
-  if (doc["assessment-results"]?.metadata?.["oscal-version"] !== "1.2.3")
-    throw Error("Expected OSCAL 1.2.3 Assessment Results.");
+  if (doc["assessment-results"]?.metadata?.["oscal-version"] !== oscalVersion)
+    throw Error(`Expected OSCAL ${oscalVersion} Assessment Results.`);
   if (!validateOSCAL(doc)) {
     const e = validateOSCAL.errors[0];
     throw Error((e.instancePath || "Document") + " " + e.message);
@@ -58,7 +57,7 @@ async function readInput(file, expected) {
 function picker({ prefix = "", comparing, side } = {}) {
   const split = comparing && side === undefined;
   function box(suffix, label, hint) {
-    return `<button class="drop" id="${prefix}drop${suffix}">${icon("upload")}
+    return `<button type="button" class="drop" id="${prefix}drop${suffix}">${icon("upload")}
       <b>${label}</b><span>${hint}</span></button>
       <input type="file" id="${prefix}file${suffix}" ${side === undefined ? "multiple" : ""}
         accept=".json,application/json" hidden>`;
@@ -68,9 +67,9 @@ function picker({ prefix = "", comparing, side } = {}) {
         ${box("2", "File 2", "Choose or drop a file")}</div>`
     : side !== undefined
     ? box("", "Choose or drop an inventory", "CycloneDX JSON")
-    : box("", "Choose or drop files", "CycloneDX inventory · OSCAL Assessment Results · OSCAL catalog");
+    : box("", "Choose or drop files", `CycloneDX ${cycloneDxVersion} SBOM or CBOM · OSCAL Assessment Results or catalog`);
   return `${fields}<p role="alert" id="${prefix}error"></p>
-    <p class="sub">JSON · Up to 20 MiB per file · Files stay on this device</p>`;
+    <p class="sub">JSON · Up to ${inputLimitMiB} MiB per file · Files stay on this device</p>`;
 }
 
 function openFiles({ catalog, selected, comparing = false, side } = {}) {
@@ -134,9 +133,84 @@ function bindFileDrop(drop, input, read) {
     accept(e.dataTransfer.files);
   };
 }
+// Both entry points validate the same inputs before changing the active review.
+async function readFiles(files) {
+  if (files.length > 2) throw Error("Select at most two files.");
+  const sources = [];
+  for (const file of files) {
+    try {
+      sources.push(await readInput(file));
+    } catch (e) {
+      throw Error(file.name + " · " + (e instanceof SyntaxError ? "Invalid JSON." : e.message));
+    }
+  }
+  if (sources.length === 2) validatePair(sources);
+  return sources;
+}
+function validatePair([left, right]) {
+  if (left.catalog || right.catalog)
+    throw Error("Open a catalog separately in Library, then apply it to your files.");
+  if (Boolean(left.cbom) !== Boolean(right.cbom))
+    throw Error("Compare two inventories or two Assessment Results files.");
+  if (left.cbom && left.hash === right.hash)
+    throw Error("These files are identical. Choose two different inventories.");
+}
+
+function openSources(staged, { comparing, side, catalog, selected } = {}) {
+  if (staged[0].catalog) {
+    const c = staged[0].catalog;
+    selectedCatalog =
+      library.find((x) => x.uuid === c.uuid && x.version === c.version) ||
+      c;
+    if (selectedCatalog === c) library.unshift(c);
+    view = selectedCatalog.refs.length ? "mappings" : "controls";
+    page = "library";
+    dialog.close();
+    render();
+    return;
+  }
+  const leavingReview = Boolean(bundle[t]?.reviewId);
+  const inventory = Boolean(staged[0].cbom);
+  const pair = comparing || staged.length === 2;
+  if (side !== undefined) {
+    if (!inventory)
+      throw Error("Select a CycloneDX inventory for this side.");
+    replaceComparedSource(side, staged[0]);
+  } else {
+    if (
+      !practicing &&
+      staged.length === 1 &&
+      uploaded() &&
+      Boolean(bundle[t].cbom) === inventory &&
+      (!inventory || staged[0].hash !== bundle[t].hash)
+    )
+      staged = [staged[0], bundle[t]];
+    if (inventory) setInventorySources(staged);
+    else {
+      reversed = false;
+      bundle.upload = staged[0];
+      if (staged[1]) bundle.previous = staged[1];
+      else delete bundle.previous;
+      t = "upload";
+      k = "imported";
+    }
+  }
+  if (practicing) endPractice();
+  if (leavingReview || page === "library" || page === "new" || !inventory) applied = undefined;
+  page = pair ? "compare" : "report";
+  dialog.close();
+  if (catalog && !pair) return applyCatalog(catalog, selected);
+  if (catalog) {
+    selectedCatalog = catalog;
+    selectFramework(catalog);
+  }
+  render();
+  scrollTo(0, 0);
+}
+
 function wirePicker({
   prefix = "",
-  resultsOnly = false,
+  onReady, submit, retry,
   comparing,
   addSecond,
   side,
@@ -169,41 +243,16 @@ function wirePicker({
     const drop = drops[index];
     if (!drop.isConnected || (inDrawer && !dialog.open)) return;
     drop.disabled = true;
+    if (submit) submit.disabled = true;
+    if (retry) retry.hidden = true;
     err.textContent = "";
     try {
-      if (resultsOnly && files.length !== 1) throw Error("Choose one OSCAL Assessment Results file.");
-      if (files.length > 2) throw Error("Select at most two files.");
       if (side !== undefined && files.length !== 1)
         throw Error("Select one inventory.");
-      let staged = [];
-      for (const file of files) {
-        try {
-          staged.push(await readInput(file, resultsOnly ? "results" : undefined));
-        } catch (e) {
-          throw Error(
-            file.name +
-              " · " +
-              (e instanceof SyntaxError ? "Invalid JSON." : e.message)
-          );
-        }
-      }
+      let staged = await readFiles(files);
       if (!drop.isConnected || (inDrawer && !dialog.open)) return;
-      if (staged.some((s) => s.catalog)) {
-        if (staged.length !== 1 || comparing || catalog)
-          throw Error(
-            "Open a catalog separately in Library, then apply it to your files."
-          );
-        const c = staged[0].catalog;
-        selectedCatalog =
-          library.find((x) => x.uuid === c.uuid && x.version === c.version) ||
-          c;
-        if (selectedCatalog === c) library.unshift(c);
-        view = selectedCatalog.refs.length ? "mappings" : "controls";
-        page = "library";
-        dialog.close();
-        render();
-        return;
-      }
+      if (staged[0].catalog && (comparing || catalog))
+        throw Error("Open a catalog separately in Library, then apply it to your files.");
       if (split && staged.length === 1) {
         const other = pending[1 - index];
         if (!other) {
@@ -212,52 +261,16 @@ function wirePicker({
           return;
         }
         staged = index === 0 ? [staged[0], other] : [other, staged[0]];
+        validatePair(staged);
       }
-      const leavingReview = Boolean(bundle[t]?.reviewId);
-      const inventory = Boolean(staged[0].cbom);
-      const pair = comparing || staged.length === 2;
-      if (side !== undefined) {
-        if (!inventory)
-          throw Error("Select a CycloneDX inventory for this side.");
-        replaceComparedSource(side, staged[0]);
-      } else {
-        if (
-          !practicing &&
-          staged.length === 1 &&
-          uploaded() &&
-          Boolean(bundle[t].cbom) === inventory &&
-          (!inventory || staged[0].hash !== bundle[t].hash)
-        )
-          staged.push(bundle[t]);
-        if (
-          pair &&
-          (staged.length !== 2 || inventory !== Boolean(staged[1].cbom))
-        )
-          throw Error(
-            "Compare two inventories or two Assessment Results files."
-          );
-        if (inventory) setInventorySources(staged);
-        else {
-          reversed = false;
-          bundle.upload = staged[0];
-          if (staged[1]) bundle.previous = staged[1];
-          else delete bundle.previous;
-          t = "upload";
-          k = "imported";
-        }
-      }
-      if (practicing) endPractice();
-      if (leavingReview || page === "library" || page === "new" || !inventory) applied = undefined;
-      page = pair ? "compare" : "report";
-      dialog.close();
-      if (catalog && !pair) return applyCatalog(catalog, selected);
-      if (catalog) selectedCatalog = applied = catalog;
-      render();
-      scrollTo(0, 0);
+      if (onReady) onReady(staged, files);
+      else openSources(staged, { comparing, side, catalog, selected });
     } catch (e) {
       err.textContent = e.message;
+      if (retry) retry.hidden = false;
     } finally {
       drop.disabled = false;
+      if (submit) submit.disabled = Boolean(err.textContent);
     }
   }
   let queue = Promise.resolve();

@@ -61,7 +61,7 @@ const esc = (v) =>
   );
 
 const payload = JSON.parse($("payload").textContent);
-const { licenses, examples } = payload;
+const { licenses, examples, oscalVersion } = payload;
 let { bundle, library } = payload;
 const packs = {
   pqc: "NIST PQC readiness",
@@ -656,7 +656,7 @@ function act(v) {
       "About & licenses",
       `<h3>BreachSAFE Compliance Viewer ${esc($("appversion").textContent)}</h3>
       <p>Inventory checks and Assessment Results validation run offline. Saved reports stay unchanged.</p>
-      <p>CycloneDX 1.7 · OSCAL 1.2.3 · NIST OSCAL Content 1.6.0</p>
+      <p>CycloneDX ${cycloneDxVersion} · OSCAL ${oscalVersion} · NIST OSCAL Content 1.6.0</p>
       <p>BreachSAFE evidence checks ${checkVersion} · Prepared reports from sbom-tools 0.4.0</p>${dump(
         licenses
       )}`

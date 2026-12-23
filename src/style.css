@@ -26,6 +26,7 @@
   --shadow: 0 2px 3px #0e263405;
   --radius: 12px;
   --rail: 218px;
+  --review-action-width: 172px;
 }
 .dark {
   color-scheme: dark;
@@ -2759,9 +2760,6 @@ button.rr:hover,
 .drop {
   margin: 18px 0;
 }
-#error {
-  color: var(--red);
-}
 @media (max-width: 950px) {
   .overview {
     padding: 21px;
@@ -3059,7 +3057,7 @@ button.rr:hover,
 #staged button {
   margin-left: auto;
 }
-#inventoryerror, #resultserror {
+#error {
   color: var(--red);
   overflow-wrap: anywhere;
 }
@@ -3075,21 +3073,12 @@ button.rr:hover,
   padding: 16px var(--inset);
   border-top: 0;
 }
-#setup .endnote span {
+#setup .endnote > span {
   flex: 1;
 }
 #setup .primary {
   min-height: 42px;
   padding-inline: 20px;
-}
-.other-actions {
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-}
-.other-actions .link {
-  min-height: 36px;
-  white-space: normal;
 }
 @media (max-width: 1050px) {
   #setup section {
@@ -3362,13 +3351,28 @@ button.rr:hover,
   background: #8edcbc;
   border-color: #54ac8b;
 }
+#newassessment {
+  color: #452209;
+  background: #ffac5c;
+  border-color: #ed913b;
+}
+#newassessment:is(:hover, :focus-visible) {
+  background: #ff993c;
+  border-color: #cd731e;
+}
 .checktools [data-act="export"] {
+  min-width: var(--review-action-width);
   color: white;
-  background: #285f9e;
+  background: #107249;
   border-color: transparent;
 }
 .checktools [data-act="export"]:is(:hover, :focus-visible) {
-  background: #204b80;
+  background: #095a39;
+}
+@media screen and (min-width: 801px) {
+  #newassessment {
+    width: var(--review-action-width);
+  }
 }
 .sourcechecks {
   overflow-wrap: anywhere;
@@ -3623,6 +3627,14 @@ button.rr:hover,
 @media screen and (max-width: 740px) {
   .filters {
     flex-wrap: wrap;
+  }
+}
+@media screen and (max-width: 410px) {
+  .filters .checktools {
+    flex-wrap: wrap;
+  }
+  .filters [data-act="export"] {
+    flex-basis: 100%;
   }
 }
 @media screen and (max-width: 365px) {

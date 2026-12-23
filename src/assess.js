@@ -1,15 +1,16 @@
 // Narrow evidence checks. These are not framework verdicts.
+const cycloneDxVersion = "1.7";
 const checkVersion = "1.0.0";
 const uuid = () => crypto.randomUUID();
 const hasText = (x) => typeof x === "string" && Boolean(x.trim());
 function inventoryChecks(doc) {
   if (
     doc?.bomFormat !== "CycloneDX" ||
-    doc.specVersion !== "1.7" ||
+    doc.specVersion !== cycloneDxVersion ||
     !Array.isArray(doc.components)
   )
     throw Error(
-      "Choose a CycloneDX 1.7 inventory JSON file with a components array."
+      `Choose a CycloneDX ${cycloneDxVersion} inventory JSON file with a components array.`
     );
   const assets = [],
     software = [];
@@ -164,7 +165,7 @@ function makeResults(name, hash, assessment, context) {
     title,
     "last-modified": time,
     version: checkVersion,
-    "oscal-version": "1.2.3",
+    "oscal-version": oscalVersion,
   });
   const prop = (name, value) => ({
     name,

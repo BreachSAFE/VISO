@@ -20,6 +20,9 @@ const {
 const file = (f) => path.join(__dirname, f);
 const read = (f) => fs.readFileSync(file(f), "utf8");
 const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
+const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
+const oscalVersion = schema.$id.match(/\/oscal\/(\d+\.\d+\.\d+)\//)?.[1];
+if (!oscalVersion) throw Error("Missing version in OSCAL schema ID");
 const notices = [
   ["OSCAL catalog sources and licenses", "notices/catalogs.txt"],
   ["Apache License 2.0 · community catalog structures", "../LICENSE.txt"],
@@ -32,7 +35,7 @@ const notices = [
     "OSCAL Viewer · Easy Dynamics · fa21ffa · adapted local reference and observation readers",
     "notices/oscal-viewer.txt",
   ],
-  ["NIST OSCAL 1.2.3 · Assessment Results schema", "notices/oscal.txt"],
+  [`NIST OSCAL ${oscalVersion} · Assessment Results schema`, "notices/oscal.txt"],
   ["Ajv", "../node_modules/ajv/LICENSE"],
   ["Ajv formats", "../node_modules/ajv-formats/LICENSE"],
   ["Atkinson Hyperlegible Next", "notices/Atkinson-LICENSE.txt"],
@@ -42,7 +45,6 @@ const notices = [
 function validator() {
   const ajv = new Ajv({ strict: false, code: { source: true } });
   addFormats(ajv);
-  const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
   const source = standalone(ajv, ajv.compile(schema));
   const code = source.replaceAll('require("ajv-formats/dist/formats")', "fmt");
   if (code.includes("require("))
@@ -194,7 +196,7 @@ async function viewerHTML(bundle = {}, extra = []) {
       read("assess.js") +
       "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",
-    DATA: JSON.stringify({ bundle, licenses, library, examples }).replaceAll(
+    DATA: JSON.stringify({ bundle, licenses, library, examples, oscalVersion }).replaceAll(
       "<",
       "\\u003c"
     ),

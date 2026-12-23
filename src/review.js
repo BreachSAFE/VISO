@@ -423,7 +423,7 @@ function reviewControl(c, [id, title], who) {
     )}</textarea></label>
  <div class="evidencebox">
    <div class="row"><button type="button" class="btn" id="addevidence" aria-describedby="evidencehint">${icon("clip")}Add evidence</button>
-   <span id="evidencehint" class="sub">Optional · 20 MiB total per tab</span></div>
+   <span id="evidencehint" class="sub">Optional · ${attachmentBudgetMiB} MiB total per tab</span></div>
    <input type="file" id="evidencefiles" multiple hidden>
    <ul id="evidencelist" aria-live="polite"></ul>
  </div>

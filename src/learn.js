@@ -78,7 +78,7 @@ function showLearn() {
   function demonstrate(present) {
     const { question, components, id, field, value, pass, gap } =
       practiceInventory(example.value, present);
-    const inventory = { bomFormat: "CycloneDX", specVersion: "1.7", components };
+    const inventory = { bomFormat: "CycloneDX", specVersion: cycloneDxVersion, components };
     const rule = inventoryChecks(inventory).checks.find((r) => r.id === id);
     $("lessonquestion").textContent = question;
     $("lessonresult").innerHTML = `<dl>

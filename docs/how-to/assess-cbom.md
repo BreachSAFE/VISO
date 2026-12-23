@@ -1,6 +1,6 @@
 # Check CycloneDX inventories
 
-For a specific framework, [start an assessment](new-launch.md) and provide the inventory in step 3. For standalone checks, choose **Open files** below the form or in the subject menu to check inventory fields and create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
+For a specific framework, [start an assessment](new-launch.md) and provide the inventory in step 3. For standalone checks, leave the framework blank, select the file in step 3 and choose **View inventory checks** to create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
 
 ## Contents
 
@@ -11,7 +11,7 @@ For a specific framework, [start an assessment](new-launch.md) and provide the i
 
 ## Choose an inventory
 
-Open the [development build](../../README.md#quick-start) as a local HTML file, over HTTPS or on localhost. Select **Open files** and choose [example.cdx.json](../tutorials/example.cdx.json) or one CycloneDX 1.7 JSON file up to 20 MiB.
+Open the [development build](../../README.md#quick-start) as a local HTML file, over HTTPS or on localhost. Use **Choose or drop files** to select [example.cdx.json](../tutorials/example.cdx.json) or one CycloneDX 1.7 JSON file up to 20 MiB. Select **View inventory checks**.
 
 The viewer reads the components array and its children. It checks the fields it uses. For full CycloneDX schema validation, run the CycloneDX CLI separately. Raw scanner JSON and JSONL need conversion to CycloneDX first.
 

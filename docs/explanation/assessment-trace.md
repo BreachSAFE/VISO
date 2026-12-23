@@ -18,7 +18,7 @@ Catalog or resolved profile                  Saved CycloneDX CBOM
                OSCAL finding           Review draft JSON
 ```
 
-[Open files](../../src/intake.js) checks the document root, stages both files and then updates the selection. [Compare](../../src/compare.js) keeps saved reports available separately from the replaceable local files. An imported report keeps the original findings. A software-only inventory checks recorded identities and versions. The following example uses a CBOM.
+The [shared file reader](../../src/intake.js) checks each document root and validates pairs before opening them. Assess stages the files until you confirm the action. [Compare](../../src/compare.js) keeps saved reports available separately from the replaceable local files. An imported report keeps the original findings. A software-only inventory checks recorded identities and versions. The following example uses a CBOM.
 
 ## 1. Select the baseline
 

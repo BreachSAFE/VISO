@@ -250,7 +250,6 @@ function loadCatalogs() {
     input = $("catalogfiles"),
     status = $("catalogstatus");
   async function read(files) {
-    if (drop.disabled) return;
     drop.disabled = true;
     const notes = [];
     for (const f of files) {
@@ -275,17 +274,10 @@ function loadCatalogs() {
       }
     }
     status.textContent = notes.join("\n");
-    input.value = "";
     drop.disabled = false;
     if (page === "library") showLibrary();
   }
-  drop.onclick = () => input.click();
-  drop.ondragover = (e) => e.preventDefault();
-  drop.ondrop = (e) => {
-    e.preventDefault();
-    read(e.dataTransfer.files);
-  };
-  input.onchange = (e) => read(e.target.files);
+  bindFileDrop(drop, input, read);
 }
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-lib],[data-catalog],[data-ref]");

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+const attachmentBudgetMiB = 20;
 // Keep edits local to this drawer until the reviewer submits the form.
 function reviewFiles(key, previous) {
   const files = [...(previous?.attachments || [])];
@@ -34,8 +35,8 @@ function reviewFiles(key, previous) {
     const selected = Array.from(input.files);
     input.value = "";
     error.textContent = "";
-    if (otherBytes + total(files) + total(selected) > 20 * 1024 * 1024) {
-      error.textContent = "Evidence exceeds 20 MiB in this tab. Choose smaller files or remove an attachment.";
+    if (otherBytes + total(files) + total(selected) > attachmentBudgetMiB * 1024 * 1024) {
+      error.textContent = `Evidence exceeds ${attachmentBudgetMiB} MiB in this tab. Choose smaller files or remove an attachment.`;
       return;
     }
     add.disabled = submit.disabled = true;

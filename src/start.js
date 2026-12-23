@@ -1,6 +1,14 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+// An empty action keeps the framework workflow and its required fields.
+function fileAction(sources, framework) {
+  if (!sources.length) return;
+  if (sources.length === 2) return "Compare files";
+  if (sources[0].catalog) return "Open in Library";
+  if (!sources[0].cbom) return "Open assessment results";
+  if (!framework) return "View inventory checks";
+}
 function showAssessmentForm() {
   $("screen").innerHTML = `
     <section class="overview setup-heading">
@@ -29,45 +37,46 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span>3</span>Provide evidence <small>Optional</small></h3>
+        <h3><span>3</span>Add files <small>Optional</small></h3>
         <div>
-          <button type="button" id="inventorydrop" class="drop">${icon("upload")}
-            <b>Choose or drop a CycloneDX SBOM or CBOM</b>
-            <span>Version 1.7 · JSON · Up to 20 MiB</span>
-          </button>
-          <input id="inventoryfile" type="file" accept=".json,application/json" hidden>
+          <div id="filepicker">${picker()}</div>
           <div class="row" id="staged" hidden>
             ${icon("check")}<strong role="status"></strong>
-            <button type="button" id="removeinventory" class="link">Remove</button>
+            <button type="button" id="removefiles" class="link">Remove</button>
           </div>
-          <p class="sub">You can also attach evidence to individual controls during review.</p>
-          <p role="alert" id="inventoryerror"></p>
-          <button type="button" id="skipinventory" class="link" hidden>Continue without inventory</button>
+          <p class="sub" id="filehint" role="status"></p>
+          <button type="button" id="skipfiles" class="link" hidden>Continue without files</button>
         </div>
       </section>
       <div class="row endnote">${icon("info")}
         <span>Reviews stay in this tab. Export before closing or reloading.</span>
-        <button type="submit" class="btn primary">Start assessment ${icon("arrow")}</button>
+        <button type="submit" class="btn primary"><span></span>${icon("arrow")}</button>
       </div>
-    </form>
-    <div class="row other-actions">
-      <button id="resultsdrop" class="link">${icon("upload")} Import OSCAL Assessment Results</button>
-      <input type="file" id="resultsfile" accept=".json,application/json" hidden>
-      <button class="link" data-act="open">Open files</button>
-    </div>
-    <p role="alert" id="resultserror"></p>`;
-  wirePicker({ prefix: "results", resultsOnly: true });
+    </form>`;
 
-  const form = $("setup"), subject = $("subject"), picker = $("framework");
-  const drop = $("inventorydrop"), staged = $("staged"), error = $("inventoryerror");
+  const form = $("setup"), subject = $("subject"), framework = $("framework");
+  const drop = $("drop"), staged = $("staged"), error = $("error"), skip = $("skipfiles");
   const start = form.querySelector('[type="submit"]');
-  const selected = () => availableCatalogs().find((c) => catalogKey(c) === picker.value);
-  // The draft belongs to this form. Returning to a review discards even a pending read.
-  let inventory;
-  let suggested = false;
+  const selected = () => availableCatalogs().find((c) => catalogKey(c) === framework.value);
+  // Only this form owns the selection until the reviewer confirms the action.
+  let sources = [], suggested = false;
   function describe() {
+    const inventory = sources.length === 1 && sources[0].cbom ? sources[0] : undefined;
+    const separate = sources.length > 0 && !inventory;
     const c = selected();
+    const action = fileAction(sources, c);
+    start.formNoValidate = Boolean(action);
+    start.querySelector("span").textContent = action || "Start assessment";
+    framework.disabled = subject.disabled = $("assessmentname").disabled = separate;
+    $("filehint").textContent = separate
+      ? "Opens separately. Remove the selection to continue setting up this assessment."
+      : action ? "Choose a framework above to use this inventory in a new assessment."
+      : "Attach PDFs, screenshots and other supporting files to individual controls during review.";
     const hint = $("frameworkhint");
+    if (separate) {
+      hint.textContent = "The selected files use their own scope.";
+      return;
+    }
     if (!c) {
       hint.textContent = "Choose the controls you want to review.";
       return;
@@ -81,54 +90,45 @@ function showAssessmentForm() {
       : inventory ? "No checks linked to this inventory" : "Manual review only";
     hint.textContent = num(rows.length) + (c.short === "NIST CSF 2.0" ? " outcomes" : " active controls") + " · " + coverage;
   }
-  picker.onchange = describe;
+  framework.onchange = describe;
   describe();
   subject.oninput = () => { suggested = false; };
-  const skip = $("skipinventory");
-  skip.onclick = $("removeinventory").onclick = () => {
+  skip.onclick = $("removefiles").onclick = () => {
     if (suggested) subject.value = "";
     suggested = false;
+    sources = [];
     start.disabled = false;
-    skip.hidden = true;
-    inventory = undefined;
+    staged.hidden = skip.hidden = true;
     error.textContent = staged.querySelector("strong").textContent = "";
-    staged.hidden = true;
-    drop.hidden = false;
+    $("filepicker").hidden = false;
     describe();
     drop.focus();
   };
-  bindFileDrop(drop, $("inventoryfile"), async (files) => {
-    drop.disabled = true;
-    start.disabled = true;
-    skip.hidden = true;
-    error.textContent = "";
-    try {
-      if (files.length !== 1) throw Error("Choose one inventory. Use Compare for two files.");
-      const source = await readInput(files[0], "inventory");
-      if (!form.isConnected) return;
-      start.disabled = false;
-      inventory = source;
-      if (!subject.value.trim()) {
-        subject.value = source.name;
-        suggested = true;
-      }
-      staged.querySelector("strong").textContent =
-        files[0].name + " · " + source.evaluation.kind + " · " + source.name;
-      drop.hidden = true;
-      staged.hidden = false;
-      describe();
-      $("removeinventory").focus({ preventScroll: true });
-    } catch (e) {
-      skip.hidden = false;
-      error.textContent = e instanceof SyntaxError ? "Invalid JSON. Choose a CycloneDX inventory." : e.message;
-    } finally {
-      drop.disabled = false;
+  function stageFiles(ready, files) {
+    sources = ready;
+    const [source] = sources;
+    if (sources.length === 1 && source.cbom && !subject.value.trim()) {
+      subject.value = source.name;
+      suggested = true;
     }
-  });
+    staged.querySelector("strong").textContent = sources.map((s, i) => {
+      const kind = s.cbom ? s.evaluation.kind + " · " + s.name
+        : s.catalog ? "OSCAL catalog" : "OSCAL results";
+      return files[i].name + " · " + kind;
+    }).join(" / ");
+    $("filepicker").hidden = true;
+    staged.hidden = false;
+    describe();
+    $("removefiles").focus({ preventScroll: true });
+  }
+  wirePicker({ onReady: stageFiles, submit: start, retry: skip });
   form.onsubmit = (event) => {
     event.preventDefault();
+    if (start.disabled) return;
     const name = subject.value.trim(), c = selected();
-    if (!name || !c || start.disabled) return;
+    if (start.formNoValidate) return openSources(sources);
+    if (!name || !c) return;
+    const [inventory] = sources;
     if (!globalThis.crypto?.randomUUID) {
       error.textContent = "Open the viewer as a local file, on localhost or over HTTPS to start an assessment.";
       return;

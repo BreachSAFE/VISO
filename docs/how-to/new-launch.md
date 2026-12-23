@@ -6,7 +6,7 @@ Open **Assess**. If a review is open, choose **+ New assessment** beside the the
 
 1. **Select a framework.** Choose a framework or baseline. The hint shows the number of active controls or outcomes and whether inventory checks are available.
 2. **Define scope.** Enter a system, service or organization as the assessment subject. Add a name such as “Q4 review” to distinguish repeated reviews of the same subject.
-3. **Provide evidence (optional).** Choose a CycloneDX 1.7 SBOM or CBOM in JSON format, up to 20 MiB. Check that the inventory belongs to your subject. The linked check count updates for that file. Choose **Remove** to replace it.
+3. **Add files (optional).** Choose a CycloneDX 1.7 SBOM or CBOM in JSON format, up to 20 MiB. Check that the inventory belongs to your subject. The linked check count updates for that file. Choose **Remove** to replace it.
 
 Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control to record a decision, reviewer, rationale and supporting files. A field check alone cannot establish compliance.
 
@@ -14,7 +14,18 @@ Select **Start assessment**. Without an inventory, every control starts unassess
 
 ## Open existing work
 
-Choose **Import OSCAL Assessment Results** below the form for one OSCAL 1.2.3 results file. **Open files** also accepts inventories for standalone checks, two compatible files for Compare, or a single catalog for Library. From an active assessment, choose **Open files…** in the subject menu.
+Go directly to **Choose or drop files** in step 3 for existing work. Choose up to two JSON files of 20 MiB each. Confirm the action after the viewer identifies the contents.
+
+| Selection | Action |
+| --- | --- |
+| No file | **Start assessment** with a subject and framework |
+| One CycloneDX 1.7 SBOM or CBOM with a framework | **Start assessment** with linked inventory checks where available |
+| One inventory with no framework selected | **View inventory checks** using the subject in the file |
+| One OSCAL 1.2.3 results file | **Open assessment results** |
+| One OSCAL catalog | **Open in Library** |
+| Two inventories or two results files | **Compare files** |
+
+**Remove** clears the selection and keeps your typed scope. Opening a report, catalog or pair leaves this setup. During a review, **Open files…** in the subject menu opens other sources. To attach a PDF, screenshot or other supporting file to a specific control, open that control and select **Add evidence**.
 
 Use **Export** before you refresh or close the tab. Choose **Review with evidence (.zip)** to keep attachments. A review draft records decisions. The viewer cannot reopen a draft to resume editing.
 
