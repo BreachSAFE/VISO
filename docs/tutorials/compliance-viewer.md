@@ -13,7 +13,7 @@ Use the fictional service report to trace one finding to its observation, then r
 
 Download the HTML and `example-assessment.json` from the [latest viewer build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). The [same sample](example-assessment.json) lives beside this tutorial.
 
-Open the HTML in your browser. In step 3, choose the JSON file and select **Open assessment results**. You should see **1 finding**, **1 observation** and **1 satisfied**. The report checks whether a service identifier appears in the sample inventory.
+Open the HTML in your browser. Under **Add evidence**, choose the JSON file and select **Open assessment results**. You should see **1 finding**, **1 observation** and **1 satisfied**. The report checks whether a service identifier appears in the sample inventory.
 
 ![One satisfied finding in the fictional service report](../images/compliance-viewer-light.png)
 

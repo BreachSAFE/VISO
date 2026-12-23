@@ -6,7 +6,7 @@ Follow one missing field through a pair of fictional service inventories. You wi
 
 ## 1. Open the two files
 
-Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Open the HTML. Choose both inventories in step 3 and select **Compare files**. For the included practice examples, select **Learn → Workbook**, then **Compare**.
+Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Open the HTML. Choose both inventories under **Add evidence** and select **Compare files**. For the included practice examples, select **Learn → Workbook**, then **Compare**.
 
 - **File 1** supplies the left side. Choose [example-gap.cdx.json](example-gap.cdx.json).
 - **File 2** supplies the right side. Choose [example.cdx.json](example.cdx.json).

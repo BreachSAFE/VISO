@@ -10,7 +10,7 @@
     "start": "npm run build && python3 -m http.server 5180 --bind 127.0.0.1 --directory dist",
     "test": "npm run build && playwright test",
     "package": "npm run build && node scripts/package.cjs",
-    "prebuild": "bash policies/compile.sh"
+    "prebuild": "sh policies/compile.sh"
   },
   "devDependencies": {
     "@carbon/icons-vue": "^10.143.0",

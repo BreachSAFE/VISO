@@ -157,6 +157,8 @@ function linkedControls(c, targets) {
     targets.some((w) => evidenceCheck(c, id, w))
   );
 }
+const decisions = ["Needs evidence", "Satisfied", "Not satisfied", "Out of scope"];
+const choices = Object.fromEntries(decisions.map(value => [value, value]));
 function framework({ query = "", scope, group = "", limit = 40 } = {}) {
   const c = applied,
     all = activeRows(c),
@@ -175,17 +177,30 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
   const missing = new Set(failures.map(r => r.control));
   const hasMatch = ([, , ids]) => ids.some(id => highlighted.has(id));
   const groups = scopedGroups(c, all).sort((a, b) => hasMatch(b) - hasMatch(a));
+  // Cache one decision per target and control. The filters and group badges share it.
+  const recorded = new Map(all.map(([id]) => [id,
+    targets.map(w => reviews.get(reviewKey(c, id, w))?.decision)
+  ]));
+  const reviewedByAll = id => recorded.get(id).every(Boolean);
+  function groupProgress([, title, ids]) {
+    const linked = ids.filter(id => highlighted.has(id)).length;
+    const reviewed = ids.filter(reviewedByAll).length;
+    const complete = ids.every(id => recorded.get(id).every(d => d === "Satisfied" || d === "Out of scope"));
+    const started = linked || ids.some(id => recorded.get(id).some(Boolean));
+    const state = complete ? "complete" : started ? "active" : "idle";
+    const label = complete ? "Review complete" : started ? "In progress" : "Not started";
+    const text = `${title} · ${label} · ${num(linked)} with evidence · ${num(reviewed)} of ${num(ids.length)} manually reviewed`;
+    return { state, text };
+  }
   const filters = {
     checks: [kind + " evidence", id => highlighted.has(id)],
     present: ["Fields present", id => highlighted.has(id) && !missing.has(id)],
     gap: ["Evidence gaps", id => missing.has(id)],
     none: ["No inventory result", id => !highlighted.has(id)],
-    unreviewed: ["Unreviewed", id => targets.some(w => !reviews.has(reviewKey(c, id, w)))],
-    needs: ["Needs evidence", id => targets.some(w => reviews.get(reviewKey(c, id, w))?.decision === "Needs evidence")],
+    unreviewed: ["Unreviewed", id => !reviewedByAll(id)],
+    needs: ["Needs evidence", id => recorded.get(id).includes("Needs evidence")],
   };
-  const reviewed = all.filter(([id]) =>
-    targets.every((w) => reviews.has(reviewKey(c, id, w)))
-  ).length;
+  const reviewed = all.filter(([id]) => reviewedByAll(id)).length;
   const name = (w) => bundle[w].name;
   const skipped =
     mapped.some(([id]) => ruleFor(c, id) === "tls-inventory") &&
@@ -249,9 +264,12 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
     <div class="groupbar" role="group" aria-label="Filter by control group">
       <button data-scope="all">All ${noun} (${num(all.length)})</button>
       ${groups.length ? `<button id="prevgroup" aria-label="Previous groups">‹</button>
-      <div id="groupstrip">${groups.map(g =>
-        `<button data-group="${esc(g[0])}" title="${esc(g[1])}">${esc(groupLabel(g))} <small>${num(g[2].length)}</small></button>`
-      ).join("")}</div>
+      <div id="groupstrip">${groups.map(g => {
+        const { state, text } = groupProgress(g);
+        return `<button data-group="${esc(g[0])}" data-progress="${state}"
+          title="${esc(text)}" aria-label="${esc(groupLabel(g) + " · " + text)}">
+          <i aria-hidden="true"></i>${esc(groupLabel(g))} <small>${num(g[2].length)}</small></button>`;
+      }).join("")}</div>
       <button id="nextgroup" aria-label="Next groups">›</button>` : ""}
     </div>
     <div class="panelhead row reviewtools">
@@ -314,7 +332,10 @@ function framework({ query = "", scope, group = "", limit = 40 } = {}) {
     ).sort((a,b) => Number(highlighted.has(b[0])) - Number(highlighted.has(a[0])));
     const status = $("reviewfilter");
     status.hidden = !selected && !q;
-    status.textContent = (selected ? selected[1] + " · " : "") + num(visible.length) + " of " + num(rows.length) + " " + noun;
+    status.textContent = [
+      selected && groupProgress(selected).text,
+      (q || scope !== "all") && num(visible.length) + " matching " + noun,
+    ].filter(Boolean).join(" · ");
     const cell = (r, w) =>
       `<button class="choiceCell" data-review="${c.controls.indexOf(
         r
@@ -421,12 +442,6 @@ function reviewControl(c, [id, title], who) {
         ?.rows.filter((row) => row[1] === id)
         .map((row) => row[0].toUpperCase())
     : [];
-  const choices = {
-    "Needs evidence": "Needs evidence",
-    Satisfied: "Satisfied",
-    "Not satisfied": "Not satisfied",
-    "Out of scope": "Out of scope",
-  };
   panel(
     id.toUpperCase(),
     `<span class="drawerbadge">${esc(caption(c))}</span><h2>${esc(

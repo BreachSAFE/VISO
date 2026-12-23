@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer
 
-Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens on **Assess**. Review your files or start a manual assessment with a subject and framework. The app needs no server or database.
+Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens on **Assess** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
 
 [Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
@@ -18,11 +18,11 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 
 ## Quick start
 
-1. Open **BreachSAFE-Compliance-Viewer.html** from a [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) or build it locally. The single file picker is available in 0.9.14-dev.
-2. In **Assess**, select a framework and enter the system, service or organization you want to review. Add a CycloneDX inventory if you have one. Choose **Start assessment**.
-3. Inspect a finding or open a control, record a decision and [export your work](docs/how-to/verify-exports.md) before leaving the tab.
+1. Open the HTML. Click **Start assessment** to explore the included SCF example.
+2. For your own work, select **New assessment**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
+3. Filter the table by group or evidence status. Open a control, record your decision and [export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
-Already have files? Use **Choose or drop files** in step 3. The action changes to match your selection. You can open existing OSCAL results, view standalone inventory checks, open a catalog in Library or compare two compatible files. [See the file actions](docs/how-to/new-launch.md#open-existing-work).
+[How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
 
 For guided practice, choose **Learn → Workbook**. Its sample data, decisions and attachments stay separate from Assess. [Get started](docs/how-to/new-launch.md) explains both paths.
 
@@ -122,7 +122,7 @@ Open [localhost:5180](http://localhost:5180). The container serves one HTML file
 
 ## Development
 
-Use Node.js 24 or later and npm. The standalone build runs from this repository alone.
+Use Node.js 24 or later, npm and the [OPA 1.23.3 compiler](https://github.com/open-policy-agent/opa/releases/tag/v1.23.3) on PATH. The build embeds the compiled Rego policy in the HTML. Docker supplies the compiler in the build stage. The browser evaluates the policy in memory.
 
 ```sh
 npm ci --ignore-scripts

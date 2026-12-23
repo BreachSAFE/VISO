@@ -16,6 +16,10 @@
 !src/shell.html
 !src/style.css
 !src/nist-index.json
+!src/catalog-groups.json
+!policies/compile.sh
+!policies/inventory.rego
+!policies/scf.json
 !src/catalogs/aws.json
 !src/catalogs/fedora.json
 !src/catalogs/scf.json

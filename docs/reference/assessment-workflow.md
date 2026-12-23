@@ -1,0 +1,37 @@
+# Assessment workflow and OSCAL terms
+
+A framework supplies requirements. A file supplies evidence. A reviewer decides what the evidence supports. Keep these three questions separate when interpreting the viewer.
+
+| Viewer | OSCAL concept | Meaning in this build |
+| --- | --- | --- |
+| Choose a framework | [Catalog](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/catalog/) | A catalog defines controls. A resolved baseline can also be represented as a catalog. The viewer indexes them for lookup. |
+| Choose controls | [Profile](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/profile/) and reviewed controls | A profile selects and can tailor a baseline. Setup chooses the assessment scope. An imported profile must specify one untailored import and explicit IDs from this catalog. The viewer checks ID membership and leaves the source URL unopened. Confirm the source yourself. |
+| Identify the target | [Assessment subject](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-plan/) | The subject identifies what you assess. The optional name identifies this review. Naming a subject alone does not author an OSCAL System Security Plan or Assessment Plan. |
+| Add evidence | Inventory source | A CycloneDX 1.7 inventory supplies fields for automated checks. Attach supporting documents to a control during review. Existing OSCAL results and catalogs open separately. |
+| Control review | Evidence, observations and reviewer decisions | The review table links field checks to controls. The manual decision is a local review record. |
+| Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
+| Evidence | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
+| Library | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
+| Workbook and Learn OSCAL | Practice and reference | These are viewer features. Workbook uses independent practice state. |
+
+## Interpret the group strip
+
+Group membership follows the source catalog, including nested controls. Setup limits the review. Clicking a group, searching or filtering changes only the table. **All controls** clears the table filters. The draft still contains all controls in scope. An inventory can have multiple checks for one control.
+
+| Marker | Meaning |
+| --- | --- |
+| Red ring · Not started | No linked inventory result or saved review on any selected control in this group. |
+| Amber semicircle · In progress | Evidence or review work exists. A pending decision, **Needs evidence** or **Not satisfied** keeps the group here. |
+| Green check · Review complete | Every selected control has **Satisfied** or **Out of scope** recorded for each assessment under review. This is a viewer progress indicator. It is not an OSCAL status or a compliance certification. |
+
+**Fields present** means the linked field requirements were met. **Evidence gap** means at least one applicable check failed. **No inventory result** means the selected file provided no applicable check result for the control. **Unreviewed** tracks absent manual records independently. In Compare a control counts as manually reviewed only after both sides have records.
+
+## Keep the correct artifact
+
+The review ZIP includes the draft and manual attachments. The draft cannot reopen an editable session. Export before refresh. The OSCAL ZIP contains Assessment Results, Assessment Plan, System Security Plan, Profile and Catalog. These describe the inventory field checks and their local objectives. They do not reproduce the entire selected framework or include the reviewer's decisions. A pre-existing evidence pack is a separate artifact.
+
+## Maintain the indexes
+
+The regular build uses the checked-in group index. To refresh it, set `SCF_OSCAL` to the SCF 2026.4 source directory and run `node scripts/index-groups.cjs` with the 47 original non-SCF catalog paths as arguments. The command matches source digests, verifies the SCF catalog and plan separately against the development copy's active control IDs, checks the SCF step mappings and verifies unique group membership. The development copy and the original SCF catalog have distinct UUIDs.
+
+For an explicitly private local preview, run `npm run build` and then `node src/build.cjs --preview /absolute/path/to/inventory.json`. That HTML embeds the named inventory. Keep it local. `npm run package` regenerates the clean distribution with the tutorial samples.

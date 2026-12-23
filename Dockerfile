@@ -1,10 +1,13 @@
 # SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+FROM --platform=$BUILDPLATFORM openpolicyagent/opa:1.23.3-static@sha256:897ef5d4b6620fdefbf24cc2bcb82d1fddc66d0f89235f4ca723710b722323a2 AS policy
 FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY --from=policy /opa /usr/local/bin/opa
+COPY policies/ policies/
 COPY src/ src/
 COPY scripts/package.cjs scripts/
 COPY docs/ docs/

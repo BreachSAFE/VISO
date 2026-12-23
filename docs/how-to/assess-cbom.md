@@ -1,6 +1,6 @@
 # Check CycloneDX inventories
 
-For a specific framework, [start an assessment](new-launch.md) and provide the inventory in step 3. For standalone checks, leave the framework blank, select the file in step 3 and choose **View inventory checks** to create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
+For a specific framework, [start an assessment](new-launch.md) and provide the inventory under **Add evidence**. For standalone checks, leave the framework blank, select the file under **Add evidence** and choose **View inventory checks** to create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
 
 ## Contents
 
@@ -50,7 +50,7 @@ Record a reviewer, decision and rationale for each control you review. **Export 
 
 ## Export and verify
 
-For the selected framework, **Export → OSCAL evidence** downloads a ZIP for one inventory. Select the source by name in Compare. Each finding targets a local field objective and references an observation with the source digest and review context. See [the baseline and code walkthrough](../explanation/assessment-trace.md).
+For the selected framework, **Export → OSCAL Assessment Results** downloads a ZIP for one inventory. Select the source by name in Compare. Each finding targets a local field objective and references an observation with the source digest and review context. See [the baseline and code walkthrough](../explanation/assessment-trace.md).
 
 Switch the selector back to **CBOM evidence checks**. Choose **Export → Full OSCAL bundle (.zip)** and extract all five files into the same directory. Keep the original CBOM separately. The ZIP holds the results, assessment plan, SSP, profile and catalog. The results alone retain relative links to those files.
 

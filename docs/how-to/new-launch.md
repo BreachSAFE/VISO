@@ -4,9 +4,12 @@
 
 Open **Assess**. If a review is open, choose **+ New assessment** beside the theme button.
 
-1. **Select a framework.** Choose a framework or baseline. The hint shows the number of active controls or outcomes and whether inventory checks are available.
-2. **Define scope.** Enter a system, service or organization as the assessment subject. Add a name such as “Q4 review” to distinguish repeated reviews of the same subject.
-3. **Add files (optional).** Choose a CycloneDX 1.7 SBOM or CBOM in JSON format, up to 20 MiB. Check that the inventory belongs to your subject. The linked check count updates for that file. Choose **Remove** to replace it.
+The starter is ready to run with sample evidence. For a real review, confirm all four steps.
+
+1. **Choose a framework.** Select a control catalog or resolved baseline.
+2. **Choose controls.** Include all active controls, select groups, select individual controls or import explicit control IDs from one OSCAL profile. The viewer does not fetch external imports or apply tailoring.
+3. **Identify the target.** Replace the suggested subject with the system, service or organization you are assessing. An assessment name distinguishes repeated reviews.
+4. **Add evidence.** Replace the sample with a CycloneDX 1.7 SBOM or CBOM in JSON, up to 20 MiB. Remove it for a manual review.
 
 Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control to record a decision, reviewer, rationale and supporting files. A field check alone cannot establish compliance.
 
@@ -14,13 +17,13 @@ Select **Start assessment**. Without an inventory, every control starts unassess
 
 ## Open existing work
 
-Go directly to **Choose or drop files** in step 3 for existing work. Choose up to two JSON files of 20 MiB each. Confirm the action after the viewer identifies the contents.
+Go directly to **Choose or drop files** under **Add evidence** for existing work. Choose up to two JSON files of 20 MiB each. Confirm the action after the viewer identifies the contents.
 
 | Selection | Action |
 | --- | --- |
 | No file | **Start assessment** with a subject and framework |
 | One CycloneDX 1.7 SBOM or CBOM with a framework | **Start assessment** with linked inventory checks where available |
-| One inventory with no framework selected | **View inventory checks** using the subject in the file |
+| One inventory with **Inventory checks only** selected | **View inventory checks** using the subject in the file |
 | One OSCAL 1.2.3 results file | **Open assessment results** |
 | One OSCAL catalog | **Open in Library** |
 | Two inventories or two results files | **Compare files** |

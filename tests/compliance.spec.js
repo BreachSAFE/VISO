@@ -1942,3 +1942,30 @@ test("catalog containment defines the group even when IDs have unrelated prefixe
   };
   expect(indexCatalog({ catalog }).groups).toEqual([["Access", "Access", ["one", "unrelated"]]]);
 });
+
+test("group progress distinguishes inventory, pending review and final decisions", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#selectionmode", "custom");
+  for (const id of ["gov-01","qts-07"])
+    await page.check('#scopeoptions input[value="' + id + '"]');
+  await page.click("#setup [type=submit]");
+  const gov = page.locator("[data-group=gov]");
+  await expect(gov).toHaveAttribute("data-progress", "idle");
+  await expect(page.locator("[data-group=qts]")).toHaveAttribute("data-progress", "active");
+  await gov.click();
+  await expect(page.locator("#reviewfilter")).toContainText("Not started");
+  for (const [decision, expected] of [
+    ["Needs evidence", "active"], ["Not satisfied", "active"],
+    ["Satisfied", "complete"], ["Out of scope", "complete"],
+  ]) {
+    await page.click("[data-review]");
+    await page.selectOption("#decision", decision);
+    await page.fill("#reviewer", "Reviewer");
+    await page.fill("#rationale", "Scope documented");
+    await page.click("#savereview");
+    await expect(gov).toHaveAttribute("data-progress", expected);
+  }
+  await page.click("#reassess");
+  await expect(gov).toHaveAttribute("aria-label", /Review complete.*1 of 1 manually reviewed/);
+});

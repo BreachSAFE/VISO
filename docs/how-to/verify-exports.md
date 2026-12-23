@@ -12,7 +12,7 @@ For a review started with **New assessment**, check the draft’s `assessment.id
 | --- | --- | --- |
 | Decisions and their supporting files | Review with evidence (.zip) | The exact source and framework revision |
 | Manual judgments and rationale | Review draft JSON | The exact source and framework revision |
-| Tested objectives for one framework | OSCAL evidence (.zip) for the selected source | The original inventory |
+| Tested objectives for one framework | OSCAL Assessment Results (.zip) for the selected source | The original inventory |
 | All general inventory checks | Full OSCAL bundle (.zip) in the inventory report | The original inventory |
 | The historical report and its supporting artifacts | Download evidence pack | The recorded source, profile and any independent signer verification |
 | A readable view | Print current view, then save as PDF | The machine-readable export |

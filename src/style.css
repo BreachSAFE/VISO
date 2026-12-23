@@ -3843,3 +3843,25 @@ button.rr:hover,
 .reviewtools .reviewtabs button { padding: 7px 9px; font-size: 13px; }
 .reviewtools .reviewtabs small { font-size: inherit; }
 #reviewfilter { padding: 9px 22px; border-bottom: 1px solid var(--line2); }
+#groupstrip i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+}
+#groupstrip [data-progress="active"] i {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, var(--gold) 50%, transparent 50%);
+}
+#groupstrip [data-progress="complete"] i {
+  color: var(--accent);
+  border: 0;
+  height: 7px;
+  border-left: 3px solid;
+  border-bottom: 3px solid;
+  border-radius: 1px;
+  transform: translateY(-3px) rotate(-45deg);
+}
