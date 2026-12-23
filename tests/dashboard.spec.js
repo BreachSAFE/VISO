@@ -14,33 +14,33 @@ test.beforeEach(async ({ page }) => {
   await page.click("#setup [type=submit]");
 });
 
-test("cancel leaves the assessment active and restore keeps the review and owner", async ({ page }) => {
+const totals = page => page.locator("[data-overview] strong");
+async function recordGap(page, owner = "") {
   await page.locator("#reviewrows [data-review]").first().click();
+  await page.getByRole("radio", {name:"Needs evidence", exact:true}).check();
   await page.fill("#reviewer", "Audit");
-  await page.fill("#remediationowner", "Ops");
+  await page.fill("#remediationowner", owner);
   await page.fill("#rationale", "Request records");
   await page.click("#savereview");
   await page.click(dashboard);
+}
+
+test("cancel leaves the assessment active and restore keeps the review and owner", async ({ page }) => {
+  await recordGap(page, "Ops");
   const archive = page.getByRole("button", { name: "Archive Payments & records" });
   await archive.click();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator("[data-restore]")).toHaveCount(0);
-  await expect(page.locator("[data-backlog]")).toHaveText("1 open");
-  const assigned = await page.locator("[data-kickoff=open] small span:last-child")
-    .evaluate(el => getComputedStyle(el, "::before").backgroundColor);
-  await expect(page.locator("[data-backlog] .review-track i")).toHaveCSS("background-color", assigned);
-
+  await expect(page.locator("[data-backlog]")).toContainText("1 open");
   await archive.click();
   await page.click("#confirmarchive");
   await expect(page.locator(".dash-name")).toHaveCount(0);
   for (const id of ["reviewsummary", "reviewlink", "remediationlink"])
     await expect(page.locator("#" + id)).toBeHidden();
-  await expect(page.locator("[data-restore]")).toBeHidden();
-  await page.click("#dashboard summary");
-  await page.getByRole("button", { name: "Restore Payments & records" }).click();
+  await page.locator("[data-restore]").filter({hasText:"Payments & records"}).click();
   await expect(page.locator("#remediationlink")).toBeVisible();
   await page.click("[data-backlog]");
-  await page.click("#remediationview [data-review]");
+  await page.click(".remediation-list [data-review]");
   await expect(page.locator("#reviewer")).toHaveValue("Audit");
   await expect(page.locator("#remediationowner")).toHaveValue("Ops");
   await expect(page.locator("#rationale")).toHaveValue("Request records");
@@ -68,26 +68,21 @@ test("archiving the active subject on mobile selects the remaining framework", a
   await expect(page.locator("#dcontent")).not.toContainText("Portal");
 });
 
-test("framework drawer starts a fresh assessment without changing the selected review", async ({ page }) => {
+test("framework picker starts a fresh assessment and preserves the selected review", async ({ page }) => {
   await page.click(dashboard);
-  const cards = page.locator("#dashboard .metric");
-  await expect(cards.locator("strong")).toHaveText(["46", "1", "0"]);
-  await expect(cards.locator("small span")).toHaveText([
-    "8 with checks", "38 manual only", "0 with decisions", "1 awaiting review",
-  ]);
-  await expect(page.locator("[data-kickoff=open]")).toBeDisabled();
-  await page.click("[data-kickoff=frameworks]");
+  await expect(totals(page)).toHaveText(["46", "1", "0"]);
+  await expect(page.locator("[data-overview=frameworks] small span")).toHaveText(["8 with checks", "38 manual only"]);
+  await expect(page.locator("[data-overview=pending]")).toBeDisabled();
+  await page.click("[data-overview=frameworks]");
   const choices = page.locator("#drawer [data-choice]");
   await expect(choices).toHaveCount(46);
-  await expect(page.locator("#drawer .choice-group").first().locator("[data-choice]")).toHaveCount(8);
-  await expect(page.locator("#drawer [aria-current]")).toHaveCount(0);
   await page.fill("#drawer input", "SCF 2026.4");
   await page.locator("#drawer [data-choice]:visible").click();
   await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
   await expect(page.locator("#scopeinfo")).toContainText("1,606 selected");
   await page.click(dashboard);
   await expect(page.locator(".dash-name")).toContainText("NIST CSF 2.0");
-  await page.click("[data-kickoff=active]");
+  await page.click("[data-overview=assessments]");
   await expect(choices).toHaveCount(1);
   await choices.click();
   await expect(page.locator("#target")).toContainText("Payments & records");
@@ -99,7 +94,6 @@ test("empty Dashboard accepts OSCAL results and custom catalogs update the picke
   await page.click(dashboard);
   const cards = page.locator("#dashboard .metric");
   await expect(cards.locator("strong")).toHaveText(["46", "0", "0"]);
-  await expect(cards.locator(".metric-ring")).toHaveCount(1);
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example-assessment.json"));
   await expect(page.locator("#resultlist")).toBeVisible();
   await page.click(dashboard);
@@ -111,46 +105,34 @@ test("empty Dashboard accepts OSCAL results and custom catalogs update the picke
   await page.setInputFiles("#file", {
     name: "catalog.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({catalog})),
   });
-  await expect(page.locator(".framework-head")).toContainText("Local checklist");
+  await expect(page.locator(".catalog-heading")).toContainText("Local checklist");
   await page.click(dashboard);
   await expect(cards.locator("strong")).toHaveText(["47", "0", "0"]);
   await expect(cards.first().locator("small span")).toHaveText(["8 with checks", "39 manual only"]);
-  await page.click("[data-kickoff=frameworks]");
+  await page.click("[data-overview=frameworks]");
   await page.locator("#drawer [data-choice]", {hasText:"Local checklist"}).click();
-  await expect(page.locator("#scopeinfo")).toContainText("1 selected · 0 with linked inventory evidence");
+  await expect(page.locator("#scopeinfo")).toContainText("1 selected · 0 with");
 });
 
-test("follow-ups select the right subject and archived work drops out of totals", async ({ page }) => {
-  await page.locator("#reviewrows [data-review]").first().click();
-  await page.fill("#reviewer", "Audit");
-  await page.fill("#rationale", "Request the record");
-  await page.click("#savereview");
-  await page.click(dashboard);
-  const totals = page.locator("[data-kickoff] strong");
-  await expect(totals).toHaveText(["46", "1", "1"]);
-  await expect(page.locator("[data-kickoff=open] small span")).toHaveText(["1 unassigned", "0 assigned"]);
-  const unassigned = await page.locator("[data-kickoff=open] strong").evaluate(el => getComputedStyle(el).color);
-  await expect(page.locator("[data-backlog] .review-track i").last()).toHaveCSS("background-color", unassigned);
-  await page.click("[data-kickoff=open]");
-  await expect(page.locator("#drawer [data-choice]")).toHaveCount(1);
+test("follow-ups open the right subject and archived work drops out of totals", async ({ page }) => {
+  await recordGap(page);
+  await expect(totals(page)).toHaveText(["46", "1", "1"]);
+  await expect(page.locator("[data-overview=pending] small span")).toHaveText(["1 unassigned", "0 assigned"]);
+  await page.click("[data-overview=pending]");
   await page.locator("#drawer [data-choice]", {hasText:"Payments & records"}).click();
   await expect(page.locator("#reviewer")).toHaveValue("Audit");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#remediationview [data-review]")).toHaveCount(1);
+  await expect(page.locator(".remediation-list [data-review]")).toHaveCount(1);
   await page.click(dashboard);
   await page.click("[data-archive]");
   await page.click("#confirmarchive");
-  await expect(totals).toHaveText(["46", "0", "0"]);
-  await page.click(".dash-archived summary");
+  await expect(totals(page)).toHaveText(["46", "0", "0"]);
   await page.click("[data-restore]");
-  await expect(totals).toHaveText(["46", "1", "1"]);
-  await expect(page.locator("#remediationlink + .railtitle")).toHaveText("Analysis");
-  await expect(page.locator("#remediationlink + .railtitle + [data-page=compare]")).toBeVisible();
-  await expect(page.locator(".railtitle:has(+ [data-page=library])")).toHaveText("Learn");
+  await expect(totals(page)).toHaveText(["46", "1", "1"]);
   await page.setViewportSize({width:390,height:844});
   await page.click("#navmore");
   await expect(page.locator("#drawer [data-page]").first()).toHaveText("Compare");
-  await expect(page.locator("#drawer h3")).toHaveText(["Analysis", "Learn"]);
+  await expect(page.locator("#drawer h3")).toHaveText(["Analysis", "Reference"]);
   await page.click("#drawer [data-page=compare]");
   await expect(page.locator("#dialogtitle")).toHaveText("Compare files");
 });

@@ -167,8 +167,8 @@ test("FFIEC keeps all 79 procedures unassessed and labels indirect section links
   await page.selectOption("#framework", { label: "FFIEC · Information Security" });
   await expect(page.locator("#scopeinfo")).toContainText("79 selected · 0 with inventory checks");
   await page.fill("#subject", "Example financial institution");
-  await startReview(page);
-  await expect(page.locator('[data-subset="unreviewed"]')).toContainText("79");
+  await page.click("#setup [type=submit]");
+  await expect(page.locator('[data-scope="idle"]')).toContainText("79");
   await page.fill("#reviewquery", "ffiec-is-06-12");
   await page.locator("[data-review]").first().click();
   const source = page.locator(".source-review");
@@ -187,8 +187,8 @@ test("Part 748 starts unassessed with source conditions, manual steps and a limi
   await expect(page.locator("#framework option:checked")).toHaveText("NCUA · 12 CFR Part 748");
   await page.click("#removefiles");
   await page.fill("#subject", "Example credit union");
-  await startReview(page);
-  await expect(page.locator('[data-subset="unreviewed"]')).toContainText("61");
+  await page.click("#setup [type=submit]");
+  await expect(page.locator('[data-scope="idle"]')).toContainText("61");
   await page.locator("[data-review]").filter({ hasText: "72-hour limit" }).click();
   const source = page.locator(".source-review");
   await expect(source).toContainText("earlier applicable trigger");
@@ -734,7 +734,7 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
     "8 of 46 catalogs with evidence"
   );
   await expect(page.locator(".sourcechecks")).toHaveCount(2);
-  await expect(page.locator("[data-choice]")).toHaveCount(47);
+  await expect(page.locator("[data-choice]")).toHaveCount(46);
   await expect(
     page.locator("[data-choice]").filter({ hasText: "SCF 2026.4" })
   ).toContainText("AST-04 · CRY-04 · QTS-07 · QTS-07.1 · TDA-21.1");
@@ -1544,7 +1544,7 @@ test("Assess can remove the sample and create separate manual reviews without an
   await page.goto(url);
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
-  await expect(page.locator("#framework optgroup option")).toHaveCount(47);
+  await expect(page.locator("#framework optgroup option")).toHaveCount(46);
   await page.click("#removefiles");
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");
@@ -2554,7 +2554,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await dashboard.click();
   await expect(page.locator("#dashboard")).toContainText("No assessments in this tab");
   const cards = page.locator("[data-overview] strong");
-  await expect(cards).toHaveText(["43","0","0"]);
+  await expect(cards).toHaveText(["46","0","0"]);
   await page.click("[data-overview=frameworks]");
   await page.fill("#drawer input[type=search]","SCF 2026.4");
   await page.locator("#drawer [data-choice]:visible").first().click();
@@ -2579,7 +2579,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(page.locator(".dash-row").filter({hasText:"Benefits"})).toContainText("0 / 1,606");
   await expect(payroll.locator("[data-backlog]")).toContainText("1 unassigned");
   await expect(payroll.locator("[data-backlog]")).toContainText("1 overdue");
-  await expect(cards).toHaveText(["43","2","1"]);
+  await expect(cards).toHaveText(["46","2","1"]);
   await page.click("[data-overview=pending]");
   await page.locator("#drawer [data-choice]").filter({hasText:"Payroll"}).click();
   await expect(page.locator("#dialogtitle")).toHaveText("GOV-01");

@@ -62,12 +62,14 @@ function showDashboard() {
     ${items.length ? `<article class="panel">
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body}
     </article><div class="row endnote">${icon("info")}<span>Open each assessment and choose Export before closing or reloading this tab.</span></div>` : archived.length ? "" : '<p class="panel">No assessments in this tab. Choose <b>New</b> to start or open a saved assessment.</p>'}
+    ${items.length ? "" : `<article class="panel">${picker()}</article>`}
     ${archived.length ? `<details class="panel archived" ${items.length ? "" : "open"}>
       <summary>Archived in this tab (${num(archived.length)})</summary>
       <p class="sub">Restore and export any work you need before closing or reloading this tab.</p>
       ${archived.map(([id, x]) => `<button class="choice" data-restore="${esc(id)}"><div>${esc(assessmentLabel(x))}<span>${esc(caption(x.framework))}</span></div><b>Restore</b></button>`).join("")}
     </details>` : ""}
   </section>`;
+  if (!items.length) wirePicker();
   function bindPicker(key, title, placeholder, records, describe, choose) {
     $("dashboard").querySelector(`[data-overview="${key}"]`).onclick = () =>
       choicePanel(title, placeholder, records.map((r,i) => choiceRow(i, ...describe(r))).join(""), i => choose(records[i]));
@@ -99,7 +101,7 @@ function showDashboard() {
     const { who, subject } = items[button.dataset.archive];
     panel("Archive assessment?", `<h3>${esc(assessmentLabel(subject))}</h3>
       <p>You can restore this assessment from Archived in this tab. Closing or reloading the tab clears it, including attachments.</p>
-      <div class="row"><button class="btn" data-act="close">Cancel</button>
+      <div class="row confirm"><button class="btn" data-act="close">Cancel</button>
       <button class="btn primary" id="confirmarchive">Archive in this tab</button></div>`);
     $("confirmarchive").onclick = () => { dialog.close(); archive(who, true); };
   };

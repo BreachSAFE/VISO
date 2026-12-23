@@ -921,6 +921,7 @@ document.addEventListener("click", (e) => {
   }
 });
 dialog.onclick = (e) => {
-  if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
-    dialog.close();
+  if (e.target !== dialog) return;
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) dialog.close();
 };
