@@ -77,8 +77,7 @@ const packs = {
 const query = new URLSearchParams(location.search);
 let t = ["second", "local"].includes(query.get("target")) ? "second" : "first";
 let k = Object.hasOwn(packs, query.get("pack")) ? query.get("pack") : "pqc";
-const lessons = new Map([["learn", showLearn], ["oscal-old", showOldLesson]]);
-let page = ["dashboard", "compare", "proof", "library", ...lessons.keys()].includes(
+let page = ["dashboard", "compare", "proof", "library", "learn"].includes(
   location.hash.slice(1)
 )
   ? location.hash.slice(1)
@@ -297,7 +296,7 @@ $("navmore").onclick = () => {
 
 function top() {
   const hasReport = Boolean(bundle[t]) && page !== "new";
-  const reference = page === "library" || lessons.has(page);
+  const reference = page === "library" || page === "learn";
   if (!reference) showReassess();
   showPairInputs();
   const filters = document.querySelector(".filters");
@@ -374,7 +373,7 @@ function render(view = {}) {
   top();
   if (page === "dashboard") return showDashboard();
   if (page === "library") return showLibrary(view.browse);
-  if (lessons.has(page)) return lessons.get(page)();
+  if (page === "learn") return showLearn();
   if (page === "new" || !bundle[t]) return showAssessmentForm();
   if (applied) return framework(reviewView);
   const d = data(),

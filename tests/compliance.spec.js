@@ -1314,14 +1314,7 @@ test("OSCAL starts with manual evidence and links real field checks without chan
     await page.keyboard.press("Escape");
   }
   await expect(page.locator("#screen a")).toHaveAttribute("href", "https://pages.nist.gov/OSCAL/learn/concepts/layer/");
-  await page.click("nav [data-page=oscal-old]");
-  await expect(page.locator("#lessoncase")).toHaveValue("software");
-  await expect(lesson).toContainText("1 of 2 software");
-  await page.selectOption("#lessoncase", "tls");
-  await page.click("[data-example=present]");
-  await expect(lesson).toContainText("1 of 1 TLS");
-  await page.goBack();
-  await expect(page.locator("[data-topic=governance]")).toBeVisible();
+  await expect(page.locator("nav a").filter({ hasText: /oscal/i })).toHaveText(["OSCAL"]);
   await page.click("nav [data-page=report]");
   await expect(page.locator(".overview")).toContainText(
     "1 of 106 manually reviewed"
