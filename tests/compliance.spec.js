@@ -60,8 +60,21 @@ function assessment(title, state) {
 test("open a clean standalone file offline", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
+  await page.click("#clearpractice");
   await expect(page.locator(".logo .day")).toHaveAttribute("alt", "BreachSAFE");
   await expect(page.locator(".appversion:visible")).toHaveText(version);
+  for (const [width, height] of [[1440, 900], [1152, 510], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const info = page.locator(".buildinfo:visible");
+    const site = info.getByRole("link", { name: "breachsafe.io" });
+    await expect(site).toHaveAttribute("href", "https://breachsafe.io");
+    await site.scrollIntoViewIfNeeded();
+    await expect(site).toBeInViewport();
+    const label = await info.locator(".appversion").boundingBox();
+    const link = await site.boundingBox();
+    expect(link.y).toBeGreaterThanOrEqual(label.y + label.height);
+    expect(link.x).toBeCloseTo(label.x, 0);
+  }
   for (const footer of [".railfooter", "footer"]) {
     await expect(page.locator(footer)).not.toContainText(
       /OSCAL|CycloneDX|sbom-tools|evidence checks/
@@ -90,6 +103,7 @@ test("compare local reports, inspect evidence and export without fetching import
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   const calls = [];
   page.on("request", (r) => {
     if (/^https?:/.test(r.url())) calls.push(r.url());
@@ -181,6 +195,7 @@ test("apply CSF to two files, save an isolated review and export the draft", asy
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.setInputFiles("#file", [
     assessment("One", "satisfied"),
     assessment("Two", "not-satisfied"),
@@ -198,7 +213,7 @@ test("apply CSF to two files, save an isolated review and export the draft", asy
   await page.click(".choiceCell[data-for=upload]");
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Waiting for evidence of full scope");
-  await page.click("#reviewform button");
+  await page.click("#savereview");
   await expect(page.locator(".choiceCell[data-for=upload]")).toHaveText(
     "Needs evidence"
   );
@@ -241,23 +256,24 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
     if (/^https?:/.test(r.url())) calls.push(r.url());
   });
   const links = page.locator("footer .community a");
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(7);
+  await expect(links.nth(2)).toHaveAttribute("href", "https://breachsafe.io");
   expect(
     await links.evaluateAll((items) => items.map((a) => a.hostname))
   ).toEqual([
     "github.com",
     "www.linkedin.com",
-    "discord.gg",
+    "breachsafe.io",
     "github.com",
     "hub.docker.com",
     "test.pypi.org",
     "isitqday.com",
-    "breachsafe.io",
   ]);
   await expect(links.locator("svg")).toHaveCount(7);
-  await expect(links.locator("img")).toHaveAttribute(
-    "src",
-    /^data:image\/svg\+xml;base64,/
+  await expect(links.locator("img")).toHaveCount(0);
+  await expect(links.nth(4)).toHaveAttribute(
+    "href",
+    "https://hub.docker.com/r/breachsafe/compliance-viewer"
   );
   const file = {
     name: "example.cdx.json",
@@ -488,7 +504,7 @@ test("SCF compares only mapped evidence and preserves the review when rerun", as
   );
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Request complete inventory");
-  await page.click("#reviewform button");
+  await page.click("#savereview");
   await page.click("#reassess");
   await expect(page.locator("#reviewquery")).toHaveValue("cry-04");
   await expect(second).toContainText("Needs evidence");
@@ -761,7 +777,7 @@ test("CSF coverage counts unique outcomes independently of reviews for both sour
       .click();
     await page.fill("#reviewer", "Reviewer");
     await page.fill("#rationale", "Request inventory history");
-    await page.click("#reviewform button");
+    await page.click("#savereview");
     await expect(manual).toHaveText(
       (who === "upload" ? 1 : 0) + " of 106 manually reviewed for both"
     );
@@ -790,6 +806,7 @@ test("Compare accepts a pair from an empty viewer and keeps both files on error"
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.click("nav [data-page=compare]");
   await expect(page.locator("#dialogtitle")).toHaveText("Compare files");
   const picker = page.locator("#cbomfile");
@@ -837,6 +854,7 @@ test("Compare adds a second CBOM to an open inventory and retains the framework"
 
 test("Compare also accepts two OSCAL files", async ({ page }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.click("nav [data-page=compare]");
   await page.setInputFiles("#drawer #cbomfile", [
     assessment("A", "satisfied"),
@@ -849,6 +867,7 @@ test("swap, replace one side and export the chosen inventory", async ({
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.click("nav [data-page=compare]");
   await page.setInputFiles("#cbomfile", [cbomFile("West"), cbomFile("East")]);
   const titles = page.locator(".peer h2");
@@ -930,6 +949,7 @@ test("software inventories get software checks and no TLS or PQC credit", async 
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.setInputFiles(
     "#file",
     require.resolve("../docs/tutorials/example.sbom.json")
@@ -979,6 +999,7 @@ test("mixed inventories retain independent software and crypto findings", async 
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   const data = JSON.parse(cbomFile("Example").buffer);
   data.components.push({
     type: "application",
@@ -1023,6 +1044,7 @@ test("framework export explains when no evidence pack is attached", async ({
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.setInputFiles("#file", cbomFile("Standalone"));
   await page.selectOption("#pack", "csf-2");
   await page.click("[data-act=export]");
@@ -1037,13 +1059,26 @@ test("the offline OSCAL lesson runs the actual check without changing the review
   page,
 }) => {
   await page.goto(url);
+  await page.click("#clearpractice");
   await page.setInputFiles("#file", cbomFile("Existing review"));
   await page.selectOption("#pack", "csf-2");
   await page.locator("[data-review]").first().click();
   await page.fill("#reviewer", "Reviewer");
   await page.fill("#rationale", "Waiting for maintenance evidence.");
-  await page.click("#reviewform button");
-  await page.click("nav [data-page=learn]");
+  await page.click("#savereview");
+  const heading = page.locator("nav .learnlabel");
+  await expect(heading).toHaveText("Learn");
+  await expect(heading).toBeVisible();
+  const lesson = page.getByRole("link", { name: "OSCAL", exact: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(heading).toBeHidden();
+  await lesson.click();
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await expect(page.locator(".learnhero h2")).toHaveText("Learn OSCAL");
+  await expect(page.locator("#lessoncase")).toHaveValue("software");
+  await expect(page.locator("#lessonresult")).toContainText("software-version_obj");
+  await expect(page.locator("#lessonresult")).toContainText("1 of 2 software");
+  await expect(page.locator(".learnwide")).toContainText("Needs evidence");
   await expect(page.locator("#lessonresult strong")).toHaveText(
     "Not satisfied"
   );
@@ -1051,13 +1086,150 @@ test("the offline OSCAL lesson runs the actual check without changing the review
   await expect(page.locator("[data-act=export]")).toBeHidden();
   await page.click("[data-example=present]");
   await expect(page.locator("#lessonresult strong")).toHaveText("Satisfied");
+  await expect(page.locator("#lessonresult")).toContainText("2 of 2 software");
+  await page.selectOption("#lessoncase", "tls");
+  await expect(page.locator("#lessonresult")).toContainText("tls-inventory_obj");
+  await expect(page.locator("#lessonresult strong")).toHaveText("Not satisfied");
+  await expect(page.locator("[data-example=missing]")).toHaveAttribute("aria-pressed", "true");
+  await page.click("[data-example=present]");
+  await expect(page.locator("#lessonresult strong")).toHaveText("Satisfied");
+  await expect(page.locator("#lessonresult")).toContainText("1 of 1 TLS");
+  await page.selectOption("#lessoncase", "software");
+  await expect(page.locator("#lessonresult")).toContainText("1 of 2 software");
   await expect(page.locator(".learnhero a")).toHaveAttribute(
     "href",
-    /docs\/explanation\/oscal-overview.md$/
+    "https://pages.nist.gov/OSCAL/learn/concepts/layer/"
   );
   await page.click("nav [data-page=report]");
   await expect(page.locator(".overview")).toContainText(
     "1 of 106 manually reviewed"
   );
   await expect(page.locator(".overview")).toContainText("Existing review");
+});
+
+test("the launch guide and assessed examples work offline without mixing with a real review", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  const guide = require("node:fs").readFileSync(
+    require.resolve("../docs/how-to/new-launch.md"), "utf8"
+  );
+  const steps = [...guide.matchAll(/^\d+\. \*\*(.+?)\*\* (.+)$/gm)];
+  expect(steps).toHaveLength(3);
+  await expect(page.locator("#startguide li b")).toHaveText(steps.map((s) => s[1]));
+  await expect(page.locator("#startguide li span")).toHaveText(steps.map((s) => s[2]));
+  await expect(page.locator("#practice")).toBeVisible();
+  await page.click("#clearpractice");
+  await expect(page.locator("#drop")).toBeVisible();
+  await page.click("#restorepractice");
+  await expect(page.locator("[data-filter=warning] strong")).toHaveText("1");
+  await page.click('nav [data-page=compare]');
+  await expect(page.locator(".peer")).toHaveCount(2);
+  await expect(page.locator('#leftsource [value=file]')).toHaveCount(0);
+  await page.selectOption("#sampletopic", "software");
+  await expect(page.locator(".overview")).toContainText("2 software components");
+  await page.selectOption("#pack", "csf-2");
+  await page.locator("[data-review]").first().click();
+  await page.fill("#reviewer", "Practice");
+  await page.fill("#rationale", "Practice only");
+  await page.click("#savereview");
+  await expect(page.locator(".overview")).toContainText("1 of 106 manually reviewed");
+  await page.click("[data-act=assess]");
+  await page.setInputFiles("#cbomfile", {name:"invalid.json", mimeType:"application/json", buffer:Buffer.from("{}")});
+  await expect(page.locator("#cbomerror")).not.toBeEmpty();
+  await expect(page.locator("#practice")).toBeVisible();
+  await page.setInputFiles("#cbomfile", require.resolve("../docs/tutorials/example.sbom.json"));
+  await expect(page.locator("#practice")).toBeHidden();
+  await expect(page.locator("#target option")).toHaveCount(1);
+  await expect(page.locator("#pack")).toHaveValue("csf-2");
+  await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
+  await page.click("[data-act=export]");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"), page.click("#reviewdownload"),
+  ]);
+  const draft = JSON.parse(require("node:fs").readFileSync(await download.path()));
+  expect(draft.rows.some((row) => row.decision)).toBe(false);
+});
+
+test("control evidence stays with its source and exports as a separate review ZIP", async ({ page }) => {
+  const fs = require("node:fs");
+  const { createHash } = require("node:crypto");
+  const { unzipSync } = require("fflate");
+  const notes = ["board minutes", "signed charter"].map((text) => ({
+    name: "proof.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(text),
+  }));
+  await page.context().setOffline(true);
+  await page.goto(url + "#compare");
+  await page.selectOption("#pack", "csf-2");
+  await page.click("[data-scope=all]");
+  await page.fill("#reviewquery", "GV.OC-01");
+  const first = page.locator(".choiceCell[data-for=upload]");
+  const second = page.locator(".choiceCell[data-for=previous]");
+  await first.click();
+  await page.fill("#reviewer", "Audit team");
+  await page.fill("#rationale", "Confirm the review period.");
+  const [picker] = await Promise.all([
+    page.waitForEvent("filechooser"), page.click("#addevidence"),
+  ]);
+  await picker.setFiles(notes);
+  await expect(page.locator("#evidencelist li")).toHaveCount(2);
+  await expect(page.locator("#decision")).toHaveValue("Needs evidence");
+  await page.click("#savereview");
+  await expect(first).toContainText("2 files");
+  await second.click();
+  await expect(page.locator("#evidencelist li")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await first.click();
+  await page.locator("[data-remove]").first().click();
+  await page.keyboard.press("Escape");
+  await first.click();
+  await expect(page.locator("#evidencelist li")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await page.click("[data-act=export]");
+  async function readDownload(selector) {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"), page.click(selector),
+    ]);
+    return fs.readFileSync(await download.path());
+  }
+  const zip = unzipSync(await readDownload("#reviewzip"));
+  const draft = await readDownload("#reviewdownload");
+  expect(Buffer.from(zip["BreachSAFE-review.json"])).toEqual(draft);
+  const rows = JSON.parse(draft).rows.filter((row) => row.attachments);
+  expect(rows).toHaveLength(1);
+  expect(rows[0].control).toBe("GV.OC-01");
+  expect(rows[0].attachments).toHaveLength(2);
+  rows[0].attachments.forEach((item, i) => {
+    expect(item.sha256).toBe(createHash("sha256").update(notes[i].buffer).digest("hex"));
+    expect(item.bytes).toBeUndefined();
+    expect(Buffer.from(zip[item.path])).toEqual(notes[i].buffer);
+  });
+  const oscal = unzipSync(await readDownload("[data-scoped='0']"));
+  expect(Object.keys(oscal)).toHaveLength(5);
+  expect(Object.keys(oscal).every((name) => name.endsWith(".json"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await first.click();
+  await page.locator("[data-remove]").first().click();
+  await page.locator("[data-remove]").first().click();
+  await page.click("#savereview");
+  await page.click("[data-act=export]");
+  await expect(page.locator("#reviewzip")).toHaveCount(0);
+});
+
+test("colored tiles filter the assessment and open library sections", async ({ page }) => {
+  await page.goto(url);
+  for (const filter of ["warning", "pass", "error", ""]) {
+    const tile = page.locator(`[data-filter="${filter}"]`);
+    await tile.press("Enter");
+    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-row]")).toHaveCount(Number(await tile.locator("strong").innerText()));
+  }
+  await page.click("nav [data-page=library]");
+  for (const key of ["archive", "controls", "mappings", "catalogs"]) {
+    const tile = page.locator(`[data-lib="${key}"]`);
+    await tile.click();
+    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".metric[aria-pressed=true]")).toHaveCount(1);
+  }
 });

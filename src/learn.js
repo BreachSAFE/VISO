@@ -1,55 +1,60 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-const guide =
-  "https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/blob/main/docs/explanation/oscal-overview.md";
+const guide = "https://pages.nist.gov/OSCAL/learn/concepts/layer/";
 function showLearn() {
   $("screen").innerHTML = `<section class="overview learnhero">
-    <div><div class="kicker">Learn · Open Security Controls Assessment Language</div>
-    <h2>OSCAL overview</h2>
-    <div class="hint">Follow one inventory field from a recorded fact to an assessment finding.</div></div>
-    <a class="btn addpack" href="${guide}" target="_blank" rel="noopener noreferrer">Full guide on GitHub ${icon(
+    <div><div class="kicker">Open Security Controls Assessment Language</div>
+    <h2>Learn OSCAL</h2>
+    <div class="hint">OSCAL gives teams a common format for security requirements, system descriptions and assessment results.</div></div>
+    <a class="btn addpack" href="${guide}" target="_blank" rel="noopener noreferrer">OSCAL models at NIST ${icon(
     "arrow"
   )}</a>
   </section>
   <div class="lesson">
     <article class="panel">
-      <div class="row spread"><h2>What changes the finding?</h2><span class="muted">Practice inventory</span></div>
-      <p>One TLS entry has a protocol version. Does it also name a cipher suite?</p>
+      <div class="row spread">
+        <h2>Try a field check</h2>
+        <select id="lessoncase" aria-label="Practice example">
+          <option value="software">Software versions (SBOM)</option>
+          <option value="tls">TLS cipher suites (CBOM)</option>
+        </select>
+      </div>
+      <p id="lessonquestion"></p>
       <div class="reviewtabs" role="group" aria-label="Example inventory">
         <button data-example="missing">Field missing</button>
         <button data-example="present">Field recorded</button>
       </div>
       <div id="lessonresult" aria-live="polite"></div>
-      <p class="learnnote">This example runs the viewer’s field check. Your files and review decisions stay unchanged.</p>
+      <p class="learnnote">These examples use practice data. Your files and reviews stay unchanged.</p>
     </article>
     <article class="panel">
-      <h2>Inside the OSCAL export</h2>
-      <p>Start with the results. Each file points to the next one.</p>
+      <h2>Trace the OSCAL export</h2>
+      <p>Follow the references from a finding back to the requirement.</p>
       ${[
         [
           "Assessment Results",
           "assessment-results.json",
-          "The finding names the tested objective. Its observation records the rule, time and source digest.",
+          "An observation records what the assessor saw. A finding says whether that evidence satisfies the objective.",
         ],
         [
           "Assessment Plan",
           "assessment-plan.json",
-          "What was tested, on which subject and by which activity? This plan describes the local checks.",
+          "The assessor defines what to examine, how to test it and which systems to include.",
         ],
         [
           "System Security Plan",
           "ssp.json",
-          "What system was in scope? This export represents one inventory and its local checker.",
+          "The system owner describes the system boundary and how controls work. This viewer covers only the selected inventory and checker.",
         ],
         [
           "Profile",
           "profile.json",
-          "Which controls were selected? Here the profile selects the applicable field checks.",
+          "A profile selects and tailors controls for a particular scope.",
         ],
         [
           "Catalog",
           "catalog.json",
-          "What does each check require? The catalog defines the objective targeted by the finding.",
+          "A catalog defines the controls and their objectives. The finding points to the objective that was tested.",
         ],
       ]
         .map(
@@ -60,53 +65,78 @@ function showLearn() {
         )
         .join("")}
     </article>
-    <article class="panel learnwide"><h2>What a reviewer can conclude</h2>
-    <div class="learnmap"><div><b>NIST CSF 2.0 · PR.DS-02</b><p>A recorded suite helps describe data in transit. The reviewer still needs the relevant data flows and evidence of protection.</p></div>
-    <div><b>SCF · CRY-04</b><p>The Secure Controls Framework asks about the inventory of suites and protocols. One record leaves scope and maintenance open.</p></div>
-    <div><b>Remediation · POA&amp;M</b><p>A plan of action and milestones tracks accepted work on a risk. A missing field first calls for a closer look at the source.</p></div></div>
+    <article class="panel learnwide">
+      <h2>Who is accountable for cybersecurity?</h2>
+      <div class="learnmap">
+        <div><b>Control</b><p>A governance review asks which executive owns cybersecurity decisions. A software inventory cannot answer that question.</p></div>
+        <div><b>Evidence</b><p>Request the approved charter naming the executive. Check meeting minutes from the review period for decisions they made.</p></div>
+        <div><b>Reviewer decision</b><p>If the minutes are missing, choose <b>Needs evidence</b> and record what to request. Save the review and export the draft JSON before closing the tab.</p></div>
+      </div>
     </article>
   </div>`;
+  const example = $("lessoncase");
   function demonstrate(present) {
-    const protocolProperties = { type: "tls", version: "1.3" };
-    if (present)
-      protocolProperties.cipherSuites = [{ name: "TLS_AES_128_GCM_SHA256" }];
-    const example = {
-      bomFormat: "CycloneDX",
-      specVersion: "1.7",
-      components: [
-        {
-          type: "cryptographic-asset",
-          "bom-ref": "example-tls",
-          name: "TLS",
-          cryptoProperties: { assetType: "protocol", protocolProperties },
-        },
-      ],
-    };
-    const rule = inventoryChecks(example).checks.find(
-      (r) => r.id === "tls-inventory"
-    );
+    const { question, components, id, field, value, pass, gap } =
+      practiceInventory(example.value, present);
+    const inventory = { bomFormat: "CycloneDX", specVersion: "1.7", components };
+    const rule = inventoryChecks(inventory).checks.find((r) => r.id === id);
+    $("lessonquestion").textContent = question;
     $("lessonresult").innerHTML = `<dl>
-      <dt>Source field</dt><dd><code>cipherSuites</code> · ${
-        present ? "1 named suite" : "Absent"
-      }</dd>
+      <dt>Source field</dt><dd><code>${field}</code> · ${present ? value : "Absent"}</dd>
       <dt>Observation</dt><dd>${esc(rule.detail)}</dd>
       <dt>Finding</dt><dd><strong class="${
         rule.pass ? "learnpass" : "learngap"
       }">${rule.pass ? "Satisfied" : "Not satisfied"}</strong> · <code>${esc(
       rule.id
     )}_obj</code></dd>
-    </dl><p>${
-      rule.pass
-        ? "The entry now passes the field check. A reviewer still needs evidence that the configuration is enforced."
-        : "The inventory omits the suite name. This finding alone cannot tell us what the service actually uses."
-    }</p>`;
+    </dl><p>${rule.pass ? pass : gap}</p>`;
     for (const button of document.querySelectorAll("[data-example]"))
       button.setAttribute(
         "aria-pressed",
         String((button.dataset.example === "present") === present)
       );
   }
+  example.onchange = () => demonstrate(false);
   for (const button of document.querySelectorAll("[data-example]"))
     button.onclick = () => demonstrate(button.dataset.example === "present");
   demonstrate(false);
+}
+
+// Practice data stays separate from the user's inventory and review.
+function practiceInventory(topic, present) {
+  if (topic === "software") {
+    const tax = { type: "library", "bom-ref": "lib-tax", name: "Tax" };
+    if (present) tax.version = "2.1";
+    return {
+      id: "software-version",
+      question: "A checkout service uses two libraries. Does its software inventory record a version for each one?",
+      components: [
+        { type: "library", "bom-ref": "lib-cart", name: "Cart", version: "1.0" },
+        tax,
+      ],
+      field: "Tax · version",
+      value: tax.version,
+      pass: "Both versions are recorded. Check the deployed build to confirm they match.",
+      gap: "The Tax library has no recorded version. Check the build manifest before deciding whether it needs an update.",
+    };
+  }
+  const protocolProperties = { type: "tls", version: "1.3" };
+  const value = "TLS_AES_128_GCM_SHA256";
+  if (present) protocolProperties.cipherSuites = [{ name: value }];
+  return {
+    id: "tls-inventory",
+    question: "A service records TLS 1.3. Does its cryptographic inventory also name a cipher suite?",
+    components: [
+      {
+        type: "cryptographic-asset",
+        "bom-ref": "example-tls",
+        name: "TLS",
+        cryptoProperties: { assetType: "protocol", protocolProperties },
+      },
+    ],
+    field: "TLS · cipherSuites",
+    value,
+    pass: "The suite is recorded. Check which connections enforce the required settings.",
+    gap: "The inventory omits the suite name. Check the service configuration to see which suites it allows.",
+  };
 }

@@ -13,6 +13,7 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  clip: '<path d="m20 12-8 8a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8"/>',
   book: '<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
   swap: '<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
   refresh:
@@ -56,7 +57,7 @@ const esc = (v) =>
       ])
   );
 
-const { bundle, licenses, library } = JSON.parse($("payload").textContent);
+const { bundle, licenses, library, examples } = JSON.parse($("payload").textContent);
 const packs = {
   pqc: "NIST PQC readiness",
   "pci-dss": "PCI DSS 6.3.2 inventory",
@@ -98,6 +99,7 @@ const pretty = {
   pass: "Satisfied",
   other: "Other",
 };
+const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 const palette = ["error", "warning", "info", "pass", "other"];
 const human = {
   "SBOM-PQC-001": "Algorithm transition",
@@ -239,6 +241,7 @@ function panel(h, s) {
 }
 function top() {
   const hasReport = Boolean(bundle[t]);
+  showLaunch(hasReport);
   showReassess();
   showPairInputs();
   document.querySelector(".filters").hidden = !hasReport;
@@ -281,15 +284,13 @@ function top() {
     t
   );
   $("pack").innerHTML = packOptions();
+  const label = practicing || x.example ? "Example" : uploaded() ? "Modified" : "Observed";
   $("asof").textContent =
-    page === "compare"
-      ? uploaded()
-        ? "Two local files"
-        : applied
-        ? "Two saved CBOMs"
-        : "Saved reports"
-      : (uploaded() ? "Modified " : x.example ? "Example · " : "Observed ") +
-        date(x.at);
+    page !== "compare" ? label + " · " + date(x.at)
+    : practicing ? "Example data"
+    : uploaded() ? "Two local files"
+    : applied ? "Two saved CBOMs"
+    : "Saved reports";
 
   if (location.protocol !== "file:")
     history.replaceState(
@@ -389,9 +390,9 @@ function render() {
     .map(
       ([c, n]) =>
         `<button class="metric" data-filter="${c}" aria-pressed="${!c}"><span>${
-          c ? dot(c) : icon("grid")
+          icon(resultIcons[c] || "grid")
         }${n}</span><strong>${c ? count(a, c) : a.length}</strong>${icon(
-          "chev"
+          "arrow"
         )}</button>`
     )
     .join("")}</div>

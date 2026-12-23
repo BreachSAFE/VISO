@@ -1,8 +1,8 @@
 # BreachSAFE Compliance Viewer
 
-Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build starts empty and needs no server or database.
+Check a CycloneDX inventory, review OSCAL findings and compare two files in one offline browser app. Open the HTML directly on your device. The standard build opens with fictional examples and needs no server or database.
 
-[Documentation](docs/README.md) · [OSCAL overview](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
+[Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
 ![Two sample inventories with one gap across four checks and two linked outcomes](docs/images/compliance-viewer-compare.png)
 
@@ -13,12 +13,13 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 3. [Review](#review)
 4. [Apply a framework](#apply-a-framework)
 5. [Prepare a private, portable copy](#prepare-a-private-portable-copy)
-6. [Development](#development)
+6. [Run with Docker](#run-with-docker)
+7. [Development](#development)
 
 ## Quick start
 
 1. Download **BreachSAFE-Compliance-Viewer.html** and the examples from the newest [published build](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases), including prereleases during development.
-2. Open the HTML and choose **Open files**. The viewer identifies the JSON by its contents.
+2. Follow [Get started](docs/how-to/new-launch.md) in the app. Choose **Open files** to replace the examples with your own files, or **Clear examples** for the drop area.
 3. Choose a finding to see its observation. Choose a framework to see how that evidence relates to a control. Export a review draft before leaving the tab.
 
 | Open | What you get |
@@ -91,6 +92,25 @@ python3 src/prepare.py /private/path/viewer.html \
 ```
 
 Optionally append one or more `--catalog /path/to/catalog.json` arguments to embed local reference indexes in that private copy. The helper checks the CBOM digest against the JSON report, enforces the five relative references, compares selected findings with the original OSCAL export, and embeds the supplied packs and PDFs unchanged. The separate OSCAL ZIP includes only the five linked documents, with the Assessment Results file at its root. A single imported file cannot reproduce a full evidence pack.
+
+## Run with Docker
+
+Run the published example below on Linux AMD64 or ARM64, or choose another version from [Docker Hub](https://hub.docker.com/r/breachsafe/compliance-viewer/tags).
+
+```sh
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
+```
+
+To build from source, run these commands from the repository root. The build checks the three example inventories, 14 reference indexes and empty private evidence bundle.
+
+```sh
+version=$(node -p "require('./package.json').version")
+image="breachsafe/compliance-viewer:$version"
+docker build --label "org.opencontainers.image.version=$version" -t "$image" .
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 "$image"
+```
+
+Open [localhost:5180](http://localhost:5180). The container serves one HTML file as an unprivileged user. Your browser reads the files you choose and creates downloads locally. No volume mount or `epack-core` installation is needed. Save drafts before closing the tab. Stop the server with Ctrl+C.
 
 ## Development
 

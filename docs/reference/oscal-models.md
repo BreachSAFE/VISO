@@ -2,7 +2,7 @@
 
 The viewer works with JSON. The table distinguishes files the viewer can open from the documents it creates inside an export. The model names follow [NIST's OSCAL layers](https://pages.nist.gov/OSCAL/learn/concepts/layer/).
 
-[Reference](README.md) · [OSCAL overview](../explanation/oscal-overview.md) · [Export verification](../how-to/verify-exports.md)
+[Reference](README.md) · [Learn OSCAL](../explanation/oscal-overview.md) · [Export verification](../how-to/verify-exports.md)
 
 ## Model directory
 

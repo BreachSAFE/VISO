@@ -20,10 +20,10 @@ function showLibrary() {
   const refs = selectedCatalog.refs;
   const total = refs.reduce((sum, r) => sum + r.rows.length, 0);
   const cards = [
-    ["catalogs", "Catalogs & baselines", active.length],
-    ["archive", "Historical", archived.length],
-    ["controls", "Active controls", activeRows(selectedCatalog).length],
-    ["mappings", "Mapped references", refs.length],
+    ["catalogs", "Catalogs & baselines", active.length, "book"],
+    ["archive", "Historical", archived.length, "calendar"],
+    ["controls", "Active controls", activeRows(selectedCatalog).length, "shield"],
+    ["mappings", "Mapped references", refs.length, "swap"],
   ];
   $(
     "screen"
@@ -42,11 +42,11 @@ function showLibrary() {
   )} Load catalogs</button></div></section>
  <div class="metrics" style="--n:4">${cards
    .map(
-     ([key, title, n]) =>
+     ([key, title, n, glyph]) =>
        `<button data-lib="${key}" class="metric" aria-pressed="${
          key === view
-       }"><span>${title}</span><strong>${num(n)}</strong>${icon(
-         "chev"
+       }"><span>${icon(glyph)}${title}</span><strong>${num(n)}</strong>${icon(
+         "arrow"
        )}</button>`
    )
    .join("")}</div>

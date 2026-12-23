@@ -1,6 +1,6 @@
 # BreachSAFE Compliance Viewer reference
 
-The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments.
+The viewer runs as one portable HTML file. It uses the browser File API and Web Crypto to read and identify inventories, then creates linked OSCAL documents locally. Compare shows two inventories or two reports. The release contains no saved assessments. The standard viewer runs its field checks on the bundled practice inventories when opened. The first three steps come from [Get started](../how-to/new-launch.md) at build time. A prepared copy omits the practice inventories.
 
 ## Contents
 

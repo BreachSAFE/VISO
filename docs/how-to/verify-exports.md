@@ -16,6 +16,12 @@ Preserve a review, check its OSCAL links and distinguish current work from previ
 
 In Compare, confirm which file you are exporting. Framework review offers one OSCAL ZIP per source with applicable tests. Draft JSON covers the selected review. An imported report alone cannot recreate the original assessment plan or evidence pack.
 
+## Share evidence with someone who has no pack tools
+
+Send the OSCAL ZIP for the chosen source. The recipient can extract it with a regular ZIP utility and open `assessment-results.json` in the viewer. Keep all five files together for independent validation. Include the original `.epack` separately if the recipient needs to verify the historical artifacts later.
+
+The browser can download an attached pack without installing anything. **Open files** accepts JSON. It cannot open a standalone `.epack` or ZIP directly. A prepared HTML file contains every attached report and pack, including other sources.
+
 ## Validate the linked documents
 
 Extract a generated ZIP into a new directory. Keep the five filenames unchanged. With [NIST OSCAL CLI](https://github.com/usnistgov/oscal-cli) on your path, run the following there.
@@ -36,6 +42,8 @@ Select **Export → Download evidence pack** in a prepared viewer. In framework 
 ```sh
 epack-core verify original.epack --integrity-only --json
 ```
+
+A pack can pass integrity checks even if the OSCAL inside fails validation. Validate its five linked documents together before distribution.
 
 Substitute the actual filename. The prepared viewer format expects `verified` to be true and `artifact_count` to equal nine. This checks artifact integrity. Signer identity requires separate verification. Keep the new draft and any newly generated ZIP separate from that historical pack.
 

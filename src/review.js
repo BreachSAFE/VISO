@@ -250,7 +250,9 @@ function framework({ query = "", scope, limit = 40 } = {}) {
   }
   function label(id, w) {
     const check = evidenceCheck(c, id, w);
-    const status = esc(state(c, id, w));
+    const review = reviews.get(reviewKey(c, id, w));
+    const count = review?.attachments?.length;
+    const status = esc(state(c, id, w)) + (count ? " · " + quantity(count, "file") : "");
     if (!check)
       return `<span class="manualstate">${
         status === "Unassessed" && manualEvidence(c, id)
@@ -258,7 +260,7 @@ function framework({ query = "", scope, limit = 40 } = {}) {
           : status
       }</span>`;
     const description = check.summary;
-    const manual = reviews.has(reviewKey(c, id, w));
+    const manual = Boolean(review);
     const result = check.pass ? "Fields present" : "Evidence gap";
     return `<span class="checkstate"><span class="pill ${
       check.pass ? "pass" : "warning"
@@ -405,14 +407,24 @@ function reviewControl(c, [id, title], who) {
     )}" placeholder="Name or team"></label><label>Evidence and rationale<textarea id="rationale" required maxlength="5000" rows="4" placeholder="Record evidence, scope or what is missing">${esc(
       previous?.rationale
     )}</textarea></label>
- <button class="btn primary">Save review</button><p class="sub">Manual review draft · Stored in this tab only</p></form>`
+ <div class="evidencebox">
+   <div class="row"><button type="button" class="btn" id="addevidence" aria-describedby="evidencehint">${icon("clip")}Add evidence</button>
+   <span id="evidencehint" class="sub">Optional · 20 MiB total per tab</span></div>
+   <input type="file" id="evidencefiles" multiple hidden>
+   <ul id="evidencelist" aria-live="polite"></ul>
+ </div>
+ <span id="reviewerror" role="alert"></span>
+ <button type="submit" class="btn primary" id="savereview">Save review</button>
+ <p class="sub">Saved in this tab only. Export the review ZIP to keep attached files.</p></form>`
   );
+  const attachments = reviewFiles(key, previous);
   $("reviewform").onsubmit = (e) => {
     e.preventDefault();
+    if ($("savereview").disabled) return;
     const reviewer = $("reviewer").value.trim(),
       rationale = $("rationale").value.trim();
     if (!reviewer || !rationale) {
-      $("reviewform").querySelector(".sub").textContent =
+      $("reviewerror").textContent =
         "Provide a reviewer and rationale.";
       return;
     }
@@ -424,6 +436,7 @@ function reviewControl(c, [id, title], who) {
       decision: $("decision").value,
       reviewer,
       rationale,
+      attachments,
       time: new Date().toISOString(),
     });
     dialog.close();
@@ -468,14 +481,17 @@ function exportReview() {
       .filter(Boolean);
     return checks.length ? [{ w, checks }] : [];
   });
+  const downloads = reviewDownloads(c, rows);
   const evidencePack = evidencePackChoice(targets);
   panel(
     "Export framework review",
     `<p>${esc(caption(c))} · ${
       rows.filter((r) => r.decision).length
-    } manual reviews</p>${
-      evidencePack.html
-    }<button id="reviewdownload" class="choice">Review draft JSON ${icon(
+    } manual reviews</p>${downloads.count
+      ? `<button class="choice" id="reviewzip"><div>Review with evidence (.zip)
+          <span>Review draft and ${quantity(downloads.count, "attached file")}</span></div>${icon("download")}</button>`
+      : ""}
+    ${evidencePack.html}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
       "download"
     )}</button>${exports
       .map(
@@ -505,15 +521,8 @@ function exportReview() {
         "application/zip"
       );
     };
-  $("reviewdownload").onclick = () =>
-    save(
-      "BreachSAFE-review.json",
-      JSON.stringify(
-        { catalog: c.uuid, version: c.version, title: c.title, rows },
-        null,
-        2
-      )
-    );
+  $("reviewdownload").onclick = downloads.json;
+  if (downloads.count) $("reviewzip").onclick = downloads.zip;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-review],[data-apply]");

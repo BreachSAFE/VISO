@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY src/ src/
+COPY scripts/package.cjs scripts/
+COPY docs/ docs/
+COPY LICENSE.txt NOTICE ./
+# Check the evidence bundle and catalog set before copying the portable HTML.
+RUN npm run package
+
+FROM busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
+LABEL org.opencontainers.image.title="BreachSAFE Compliance Viewer" \
+      org.opencontainers.image.url="https://breachsafe.io"
+WORKDIR /usr/share/doc/compliance-viewer
+COPY --chmod=0444 LICENSE.txt NOTICE LICENSES/PolyForm-Noncommercial-1.0.0.txt ./
+WORKDIR /www
+COPY --from=build --chmod=0444 /build/release/BreachSAFE-Compliance-Viewer.html ./index.html
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["httpd", "-f", "-p", "8080", "-h", "/www"]

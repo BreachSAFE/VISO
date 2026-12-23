@@ -1,12 +1,10 @@
-# OSCAL overview
+# Learn OSCAL
 
-A service inventory leaves out a cipher suite name. The viewer reports **Not satisfied**. What failed, and what can a security lead say about the service?
+An assessor wants to know which software runs in a service, how it protects connections and who approves security decisions. Each question needs different evidence. OSCAL provides a common format for the requirements, assessment plan, observations and findings.
 
-The finding concerns a **recorded field**. It tells you the inventory lacks information needed for the test. Whether a service protects all relevant traffic remains an open question.
+[Documentation](../README.md) · [Software inventory](../tutorials/software-inventory.md) · [Compare cryptographic inventories](../tutorials/compare-inventories.md) · [OSCAL model reference](../reference/oscal-models.md)
 
-[Documentation](../README.md) · [Try the example](../tutorials/compare-inventories.md) · [OSCAL model reference](../reference/oscal-models.md) · [Evidence rules](../reference/evidence-rules.md)
-
-![The interactive OSCAL overview traces a missing field through an observation and a finding](../images/oscal-overview.png)
+![Learn OSCAL shows a missing library version and explains a governance review](../images/oscal-overview.png)
 
 ## Contents
 
@@ -58,6 +56,14 @@ An **assessment plan** describes the intended work. **Assessment Results** recor
 
 ## Where the finding comes from
 
+In **Learn → OSCAL**, switch between **Field missing** and **Field recorded** in either practice inventory. Both examples use the same local checks as an imported file. They leave your current assessment and review draft untouched.
+
+### Software versions
+
+The [checkout SBOM](../tutorials/example.sbom.json) lists two libraries. Only one has a version. The observation records that count and the finding for `software-version_obj` is **Not satisfied**. Recording the second version satisfies the objective. To verify that those versions are actually deployed, compare the SBOM with the release manifest.
+
+### Cryptographic inventory
+
 The [example with a gap](../tutorials/example-gap.cdx.json) has a TLS protocol record with a reference and version. It lacks `cipherSuites`. The [local evaluator](../../src/assess.js) checks whether each recorded TLS entry has all the required fields.
 
 | Link | Value in this example |
@@ -72,7 +78,11 @@ The [example with a gap](../tutorials/example-gap.cdx.json) has a TLS protocol r
 
 The [complete example](../tutorials/example.cdx.json) has a named suite. Its objective is satisfied. Both examples leave the same broader question open. The file alone cannot establish that every relevant connection enforces the required protections.
 
-The demonstration on **Learn → OSCAL overview** changes one field in a synthetic inventory. It uses the same check as the application and keeps the working assessment untouched.
+### Executive accountability
+
+An inventory cannot establish who makes security decisions. Ask for a charter naming the executive, then check the minutes for evidence of decisions during the review period. If the minutes are missing, record **Needs evidence**, identify the reviewer and explain what to request.
+
+**Save review** keeps this decision in the current tab. Download **Export → Review draft JSON** before closing it. The OSCAL ZIP covers applicable automated checks. An attached `.epack` preserves its original report. Neither download includes a later manual decision.
 
 ## How a control mapping works
 

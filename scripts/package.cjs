@@ -6,7 +6,7 @@ const { createHash } = require("node:crypto");
 const { join, basename } = require("node:path");
 const { viewerHTML } = require("../src/build.cjs");
 
-// Only distribute an empty build and the named synthetic examples.
+// Only distribute the named synthetic examples and an empty private evidence bundle.
 // Never walk a working directory for assessments, local catalogs or packs.
 async function main() {
   const html = fs.readFileSync("dist/index.html", "utf8");
@@ -15,6 +15,14 @@ async function main() {
   const payload = JSON.parse(json[1]);
   assert.deepEqual(payload.bundle, {});
   assert.deepEqual(payload.library, require("../src/nist-index.json"));
+  function expectedSample(name) {
+    const bytes = fs.readFileSync(join("docs/tutorials", name));
+    return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
+  }
+  assert.deepEqual(payload.examples, {
+    services: [expectedSample("example-gap.cdx.json"), expectedSample("example.cdx.json")],
+    software: [expectedSample("example.sbom.json")],
+  });
 
   const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
   for (const path of [

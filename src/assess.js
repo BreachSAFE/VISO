@@ -534,16 +534,19 @@ function showCoverage() {
       scrollTo(0, 0);
     };
 }
+async function fileDigest(bytes) {
+  return Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (n) => n.toString(16).padStart(2, "0")
+  ).join("");
+}
 async function readInventory(file, bytes, doc) {
   const summary = inventoryChecks(doc);
   if (!globalThis.crypto?.subtle || !globalThis.crypto?.randomUUID)
     throw Error(
       "Open the viewer as a local file, on localhost or over HTTPS to calculate the inventory digest."
     );
-  const hash = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-    (n) => n.toString(16).padStart(2, "0")
-  ).join("");
+  const hash = await fileDigest(bytes);
   const subject = doc.metadata?.component?.name;
   const name = (hasText(subject) ? subject : file.name).trim().slice(0, 240);
   return assessedSource(name, hash, doc, summary);

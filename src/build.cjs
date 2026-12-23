@@ -1,8 +1,10 @@
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const path = require("node:path");
 const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
+const { version, homepage } = require("../package.json");
 const { h } = require("vue");
 const { renderToString } = require("vue/server-renderer");
 const {
@@ -58,7 +60,7 @@ function community() {
       "BreachSAFE on LinkedIn",
       "https://www.linkedin.com/company/breachsafe/",
     ],
-    [LogoDiscord20, "BreachSAFE on Discord", "https://discord.gg/breachsafe"],
+    [LogoDiscord20, "BreachSAFE community", homepage],
     [
       Book20,
       "BreachSAFE documentation",
@@ -67,7 +69,7 @@ function community() {
     [
       ContainerSoftware20,
       "BreachSAFE on Docker Hub",
-      "https://hub.docker.com/r/breachsafe/qureddy",
+      "https://hub.docker.com/r/breachsafe/compliance-viewer",
     ],
     [
       LogoPython20,
@@ -75,7 +77,6 @@ function community() {
       "https://test.pypi.org/project/breachsafe-qureddy/",
     ],
     [QBlochSphere24, "QDAY", "https://isitqday.com"],
-    [null, "BreachSAFE home", "https://breachsafe.io"],
   ];
   return renderToString(
     h(
@@ -95,20 +96,31 @@ function community() {
             target: "_blank",
             rel: "noopener noreferrer",
           },
-          glyph
-            ? h(glyph, { "aria-hidden": "true" })
-            : h("img", {
-                alt: "",
-                src:
-                  "data:image/svg+xml;base64," +
-                  b64("brand/platform-icon.svg"),
-              })
+          h(glyph, { "aria-hidden": "true" })
         )
       )
     )
   );
 }
+// Only the numbered steps are embedded. Render Markdown text as escaped text nodes.
+function launchGuide() {
+  const steps = [...read("../docs/how-to/new-launch.md").matchAll(
+    /^\d+\. \*\*(.+?)\*\* (.+)$/gm
+  )];
+  if (!steps.length) throw Error("Missing numbered launch steps");
+  return renderToString(h("ol", steps.map(([, title, body]) =>
+    h("li", [h("b", title), h("span", body)])
+  )));
+}
+function sample(name) {
+  const bytes = fs.readFileSync(file("../docs/tutorials/" + name));
+  return { cbom: JSON.parse(bytes), hash: createHash("sha256").update(bytes).digest("hex") };
+}
 async function viewerHTML(bundle = {}, extra = []) {
+  const examples = Object.keys(bundle).length ? null : {
+    services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
+    software: [sample("example.sbom.json")],
+  };
   const { indexCatalog } = require("./catalog.js");
   const library = [
     ...extra.map((f) => indexCatalog(JSON.parse(fs.readFileSync(f, "utf8")))),
@@ -118,7 +130,15 @@ async function viewerHTML(bundle = {}, extra = []) {
     .map(([title, src]) => title + "\n\n" + read(src))
     .join("\n\n");
   const parts = {
-    VERSION: require("../package.json").version,
+    VERSION: version,
+    STEPS: await launchGuide(),
+    WEBSITE: await renderToString(
+      h(
+        "a",
+        { href: homepage, target: "_blank", rel: "noopener noreferrer" },
+        new URL(homepage).hostname
+      )
+    ),
     COMMUNITY: await community(),
     STYLE: read("style.css"),
     VALIDATE: validator(),
@@ -130,6 +150,8 @@ async function viewerHTML(bundle = {}, extra = []) {
       read("viewer.js") +
       "\n" +
       read("library.js") +
+      "\n" +
+      read("review-files.js") +
       "\n" +
       read("review.js") +
       "\n" +
@@ -144,8 +166,8 @@ async function viewerHTML(bundle = {}, extra = []) {
       read("compare.js") +
       "\n" +
       read("assess.js") +
-      "\nrender()",
-    DATA: JSON.stringify({ bundle, licenses, library }).replaceAll(
+      "\n" + read("launch.js") + "\nrender()",
+    DATA: JSON.stringify({ bundle, licenses, library, examples }).replaceAll(
       "<",
       "\\u003c"
     ),

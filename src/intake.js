@@ -77,7 +77,7 @@ function picker({ prefix = "", comparing, side, addSecond } = {}) {
 }
 
 function openFiles({ catalog, selected, comparing = false, side } = {}) {
-  const addSecond = comparing && uploaded() && peers().length === 1;
+  const addSecond = comparing && !practicing && uploaded() && peers().length === 1;
   const options = {
     prefix: "cbom",
     comparing,
@@ -174,6 +174,7 @@ function wirePicker({
         replaceComparedSource(side, staged[0]);
       } else {
         if (
+          !practicing &&
           staged.length === 1 &&
           uploaded() &&
           Boolean(bundle[t].cbom) === inventory &&
@@ -197,6 +198,7 @@ function wirePicker({
           k = "imported";
         }
       }
+      if (practicing) endPractice();
       if (page === "library" || !inventory) applied = undefined;
       page = pair ? "compare" : "report";
       dialog.close();

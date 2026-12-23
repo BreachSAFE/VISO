@@ -7,12 +7,21 @@
 <aside class="rail">
 <a class="logo" href="#report" data-page="report"><img class="day" src="data:image/svg+xml;base64,@@LOGO@@" alt="BreachSAFE"><img class="night" src="data:image/svg+xml;base64,@@NIGHT@@" alt="BreachSAFE"></a>
 <div class="kicker railtitle">Compliance</div>
-<nav id="nav"><a href="#report" data-page="report"><i data-i="grid"></i>Assessment</a><a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a><a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a><a href="#library" data-page="library"><i data-i="shield"></i>Pack library</a><div class="kicker railtitle learnlabel">Learn</div><a href="#learn" data-page="learn"><i data-i="book"></i><span class="learnlong">OSCAL overview</span><span class="learnshort">Learn</span></a></nav>
+<nav id="nav"><a href="#report" data-page="report"><i data-i="grid"></i>Assessment</a><a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a><a href="#proof" data-page="proof"><i data-i="db"></i>Evidence</a><a href="#library" data-page="library"><i data-i="shield"></i>Pack library</a>
+<div class="kicker railtitle learnlabel">Learn</div>
+<a href="#learn" data-page="learn"><i data-i="book"></i>OSCAL</a></nav>
 <div class="railfooter"><button class="plain railaction" data-act="notices"><i data-i="info"></i>About &amp; licenses</button>
 <button class="plain railaction" data-act="mode"><i data-i="sun"></i><span id="mode">Light mode</span></button>
-<div id="appversion" class="appversion">@@VERSION@@</div></div>
+<div class="buildinfo"><span id="appversion" class="appversion">@@VERSION@@</span>@@WEBSITE@@</div></div>
 </aside><main>
 <header class="row pagehead"><h1>BreachSAFE Compliance Viewer</h1><div class="row tools"><button class="btn square" id="mobiletheme" data-act="mode" aria-label="Light mode"><i data-i="sun"></i></button><button class="btn" data-act="assess"><i data-i="upload"></i>Open files</button><button class="btn primary" data-act="export"><i data-i="download"></i>Export</button></div></header>
+<div id="launch" hidden>
+  <div class="row spread" id="practice" hidden>
+    <label>Example data <select id="sampletopic" aria-label="Example inventory"><option value="services">Service comparison</option><option value="software">Software inventory</option></select></label>
+    <button class="link" id="clearpractice">Clear examples</button>
+  </div>
+  <details open id="startguide"><summary>Get started</summary>@@STEPS@@<button class="link" id="restorepractice" hidden>Load examples</button></details>
+</div>
 <div class="row filters"><div class="row selects">
 <div id="pairinputs" hidden>
 <label><i data-i="globe"></i><select id="leftsource" aria-label="Left inventory"></select></label>
@@ -20,7 +29,7 @@
 <label><i data-i="globe"></i><select id="rightsource" aria-label="Right inventory"></select></label>
 </div>
 <label id="singleinput"><i data-i="globe"></i><select aria-label="Report source" id="target"></select></label><label><i data-i="shield"></i><select aria-label="Compliance pack" id="pack"></select></label></div><div class="row checktools"><span id="asof" class="muted" role="status"></span><button class="link" id="coverage" hidden>Coverage</button><button class="btn" id="reassess" hidden><i data-i="refresh"></i><span></span></button></div></div>
-<div id="screen"></div><footer class="foot row"><button data-act="notices">About &amp; licenses</button><span class="appversion">@@VERSION@@</span>@@COMMUNITY@@</footer></main>
+<div id="screen"></div><footer class="foot row"><button data-act="notices">About &amp; licenses</button><div class="buildinfo"><span class="appversion">@@VERSION@@</span>@@WEBSITE@@</div>@@COMMUNITY@@</footer></main>
 <dialog id="drawer" aria-labelledby="dialogtitle"><div class="dhead row"><h2 id="dialogtitle"></h2><button class="iconbtn" data-act="close" aria-label="Close"><i data-i="close"></i></button></div><div id="dcontent"></div></dialog>
 <script type="application/json" id="payload">@@DATA@@</script><script>(()=>{'use strict';
 @@VALIDATE@@
