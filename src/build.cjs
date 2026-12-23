@@ -135,6 +135,8 @@ async function viewerHTML(bundle = {}, extra = []) {
       "\n" +
       read("scf.js") +
       "\n" +
+      read("compare.js") +
+      "\n" +
       read("assess.js") +
       "\nrender()",
     DATA: JSON.stringify({ bundle, licenses, library }).replaceAll(

@@ -794,7 +794,7 @@ test("Compare accepts a pair from an empty viewer and keeps both files on error"
   await picker.setInputFiles([cbomFile("West"), cbomFile("East")]);
   const titles = page.locator(".peer h2");
   await expect(titles).toHaveText(["West", "East"]);
-  await page.getByRole("button", { name: "Load two CBOMs" }).click();
+  await page.selectOption("#leftsource", "pair");
   await picker.setInputFiles([
     cbomFile("New"),
     {
@@ -827,8 +827,8 @@ test("Compare adds a second CBOM to an open inventory and retains the framework"
   await page.setInputFiles("#cbomfile", cbomFile("Two"));
   await expect(page.locator("#pack")).toHaveValue("csf-2");
   await expect(page.locator(".choiceCell")).toHaveCount(4);
-  await expect(page.locator("#assesslabel")).toHaveText("Load two CBOMs");
-  await page.click("[data-act=assess]");
+  await expect(page.locator("#assesslabel")).toBeHidden();
+  await page.selectOption("#rightsource", "pair");
   await page.setInputFiles("#cbomfile", [cbomFile("Three"), cbomFile("Four")]);
   await expect(page.locator(".overview .kicker")).toContainText("Three / Four");
 });
@@ -842,4 +842,37 @@ test("Compare also accepts two OSCAL files", async ({ page }) => {
     assessment("B", "not-satisfied"),
   ]);
   await expect(page.locator(".peer")).toHaveCount(2);
+});
+
+test("swap, replace one side and export the chosen inventory", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.click("nav [data-page=compare]");
+  await page.setInputFiles("#cbomfile", [cbomFile("West"), cbomFile("East")]);
+  const titles = page.locator(".peer h2");
+  await page.getByRole("button", { name: "Swap sources" }).click();
+  await expect(titles).toHaveText(["East", "West"]);
+  await page.selectOption("#rightsource", "file");
+  await expect(page.locator("#dialogtitle")).toHaveText("Replace right CBOM");
+  await page.setInputFiles("#cbomfile", cbomFile("North"));
+  await expect(titles).toHaveText(["East", "North"]);
+  await page.click("[data-act=export]");
+  await page.selectOption("#exportsource", { label: "North" });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("[data-out=raw]"),
+  ]);
+  const doc = JSON.parse(
+    require("node:fs").readFileSync(await download.path())
+  );
+  expect(doc["assessment-results"].metadata.title).toContain("North");
+  await page.keyboard.press("Escape");
+  await page.selectOption("#pack", "csf-2");
+  await page.selectOption("#leftsource", "file");
+  await page.setInputFiles("#cbomfile", cbomFile("South"));
+  await expect(page.locator(".overview .kicker")).toContainText(
+    "South / North"
+  );
+  await expect(page.locator(".choiceCell")).toHaveCount(4);
 });

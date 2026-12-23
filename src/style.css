@@ -3309,3 +3309,49 @@ button.rr:hover,
     font-size: 22px;
   }
 }
+
+#pairinputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#pairinputs select {
+  width: clamp(128px, 12vw, 196px);
+  text-overflow: ellipsis;
+}
+#swapsources {
+  background: transparent;
+  color: var(--sub);
+  flex-shrink: 0;
+}
+#swapsources:hover {
+  background: var(--subtle);
+  color: var(--accent);
+}
+.selects:has(#pairinputs:not([hidden])) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.selects:has(#pairinputs:not([hidden])) label {
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  #pairinputs {
+    width: 100%;
+    gap: 3px;
+  }
+  #pairinputs label {
+    flex: 1;
+    padding-inline: 6px;
+  }
+  #pairinputs select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media print {
+  #swapsources {
+    display: none;
+  }
+}

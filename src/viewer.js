@@ -13,6 +13,7 @@ function extractDependencies(json, key) {
 
 const $ = (id) => document.getElementById(id);
 const icons = {
+  swap: '<path d="M3 8h17l-4-4M21 16H4l4 4"/>',
   refresh:
     '<path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14.7 2.4M19 16A8 8 0 0 1 4.3 13.6"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -236,6 +237,7 @@ function panel(h, s) {
 function top() {
   const hasReport = Boolean(bundle[t]);
   showReassess();
+  showPairInputs();
   document.querySelector(".filters").hidden = !hasReport;
   document.querySelector(".selects").hidden = page === "library";
   document.querySelector('[data-act="export"]').hidden = !hasReport;
@@ -298,7 +300,8 @@ function uploaded(id = t) {
   return Boolean(bundle[id]?.packs.imported);
 }
 function peers() {
-  return Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
+  const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
+  return reversed ? ids.reverse() : ids;
 }
 let filter = "",
   term = "";
@@ -507,7 +510,7 @@ function compare() {
   $(
     "screen"
   ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessments</h2><span class="muted">${esc(
-    packs[k] || "Local files"
+    packs[k] || (current().native ? "CBOM evidence checks" : "Local files")
   )}</span></div><section class="pair">${summary(left)}${summary(
     right
   )}</section><article class="panel rules"><div class="panelhead"><h2>Rule comparison</h2><p class="sub">Rows match rule IDs or control targets. Check scope and version before comparing. Missing records remain unassessed.</p></div>
@@ -653,6 +656,7 @@ function wirePicker(comparing = false) {
         filesToOpen.push(bundle[t]);
       if (comparing && filesToOpen.length !== 2)
         throw Error("Choose two OSCAL Assessment Results files to compare.");
+      reversed = false;
       bundle.upload = filesToOpen[0];
       if (filesToOpen[1]) bundle.previous = filesToOpen[1];
       else delete bundle.previous;
@@ -776,7 +780,18 @@ function act(v) {
       ]);
     panel(
       "Export report",
-      `<p>${esc(bundle[t].name)} · ${esc(packs[k] || "Imported file")}</p>` +
+      (page === "compare"
+        ? `<label>Export source <select id="exportsource">${opts(
+            Object.fromEntries(peers().map((w) => [w, bundle[w].name])),
+            t
+          )}</select></label><p>${esc(
+            packs[k] ||
+              (current().native ? "CBOM evidence checks" : "Local files")
+          )}</p>`
+        : `<p>${esc(bundle[t].name)} · ${esc(
+            packs[k] ||
+              (current().native ? "CBOM evidence checks" : "Imported file")
+          )}</p>`) +
         choices
           .map(
             ([id, n, d]) =>
@@ -788,6 +803,12 @@ function act(v) {
           )
           .join("")
     );
+    if ($("exportsource"))
+      $("exportsource").onchange = (event) => {
+        t = event.target.value;
+        act("export");
+        $("exportsource").focus();
+      };
   }
 }
 document.addEventListener("click", (e) => {

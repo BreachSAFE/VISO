@@ -351,12 +351,7 @@ function showReassess() {
   const sources = loadedInventories(),
     button = $("reassess");
   button.hidden = $("coverage").hidden = !sources.length;
-  $("assesslabel").textContent =
-    page === "compare"
-      ? "Load two CBOMs"
-      : sources.length
-      ? "Load CBOM"
-      : "Assess CBOM";
+  $("assesslabel").textContent = sources.length ? "Load CBOM" : "Assess CBOM";
   if (!sources.length) return;
   for (const w of sources) {
     if (!bundle[w].evaluation) bundle[w] = evaluateSource(bundle[w], false);
@@ -495,29 +490,47 @@ async function readInventory(file) {
   const name = (hasText(subject) ? subject : file.name).trim().slice(0, 240);
   return assessedSource(name, hash, doc, summary);
 }
-function assessPicker(catalog, selected, comparing = page === "compare") {
+function assessPicker(catalog, selected, comparing = page === "compare", side) {
+  const replacing = side !== undefined;
   const addSecond =
     comparing && uploaded() && current().native && peers().length === 1;
-  const prompt = addSecond
+  const prompt = replacing
+    ? "Choose or drop a CBOM"
+    : addSecond
     ? "Add a second CBOM or choose two"
     : comparing
     ? "Choose or drop two CBOMs"
     : "Choose or drop one or two CBOMs";
-  const hint = addSecond
+  const hint = replacing
+    ? "Keep " +
+      esc(bundle[peers()[1 - side]].name) +
+      " on the " +
+      (side ? "left" : "right") +
+      "." +
+      (!uploaded() && !applied
+        ? " Both files will use CBOM evidence checks. Saved reports stay unchanged."
+        : "")
+    : addSecond
     ? "Compare with " + esc(bundle[t].name) + "."
     : comparing
     ? "Compare inventory evidence side by side."
     : "Choose one inventory to assess or two to compare.";
   panel(
-    comparing
+    replacing
+      ? side
+        ? "Replace right CBOM"
+        : "Replace left CBOM"
+      : comparing
       ? "Compare CBOMs"
       : catalog
       ? "Assess CBOM · " + caption(catalog)
       : "Assess CBOM",
     `<p>${hint}</p><button class="drop" id="cbomdrop">${icon(
       "upload"
-    )}<b>${prompt}</b><span>CycloneDX 1.7 JSON · up to 20 MiB each</span></button><input type="file" id="cbomfile" multiple accept=".json,application/json" hidden><p role="alert" id="cbomerror"></p><p>Inventory checks run locally. Files stay on your device.</p>${
-      comparing
+    )}<b>${prompt}</b><span>CycloneDX 1.7 JSON · up to 20 MiB each</span></button><input type="file" id="cbomfile" ${
+      replacing ? "" : "multiple"
+    } accept=".json,application/json" hidden><p role="alert" id="cbomerror"></p><p>Inventory checks run locally. Files stay on your device.</p>${
+      comparing && !replacing
         ? '<button class="link" data-act="compare-oscal">Compare OSCAL results</button>'
         : ""
     }`
@@ -530,7 +543,8 @@ function assessPicker(catalog, selected, comparing = page === "compare") {
     drop.disabled = true;
     try {
       if (files.length > 2) throw Error("Select at most two CBOMs.");
-      if (comparing && !addSecond && files.length !== 2)
+      if (replacing && files.length !== 1) throw Error("Choose one CBOM.");
+      if (comparing && !replacing && !addSecond && files.length !== 2)
         throw Error("Select two CBOMs to compare.");
       // Drop events lose their FileList after the first await. Stage the complete
       // selection before replacing either side of the current comparison.
@@ -549,28 +563,15 @@ function assessPicker(catalog, selected, comparing = page === "compare") {
       if (!drop.isConnected || !dialog.open) return;
       const pair = comparing || staged.length === 2;
       if (
+        !replacing &&
         staged.length === 1 &&
         uploaded() &&
         current().native &&
         (pair || staged[0].hash !== bundle[t].hash)
       )
         staged.push(bundle[t]);
-      if (pair && staged[0].hash === staged[1].hash)
-        throw Error("These files are identical. Choose two different CBOMs.");
-      if (staged[1] && staged[0].name === staged[1].name) {
-        for (const [i, source] of staged.entries())
-          staged[i] = assessedSource(
-            source.name + " · " + source.hash.slice(0, 8),
-            source.hash,
-            source.cbom,
-            source.evaluation
-          );
-      }
-      bundle.upload = staged[0];
-      if (staged[1]) bundle.previous = staged[1];
-      else delete bundle.previous;
-      t = "upload";
-      k = "imported";
+      if (replacing) replaceComparedSource(side, staged[0]);
+      else setInventorySources(staged);
       if (page === "library") applied = undefined;
       page = pair ? "compare" : "report";
       dialog.close();
