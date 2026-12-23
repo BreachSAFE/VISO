@@ -39,7 +39,9 @@ Choose **OSCAL** for inline examples or **New** to start a review with the sampl
 
 Both NCUA Part 748 selections ship offline. In **New assessment**, choose the full 61-item catalog or the 42-item cybersecurity selection. Each review starts unassessed. See the [source pack and audit](https://github.com/BreachSAFE/breachsafe-oscal-ncua).
 
-This build includes **45 selectable catalogs and baselines** plus **five historical references**. Open **Catalogs** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
+For financial institutions, [FFIEC Information Security](docs/tutorials/README.md#review-ffiec-information-security) includes all 79 examination procedures from Appendix A. Reviewers select applicable procedures and check evidence manually.
+
+This build includes **46 selectable catalogs and baselines** plus **five historical references**. Open **Catalogs** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
 
 ## Compare two sources
 
@@ -67,7 +69,7 @@ The reviewer can download the selected source file, save the individual finding 
 
 Search by framework name or mapped control ID in the framework selector, or open **Catalogs**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
-The viewer bundles 50 searchable catalog indexes. The 45 active indexes also carry [review instructions](docs/reference/assessment-workflow.md#read-a-control) for offline use. Open a control to see its source statement, parameters, objectives and suggested methods where available. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
+The viewer bundles 51 searchable catalog indexes. The 46 active indexes also carry [review instructions](docs/reference/assessment-workflow.md#read-a-control) for offline use. Open a control to see its source statement, parameters, objectives and suggested methods where available. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
 
 **Import catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
@@ -117,9 +119,9 @@ The published example below predates the expanded library and review attachments
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
 ```
 
-The normal Docker build reads the verified NCUA files in the checkout. To refresh them, run `npm run sync:ncua` with GitHub CLI access to the private pack before building. Review the catalog diffs and [source manifest](src/catalogs/ncua.json) together. The refresh resolves one upstream commit and checks both SHA-256 digests. Docker and the running viewer need no GitHub access for NCUA.
+The Docker build embeds the verified [NCUA](src/catalogs/ncua.json) and [FFIEC](src/catalogs/ffiec.json) catalogs from the checkout. To update them, run `npm run sync:financial` with GitHub CLI access to both private packs. Review the changes and digests together. Each source resolves to a single revision. The build and the running viewer require no access to these repositories.
 
-To build from source, run these commands from the repository root. The build checks the three example inventories, 50 reference indexes and an empty private evidence bundle.
+To build from source, run these commands from the repository root. The build checks the three example inventories, 51 reference indexes and an empty private evidence bundle.
 
 ```sh
 version=$(node -p "require('./package.json').version")

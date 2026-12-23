@@ -24,9 +24,9 @@ async function main() {
     software: [expectedSample("example.sbom.json")],
   });
   assert.deepEqual(payload.library, JSON.parse(JSON.stringify(bundledCatalogs())));
-  assert.equal(payload.library.length, 50);
-  assert.equal(payload.library.filter(c => !c.historical).length, 45);
-  assert.equal(payload.library.filter(c => c.sourceUrl).length, 36);
+  assert.equal(payload.library.length, 51);
+  assert.equal(payload.library.filter(c => !c.historical).length, 46);
+  assert.equal(payload.library.filter(c => c.sourceUrl).length, 37);
 
   const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
   for (const path of [
