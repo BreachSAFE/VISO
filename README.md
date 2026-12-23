@@ -28,7 +28,7 @@ Check a CycloneDX inventory, review OSCAL findings and compare two files in one 
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
 | OSCAL catalog or resolved profile in catalog form | Controls in Pack library, ready to apply |
 
-The standard build includes 14 NIST reference indexes. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
+This build includes **40 selectable catalogs and baselines** plus **five historical references**. See the [source register](docs/reference/oscal-sources.md) for the NIST, Australian, German and community collections. Customer inventories, SCF content, saved assessments and evidence packs stay outside the release.
 
 ## Compare two sources
 
@@ -50,9 +50,11 @@ The reviewer can download the selected source file, save the individual finding 
 
 [Trace a control from baseline to evidence](docs/explanation/assessment-trace.md) walks through the rule code, local assessment objectives and exported documents.
 
-Choose **Framework review** in the report selector or open **Pack library** and apply a catalog. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
+Choose a framework from the grouped report selector, or open **Pack library**, filter by **Collection** and select a catalog. Check **Source details** before choosing **Apply catalog**. A row opens its scoped review. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
-The library includes ten current and four historical catalog indexes from [NIST OSCAL Content 1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0). Indexes contain IDs and labels. Regenerate with `node src/index-nist.cjs /path/to/inner/generated-content.zip` using the archive inside the release ZIP. The script checks the inner file hash and records the hash of each source catalog. **Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
+The viewer bundles searchable indexes of control IDs and labels. Seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
+
+**Load catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
 Select **Reassess all** to rerun the local field checks once per inventory in the comparison across all active catalogs. With a single inventory the button reads **Reassess**. **Coverage** shows the checks per file and the linked controls per catalog. The draft includes each linked check, rule version, run time and source digest alongside any reviewer decision.
 
