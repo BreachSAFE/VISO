@@ -22,7 +22,7 @@ function showAssessmentForm() {
     <form id="setup" class="panel">
       <section>
         <h3><span>1</span><label for="framework">Choose a framework</label>
-          <small>OSCAL catalog or resolved profile</small>
+          <small>Control catalog or resolved profile</small>
         </h3>
         <div>
           <select id="framework" required aria-describedby="frameworkhint">
@@ -44,7 +44,7 @@ function showAssessmentForm() {
         </div>
       </section>
       <section>
-        <h3><span id="filestep">3</span>Add evidence<small>Optional · Inventory file</small></h3>
+        <h3><span id="filestep">3</span>Add evidence<small>Optional · CycloneDX inventory</small></h3>
         <div>
           <div id="filepicker">${picker()}</div>
           ${fileStatus("staged", "removefiles")}
@@ -140,9 +140,13 @@ function showAssessmentForm() {
   wirePicker({ onReady: stageFiles, submit: start, retry: skip });
   // Use the same bundled inventory and digest as Workbook. Never retain a local upload.
   if (reviewId && inventoryPolicy) {
-    const sample = examples.services[0];
-    stageFiles([{ ...sample, sample: true, name: "Sample · " + sample.cbom.metadata.component.name,
-      evaluation: inventoryChecks(sample.cbom) }]);
+    const sample = examples.starter || examples.services[0];
+    try {
+      stageFiles([{ ...sample, sample: true, name: "Sample · " + sample.cbom.metadata.component.name,
+        evaluation: inventoryChecks(sample.cbom) }]);
+    } catch (e) {
+      error.textContent = "Sample unavailable. " + e.message;
+    }
   }
   form.onsubmit = (event) => {
     event.preventDefault();

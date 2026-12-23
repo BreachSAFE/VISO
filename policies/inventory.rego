@@ -62,10 +62,10 @@ by_ref[ref] contains i if {
 
 identified(ref) if count(by_ref[ref]) == 1
 
-dated_subject if {
-	present(input.subject)
-	is_number(input.collected)
-}
+missing_metadata contains "subject name" if not present(input.subject)
+missing_metadata contains "timestamp" if not is_number(input.collected)
+
+dated_subject if count(missing_metadata) == 0
 
 annotations := [note[0] |
 	some note in input.notes
@@ -130,6 +130,7 @@ documented if {
 
 results["cbom-protocols"] := {
 	"pass": documented, "matched": count(complete), "total": count(input.protocols),
+	"missing": missing_metadata,
 } if count(input.protocols) > 0
 
 assess := results

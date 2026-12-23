@@ -56,20 +56,15 @@ function scfInventoryChecks(verdict) {
     });
   }
   if (verdict["cbom-protocols"]) {
-    const { matched: complete, total, pass } = verdict["cbom-protocols"];
+    const { matched: complete, total, missing } = verdict["cbom-protocols"];
+    const metadata = missing.length ? "Missing " + missing.join(" and ") : "Subject and timestamp recorded";
     checks.push({
       id: "cbom-protocols",
       title: "CBOM protocol records",
       objective:
         "A dated CBOM names its subject and identifies each recorded protocol by a unique asset reference, type and version.",
-      summary: `${complete} of ${quantity(total, "protocol")}`,
-      detail: `${complete} of ${
-        total
-      } protocols have all three fields. ${
-        pass
-          ? "Subject and timestamp recorded."
-          : "Check subject, timestamp and protocol fields."
-      }`,
+      summary: missing.length ? metadata : `${complete} of ${total} protocol records complete`,
+      detail: `${complete} of ${total} protocol records have all three fields. ${metadata}.`,
       paths: [
         "metadata.component.name",
         "metadata.timestamp",

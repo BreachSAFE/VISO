@@ -45,7 +45,7 @@ function showLibrary() {
   ];
   $(
     "screen"
-  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Selected catalog · ${esc(
+  ).innerHTML = `<section class="overview welcome"><div><div class="kicker">Control catalog · ${esc(
     collectionName(selectedCatalog)
   )}</div><h2>${esc(caption(selectedCatalog))}</h2><div class="hint">${esc(
     catalogDetail(selectedCatalog)

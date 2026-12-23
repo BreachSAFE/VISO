@@ -10,7 +10,7 @@ const groups = [
   ["Community", require("./catalogs/community.json")],
 ];
 
-function bundledCatalogs() {
+function catalogSources() {
   const [scf] = require("./catalogs/scf.json");
   if (scf.source || scf.sourceUrl !== "https://securecontrolsframework.com/"
       || !/^[a-f0-9]{64}$/.test(scf.sha256) || scf.controls.length !== 1606
@@ -34,4 +34,12 @@ function bundledCatalogs() {
   return library;
 }
 
-module.exports = { bundledCatalogs };
+function bundledCatalogs() {
+  const { groups } = require("./catalog-groups.json");
+  return catalogSources().map(c => {
+    if (!groups[c.sha256]) throw Error("Refresh group metadata for " + c.short);
+    return { ...c, groups: groups[c.sha256] };
+  });
+}
+
+module.exports = { bundledCatalogs, catalogSources };

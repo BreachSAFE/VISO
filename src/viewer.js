@@ -364,7 +364,7 @@ function render() {
   $(
     "screen"
   ).innerHTML = `<section class="overview"><div><div class="row"><span class="kicker">${esc(
-    upload ? "Assessment results" : packs[k]
+    upload ? "OSCAL Assessment Results" : packs[k]
   )}</span><span class="flag">${
     bad ? "Needs review" : a.length ? "Review results" : "No checks"
   }</span></div><h2>${esc(title)}</h2><div class="hint">${esc(
@@ -524,7 +524,7 @@ function compare() {
   };
   $(
     "screen"
-  ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessments</h2></div><section class="pair">${summary(
+  ).innerHTML = `<div class="row spread comparetitle"><h2>Compare assessment results</h2></div><section class="pair">${summary(
     left
   )}${summary(
     right
@@ -580,7 +580,7 @@ function evidence() {
          a.fcount
        } finding records match the original export for this profile.</span><b>Validation</b><span>The pack passed an integrity check. The CBOM hash matches the source report. No signature was verified.</span></div>`
  }</section>
- <article class="panel rules"><div class="panelhead"><h2>Document chain</h2><p class="sub">${
+ <article class="panel rules"><div class="panelhead"><h2>Linked OSCAL documents</h2><p class="sub">${
    current().native
      ? "Use Full OSCAL bundle to keep all five files together."
      : local

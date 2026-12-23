@@ -3807,3 +3807,39 @@ button.rr:hover,
 .lesson details[open] summary::after {
   content: "−";
 }
+
+/* Keep review filters local to the table. Group membership comes from the catalog. */
+.groupbar, #groupstrip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.groupbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line2);
+}
+#groupstrip {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  position: relative;
+  padding: 4px;
+}
+.groupbar button {
+  flex: none;
+  white-space: nowrap;
+  padding: 8px 10px;
+  color: var(--sub);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.groupbar button:hover { background: var(--soft); }
+.groupbar button[aria-pressed="true"] { background: var(--mint); color: var(--accent); }
+.groupbar small { margin-left: 3px; font-weight: 400; }
+.groupbar #prevgroup, .groupbar #nextgroup { font-size: 21px; padding: 2px 7px; }
+.reviewtools, .reviewtools .reviewtabs { flex-wrap: wrap; }
+.reviewtools .reviewtabs button { padding: 7px 9px; font-size: 13px; }
+.reviewtools .reviewtabs small { font-size: inherit; }
+#reviewfilter { padding: 9px 22px; border-bottom: 1px solid var(--line2); }

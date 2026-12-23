@@ -355,7 +355,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   await page.fill("#reviewquery", "PR.DS-02");
   await page.click("[data-review]");
   await expect(page.locator("#drawer")).toContainText(
-    "Evidence check satisfied"
+    "Fields present"
   );
   await expect(page.locator("#decision")).toHaveValue("Needs evidence");
   expect(calls).toEqual([]);
@@ -1560,7 +1560,7 @@ test("framework first setup checks the selected file, supports removal and never
   const start = page.getByRole("button", { name: "Start assessment" });
   await expect(page.locator("#setup h3 span")).toHaveText(["1", "2", "3", "4"]);
   await expect(page.locator("#setup h3 small")).toHaveText([
-    "OSCAL catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · Inventory file",
+    "Control catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · CycloneDX inventory",
   ]);
   await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
@@ -1877,4 +1877,68 @@ test("profile and inventory share the drop zone without mixing their files", asy
   await page.click("#setup [type=submit]");
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
+});
+
+test("group tabs intersect with evidence status without shrinking the exported assessment", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.click("#setup [type=submit]");
+  const rows = page.locator("[data-review]");
+  const qts = page.locator('[data-group="qts"]');
+  await expect(qts).toContainText("31");
+  await expect(page.locator("[data-review]").filter({ hasText: "TDA-21.1" })).toContainText("Missing timestamp");
+  await qts.click();
+  await expect(rows).toHaveCount(31);
+  await page.click("[data-scope=gap]");
+  await expect(rows).toHaveCount(2);
+  await page.fill("#reviewquery", "QTS-07.1");
+  await expect(rows).toHaveCount(1);
+  await page.click("#reassess");
+  await expect(qts).toHaveAttribute("aria-pressed", "true");
+  await expect(rows).toHaveCount(1);
+  await page.click("[data-act=export]");
+  const [draft] = await Promise.all([page.waitForEvent("download"), page.click("#reviewdownload")]);
+  expect(JSON.parse(require("node:fs").readFileSync(await draft.path())).rows).toHaveLength(1606);
+  await page.keyboard.press("Escape");
+  await page.click("[data-scope=all]");
+  await expect(page.locator("#reviewquery")).toHaveValue("");
+  await page.click('[data-group="gov"]');
+  await expect(rows).toHaveCount(37);
+  await expect(page.locator("[data-scope=checks]")).toBeHidden();
+  await page.click("[data-scope=none]");
+  await expect(rows).toHaveCount(37);
+});
+
+test("NIST tabs come from the catalog and honor the selected baseline", async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#framework", "csf-2");
+  await page.selectOption("#selectionmode", "groups");
+  await page.check('#scopeoptions input[value="GV"]');
+  await page.check('#scopeoptions input[value="PR"]');
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("[data-group]")).toHaveCount(2);
+  await page.click('[data-group="GV"]');
+  await expect(page.locator("[data-review]")).toHaveCount(31);
+  await expect(page.locator("#reviewfilter")).toContainText("GOVERN");
+  await page.click("#newassessment");
+  await page.selectOption("#framework", { label: "NIST SP 800-53 Rev. 5 · HIGH" });
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("[data-group=qts]")).toHaveCount(0);
+  await page.click("[data-group=sc]");
+  await expect(page.locator("#reviewfilter")).toContainText("System and Communications Protection");
+  await page.fill("#reviewquery", "sc-13");
+  await expect(page.locator("[data-review]")).toHaveCount(1);
+});
+
+test("catalog containment defines the group even when IDs have unrelated prefixes", () => {
+  const { indexCatalog } = require("../src/catalog");
+  const catalog = {
+    uuid: randomUUID(), metadata: { title: "Local", version: "1", "oscal-version": "1.2.3" },
+    groups: [{ title: "Access", groups: [{ id: "parent", title: "Nested", controls: [
+      { id: "one", title: "One", controls: [{ id: "unrelated", title: "Also included" }] },
+      { id: "retired", title: "Retired", props: [{ name: "status", value: "withdrawn" }] },
+    ] }] }],
+  };
+  expect(indexCatalog({ catalog }).groups).toEqual([["Access", "Access", ["one", "unrelated"]]]);
 });

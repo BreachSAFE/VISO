@@ -14,6 +14,7 @@ function indexCatalog(doc) {
     );
   const refs = new Map(),
     controls = [],
+    groups = [],
     seen = new Set();
   for (const resource of c["back-matter"]?.resources || []) {
     const id = resource.props?.find(
@@ -55,7 +56,15 @@ function indexCatalog(doc) {
       }
       walk(rule);
     }
-    for (const group of node.groups || []) walk(group);
+    for (const group of node.groups || []) {
+      const first = controls.length;
+      walk(group);
+      // Top-level groups include nested controls and enhancements in source order.
+      if (node !== c) continue;
+      const ids = controls.slice(first).filter(row => !row[2]).map(row => row[0]);
+      const title = String(group.title || group.id || "").trim();
+      if (ids.length && title) groups.push([String(group.id || title), title, ids]);
+    }
   }
   walk(c);
   if (!controls.length) throw Error("No indexed controls in this document.");
@@ -65,6 +74,7 @@ function indexCatalog(doc) {
     version: meta.version,
     oscal: meta["oscal-version"],
     controls,
+    groups,
     refs: [...refs.values()],
   };
 }

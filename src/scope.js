@@ -1,5 +1,13 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// The same catalog membership drives setup and review. Never parse control IDs.
+function scopedGroups(c, rows) {
+  const active = new Set(rows.map(([id]) => id));
+  return (c.groups || []).map(([id, title, members]) =>
+    [id, title, members.filter(member => active.has(member))]
+  ).filter(([, , members]) => members.length);
+}
+const groupLabel = ([id, title]) => id === title ? title : id.toUpperCase();
 // A selection is private to the new review. Keep the library catalog intact.
 function chooseControls(c, update) {
   const host = $("controlscope");
@@ -7,7 +15,7 @@ function chooseControls(c, update) {
   host.hidden = !c;
   if (!c) return () => undefined;
   const rows = activeRows(c);
-  const groups = scfName(c) === "SCF 2026.4" ? scfIndex.groups : [];
+  const groups = scopedGroups(c, rows);
   host.innerHTML = `<h3><span>2</span><label for="selectionmode">Choose controls</label><small>Controls in scope</small></h3>
     <div class="selection">
       <select id="selectionmode">
@@ -33,16 +41,14 @@ function chooseControls(c, update) {
   const status = $("profilestaged");
   let revision = 0;
   const chosen = new Set();
-  const priority = new Map(["cry","qts","tda"].map((id,i) => [id, i]));
-  const ordered = [...groups].sort(([a], [b]) => (priority.get(a) ?? 3) - (priority.get(b) ?? 3));
   function draw() {
     const group = mode.value === "groups";
     const query = filter.value.toLowerCase().trim();
     filter.placeholder = group ? "Filter control groups" : "Search controls by ID or title";
-    options.innerHTML = (group ? ordered : rows)
+    options.innerHTML = (group ? groups : rows)
       .filter(([id, title]) => (id + " " + title).toLowerCase().includes(query))
       .map(([id, title, ids]) => `<label><input type="checkbox" value="${esc(id)}" ${chosen.has(id) ? "checked" : ""}>
-        <b class="mono">${esc(id.toUpperCase())}</b><span>${esc(title)}</span>${group ? `<small>${ids.length}</small>` : ""}</label>`)
+        <b class="mono">${id === title ? "" : esc(id.toUpperCase())}</b><span>${esc(title)}</span>${group ? `<small>${ids.length}</small>` : ""}</label>`)
       .join("") || "No matching choices.";
   }
   mode.onchange = () => {
