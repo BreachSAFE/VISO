@@ -637,7 +637,7 @@ $("pack").onchange = (e) => {
   render();
 };
 function act(v) {
-  if (v === "assess") openFiles();
+  if (v === "assess") openFiles({ comparing: page === "compare" });
   if (v === "close") dialog.close();
   if (v === "reset") render();
   if (v === "mode") {

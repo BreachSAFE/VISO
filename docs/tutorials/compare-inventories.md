@@ -6,7 +6,12 @@ Follow one missing field through a pair of fictional service inventories. You wi
 
 ## 1. Open the two files
 
-Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Open the HTML. Select **Compare** and choose [example-gap.cdx.json](example-gap.cdx.json) and [example.cdx.json](example.cdx.json) together.
+Download the viewer and both examples from [Releases](https://github.com/BreachSAFE/BreachSAFE-Compliance-Viewer/releases). Open the HTML. Select **Compare** to see the included examples. To choose your own pair, select **Open files** in Compare.
+
+- **File 1** supplies the left side. Choose [example-gap.cdx.json](example-gap.cdx.json).
+- **File 2** supplies the right side. Choose [example.cdx.json](example.cdx.json).
+
+The comparison starts when both files are valid. You can fill either box first or drop both files together. If you started with a single uploaded inventory, it appears in **File 1**. You can replace it before adding **File 2**.
 
 You should see **Incomplete inventory** and **Example service**. Find **TLS inventory fields**. The first example has a warning. The second has a satisfied finding. The asset identity check passes in both files.
 

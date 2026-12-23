@@ -855,6 +855,50 @@ test("Compare accepts a pair from an empty viewer and keeps both files on error"
   expect(new Set(await titles.allTextContents()).size).toBe(2);
 });
 
+test("Compare stages either side first and preserves the current review on an invalid pair", async ({ page }) => {
+  await page.goto(url + "#compare");
+  const original = await page.locator(".peer h2").allTextContents();
+  await page.click("[data-act=assess]");
+  const left = page.getByRole("button", { name: /File 1/ });
+  const right = page.getByRole("button", { name: /File 2/ });
+  await expect(left).toBeVisible();
+  await expect(right).toBeVisible();
+  await page.setInputFiles("#cbomfile2", cbomFile("Right"));
+  await expect(right).toContainText("Right.json");
+  await page.setInputFiles("#cbomfile", assessment("Report", "satisfied"));
+  await expect(page.locator("#cbomerror")).toContainText("Compare two inventories");
+  await expect(right).toContainText("Right.json");
+  await expect(page.locator(".peer h2")).toHaveText(original);
+  await page.setInputFiles("#cbomfile", cbomFile("Right"));
+  await expect(page.locator("#cbomerror")).toContainText("identical");
+  await page.setInputFiles("#cbomfile", cbomFile("Left"));
+  await expect(page.locator(".peer h2")).toHaveText(["Left", "Right"]);
+  await expect(page.locator("#practice")).toBeHidden();
+});
+
+test("Compare accepts individual drops, replaces a pending file and discards it on cancel", async ({ page }) => {
+  await page.goto(url + "#compare");
+  const drop = async (target, name) => {
+    const file = cbomFile(name);
+    await page.locator(target).evaluate((element, { json, filename }) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([json], filename, { type: "application/json" }));
+      element.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true }));
+    }, { json: file.buffer.toString(), filename: file.name });
+  };
+  await page.click("[data-act=assess]");
+  await drop("#cbomdrop", "Discard");
+  await expect(page.locator("#cbomdrop")).toContainText("Discard.json");
+  await page.keyboard.press("Escape");
+  await page.click("[data-act=assess]");
+  await drop("#cbomdrop2", "Change");
+  await expect(page.locator("#cbomdrop2")).toContainText("Change.json");
+  await drop("#cbomdrop2", "East");
+  await expect(page.locator("#cbomdrop2")).toContainText("East.json");
+  await drop("#cbomdrop", "West");
+  await expect(page.locator(".peer h2")).toHaveText(["West", "East"]);
+});
+
 test("Compare adds a second CBOM to an open inventory and retains the framework", async ({
   page,
 }) => {
@@ -863,8 +907,9 @@ test("Compare adds a second CBOM to an open inventory and retains the framework"
   await page.setInputFiles("#cbomfile", cbomFile("One"));
   await page.selectOption("#pack", "csf-2");
   await page.click("nav [data-page=compare]");
-  await expect(page.locator("#dcontent")).toContainText("Compare with One");
-  await page.setInputFiles("#cbomfile", cbomFile("Two"));
+  await expect(page.locator("#cbomdrop")).toContainText("One");
+  await page.setInputFiles("#cbomfile2", cbomFile("Two"));
+  await expect(page.locator(".overview .kicker")).toContainText("One / Two");
   await expect(page.locator("#pack")).toHaveValue("csf-2");
   await expect(page.locator(".choiceCell")).toHaveCount(4);
   await expect(page.locator("#assesslabel")).toBeHidden();
@@ -877,10 +922,9 @@ test("Compare also accepts two OSCAL files", async ({ page }) => {
   await page.goto(url);
   await page.click("#clearpractice");
   await page.click("nav [data-page=compare]");
-  await page.setInputFiles("#drawer #cbomfile", [
-    assessment("A", "satisfied"),
-    assessment("B", "not-satisfied"),
-  ]);
+  await page.setInputFiles("#drawer #cbomfile", assessment("A", "satisfied"));
+  await expect(page.locator("#cbomdrop")).toContainText("results.json");
+  await page.setInputFiles("#drawer #cbomfile2", assessment("B", "not-satisfied"));
   await expect(page.locator(".peer")).toHaveCount(2);
 });
 

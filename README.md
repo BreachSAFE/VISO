@@ -33,7 +33,7 @@ This build includes **43 selectable catalogs and baselines** plus **five histori
 
 ## Compare two sources
 
-Open [the incomplete inventory](docs/tutorials/example-gap.cdx.json) and [the complete example](docs/tutorials/example.cdx.json) together. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
+Choose **Compare → Open files**. Put [the incomplete inventory](docs/tutorials/example-gap.cdx.json) in **File 1** and [the complete example](docs/tutorials/example.cdx.json) in **File 2**. Comparison starts when both are ready. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
 
 Select either inventory name to replace that side, or use the arrows to swap columns. **Open files** also accepts two Assessment Results files. A report and a raw inventory require different workflows. The standalone app reads files and prepared copies. It has no access to an enterprise inventory database.
 

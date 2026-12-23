@@ -3424,7 +3424,30 @@ button.rr:hover,
   }
 }
 
-#cbomerror {
+.comparefiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.comparefiles .drop {
+  margin: 0;
+  min-width: 0;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.comparefiles .drop b {
+  font-size: 17px;
+}
+.comparefiles .ready {
+  border-style: solid;
+  background: var(--mint);
+}
+.comparefiles .ready small {
+  font-weight: 600;
+}
+#dcontent #cbomerror {
+  overflow-wrap: anywhere;
   color: var(--red);
 }
 .tools {
