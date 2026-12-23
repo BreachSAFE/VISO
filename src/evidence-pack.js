@@ -20,14 +20,7 @@ function evidencePackChoice(targets, profile) {
       if (body) rows.push({ name: saved.name, title, key, body });
     }
   }
-  if (!rows.length)
-    return {
-      html: `<button class="choice unavailablepack" disabled>
-    <div>Download evidence pack<span>No original .epack is attached to this selection.</span></div>${icon(
-      "download"
-    )}</button>`,
-      bind() {},
-    };
+  if (!rows.length) return;
 
   const many = rows.length > 1;
   const hint = many

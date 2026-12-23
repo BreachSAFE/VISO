@@ -495,7 +495,7 @@ function exportReview() {
   const scopes = [c, ...others];
   const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
   const zipLabel = reviewId ? "Save assessment (.zip)" : "Review with evidence (.zip)";
-  const zipContents = ["Review draft", reviewId && hash && "original inventory",
+  const zipContents = ["Manual decisions", reviewId && hash && "original inventory",
     downloads.count && quantity(downloads.count, "attached file")].filter(Boolean).join(" · ");
   panel(
     "Export framework review",
@@ -506,14 +506,12 @@ function exportReview() {
     ${reviewId || downloads.count ? scopes.map((scope, i) => {
       const label = others.length ? zipLabel + " · " + esc(caption(scope)) : zipLabel;
       const detail = others.length ? esc(scope.scope || "All active controls") + " · Review draft and evidence"
-        : zipContents + (reviewId ? " · New → Open saved assessment" : "");
+        : zipContents + (reviewId ? " · Reopen from New" : "");
       return `<button class="choice" data-reviewzip="${i}" ${i ? "" : 'id="reviewzip"'}>
         <div>${label}<span>${detail}</span></div>${icon("download")}</button>`;
     }).join("") : ""}
     ${others.length ? `<h3>${esc(caption(c))} only</h3>` : ""}
-    ${evidencePack?.html || ""}<button id="reviewdownload" class="choice">Review draft JSON ${icon(
-      "download"
-    )}</button>${exports
+    ${evidencePack?.html || ""}${exports
       .map(
         ({ w, checks }, index) =>
           `<button class="choice" data-scoped="${index}"><div>OSCAL Assessment Results (.zip) · ${esc(
@@ -521,14 +519,12 @@ function exportReview() {
           )}<span>${quantity(
             checks.length,
             "field check"
-          )} · Results and four supporting documents</span><span role="status"></span></div>${icon("download")}</button>`
+          )} · Inventory only · 5 linked documents</span><span role="status"></span></div>${icon("download")}</button>`
       )
       .join(
         ""
-      )}<button class="choice" data-out="print">Print current view ${icon(
-      "download"
-    )}</button><p class="sub">Manual decisions stay in the review draft.${exports.length ? " OSCAL findings cover inventory fields only." : ""}</p>`,
-    "export"
+      )}<button id="reviewdownload" class="choice"><div>Review draft JSON<span>Manual decisions without attachment files</span></div>${icon("download")}</button>
+    <button class="choice" data-out="print">Print current view ${icon("download")}</button>`
   );
   evidencePack?.bind();
   for (const b of $("dcontent").querySelectorAll("[data-scoped]"))

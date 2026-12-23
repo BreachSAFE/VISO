@@ -258,8 +258,7 @@ const labelCat = (x) =>
 const titleCat = (x) =>
   `<span class="pill ${x.category}">${dot(x.category)}${labelCat(x)}</span>`;
 const dialog = $("drawer");
-function panel(h, s, kind = "") {
-  dialog.dataset.panel = kind;
+function panel(h, s) {
   $("dialogtitle").textContent = h;
   $("dcontent").innerHTML = s;
   dialog.querySelector("[data-act=close]").title = $("reviewform") ? "Close without saving" : "Close";
@@ -328,7 +327,7 @@ function top() {
     button.querySelector("span").textContent = button.title = value;
     button.setAttribute("aria-label", title + ", " + value);
     button.value = key;
-    button.onclick = open;
+    button.onclick = () => { button.focus({ preventScroll:true }); open(); };
   }
   selector("target", "Select subject", assessmentLabel(x), t, () => showSubjects(assessing));
   selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], applied ? catalogKey(applied) : k, () => showFrameworks(true));
@@ -783,7 +782,7 @@ function act(v) {
                 ? inventoryKind(reviewTargets()) + " evidence checks"
                 : "Imported file")
           )}</p>`) +
-        evidencePack.html +
+        (evidencePack?.html || "") +
         choices
           .map(
             ([id, n, d]) =>
@@ -791,10 +790,9 @@ function act(v) {
                 "download"
               )}</button>`
           )
-          .join(""),
-      "export"
+          .join("")
     );
-    evidencePack.bind();
+    evidencePack?.bind();
     if ($("exportsource"))
       $("exportsource").onchange = (event) => {
         t = event.target.value;

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Share the same filter UI and predicates for counts and visible rows.
-function worklist(items, filters) {
-  const groups = new Map(filters.map(([key,,,match]) => [key, match ? items.filter(match) : items]));
+function worklist(items, filters, extra = []) {
+  const groups = new Map([...filters, ...extra].map(([key,,,match]) => [key, match ? items.filter(match) : items]));
   const selected = reviewView.bucket || "";
   return {
     tiles: metricTiles("bucket", filters.map(([key, label, tone, , glyph]) =>
       [key, label, groups.get(key).length, tone, glyph]), selected),
-    visible: groups.get(selected),
+    visible: groups.get(selected) ?? items, groups,
   };
 }
 function bindWorklist() {
@@ -33,7 +33,9 @@ function showDashboard() {
     });
   const maxOpen = Math.max(1, ...items.map(x => x.pending.length));
   const frameworks = availableCatalogs().map(c => ({ c, linked: hasInventoryChecks(c) }));
-  const pending = items.flatMap(x => x.pending).sort((a,b) => Number(b.unassigned) - Number(a.unassigned));
+  const pending = items.flatMap(x => x.pending).sort((a,b) =>
+    Number(Boolean(overdue(b))) - Number(Boolean(overdue(a))) || Number(b.unassigned) - Number(a.unassigned));
+  const late = pending.filter(overdue).length, conflicts = pending.filter(conflictFilter).length;
   const tiles = metricTiles("overview", [
     ["frameworks", "Available frameworks", frameworks.length, "", "book",
       [frameworks.filter(x => x.linked).length, "with checks", "manual only"]],
@@ -57,7 +59,10 @@ function showDashboard() {
     </div>`;
   }).join("");
   $("screen").innerHTML = `<section id="dashboard">
-    <div class="summary-head"><h2>Dashboard</h2></div>
+    <div class="summary-head"><h2>Dashboard</h2>
+      ${late ? `<span class="pill error">${num(late)} overdue</span>` : ""}
+      ${conflicts ? `<span class="pill warning">${quantity(conflicts,"evidence conflict")}</span>` : ""}
+    </div>
     ${tiles}
     ${items.length ? `<article class="panel">
       <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body}
@@ -79,7 +84,7 @@ function showDashboard() {
     x => [assessmentLabel(x.subject), `${caption(x.subject.framework)} · ${num(x.reviewed)} of ${num(x.count)} reviewed`],
     x => target(x.who, { section: "summary" }));
   bindPicker("pending", "Open follow-ups", "Search control, assessment or owner", pending,
-    r => [r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]), [r.status, r.review?.remediationOwner || "Unassigned", overdue(r) && "Overdue", r.review?.dueDate].filter(Boolean).join(" · ")],
+    r => [r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]), [followUpReason(r), r.review?.remediationOwner || "Unassigned", overdue(r) && "Overdue", r.review?.dueDate].filter(Boolean).join(" · ")],
     r => {
       target(r.who, { section: "remediation" });
       reviewControl(applied, activeRows(applied).find(([id]) => id === r.id), r.who);
@@ -112,12 +117,14 @@ function showDashboard() {
 function showRemediation(c, targets, pending) {
   const { only } = reviewView;
   const open = only ? pending.filter(r => r.who === only) : pending;
-  const { tiles, visible } = worklist(open, [
+  const reasons = [...summaryDecisions.filter(needsFollowUp), fieldStatus(false)];
+  const { tiles, visible, groups } = worklist(open, [
     ["", "Open items"],
     ["overdue", "Overdue", "error", overdue, "calendar"],
     ["owner", "Unassigned", "warning", unassignedOwner, "review"],
-    ...summaryDecisions.filter(needsFollowUp).map(label => [label, label, decisionTone[label], r => r.decision === label]),
-  ]);
+    ["conflict", "Evidence conflicts", "info", conflictFilter, "alert"],
+  ], reasons.map(label => [label, label, "", r => followUpReason(r) === label]));
+  const choices = Object.fromEntries(reasons.map(label => [label, `${label} (${num(groups.get(label).length)})`]));
   const byId = new Map(c.controls.map(([id, title], index) => [id, { title, index }]));
   const empty = !open.length ? "No open items. Evidence gaps, Needs evidence and Not satisfied decisions appear here."
     : reviewView.bucket === "overdue" ? "No overdue items."
@@ -125,7 +132,7 @@ function showRemediation(c, targets, pending) {
   const rows = visible.map(r => {
     const { title, index } = byId.get(r.id);
     const owner = r.review?.remediationOwner;
-    const label = r.conflict ? "Evidence conflict" : r.status;
+    const label = followUpReason(r);
     return `<button class="list-row" data-review="${index}" data-for="${esc(r.who)}">
       <span><b>${esc(r.id.toUpperCase())}</b> ${esc(title)}${targets.length > 1 ? `<small>${esc(assessmentLabel(bundle[r.who]))}</small>` : ""}</span>
       <span class="pill ${r.conflict ? "warning" : decisionTone[r.decision] || "warning"}">${esc(label)}</span>
@@ -136,6 +143,7 @@ function showRemediation(c, targets, pending) {
   $("screen").innerHTML = `<section class="review-results">
     <div class="summary-head spread"><h2 tabindex="-1" id="queueheading">Remediation</h2>
       ${only ? `<button class="link" id="cleartarget">${esc(assessmentLabel(bundle[only]))} ${icon("close")}</button>` : ""}
+      <select id="reason" class="libselect" aria-label="Filter by reason">${opts({"":"Filter by reason", ...choices}, reviewView.bucket)}</select>
     </div>
     ${tiles}
     <article class="panel remediation-list">${visible.length ? `<div class="list-row list-labels">
@@ -144,6 +152,10 @@ function showRemediation(c, targets, pending) {
     </article>
   </section>`;
   if (only) $("cleartarget").onclick = () => render({ ...reviewView, only: undefined });
+  $("reason").onchange = e => {
+    render({ ...reviewView, bucket:e.target.value });
+    $("reason").focus({preventScroll:true});
+  };
   bindWorklist();
   // Keep the queue on the same subject when two assessments are compared.
   const order = targets.length === 1 || only ? visible.map(r => c.controls[byId.get(r.id).index]) : undefined;
