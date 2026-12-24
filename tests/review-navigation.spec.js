@@ -254,6 +254,10 @@ test("open follow-ups explain a conflict without changing the reviewer decision"
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
   await page.selectOption("#reason","Evidence gap");
+  await expect(page.locator("[data-review]")).toHaveCount(0);
+  await expect(page.locator(".remediation-list")).toContainText("No items in this view match the selected reason");
+  await page.click("[data-bucket=conflict]");
+  await expect(page.locator("#reason")).toHaveValue("Evidence gap");
   await expect(page.locator("[data-review]").first()).toContainText("Evidence gap");
   await page.click("#reviewsummary");
   await page.locator(".summary-head [data-metric]").click();

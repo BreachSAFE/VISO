@@ -124,10 +124,10 @@ function splitMetric(total, first, label, rest) {
 }
 // Filters toggle in place. Summary tiles navigate to the matching controls.
 function metricTiles(action, tiles, selected) {
-  const buttons = tiles.map(([value, label, count, tone = "", glyph, split]) => {
+  const buttons = tiles.map(([value, label, count, tone = "", glyph, split, note]) => {
     const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${value === selected}"`;
     return `<button class="metric" data-${action}="${esc(value)}" data-tone="${tone}" ${state}>
-      <span>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
+      <span${note ? ` data-metric-note="${esc(note)}"` : ""}>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
       ${split ? splitMetric(count, ...split) : `<strong>${typeof count === "number" ? num(count) : esc(count)}</strong>`}${icon("arrow")}</button>`;
   });
   return `<div class="metrics" style="--n:${buttons.length}">${buttons.join("")}</div>`;
@@ -162,6 +162,7 @@ function build(p) {
   let fcount = 0;
   for (const r of doc.results) {
     const obs = new Map((r.observations || []).map((x) => [x.uuid, x]));
+    const risks = new Map((r.risks || []).map(x => [x.uuid, x]));
     for (const f of r.findings || []) {
       fcount++;
       const refs = (f["related-observations"] || [])
@@ -203,6 +204,8 @@ function build(p) {
         state,
         pr,
         refs,
+        resultId: r.uuid,
+        risks: (f["related-risks"] || []).map(link => risks.get(link["risk-uuid"])),
         f,
         label:
           (p.rawname !== "imported" && Object.hasOwn(human, id) && human[id]) ||
@@ -346,7 +349,7 @@ function top() {
     button.value = key;
     button.onclick = () => { button.focus({ preventScroll:true }); open(); };
   }
-  selector("target", "Select subject", assessmentLabel(x), t, () => showSubjects(assessing));
+  selector("target", "Select assessment", assessmentLabel(x), t, () => showSubjects(assessing));
   selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], applied ? catalogKey(applied) : k, () => showFrameworks(true));
   for (const id of ["leftsource", "rightsource"])
     $(id).title = $(id).selectedOptions[0]?.text || "";
@@ -420,7 +423,7 @@ function render(view = {}) {
     bad = a.filter((i) => i.state === "not-satisfied").length;
   const title = upload ? d.doc.metadata.title : x.name;
   const detail = d.details.length > 0;
-  const heading = detail ? (d.obs ? "Observations" : "Report summary") : "Results by rule";
+  const heading = detail ? (d.obs ? "Observations" : "Report summary") : d.external ? "Findings by target" : "Results by rule";
   const msg = current().native
     ? [
         x.evaluation.software &&
@@ -432,7 +435,7 @@ function render(view = {}) {
           : x.tls === 0
           ? "TLS check skipped"
           : "",
-        "Evidence checks only",
+        "Inventory field checks only",
       ]
         .filter(Boolean)
         .join(" · ")
@@ -456,7 +459,7 @@ function render(view = {}) {
     a.length,
     upload ? "finding" : "rule result"
   )}</strong><span>${groups.size} distinct ${
-    groups.size === 1 ? "rule" : "rules"
+    (d.external ? "target" : "rule") + (groups.size === 1 ? "" : "s")
   }</span></div>${bar(a, d.categories)}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
     a,
     "pass"
@@ -467,7 +470,7 @@ function render(view = {}) {
   ], filter)}
  <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
- )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label>
+ )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : d.external ? "Search findings or targets" : "Search rule or component"}"></label>
   ${d.external ? severityFilters(a) : ""}</div><div id="resultlist"></div>
  <div class="row endnote">${icon("info")}<span>${
     d.totals.length
@@ -524,14 +527,13 @@ function drawRows() {
   const a = matched(),
     rows = grouping(a),
     max = Math.max(1, ...rows.map((g) => g.length));
-  $("ctx").textContent = `${quantity(a.length, "result")} across ${
-    rows.length
-  } ${rows.length === 1 ? "rule" : "rules"} · Select a row for evidence`;
+  const unit = d.external ? "target" : "rule";
+  $("ctx").textContent = `${quantity(a.length, d.external ? "finding" : "result")} across ${quantity(rows.length, unit)} · Select a row for evidence`;
   for (const [key, value] of [["filter", filter], ["severity", severityFilter]])
     document.querySelectorAll(`[data-${key}]`).forEach(button =>
       button.setAttribute("aria-pressed", button.dataset[key] === value));
   $("resultlist").innerHTML = rows.length
-    ? `<div class="rr hdr"><span>Rule</span><span>Result</span><span>Relative count</span><span>Records</span></div>` +
+    ? `<div class="rr hdr"><span>${d.external ? "Target" : "Rule"}</span><span>Result</span><span>Relative count</span><span>Records</span></div>` +
       rows
         .map(
           (g, i) =>
@@ -545,6 +547,13 @@ function drawRows() {
         )
         .join("")
     : `<div class="empty">No matches. <button data-act="reset">Clear filters</button></div>`;
+}
+function linkedRisks(item) {
+  return item.risks.map((risk, i) => {
+    const uuid = item.f["related-risks"][i]["risk-uuid"];
+    return risk ? `<p><b>Linked risk · ${esc(risk.status)}</b><br>${esc(risk.title)}</p>`
+      : `<p>Risk missing from this result · ${esc(uuid)}</p>`;
+  }).join("");
 }
 function rule(rows, who = t) {
   const x = rows[0];
@@ -564,11 +573,11 @@ function rule(rows, who = t) {
             z.f.description
           )}</p>${
             z.f.remarks ? `<b>Source notes</b><p>${esc(z.f.remarks)}</p>` : ""
-          }<small>${quantity(z.refs.length, "linked observation")} · ${esc(
+          }${linkedRisks(z)}<small>${quantity(z.refs.length, "linked observation")} · ${esc(
             z.state
           )}${z.severity ? " · Severity " + esc(z.severity) : ""}</small><button class="link" data-source="${esc(
-            z.f.uuid
-          )}" data-who="${who}">${icon(
+            z.resultId
+          )}" data-finding="${esc(z.f.uuid)}" data-who="${who}">${icon(
             "code"
           )} View OSCAL record</button></div></details>`
       )
@@ -613,8 +622,8 @@ function compare() {
     left
   )}${summary(
     right
-  )}</section><article class="panel rules"><div class="panelhead"><h2>Rule comparison</h2><p class="sub">${b.external ? "Rows match OSCAL target type and ID." : "Rows match rule IDs."} Check scope and version before comparing. Missing records remain unassessed.</p></div>
- <div class="cr hdr"><span>Rule</span><span>${esc(
+  )}</section><article class="panel rules"><div class="panelhead"><h2>${b.external ? "Target comparison" : "Rule comparison"}</h2><p class="sub">${b.external ? "Rows match OSCAL target type and ID. Scope unverified." : "Rows match rule IDs."} Check scope and version before comparing. Missing records remain unassessed.</p></div>
+ <div class="cr hdr"><span>${b.external ? "Target" : "Rule"}</span><span>${esc(
    bundle[left].name
  )}</span><span>${esc(bundle[right].name)}</span></div>${ids
     .sort((a, z) => by(b, z).length - by(b, a).length)
@@ -665,11 +674,11 @@ function evidence() {
          a.fcount
        } finding records match the original export for this profile.</span><b>Validation</b><span>The pack passed an integrity check. The CBOM hash matches the source report. No signature was verified.</span></div>`
  }</section>
- <article class="panel rules"><div class="panelhead"><h2>Linked OSCAL documents</h2><p class="sub">${
+ <article class="panel rules"><div class="panelhead"><h2>Documents available</h2><p class="sub">${
    current().native
-     ? "Use Full OSCAL bundle to keep all five files together."
+     ? quantity(a.docs.length, "generated file") + " · Export the full OSCAL bundle to keep them together."
      : local
-     ? "Local assessment document"
+     ? "1 local file · External references remain unopened"
      : "Select a file to inspect the exact JSON used in this view."
  }</p></div>${a.docs
     .map(
@@ -682,11 +691,8 @@ function evidence() {
     )
     .join("")}</article>
  <section class="panel rules"><div class="panelhead"><h2>How the numbers reconcile</h2>
- <p class="sub">${a.fcount} OSCAL findings · ${
-    a.items.length
-  } individual findings · ${a.totals.length} summary findings · ${
-    a.obs
-  } observations · ${a.risks} risks</p>${a.totals
+ <p class="sub">${[quantity(a.fcount, "OSCAL finding"), quantity(a.items.length, "individual finding"),
+    quantity(a.totals.length, "summary finding"), quantity(a.obs, "observation"), quantity(a.risks, "risk")].join(" · ")}</p>${a.totals
     .map((f) => `<p>${esc(f.description)}</p>`)
     .join("")}${
     !local
@@ -714,6 +720,7 @@ function selectSubject(v) {
 function target(v, view, framework) {
   if (v === "open") return openFiles();
   selectSubject(v);
+  if (page === "dashboard" && bundle[v]?.assessmentUuid) applied = undefined;
   if (framework) selectFramework(framework);
   if (page === "compare" || page === "dashboard") page = "report";
   render(view || (applied ? { section: reviewView.section } : {}));
@@ -743,10 +750,11 @@ function act(v) {
   if (v === "notices")
     panel(
       "About & licenses",
-      `<h3>${esc(document.title)} ${esc($("appversion").textContent)}</h3>
+      `<h3>${esc(document.title)} ${esc(document.querySelector(".appversion").textContent)}</h3>
       <p>Inventory checks and Assessment Results validation run offline. Saved reports stay unchanged.</p>
       <p>CycloneDX ${cycloneDxVersion} · OSCAL ${oscalVersion} · NIST OSCAL Content 1.6.0</p>
-      <p>BreachSAFE evidence checks ${checkVersion} · Prepared reports from sbom-tools 0.4.0</p>${dump(
+      <p>In this browser · BreachSAFE evidence checks ${checkVersion} · OPA/Wasm</p>
+      <p>Report preparation · sbom-tools 0.4.0 runs separately.</p>${dump(
         licenses
       )}`
     );
@@ -839,7 +847,7 @@ document.addEventListener("click", (e) => {
     if (a.page === "compare" && peers().length < 2) return openFiles({ comparing: true });
     if (reviewSection(a.page, bundle[t]?.reviewId)) {
       if (page !== "compare") page = "report";
-      render({ ...reviewView, section: a.page, only: undefined, bucket: "" });
+      render({ ...reviewView, section: a.page, only: undefined, bucket: "", reason: "" });
     } else if (b === $("reviewlink") && reviewView.section) {
       render({ ...reviewView, section: undefined });
       $("reviewquery").focus({ preventScroll: true });
@@ -861,8 +869,8 @@ document.addEventListener("click", (e) => {
   if (a.row !== undefined) rule(grouping(matched())[+a.row]);
   if (a.compare) rule(data(a.who).byTarget.get(a.compare), a.who);
   if (a.source) {
-    const z = data(a.who).items.find((i) => i.f.uuid === a.source);
-    panel(targetLabel(z), dump({ finding: z.f, observations: z.refs }));
+    const z = data(a.who).items.find(i => i.resultId === a.source && i.f.uuid === a.finding);
+    panel(targetLabel(z), dump({ result: z.resultId, finding: z.f, observations: z.refs, risks: z.risks.filter(Boolean) }));
   }
   if (a.doc !== undefined) {
     const name = data().docs[+a.doc].name;

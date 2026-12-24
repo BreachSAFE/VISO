@@ -257,6 +257,40 @@ test("many source severity labels stay selectable on a narrow screen", async ({ 
   expect(await page.locator(".rules .panelhead").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+test("imported risk status and original record stay scoped to the finding's result", async ({page}) => {
+  await page.goto(url);
+  const input = assessment("Access review", "not-satisfied");
+  const doc = JSON.parse(input.buffer);
+  const result = doc["assessment-results"].results[0];
+  const risk = { uuid: randomUUID(), title: "Excess permissions", status: "investigating",
+    description: "Access review", statement: "Permissions exceed approved scope." };
+  result.risks = [risk];
+  result.findings[0]["related-risks"] = [{ "risk-uuid":risk.uuid }, { "risk-uuid":randomUUID() }];
+  input.buffer = Buffer.from(JSON.stringify(doc));
+  await openFiles(page, input);
+  await page.locator("[data-row]").click();
+  const drawer = page.locator("#drawer");
+  await expect(drawer).toContainText("Linked risk · investigating");
+  await expect(drawer).toContainText(risk.title);
+  await expect(drawer).toContainText("Risk missing from this result");
+  await drawer.locator("[data-source]").click();
+  await expect(drawer).toContainText(result.uuid);
+  await expect(drawer).toContainText(risk.statement);
+  await page.keyboard.press("Escape");
+  await page.click("nav [data-page=proof]");
+  await expect(page.locator("#screen")).toContainText("1 local file");
+  await expect(page.locator("#screen")).toContainText("1 individual finding · 0 summary findings · 1 observation · 1 risk");
+  await page.click("nav [data-page=dashboard]");
+  await expect(page.locator("[data-overview=assessments] strong")).toHaveText("0");
+  await expect(page.locator("#dashboard [data-target]")).toContainText("1 finding · 1 risk");
+  await page.click("#newassessment");
+  await page.click("#setup [type=submit]");
+  await page.click("nav [data-page=dashboard]");
+  await expect(page.locator("[data-overview=assessments] strong")).toHaveText("1");
+  await page.click("#dashboard [data-target]");
+  await expect(page.locator("[data-row]")).toContainText("objective-id · inventory");
+});
+
 test("OSCAL target type separates like-named targets in Results, Compare and detail", async ({ page }) => {
   await page.goto(url);
   const reports = ["objective-id", "statement-id"].map((type, i) => {
@@ -1396,7 +1430,7 @@ test("framework export offers only available downloads", async ({
   await expect(
     page.getByRole("button", { name: /Download evidence pack/ })
   ).toHaveCount(0);
-  await expect(page.locator("#dcontent")).toContainText("Inventory only");
+  await expect(page.locator("#dcontent")).toContainText("Inventory checks only · Excludes decisions and attachments");
   await expect(page.locator("[data-scoped]")).toHaveCount(1);
 });
 
@@ -1457,7 +1491,9 @@ test("OSCAL starts with manual evidence and links real field checks without chan
     expect(results.observations[0].description).toContain(count);
     await page.keyboard.press("Escape");
   }
-  await expect(page.locator("#screen a")).toHaveAttribute("href", "https://pages.nist.gov/OSCAL/learn/concepts/layer/");
+  const layer = "https://pages.nist.gov/OSCAL/learn/concepts/layer/";
+  await expect(page.getByRole("link", { name: "NIST models" })).toHaveAttribute("href", layer);
+  await expect(page.getByRole("link", { name: "Plan of Action and Milestones" })).toHaveAttribute("href", layer + "assessment/poam/");
   await expect(page.locator("nav a").filter({ hasText: /oscal/i })).toHaveText(["OSCAL"]);
   await page.click("nav [data-page=report]");
   await expect(page.locator(".overview")).toContainText(
@@ -2514,6 +2550,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await page.click("#savereview");
   const group = page.locator('[data-group="cry"]');
   await expect(group).toHaveAttribute("data-progress","attention");
+  await expect(page.locator("[data-review]").filter({hasText:"CRY-04"})).toContainText("Evidence conflict");
   await expect(group).toHaveAttribute("aria-label", /Needs attention/);
   await page.click("[data-scope=attention]");
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
@@ -2524,6 +2561,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   const metric = text => page.locator("button[data-metric]",{hasText:text});
   await expect(metric("Unreviewed").locator("b")).toHaveText("1");
   await expect(metric("Without a remediation owner").locator("b")).toHaveText("1");
+  await expect(page.locator("[data-metric] [data-metric-note]")).toHaveAttribute("data-metric-note","1 with gaps");
   await metric("Satisfied with an evidence gap").click();
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
@@ -2759,6 +2797,11 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.selectOption("#reason", "Needs evidence");
   await expect(page.locator("[data-review]")).toContainText("GOV-01");
   await page.click("[data-bucket=overdue]");
+  await expect(page.locator("#reason")).toHaveValue("Needs evidence");
+  await page.selectOption("#reason", "Not satisfied");
+  await expect(page.locator("[data-bucket=overdue]")).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator("[data-review]")).toHaveCount(0);
+  await page.selectOption("#reason", "Needs evidence");
   await expect(page.locator("[data-review]")).toContainText("Overdue");
   await page.click("[data-review]");
   await page.fill("#duedate",await page.evaluate(() => {

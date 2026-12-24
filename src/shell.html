@@ -23,7 +23,7 @@
 <button class="plain" id="navmore" aria-haspopup="dialog">More</button>
 </nav>
 <div class="railfooter"><button class="plain railaction" data-act="notices"><i data-i="info"></i>About &amp; licenses</button>
-<div class="buildinfo"><span id="appversion" class="appversion">@@VERSION@@</span>@@CONTACT@@</div></div>
+@@BUILDINFO@@</div>
 </aside><main>
 <header class="row pagehead">
   <h1><i id="pageicon" aria-hidden="true"></i>@@PRODUCT@@</h1>
@@ -46,7 +46,7 @@
     <button class="btn" data-act="export"><i data-i="download"></i>Export</button>
   </div>
 </div>
-<div id="screen"></div><footer class="foot row"><button data-act="notices">About &amp; licenses</button><div class="buildinfo"><span class="appversion">@@VERSION@@</span>@@CONTACT@@</div>@@COMMUNITY@@</footer></main>
+<div id="screen"></div><footer class="foot row"><button data-act="notices">About &amp; licenses</button>@@BUILDINFO@@@@COMMUNITY@@</footer></main>
 <dialog id="drawer" aria-labelledby="dialogtitle"><div class="dhead row"><h2 id="dialogtitle"></h2><button class="iconbtn" data-act="close" aria-label="Close"><i data-i="close"></i></button></div><div id="dcontent"></div></dialog>
 <script type="application/json" id="payload">@@DATA@@</script><script>(async()=>{'use strict';
 @@VALIDATE@@

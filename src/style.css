@@ -3121,9 +3121,9 @@ button.rr:hover,
 @container drawer (max-width:630px) {
   .review-fields, .review-fields:has(#duedate:enabled) { grid-template-columns:1fr; }
 }
-.reviewlegend [data-excluded] { flex-wrap:wrap; row-gap:3px; }
-.reviewlegend [data-excluded]:not([data-excluded=""])::after {
-  content:attr(data-excluded); color:var(--sub); font-weight:500; font-size:12px;
+.metric [data-metric-note] { flex-wrap:wrap; row-gap:3px; }
+.metric [data-metric-note]:not([data-metric-note=""])::after {
+  content:attr(data-metric-note); color:var(--sub); font-weight:500; font-size:12px;
 }
 #reviewform .spread, #reviewform .spread .row { flex-wrap:wrap; }
 #savereview:not(.primary) { color:var(--accent); border-color:var(--accent); }

@@ -38,7 +38,7 @@ function showAssessmentForm() {
   const reviewId = globalThis.crypto?.randomUUID?.();
   const today = new Date().toISOString();
   const stamp = today.slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
-  const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
+  const suggestedName = reviewId ? (examples.review ? "cv-sample-subject-" : "Subject-") + stamp + "-" + reviewId.slice(0, 6) : "";
   const defaultFramework = reviewView.starterCatalog || availableCatalogs().find(scfName);
   $("screen").innerHTML = `
     <div class="summary-head spread setup-heading">

@@ -66,8 +66,7 @@ function catalogSource(c) {
       <p>${esc(collectionName(c))} · ${esc(catalogDetail(c))}</p>
       <p>Version ${esc(c.version)} · OSCAL ${esc(c.oscal)}</p>
       ${c.source ? "<p>NIST OSCAL Content 1.6.0</p>" + dump(c.source) : ""}
-      ${c.collection === "AWS" ? "<p>Validation reported 452 missing method properties. Manual review only.</p>" : ""}
-      ${c.collection === "ComplianceAsCode" ? "<p>Test data for ComplyTime. Manual review only.</p>" : ""}
+      ${c.notice ? "<p>" + esc(c.notice) + "</p>" : ""}
       ${c.sha256 ? "<p>SHA-256 of the indexed catalog file</p>" + dump(c.sha256) : ""}
       ${c.sourceUrl ? `<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(c.sourceUrl)}">${scfName(c) ? "Secure Controls Framework" : "View original JSON on GitHub"} ↗</a>` : ""}`);
 }
@@ -165,7 +164,7 @@ function showLibrary(c, view = c ? "controls" : catalogList.view || "catalogs") 
       for (const item of collection) {
         const name = collectionName(item);
         if ((group && group !== name) || !match([name, caption(item), item.title, item.version].join(" "))) continue;
-        const detail = [name, !item.collection && "v" + item.version, catalogDetail(item)].filter(Boolean).join(" · ");
+        const detail = [name, !item.collection && "v" + item.version, item.notice || catalogDetail(item)].filter(Boolean).join(" · ");
         const count = activeRows(item).length;
         add("catalog", caption(item), detail, quantity(count, "control"), () => {
           render({ browse: item });

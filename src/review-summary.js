@@ -70,7 +70,8 @@ function groupProgress(group, results, index) {
 }
 const followUpFilter = { label: "Needs follow-up", match: r => r.followUp };
 const conflictFilter = r => r.conflict;
-const followUpReason = r => r.conflict ? "Evidence conflict" : r.status;
+const conflictLabel = "Evidence conflict";
+const followUpReason = r => r.conflict ? conflictLabel : r.status;
 const unassignedOwner = r => r.unassigned;
 function reviewTotals(rows) {
   const pending = rows.filter(followUpFilter.match);
@@ -106,7 +107,8 @@ function reviewSummary(c, targets, results, groups) {
     const conflicts = pending.filter(conflictFilter).length;
     const tiles = summaryDecisions.map(label => {
       const match = r => r.decision === label;
-      return [drill(label, match), label, rows.filter(match).length, decisionTone[label]];
+      const note = label === satisfiedLabel && conflicts ? num(conflicts) + " with gaps" : "";
+      return [drill(label, match), label, rows.filter(match).length, decisionTone[label], null, null, note];
     });
     function groupTable(items) {
       if (!items.length) return "";

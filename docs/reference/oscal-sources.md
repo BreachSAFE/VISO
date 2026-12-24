@@ -81,7 +81,7 @@ The bundled [Secure Controls Framework](https://securecontrolsframework.com/) in
 | Publisher’s oscal-catalog-2026.4.json | `a5f743ac8b4e1348b27e54db41daf00dc6f164097b3f6bc7db19e7fd05884f46` |
 | Development catalog used by the indexer | `4b5d413784578057c00e610131a54ad011d8977ce82d60a29f40ffb69007e7b1` |
 
-## Financial services
+## SCF cross-references for financial services
 
 Open **Catalogs → SCF 2026.4 → Mapped references**. Set **Source control** to **All controls** and search the 275 references by name.
 
@@ -89,7 +89,7 @@ Open **Catalogs → SCF 2026.4 → Mapped references**. Set **Source control** t
 | --- | --- | --- |
 | FFIEC | 217 mapping rows from 184 SCF controls | The September 2016 Information Security booklet of the IT Examination Handbook. This scope excludes the rest of the handbook. |
 | PCI DSS | 1,209 mapping rows from 369 SCF controls in the main 4.0.1 reference | The self-assessment questionnaires appear separately. The viewer’s saved 6.3.2 inventory report has a narrower scope. |
-| NCUA | No named reference in this copy | See [NCUA's ACET resources](https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/acet-and-other-assessment-tools). We found no issuer-published OSCAL catalog for NCUA or FFIEC in the sources checked. |
+| NCUA | No named SCF reference in this copy. Use the [standalone selections](#financial-institution-reviews) for Part 748. | See [NCUA's ACET resources](https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/acet-and-other-assessment-tools). We found no issuer-published OSCAL catalog for NCUA or FFIEC in the sources checked. |
 
 A mapping indicates where to investigate. A claim about compliance requires applicable requirements, supporting evidence and a decision for that scope.
 

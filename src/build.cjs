@@ -167,10 +167,10 @@ async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
     .map(([title, src]) => title + "\n\n" + read(src))
     .join("\n\n");
   const parts = {
-    VERSION: version,
-    CONTACT: await renderToString(
-      h("a", { href: "mailto:" + contactEmail }, contactEmail)
-    ),
+    BUILDINFO: await renderToString(h("div", { class: "buildinfo" }, [
+      h("span", { class: "appversion" }, version),
+      h("a", { href: "mailto:" + contactEmail }, contactEmail),
+    ])),
     COMMUNITY: await community(),
     PRODUCT: "BreachSAFE VISO",
     STYLE: [read("layout.css"), read("style.css")].join("\n"),
