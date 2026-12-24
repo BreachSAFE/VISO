@@ -182,16 +182,20 @@ function build(p) {
       }
       const id =
         pr["rule-id"] || f.target?.["target-id"] || f.title || "Finding";
-      const severity = external ? [...new Set([f, f.target, ...refs]
+      const reported = external ? [...new Set([f, f.target, ...refs]
         .flatMap(record => record?.props || [])
-        .filter(prop => prop.name === "severity")
-        .map(prop => prop.value))].join(", ") : pr.severity;
+        .filter(prop => prop.name === "severity" && prop.value.trim())
+        .map(prop => prop.value))] : [];
+      const severity = external ? reported.join(", ") : pr.severity;
       const category = state === "satisfied" ? "pass" : external ? "not-satisfied" :
         ["error", "warning", "info"].includes(severity) ? severity : "other";
       items.push({
         id,
         category,
         severity,
+        levels: reported.length
+          ? [...new Set(reported.map(value => value.trim().toLowerCase()))]
+          : ["unspecified"],
         state,
         pr,
         refs,
@@ -361,7 +365,23 @@ function peers() {
   const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
   return reversed ? ids.reverse() : ids;
 }
+function severityFilters(items) {
+  if (!items.some(x => x.severity)) return "";
+  // A finding may have several levels, but only counts once per level.
+  const counts = new Map();
+  for (const item of items)
+    for (const level of item.levels) counts.set(level, (counts.get(level) || 0) + 1);
+  const choices = [["", `All (${num(items.length)})`]];
+  for (const [value, n] of counts)
+    choices.push([value, value[0].toUpperCase() + value.slice(1) + " (" + num(n) + ")"]);
+  // Keep the toolbar bounded even when a source uses many custom levels.
+  if (counts.size > 6)
+    return `<label class="row">Severity<select id="severity">${opts(Object.fromEntries(choices), "")}</select></label>`;
+  return `<div class="reviewtabs" role="group" aria-label="Severity"><b>Severity</b>${choices.map(([value, label]) =>
+    `<button data-severity="${esc(value)}">${palette.includes(value) ? dot(value) + " " : ""}${esc(label)}</button>`).join("")}</div>`;
+}
 let filter = "",
+  severityFilter = "",
   term = "";
 // Summary and Review share the active subject, comparison pair and table position.
 let reviewView = {};
@@ -375,6 +395,7 @@ function render(view = {}) {
     return;
   }
   filter = "";
+  severityFilter = "";
   term = "";
   top();
   if (page === "dashboard") return showDashboard();
@@ -439,7 +460,8 @@ function render(view = {}) {
   ], filter)}
  <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
- )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label></div><div id="resultlist"></div>
+ )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label>
+  ${d.external ? severityFilters(a) : ""}</div><div id="resultlist"></div>
  <div class="row endnote">${icon("info")}<span>${
     d.totals.length
       ? `${d.fcount} OSCAL findings include ${
@@ -458,16 +480,22 @@ function render(view = {}) {
       ? "Local file · References not resolved"
       : "Viewer copy · " + d.docs.length + " linked documents"
   }</span>${icon("chev")}</button>`;
+  if ($("severity")) $("severity").onchange = e => selectSeverity(e.target.value);
   $("search").oninput = () => {
     term = $("search").value.toLowerCase().trim();
     drawRows();
   };
   drawRows();
 }
+function selectSeverity(value) {
+  severityFilter = value;
+  drawRows();
+}
 const matched = () =>
   data().items.filter(
     (x) =>
       (!filter || x.category === filter) &&
+      (!severityFilter || x.levels.includes(severityFilter)) &&
       (!term ||
         [x.label, x.id, x.pr["component-id"], x.f.description, x.state]
           .join(" ")
@@ -492,11 +520,9 @@ function drawRows() {
   $("ctx").textContent = `${quantity(a.length, "result")} across ${
     rows.length
   } ${rows.length === 1 ? "rule" : "rules"} · Select a row for evidence`;
-  document
-    .querySelectorAll("[data-filter]")
-    .forEach((i) =>
-      i.setAttribute("aria-pressed", i.dataset.filter === filter)
-    );
+  for (const [key, value] of [["filter", filter], ["severity", severityFilter]])
+    document.querySelectorAll(`[data-${key}]`).forEach(button =>
+      button.setAttribute("aria-pressed", button.dataset[key] === value));
   $("resultlist").innerHTML = rows.length
     ? `<div class="rr hdr"><span>Rule</span><span>Result</span><span>Relative count</span><span>Records</span></div>` +
       rows
@@ -827,6 +853,7 @@ document.addEventListener("click", (e) => {
     filter = a.filter;
     drawRows();
   }
+  if (a.severity !== undefined) selectSeverity(a.severity);
   if (a.row !== undefined) rule(grouping(matched())[+a.row]);
   if (a.compare)
     rule(

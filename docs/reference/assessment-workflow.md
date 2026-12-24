@@ -29,6 +29,10 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 
 An OSCAL report records the assessor’s [target status](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/). **Results** and **Compare** use that status for the outcome. A source can also supply severity on the finding, target or linked observations. The finding drawer and CSV list those values separately.
 
+In **Results**, choose an outcome, then select a **Severity** and enter a search term. Open a rule to inspect only the matching findings. Select **All** in the severity row to keep the outcome and search while clearing severity.
+
+Severity counts cover the full report. A finding with several levels counts once under each level. If only some findings have a severity, **Unspecified** selects those without one. If the whole report omits severity, the row stays hidden.
+
 | What you see | What to check next |
 | --- | --- |
 | Satisfied | Confirm the evidence covers this objective, subject and period. |

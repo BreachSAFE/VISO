@@ -180,6 +180,9 @@ test("OSCAL outcome drives filtering independently of observation severity", asy
   input.buffer = Buffer.from(JSON.stringify(doc));
   await openFiles(page, input);
   await expect(page.locator("[data-filter] strong")).toHaveText(["1", "1", "0"]);
+  await page.click("[data-severity=moderate]");
+  await expect(page.locator("[data-row]")).toHaveCount(1);
+  await page.click("[data-severity=warning]");
   await page.click("[data-filter=pass]");
   await expect(page.locator("[data-row]")).toHaveCount(0);
   await page.click("[data-filter=not-satisfied]");
@@ -187,6 +190,71 @@ test("OSCAL outcome drives filtering independently of observation severity", asy
   await page.click("[data-row]");
   await expect(page.locator("#drawer .pill")).toHaveText("Not satisfied");
   await expect(page.locator("#drawer")).toContainText("Severity moderate, warning");
+});
+
+test("imported severity intersects search and outcome before grouping and drill-down", async ({ page }) => {
+  await page.goto(url);
+  const input = assessment("Service review", "not-satisfied");
+  const doc = JSON.parse(input.buffer);
+  const { findings, observations } = doc["assessment-results"].results[0];
+  const prop = value => ({ name: "severity", value });
+  const add = (description, state) => {
+    const f = structuredClone(findings[0]);
+    f.uuid = randomUUID();
+    f.description = description;
+    f.target.status.state = state;
+    findings.push(f);
+    return f;
+  };
+  const warning = add("Version incomplete", "not-satisfied");
+  const pass = add("Reviewed exception", "satisfied");
+  add("Advisory", "satisfied").props = [prop("info")];
+  add("No rating", "not-satisfied");
+  findings[0].target.props = [prop("error")];
+  const extra = { ...observations[0], uuid: randomUUID(), props: [prop("Warning")] };
+  observations.push(extra);
+  for (const f of [warning, pass]) f["related-observations"].push({ "observation-uuid": extra.uuid });
+  warning.props = [prop("WARNING")];
+  input.buffer = Buffer.from(JSON.stringify(doc));
+  await openFiles(page, input);
+  const row = page.locator("[data-row]");
+  await expect(page.locator("[data-severity=warning]")).toHaveText("Warning (2)");
+  await page.click("[data-severity=warning]");
+  await expect(row).toContainText("Mixed");
+  await expect(row.locator("strong")).toHaveText("2");
+  await page.fill("#search", "exception");
+  await expect(row.locator(".pill")).toHaveText("Satisfied");
+  await page.click("[data-filter=not-satisfied]");
+  await expect(row).toHaveCount(0);
+  await page.fill("#search", "");
+  await row.click();
+  await expect(page.locator("#drawer .rec")).toHaveCount(1);
+  await expect(page.locator("#drawer")).toContainText("Version incomplete");
+  await page.keyboard.press("Escape");
+  await page.click("[data-severity=unspecified]");
+  await expect(row.locator("strong")).toHaveText("1");
+  await page.click("[data-severity=error]");
+  await expect(row.locator("strong")).toHaveText("1");
+  await page.click("[data-severity=info]");
+  await page.click("[data-act=reset]");
+  await expect(page.locator('[data-severity=""]')).toHaveAttribute("aria-pressed", "true");
+  await expect(row.locator("strong")).toHaveText("5");
+});
+
+test("many source severity labels stay selectable on a narrow screen", async ({ page }) => {
+  await page.goto(url);
+  const input = assessment("Ratings", "satisfied");
+  const doc = JSON.parse(input.buffer);
+  const { findings } = doc["assessment-results"].results[0];
+  for (const value of ["low", "high", "medium", "warning", "info", "error", "custom <img>"])
+    findings.push({ ...findings[0], uuid: randomUUID(), props: [{ name: "severity", value }] });
+  input.buffer = Buffer.from(JSON.stringify(doc));
+  await openFiles(page, input);
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.selectOption("#severity", "custom <img>");
+  await expect(page.locator("[data-row] strong")).toHaveText("1");
+  await expect(page.locator(".rules img")).toHaveCount(0);
+  expect(await page.locator(".rules .panelhead").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 test("a mixed target has neutral comparison styling regardless of finding order", async ({page}) => {
@@ -207,6 +275,7 @@ test("a mixed target has neutral comparison styling regardless of finding order"
   await expect(page.locator("[data-compare] .spot.other")).toHaveCount(2);
   await page.locator(".peer").first().click();
   await expect(page.locator("[data-filter] strong")).toHaveText(["2","1","1"]);
+  await expect(page.locator("[data-severity], #severity")).toHaveCount(0);
   await expect(page.locator("[data-row]")).toContainText("Mixed");
 });
 
@@ -514,6 +583,7 @@ test("reject other input formats and preserve gaps and skipped checks", async ({
     ],
   });
   await expect(page.locator("[data-filter=warning] strong")).toHaveText("2");
+  await expect(page.locator("[data-severity], #severity")).toHaveCount(0);
   await choose(page, "#pack", "csf-2");
   await expect(
     page.locator(".librow").filter({ hasText: "Evidence gap" })
