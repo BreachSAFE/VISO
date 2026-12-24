@@ -3,7 +3,17 @@
 
 # BreachSAFE VISO
 
-Review security controls, inspect evidence and assign follow-up work in your browser. This image serves the standalone VISO app. The browser keeps your working assessment in the current tab. You can start with a framework and attach evidence as you go.
+**Built to turn weeks or months of audit prep into days.**
+
+BreachSAFE VISO brings regulatory requirements, security controls, evidence, and remediation into one OSCAL-aligned workspace. When an auditor asks, “How do you know this control works?” open the control to see the evidence, who reviewed it, and why they reached their decision.
+
+1. **Scope an audit in minutes.** Choose from 46 catalogs and baselines, including NIST, SCF, NCUA, and FFIEC. Select the controls that apply to your organization.
+2. **Automate evidence checks.** Import a CycloneDX software or cryptography inventory. VISO checks for missing fields and links the results to mapped controls. Add policies, screenshots, and workpapers alongside them.
+3. **Follow up on gaps.** Assign an owner and a due date. See which controls still need evidence and which fixes are overdue.
+
+Run the entire review offline in your browser. Your evidence stays on your device unless you share it.
+
+[GitHub](https://github.com/BreachSAFE/VISO) · [Release files and checksums](https://github.com/BreachSAFE/VISO/releases/tag/v0.9.5) · [Architecture](https://github.com/BreachSAFE/VISO/blob/v0.9.5/ARCHITECTURE.md)
 
 ## Table of contents
 
@@ -13,7 +23,7 @@ Review security controls, inspect evidence and assign follow-up work in your bro
 4. [Save before closing or reloading the tab](#save-before-closing-or-reloading-the-tab)
 5. [Release and terms](#release-and-terms)
 
-**Tag** `latest` · **Platforms** Linux AMD64 and ARM64 · **Port** `8080`
+**Tags** `latest` and `0.9.5` · **Platforms** Linux AMD64 and ARM64 · **Port** `8080`
 
 ## Run VISO
 
@@ -39,11 +49,7 @@ The 59 open items belong to the full training exercise. A new assessment starts 
 
 ## What comes in and what goes out
 
-```text
-Catalog or baseline  -->  Control review  -->  Decision, owner and due date
-Files and workpapers -->  Evidence        -->  Saved assessment ZIP
-CycloneDX inventory  -->  OPA / Wasm      -->  OSCAL field-check results
-```
+![Review decisions and inventory checks use separate exports](https://raw.githubusercontent.com/BreachSAFE/VISO/v0.9.5/docs/images/viso-review.svg)
 
 - **Financial OSCAL sources** in version 0.9.5. Under **Catalogs**, choose **NCUA + FFIEC (.zip)** to save 17 JSON documents and two linked review sheets. Keep the folder structure intact.
 - **46 active catalogs and baselines** plus five historical references. Browse SCF, NIST, NCUA and FFIEC material in **Catalogs**.
@@ -66,7 +72,7 @@ Keep the saved assessment ZIP private. It includes the original inventory and se
 
 ## Release and terms
 
-For a reproducible review, `breachsafe/viso:0.9.4-oss` has image index digest `sha256:f7dcde76506d32e2132c75b6226ceffcfd67b335c5e149f9a9bd6c5d3f158685`.
+For a reproducible review, `breachsafe/viso:0.9.5` has image index digest `sha256:fd651debe67c9410e7d75b721462b160843dba5df5c0bc351948c688d88521dc`.
 
 Check the license bundled with your tag. Builds carrying [PolyForm Internal Use 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0) allow use and modification for internal business operations. Redistribution requires separate permission. Upstream components and catalogs retain their own terms.
 

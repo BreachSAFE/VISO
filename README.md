@@ -1,6 +1,14 @@
 # BreachSAFE VISO
 
-Review security controls offline. Link a workpaper to a decision, assign follow-up work and save an assessment you can reopen. VISO runs in a browser tab without an account or database.
+**Built to turn weeks or months of audit prep into days.**
+
+BreachSAFE VISO brings regulatory requirements, security controls, evidence, and remediation into one OSCAL-aligned workspace. When an auditor asks, “How do you know this control works?” open the control to see the evidence, who reviewed it, and why they reached their decision.
+
+1. **Scope an audit in minutes.** Choose from 46 catalogs and baselines, including NIST, SCF, NCUA, and FFIEC. Select the controls that apply to your organization.
+2. **Automate evidence checks.** Import a CycloneDX software or cryptography inventory. VISO checks for missing fields and links the results to mapped controls. Add policies, screenshots, and workpapers alongside them.
+3. **Follow up on gaps.** Assign an owner and a due date. See which controls still need evidence and which fixes are overdue.
+
+Run the entire review offline in your browser. Your evidence stays on your device unless you share it.
 
 [**Download VISO**](https://github.com/BreachSAFE/VISO/releases/latest/download/BreachSAFE-Compliance-Viewer.html) · [Docker Hub](https://hub.docker.com/r/breachsafe/viso) · [Architecture](ARCHITECTURE.md) · [Handbook](docs/README.md) · [Release notes](https://github.com/BreachSAFE/VISO/releases/latest)
 
@@ -26,7 +34,7 @@ docker run --rm --pull=always --read-only --cap-drop=ALL --security-opt=no-new-p
   -p 127.0.0.1:5180:8080 breachsafe/viso:latest
 ```
 
-The Docker Hub tag can trail the GitHub release. For this version, use the offline kit or [build a local image](docs/how-to/build.md#test-a-local-image) from the release tag.
+To run this exact release, replace `breachsafe/viso:latest` with `breachsafe/viso:0.9.5`.
 
 With Docker, open [VISO on this computer](http://127.0.0.1:5180/). Each new run checks Docker Hub for the latest image. A running container stays on its current image.
 
