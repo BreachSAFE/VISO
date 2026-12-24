@@ -37,13 +37,13 @@ function sourceId(who) {
 }
 const reviewKey = (c, id, who) =>
   JSON.stringify([c.uuid, c.version, id, bundle[who].reviewId || sourceId(who)]);
-function frameworkOptions(catalog) {
-  return [...groupedCatalogs(availableCatalogs())].map(([label, catalogs]) =>
-    `<optgroup label="${esc(label)}">${opts(
-      Object.fromEntries(catalogs.map((c) => [catalogKey(c), caption(c)])),
-      catalog ? catalogKey(catalog) : ""
-    )}</optgroup>`
-  ).join("");
+function chooseFramework(choose, current, allowInventory = false) {
+  const catalogs = availableCatalogs();
+  const rows = catalogs.map(c => choiceRow(catalogKey(c), caption(c),
+    num(activeRows(c).length) + " controls · " + inventoryCoverage(hasInventoryChecks(c)), catalogKey(c) === current));
+  if (allowInventory) rows.unshift(choiceRow("", "Inventory checks only", "", current === ""));
+  choicePanel("Choose a framework", "Search frameworks", rows.join(""),
+    key => choose(catalogs.find(c => catalogKey(c) === key)));
 }
 function reportOptions() {
   if (bundle[t].reviewId) return {};

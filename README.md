@@ -53,6 +53,8 @@ Download [BreachSAFE-Compliance-Viewer.html for v0.9.4-oss](https://github.com/B
 4. In **Remediation**, check **Overdue** and **Unassigned**. Open a control to set an owner and due date.
 5. Open **Results** to see the decisions and evidence checks across the full scope. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
 
+Start or resume an assessment to use **Controls**, **Evidence**, **Remediation** and **Results**. Choose **New** to set up another assessment in the same tab.
+
 **Dashboard** lists the assessments you started or resumed in this tab. Choose an assessment to see its summary, or select its open count to see the remediation queue. Save each assessment you need before reloading.
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
@@ -140,20 +142,11 @@ Optionally append one or more `--catalog /path/to/catalog.json` arguments to emb
 
 ## Run with Docker
 
-Use Docker Hub for the public image. Access to GitHub Packages depends on your repository permissions. Both commands bind VISO to [127.0.0.1:5180](http://127.0.0.1:5180) and check the registry for the versioned image on every launch.
-
-**Docker Hub**
+Pull the [Docker Hub image](https://hub.docker.com/r/breachsafe/compliance-viewer/tags?name=0.9.4-oss) for Linux AMD64 or ARM64. The command binds VISO to [127.0.0.1:5180](http://127.0.0.1:5180) and checks for the versioned image on each launch.
 
 ```sh
 docker run --rm --pull=always --read-only --cap-drop=ALL --security-opt=no-new-privileges \
   -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-oss
-```
-
-**GitHub Container Registry**
-
-```sh
-docker run --rm --pull=always --read-only --cap-drop=ALL --security-opt=no-new-privileges \
-  -p 127.0.0.1:5180:8080 ghcr.io/breachsafe/viso-oss:0.9.4-oss
 ```
 
 To build from source, run these commands from the repository root. The build checks 51 reference indexes and verifies that the HTML contains no preloaded assessments or sample inventories.

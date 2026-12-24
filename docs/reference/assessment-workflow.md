@@ -10,6 +10,8 @@
 6. [Keep the correct artifact](#keep-the-correct-artifact)
 7. [Maintain the indexes](#maintain-the-indexes)
 
+Start or resume a framework review to use **Controls**, **Evidence**, **Remediation** and **Results**. **New** keeps existing work in the same tab. Return to **Dashboard** to switch assessments. To continue after a reload, save each assessment first and use **New → Open saved assessment** to reopen its ZIP.
+
 A framework supplies requirements. A file supplies evidence. A reviewer decides what the evidence supports. Keep these three questions separate when interpreting the viewer.
 
 | Viewer | OSCAL concept | Meaning in this build |

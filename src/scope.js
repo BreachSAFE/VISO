@@ -20,12 +20,7 @@ function chooseControls(c, update) {
   const groups = scopedGroups(c, rows);
   host.innerHTML = `<h3><span>2</span><label for="selectionmode">Choose controls</label><small>Controls in scope</small></h3>
     <div class="selection">
-      <select id="selectionmode">
-        <option value="all">All active controls (${num(rows.length)})</option>
-        ${groups.length ? '<option value="groups">Selected control groups</option>' : ""}
-        <option value="custom">Custom selection</option>
-        <option value="profile">Import OSCAL profile · explicit IDs only</option>
-      </select>
+      <button type="button" id="selectionmode" data-glyph="review" aria-describedby="scopeinfo"></button>
       <input type="search" id="controlfilter" aria-label="Filter choices" hidden>
       <div id="scopeoptions" hidden></div>
       <div id="profileimport" hidden>
@@ -66,14 +61,26 @@ function chooseControls(c, update) {
         <b class="mono">${id === title ? "" : esc(id.toUpperCase())}</b><span>${esc(title)}</span>${group ? `<small>${ids.length}</small>` : ""}</label>`)
       .join("") || "No matching choices.";
   }
-  mode.onchange = () => {
+  const modes = [
+    ["all", `All active controls (${num(rows.length)})`],
+    ...(groups.length ? [["groups", "Selected control groups"]] : []),
+    ["custom", "Custom selection"], ["profile", "Import OSCAL profile · explicit IDs only"],
+  ];
+  function showMode(key) {
+    selector("selectionmode", "Choose controls", modes.find(([id]) => id === key)[1], key,
+      () => choicePanel("Choose controls", "", modes.map(([id, label]) =>
+        choiceRow(id, label, "", id === key)).join(""), changeMode));
+  }
+  showMode("all");
+  function changeMode(key) {
+    showMode(key);
     resetSelection();
     filter.value = "";
     $("profileimport").hidden = mode.value !== "profile";
     options.hidden = filter.hidden = !["groups", "custom"].includes(mode.value);
     if (!options.hidden) draw();
     update();
-  };
+  }
   filter.oninput = draw;
   filter.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
   options.onchange = ({ target }) => {
@@ -82,7 +89,7 @@ function chooseControls(c, update) {
     update();
   };
   $("removeprofile").onclick = () => {
-    mode.onchange();
+    changeMode("profile");
     $("scopedrop").focus();
   };
   bindFileDrop($("scopedrop"), profile, async (files) => {
