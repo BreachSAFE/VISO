@@ -2,12 +2,13 @@
 
 **Contents**
 
-1. [Read a control](#read-a-control)
-2. [Record a control decision](#record-a-control-decision)
-3. [Review summary and follow-up](#review-summary-and-follow-up)
-4. [Filter the control list](#filter-the-control-list)
-5. [Keep the correct artifact](#keep-the-correct-artifact)
-6. [Maintain the indexes](#maintain-the-indexes)
+1. [Interpret imported findings](#interpret-imported-findings)
+2. [Read a control](#read-a-control)
+3. [Record a control decision](#record-a-control-decision)
+4. [Review summary and follow-up](#review-summary-and-follow-up)
+5. [Filter the control list](#filter-the-control-list)
+6. [Keep the correct artifact](#keep-the-correct-artifact)
+7. [Maintain the indexes](#maintain-the-indexes)
 
 A framework supplies requirements. A file supplies evidence. A reviewer decides what the evidence supports. Keep these three questions separate when interpreting the viewer.
 
@@ -21,12 +22,25 @@ A framework supplies requirements. A file supplies evidence. A reviewer decides 
 | Analysis → Compare | Comparison of two sources | Compare shows linked results side by side. The two sources keep separate decisions. |
 | Assessment → Evidence | Supporting files and mapped checks | The register counts each file once in the selected assessment. Linked means a control references the file or a mapped inventory check ran. The reviewer determines satisfaction. |
 | Evidence for standalone reports | [Assessment Results](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/assessment-results/) | Where available, inspect observations, findings and linked documents. Schema validation examines structure. It does not establish the truth of an observation. |
-| Learn → Frameworks | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
+| Reference → Catalogs | Catalog and baseline indexes | Check the source, version and scope before applying a framework. |
 | OSCAL | Practice and reference | These are viewer features. Practice uses independent state. |
+
+## Interpret imported findings
+
+An OSCAL report records the assessor’s [target status](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/). **Results** and **Compare** use that status for the outcome. A source can also supply severity on the finding, target or linked observations. The finding drawer and CSV list those values separately.
+
+| What you see | What to check next |
+| --- | --- |
+| Satisfied | Confirm the evidence covers this objective, subject and period. |
+| Not satisfied | Inspect the linked observations. The outcome alone does not indicate severity. |
+| Mixed | Open the target. Its findings have different outcomes. |
+| No record | Verify both reports cover the same scope before interpreting a change. |
+
+For example, the [NIST IFA sample](https://github.com/usnistgov/oscal-content/blob/v1.6.0/examples/ar/json/ifa_assessment-results.json) has one **Not satisfied** finding for `ac-6.1_obj`. Its observation omits severity. A locally evaluated inventory has a different purpose. Its errors and warnings describe field checks.
 
 ## Read a control
 
-Choose **NIST SP 800-53 Rev. 5**, remove the sample for a manual assessment and start the review. Search for **CM-8** and open **System Component Inventory**.
+Choose **NIST SP 800-53 Rev. 5**, leave **Add evidence** empty and start the review. Search for **CM-8** and open **System Component Inventory**.
 
 * **Parameters** shows two unassigned definitions. The organization must identify the inventory information and the review frequency. A [parameter label](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/catalog/json-reference/) describes what to supply. Only explicit values count as assignments. Choices remain options. **Definition missing** means the referenced ID could not be found in this catalog.
 * **Assessment objectives** lists the six objectives from the [NIST catalog](https://github.com/usnistgov/oscal-content/blob/v1.6.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json). **Assessment methods** describes what to examine, whom to interview and what to test. These sections describe proposed work. Opening them creates no evidence or findings.
@@ -99,4 +113,4 @@ The regular build uses the checked-in group and review indexes. The browser deco
 
 Regeneration requires Node, Python 3 (standard library only), the pinned SCF catalog and assessment plan, and the original `scf-2026.4.xlsx` workbook in the parent of `SCF_OSCAL`. To refresh it, set `SCF_OSCAL` to the SCF 2026.4 source directory and run `node scripts/index-groups.cjs` with the 47 original non-SCF catalog paths as arguments. The command matches source digests, verifies the SCF catalog, plan and workbook separately against the development copy's active control IDs, checks the SCF step mappings and verifies unique group membership. The development copy and the original SCF catalog have distinct UUIDs.
 
-For an explicitly private local preview, run `npm run build` and then `node src/build.cjs --preview /absolute/path/to/inventory.json`. That HTML embeds the named inventory. Keep it local. `npm run package` regenerates the clean distribution with the tutorial samples.
+For an explicitly private local preview, run `npm run build` and then `node src/build.cjs --preview /absolute/path/to/inventory.json`. That HTML embeds the named inventory. Keep it local. `npm run package` builds the standard HTML and packages tutorial samples as separate files.

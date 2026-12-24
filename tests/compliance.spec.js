@@ -136,6 +136,7 @@ test("open a clean standalone file offline", async ({ page }) => {
   await expect(page.locator("[data-act=export]")).toBeHidden();
   const payload = JSON.parse(await page.locator("#payload").textContent());
   expect(payload.bundle).toEqual({});
+  expect(payload.examples).toEqual({});
   expect(payload.library).toHaveLength(48);
   expect(payload.library.filter(c => c.source)).toHaveLength(14);
   expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(48);
@@ -169,6 +170,46 @@ test("an observation-only report stays searchable without implying any decisions
   await expect(page.locator("#resultlist")).toContainText("Example observation");
   await expect(page.locator("#screen")).toContainText("0 findings");
 });
+test("OSCAL outcome drives filtering independently of observation severity", async ({page}) => {
+  await page.goto(url);
+  const input = assessment("Access review", "not-satisfied");
+  const doc = JSON.parse(input.buffer);
+  const result = doc["assessment-results"].results[0];
+  result.findings[0].props = [{ name: "severity", value: "moderate" }];
+  result.observations[0].props = [{ name: "severity", value: "warning" }];
+  input.buffer = Buffer.from(JSON.stringify(doc));
+  await openFiles(page, input);
+  await expect(page.locator("[data-filter] strong")).toHaveText(["1", "1", "0"]);
+  await page.click("[data-filter=pass]");
+  await expect(page.locator("[data-row]")).toHaveCount(0);
+  await page.click("[data-filter=not-satisfied]");
+  await expect(page.locator("[data-row] .pill")).toHaveText("Not satisfied");
+  await page.click("[data-row]");
+  await expect(page.locator("#drawer .pill")).toHaveText("Not satisfied");
+  await expect(page.locator("#drawer")).toContainText("Severity moderate, warning");
+});
+
+test("a mixed target has neutral comparison styling regardless of finding order", async ({page}) => {
+  await page.goto(url);
+  const pair = ["satisfied", "not-satisfied"].map((state, i) => {
+    const input = assessment("Report " + i, state);
+    const doc = JSON.parse(input.buffer);
+    const findings = doc["assessment-results"].results[0].findings;
+    const second = structuredClone(findings[0]);
+    second.uuid = randomUUID();
+    second.target.status.state = i ? "satisfied" : "not-satisfied";
+    findings.push(second);
+    input.buffer = Buffer.from(JSON.stringify(doc));
+    return input;
+  });
+  await openFiles(page, pair);
+  await expect(page.locator("[data-compare]")).toHaveText(["2 Mixed","2 Mixed"]);
+  await expect(page.locator("[data-compare] .spot.other")).toHaveCount(2);
+  await page.locator(".peer").first().click();
+  await expect(page.locator("[data-filter] strong")).toHaveText(["2","1","1"]);
+  await expect(page.locator("[data-row]")).toContainText("Mixed");
+});
+
 test("compare local reports, inspect evidence and export without fetching imports", async ({
   page,
 }) => {
@@ -178,12 +219,15 @@ test("compare local reports, inspect evidence and export without fetching import
     if (/^https?:/.test(r.url())) calls.push(r.url());
   });
   const input = assessment("Test <iframe>", "satisfied");
+  input.buffer = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), input.buffer]);
   await openFiles(page, [
     input,
     assessment("Other", "not-satisfied"),
   ]);
   await expect(page.locator(".peer")).toHaveCount(2);
   await expect(page.locator(".peer").first()).toContainText("Test <iframe>");
+  await expect(page.locator(".peer").last()).toContainText("1 not satisfied");
+  await expect(page.locator("[data-compare]")).toHaveText(["1 satisfied", "1 not satisfied"]);
   await expect(page.locator("iframe")).toHaveCount(0);
   await page.locator(".peer").first().click();
   await expect(page.locator("[data-filter=pass] strong")).toHaveText("1");
@@ -1509,13 +1553,12 @@ test("private builds keep one copy of a catalog and reject changes under the sam
   await expect(viewerHTML({}, [copy])).rejects.toThrow("Conflicting catalog");
 });
 
-test("Assess can remove the sample and create separate manual reviews without an inventory", async ({ page }) => {
+test("Assess starts separate manual reviews without an inventory", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
   await expect(page.locator("#framework optgroup option")).toHaveCount(43);
-  await page.click("#removefiles");
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");
   await page.selectOption("#framework", "csf-2");
@@ -1566,7 +1609,6 @@ test("Catalogs can start a manual review and Compare never auto-loads a pair", a
   await page.locator("[data-catalog]", {hasText:"SCF 2026.4"}).click();
   await page.click("#startfromcatalog");
   await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
-  await page.click("#removefiles");
   await page.fill("#subject", "Corporate");
   await page.click("#setup button[type=submit]");
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
@@ -1585,7 +1627,6 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
   await expect(page.locator("#setup")).not.toContainText(/Example data|Review a file/);
   const suggestion = await page.inputValue("#subject");
-  await page.click("#removefiles");
   await page.selectOption("#framework", "");
   await start.click();
   await expect(page.locator("#framework")).toBeFocused();
@@ -1752,9 +1793,11 @@ test("a review requires a name and repeated defaults are distinguishable", async
   }
 });
 
-test("refresh restores an editable SCF assessment with fresh sample evidence", async ({ page }) => {
+test("demo refresh restores an editable SCF assessment with fresh sample evidence", async ({ page }, info) => {
+  const demo = info.outputPath("demo.html");
+  require("node:fs").writeFileSync(demo, await require("../src/build.cjs").viewerHTML({}, [], undefined, true));
   await page.context().setOffline(true);
-  await page.goto(url);
+  await page.goto(pathToFileURL(demo).href);
   const subject = page.locator("#subject");
   const start = page.getByRole("button", { name: "Start assessment" });
   async function expectSample() {
@@ -1950,7 +1993,7 @@ test("profile and inventory share the drop zone without mixing their files", asy
   await drop(profile, [selection, selection]);
   await expect(page.locator("#profileerror")).toContainText("one OSCAL profile");
   await expect(page.locator("#showscope")).toBeDisabled();
-  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await expect(page.locator("#staged")).toBeHidden();
   await drop(profile, [selection]);
   await expect(page.locator("#scopeinfo")).toContainText("1 selected");
   await drop(inventory, [JSON.parse(cbomFile("Payments inventory").buffer)]);
@@ -2174,7 +2217,6 @@ test("manual review preserves multiline source text and unlinked steps on mobile
   await page.context().setOffline(true);
   await page.setViewportSize({width:390, height:844});
   await page.goto(url);
-  await page.click("#removefiles");
   await page.fill("#subject", "Governance");
   await page.click("#setup [type=submit]");
   await page.fill("#reviewquery", "gov-01");
@@ -2196,7 +2238,6 @@ test.describe("offline catalog review", () => {
     await page.context().setOffline(true);
     await page.goto(url);
     await page.selectOption("#framework", { label: "NIST SP 800-53 Rev. 5" });
-    await page.click("#removefiles");
     await page.fill("#subject", "Inventory review");
     await page.click("#setup [type=submit]");
   }
@@ -2262,7 +2303,6 @@ test.describe("offline catalog review", () => {
     await page.click("#newassessment");
     await openFiles(page, resolve(__dirname, "fixtures/review-catalog.json"));
     await page.click("#startfromcatalog");
-    await page.click("#removefiles");
     await page.click("#setup [type=submit]");
     const supplied = await openControl(page, "XX-1");
     await expect(supplied.locator(".source-question .source-prose")).toHaveText([
@@ -2286,6 +2326,7 @@ test("Coverage uses the selected SCF scope before and after a catalog switch", a
   await page.context().setOffline(true);
   await page.goto(url);
   for (const group of ["gov", "qts"]) {
+    await stageInventory(page);
     await page.selectOption("#selectionmode", "groups");
     await page.check(`#scopeoptions input[value="${group}"]`);
     await page.click("#setup [type=submit]");
@@ -2379,7 +2420,6 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
 test("manual summary separates work from assignments and preserves the printed scope", async ({page}) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await page.click("#removefiles");
   const subject = "Administration ".repeat(9).trim();
   await page.fill("#subject",subject);
   const reviewName = await page.inputValue("#assessmentname");
@@ -2405,6 +2445,7 @@ test("manual summary separates work from assignments and preserves the printed s
 
 test("selector drawer searches mapped IDs and returns to the same filtered controls", async ({page}) => {
   await page.goto(url);
+  await stageInventory(page);
   await page.click("#setup [type=submit]");
   await page.click("#pack");
   const search = page.getByRole("searchbox", {name:"Search frameworks or control IDs"});
@@ -2519,9 +2560,11 @@ test("save and resume a scoped review offline, reject damaged files without repl
 
 test("manual assessment resumes without inventory or attachments", async ({page}) => {
   await page.goto(url);
-  await page.click("#removefiles");
+  await expect(page.locator("#staged")).toBeHidden();
   await page.fill("#subject","Governance");
   await page.click("#setup [type=submit]");
+  await page.click("nav [data-page=remediation]");
+  await expect(page.locator('[data-bucket=""] strong')).toHaveText("0");
   await openExport(page);
   const [dl] = await Promise.all([page.waitForEvent("download"),page.click("#reviewzip")]);
   await page.reload();
@@ -2555,7 +2598,6 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.click("#savereview");
   await page.click("#newassessment");
   await page.fill("#subject", "Benefits");
-  await page.click("#removefiles");
   await page.click("#setup [type=submit]");
   await dashboard.click();
   const payroll = page.locator(".dash-row").filter({hasText:"Payroll"});
@@ -2824,7 +2866,6 @@ test("owner and deadline edits preserve the determination across ZIP resume", as
   const original = { reviewer: "Alex", decision: "Needs evidence", time: "2026-07-01T09:00:00.000Z" };
   await page.clock.setFixedTime(new Date(original.time));
   await page.goto(url);
-  await page.click("#removefiles");
   await page.selectOption("#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
@@ -2937,7 +2978,7 @@ test("ordinary ZIPs are supporting evidence, failed resume preserves setup and i
   await expect(page.locator("#drop")).toContainText("screenshots");
   await page.setInputFiles("#savedfile",zip);
   await expect(page.locator("#error")).toContainText("choose a framework and use Add evidence");
-  await expect(page.locator("#staged")).toContainText("Sample CBOM");
+  await expect(page.locator("#staged")).toBeHidden();
   await expect(page.locator("#setup [type=submit]")).toBeEnabled();
   await page.locator("#drop").drop({ files: [cbomFile("Test"), zip] });
   await expect(page.locator("#setupfiles")).toContainText("records.zip");

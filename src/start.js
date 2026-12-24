@@ -225,7 +225,7 @@ function showAssessmentForm() {
   }
   bindFileDrop(drop, $("file"), files => pick(files));
   bindFileDrop(resume, $("savedfile"), files => pick(files, true));
-  if (reviewId && inventoryPolicy) {
+  if (reviewId && inventoryPolicy && starterSample) {
     const sample = starterSample;
     try {
       stageFiles([{ ...sample, sample: true, name: "Sample · " + sample.cbom.metadata.component.name,

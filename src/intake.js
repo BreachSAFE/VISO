@@ -20,10 +20,9 @@ async function readInput(file, supporting) {
       `Choose files up to ${inputLimitMiB} MiB each. Use Catalogs for larger catalogs.`
     );
   const bytes = await file.arrayBuffer();
-  let raw, doc;
+  let doc;
   try {
-    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    doc = JSON.parse(raw);
+    doc = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     if (supporting && !json) return { attachment: file };
     throw Error("Invalid JSON. Choose a valid document or attach supporting files in a framework review.");
@@ -71,7 +70,7 @@ async function readInput(file, supporting) {
     at: p.parsed.doc.metadata["last-modified"],
     hash: await fileDigest(bytes),
     assessmentUuid: p.parsed.doc.uuid,
-    raw: { imported: raw },
+    raw: { imported: bytes },
     packs: { imported: p },
   };
 }

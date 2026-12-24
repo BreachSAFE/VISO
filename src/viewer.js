@@ -65,10 +65,12 @@ const esc = (v) =>
 const payload = JSON.parse($("payload").textContent);
 const { licenses, examples, oscalVersion, bundle, library } = payload;
 // Preserve the exact inventory bytes used for the assessment digest.
-const starterSample = examples.starter || examples.services[0];
-starterSample.cbom = JSON.parse(starterSample.inventoryText);
-starterSample.inventoryBytes = fflate.strToU8(starterSample.inventoryText);
-delete starterSample.inventoryText;
+const starterSample = examples.starter;
+if (starterSample) {
+  starterSample.cbom = JSON.parse(starterSample.inventoryText);
+  starterSample.inventoryBytes = fflate.strToU8(starterSample.inventoryText);
+  delete starterSample.inventoryText;
+}
 const packs = {
   pqc: "NIST PQC readiness",
   "pci-dss": "PCI DSS 6.3.2 inventory",
@@ -104,6 +106,7 @@ const plural = (c, n) =>
       : "warnings"
     : pretty[c].toLowerCase();
 const pretty = {
+  "not-satisfied": "Not satisfied",
   error: "Errors",
   warning: "Warnings",
   info: "Informational",
@@ -112,6 +115,7 @@ const pretty = {
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 const palette = ["error", "warning", "info", "pass", "other"];
+const resultTone = category => category === "not-satisfied" ? "error" : category;
 // A ring is always a partition of the total on its own button.
 function splitMetric(total, first, label, rest) {
   const share = total ? 100 * first / total : 0;
@@ -150,6 +154,8 @@ const opts = (o, v) =>
     )
     .join("");
 function build(p) {
+  // Imported OSCAL findings have an outcome even when the source omits severity.
+  const external = p.rawname === "imported" && !p.native;
   const doc = readDoc(p),
     items = [],
     totals = [];
@@ -176,15 +182,16 @@ function build(p) {
       }
       const id =
         pr["rule-id"] || f.target?.["target-id"] || f.title || "Finding";
-      const category =
-        state === "satisfied"
-          ? "pass"
-          : ["error", "warning", "info"].includes(pr.severity)
-          ? pr.severity
-          : "other";
+      const severity = external ? [...new Set([f, f.target, ...refs]
+        .flatMap(record => record?.props || [])
+        .filter(prop => prop.name === "severity")
+        .map(prop => prop.value))].join(", ") : pr.severity;
+      const category = state === "satisfied" ? "pass" : external ? "not-satisfied" :
+        ["error", "warning", "info"].includes(severity) ? severity : "other";
       items.push({
         id,
         category,
+        severity,
         state,
         pr,
         refs,
@@ -211,6 +218,10 @@ function build(p) {
   return {
     doc,
     items,
+    external,
+    categories: external ? ["not-satisfied", "pass"] : palette.filter(
+      c => ["error", "warning", "pass"].includes(c) || count(items, c)
+    ),
     totals,
     fcount,
     details: items.length ? [] : [...totals, ...doc.results.flatMap(r => r.observations || [])],
@@ -235,28 +246,23 @@ const grouping = (items) => {
   );
 };
 const count = (rows, id) => rows.filter((x) => x.category === id).length;
-const bar = (a, den = a.length) =>
-  `<div class="meter" aria-hidden="true">${palette
+const commonCategory = rows => rows.every(x => x.category === rows[0].category) ? rows[0]?.category : null;
+const bar = (a, categories, den = a.length) =>
+  `<div class="meter" aria-hidden="true">${categories
     .map(
       (c) =>
-        `<i class="${c}" style="width:${
+        `<i class="${resultTone(c)}" style="width:${
           (100 * count(a, c)) / (den || 1)
         }%"></i>`
     )
     .join("")}</div>`;
-const dot = (c) => `<i class="spot ${c}"></i>`;
+const dot = (c) => `<i class="spot ${resultTone(c)}"></i>`;
 const labelCat = (x) =>
-  x.category === "other"
-    ? esc(x.state || "Other")
-    : x.category === "pass"
-    ? "Satisfied"
-    : x.category === "info"
-    ? "Info"
-    : x.category === "warning"
-    ? "Warning"
-    : "Error";
+  x.category === "other" ? esc(x.state || "Other") :
+  x.category === "error" ? "Error" :
+  x.category === "warning" ? "Warning" : pretty[x.category];
 const titleCat = (x) =>
-  `<span class="pill ${x.category}">${dot(x.category)}${labelCat(x)}</span>`;
+  `<span class="pill ${resultTone(x.category)}">${dot(x.category)}${labelCat(x)}</span>`;
 const dialog = $("drawer");
 function panel(h, s) {
   $("dialogtitle").textContent = h;
@@ -387,9 +393,6 @@ function render(view = {}) {
   const title = upload ? d.doc.metadata.title : x.name;
   const detail = d.details.length > 0;
   const heading = detail ? (d.obs ? "Observations" : "Report summary") : "Results by rule";
-  const checks = palette.filter(
-    (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
-  );
   const msg = current().native
     ? [
         x.evaluation.software &&
@@ -426,15 +429,13 @@ function render(view = {}) {
     upload ? "finding" : "rule result"
   )}</strong><span>${groups.length} distinct ${
     groups.length === 1 ? "rule" : "rules"
-  }</span></div>${bar(
-    a
-  )}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
+  }</span></div>${bar(a, d.categories)}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
     a,
     "pass"
   )} satisfied</span></div></div></section>
  ${detail ? "" : metricTiles("filter", [
-    ["", "All results", a.length],
-    ...checks.map(c => [c, pretty[c], count(a, c), c]),
+    ["", d.external ? "All findings" : "All results", a.length],
+    ...d.categories.map(c => [c, pretty[c], count(a, c), resultTone(c)]),
   ], filter)}
  <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
@@ -504,10 +505,10 @@ function drawRows() {
             `<button class="rr" data-row="${i}"><span><b>${esc(
               g[0].label
             )}</b><small class="mono">${esc(g[0].id)}</small></span>${
-              new Set(g.map((x) => x.category)).size === 1
+              commonCategory(g)
                 ? titleCat(g[0])
                 : "<span>Mixed</span>"
-            }${bar(g, max)}<strong>${g.length}</strong>${icon("chev")}</button>`
+            }${bar(g, d.categories, max)}<strong>${g.length}</strong>${icon("chev")}</button>`
         )
         .join("")
     : `<div class="empty">No matches. <button data-act="reset">Clear filters</button></div>`;
@@ -532,7 +533,7 @@ function rule(rows, who = t) {
             z.f.remarks ? `<b>Source notes</b><p>${esc(z.f.remarks)}</p>` : ""
           }<small>${quantity(z.refs.length, "linked observation")} · ${esc(
             z.state
-          )}</small><button class="link" data-source="${esc(
+          )}${z.severity ? " · Severity " + esc(z.severity) : ""}</small><button class="link" data-source="${esc(
             z.f.uuid
           )}" data-who="${who}">${icon(
             "code"
@@ -548,18 +549,15 @@ function compare() {
     ids = [...new Set([...b.items, ...l.items].map((x) => x.id))];
   const by = (d, id) => d.items.filter((z) => z.id === id);
   const summary = (p) => {
-    const a = data(p).items;
-    const tone = palette.find(c => count(a, c)) || "other";
+    const { items: a, categories, external } = data(p);
+    const tone = resultTone(categories.find(c => count(a, c)) || "other");
     return `<button class="panel peer" data-tone="${tone}" data-target="${p}"><div class="row spread"><h2>${esc(
       bundle[p].name
     )}</h2>${icon("arrow")}</div><p>${
       uploaded(p)
-        ? data(p).obs + " observations"
+        ? quantity(data(p).obs, "observation")
         : bundle[p].count + " components"
-    } · ${date(bundle[p].at)}</p><strong>${a.length}</strong> rule results${bar(
-      a
-    )}<div class="row legend">${palette
-      .filter((c) => count(a, c) || ["pass", "error", "warning"].includes(c))
+    } · ${date(bundle[p].at)}</p><strong>${a.length}</strong> ${external ? "finding" : "rule result"}${a.length === 1 ? "" : "s"}${bar(a, categories)}<div class="row legend">${categories
       .map(
         (c) => `<span>${dot(c)}${count(a, c)} ${plural(c, count(a, c))}</span>`
       )
@@ -567,13 +565,12 @@ function compare() {
   };
   const ns = (d, id, who) => {
     const a = by(d, id);
+    const category = commonCategory(a);
     return a.length
       ? `<button class="comparecell" data-compare="${esc(
           id
-        )}" data-who="${who}">${dot(a[0].category)}<b>${a.length}</b> ${
-          new Set(a.map((x) => x.category)).size === 1
-            ? plural(a[0].category, a.length)
-            : "Mixed"
+        )}" data-who="${who}">${dot(category || "other")}<b>${a.length}</b> ${
+          category ? plural(category, a.length) : "Mixed"
         } ${icon("chev")}</button>`
       : '<span class="detail">No record</span>';
   };
@@ -892,7 +889,7 @@ document.addEventListener("click", (e) => {
         ...data().items.map((z) => [
           z.id,
           z.state,
-          z.pr.severity,
+          z.severity,
           z.pr["component-id"],
           z.f.description,
         ]),

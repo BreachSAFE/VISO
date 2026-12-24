@@ -147,14 +147,14 @@ function viewerCatalogs(extra) {
   return [...local, ...bundled];
 }
 async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
-  const examples = {
-    services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
-    software: [sample("example.sbom.json")],
-  };
-  if (demo) examples.review = {
-    reviewer: "Demo reviewer",
-    rationale: "Demo only · Replace with evidence and scope.",
-  };
+  const examples = {};
+  if (demo) {
+    examples.starter = sample("example-gap.cdx.json");
+    examples.review = {
+      reviewer: "Demo reviewer",
+      rationale: "Demo only · Replace with evidence and scope.",
+    };
+  }
   if (starter) {
     const source = sample(path.resolve(starter));
     const doc = JSON.parse(source.inventoryText);

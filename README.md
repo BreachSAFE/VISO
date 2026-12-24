@@ -1,6 +1,6 @@
 # BreachSAFE VISO
 
-Review controls, link evidence to decisions and assign remediation owners in one offline browser app. Check a CycloneDX inventory or open existing OSCAL results. Open the HTML directly on your device. The standard build opens on **New assessment** with an editable subject, SCF 2026.4 and a labeled sample CBOM. Replace or remove the sample before reviewing your own system. The app needs no server or database.
+Review controls, link evidence to decisions and assign remediation owners in one offline browser app. Check a CycloneDX inventory or open existing OSCAL results. Open the HTML directly on your device. The standard build opens on **New assessment** with SCF 2026.4 selected and an empty evidence list. The app needs no server or database.
 
 [Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/VISO-OSS/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
@@ -18,8 +18,8 @@ Review controls, link evidence to decisions and assign remediation owners in one
 
 ## Quick start
 
-1. Open the HTML. Click **Start assessment** to explore the included SCF example.
-2. For your own work, select **+ New**. Choose the framework, select controls, identify the subject and replace the sample with your inventory. Choose **Remove** for a manual review.
+1. Open the HTML. Choose a framework, select controls and name the system and assessment.
+2. Add any inventory or supporting files you have, then choose **Start assessment**. You can also start empty and attach evidence during review.
 3. In **Controls**, filter the table by group or review status. Record your decision and rationale. Use **Save & Next** to continue in the filtered order.
 4. In **Remediation**, check **Overdue** and **Unassigned**. Open a control to set an owner and due date.
 5. Open **Results** to see the decisions and evidence checks across the full scope. [Export the review](docs/how-to/verify-exports.md) before leaving the tab.
@@ -28,7 +28,7 @@ Review controls, link evidence to decisions and assign remediation owners in one
 
 [How the sections map to OSCAL](docs/reference/assessment-workflow.md) explains what the counts and group markers mean. To read existing results, drop the JSON into **Add evidence**. To check an inventory independently, select **Inventory checks only**.
 
-Choose **OSCAL** for inline examples or **New** to start a review with the sample inventory.
+Choose **OSCAL** for practice examples. To try a full assessment, download an example inventory below and add it under **New**.
 
 | Open | What you get |
 | --- | --- |
@@ -51,9 +51,9 @@ The viewer opens in dark mode. Use the sun icon at the top right to switch to li
 
 Open **Evidence** to search and preview files, inspect inventory mappings and link files to controls. To document a control, choose **Add evidence**, select files and click **Save & Exit**. For a review started with **New**, choose **Export → Save assessment (.zip)** on Controls, Evidence, Remediation or Results. Keep the ZIP private. It includes the original inventory, if supplied, and all saved attachments in scope. To continue, open **New assessment → Open saved assessment** and confirm **Resume assessment**. In Compare, use **Review with evidence (.zip)** to keep decisions and files. [Verify the download](docs/how-to/verify-exports.md#keep-the-files-behind-a-decision).
 
-**Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The button explains when a source has no attached pack.
+**Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The download appears only for sources with an attached pack.
 
-Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. Compare aligns rule IDs or control target IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
+Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. For imported reports, **Results** and **Compare** show the [OSCAL target outcome](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/) as **Satisfied** or **Not satisfied**. The finding drawer and CSV show any supplied severity separately. Compare aligns rule IDs or control target IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
 
 The reviewer can download the selected source file, save the individual finding rows as CSV or print to PDF. The page never runs a scan, launches a policy engine, writes to PostgreSQL or asserts organizational compliance. Schema validity says nothing about evidence quality.
 
@@ -130,7 +130,7 @@ Open [localhost:5180](http://localhost:5180). The container serves one HTML file
 
 ## Development
 
-For a local walkthrough, `npm run build -- --demo` writes `dist/demo.html` with editable demo reviewer and rationale values. Decisions still require a selection. The standard build and release package leave these fields blank for new decisions.
+For a local walkthrough, `npm run build -- --demo` writes `dist/demo.html` with a labeled sample CBOM and editable demo reviewer and rationale values. Decisions still require a selection. The standard build and release package leave these fields blank for new decisions.
 
 Use Node.js 24 or later, npm and the [OPA 1.23.3 compiler](https://github.com/open-policy-agent/opa/releases/tag/v1.23.3) on PATH. The build embeds the compiled Rego policy in the HTML. Docker supplies the compiler in the build stage. The browser evaluates the policy in memory.
 

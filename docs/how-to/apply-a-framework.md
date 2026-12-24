@@ -14,7 +14,7 @@ Use **Catalogs** to inspect reference material. Use the framework selector in **
 
 1. Open **Catalogs → Current** and search for **SCF 2026.4**. Select it and check **Source details**.
 2. Open a control to inspect its statement and available guidance. You can browse without an inventory. To return to the filtered list, choose **‹ Catalogs**.
-3. From SCF, choose **New assessment**. Confirm the scope and subject, replace or remove the sample inventory, then choose **Start assessment**. Your previous assessment stays on Dashboard.
+3. From SCF, choose **New assessment**. Confirm the scope and subject, add any evidence you have, then choose **Start assessment**. Your previous assessment stays on Dashboard.
 
 To inspect a crosswalk, choose **Mapped references** and search for **FFIEC**. The default includes all controls. Select a source control to narrow the export. A mapping identifies a related requirement. It carries no assessment decision.
 
