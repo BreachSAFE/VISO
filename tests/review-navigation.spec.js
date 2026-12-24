@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+const choose = require("./choose");
 const { test, expect } = require("@playwright/test");
 const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
@@ -19,8 +20,8 @@ test("Cancel Compare preserves a New assessment draft and discards the first com
   await page.click("#newassessment");
   await page.fill("#subject", "Portal");
   await page.fill("#assessmentname", "Quarterly review");
-  await page.selectOption("#framework", "csf-2");
-  await page.selectOption("#selectionmode", "groups");
+  await choose(page, "#framework", "csf-2");
+  await choose(page, "#selectionmode", "groups");
   const group = page.locator('#scopeoptions input[value="GV"]');
   await group.check();
   for (const stageFile of [true, false]) {
@@ -35,8 +36,8 @@ test("Cancel Compare preserves a New assessment draft and discards the first com
     await expect(page.locator("#drawer")).toBeHidden();
     await expect(page.locator("#subject")).toHaveValue("Portal");
     await expect(page.locator("#assessmentname")).toHaveValue("Quarterly review");
-    await expect(page.locator("#framework")).toHaveValue("csf-2");
-    await expect(page.locator("#selectionmode")).toHaveValue("groups");
+    await expect(page.locator("#framework")).toHaveAttribute("value", "csf-2");
+    await expect(page.locator("#selectionmode")).toHaveAttribute("value", "groups");
     await expect(group).toBeChecked();
     await expect(page.locator("#staged")).toBeHidden();
   }
@@ -60,8 +61,8 @@ test("returning from Frameworks retains setup, selected group and local inventor
   await page.click("#newassessment");
   await page.fill("#subject", "Vendor");
   await page.fill("#assessmentname", "Quarterly");
-  await page.selectOption("#framework", "csf-2");
-  await page.selectOption("#selectionmode", "groups");
+  await choose(page, "#framework", "csf-2");
+  await choose(page, "#selectionmode", "groups");
   const group = page.locator('#scopeoptions input[value="GV"]');
   await group.check();
   await page.setInputFiles("#file", resolve(__dirname, "../docs/tutorials/example.sbom.json"));
@@ -70,7 +71,7 @@ test("returning from Frameworks retains setup, selected group and local inventor
   await page.click("#newassessment");
   await expect(page.locator("#subject")).toHaveValue("Vendor");
   await expect(page.locator("#assessmentname")).toHaveValue("Quarterly");
-  await expect(page.locator("#framework")).toHaveValue("csf-2");
+  await expect(page.locator("#framework")).toHaveAttribute("value", "csf-2");
   await expect(group).toBeChecked();
   await expect(page.locator("#staged")).toContainText("example.sbom.json");
   await page.click("#setup [type=submit]");
@@ -154,7 +155,7 @@ test("paging survives a Summary round trip and resets after search", async ({ pa
 
 test("manual rationale closes a review without inventing an inventory result", async ({ page }) => {
   await page.click("#newassessment");
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
   await page.click("[data-review]");
@@ -198,7 +199,7 @@ test("New from Catalogs uses the inspected framework and keeps the earlier asses
   await page.fill("#libquery", "CSF 2.0");
   await page.click("[data-catalog]");
   await page.click("#startfromcatalog");
-  await expect(page.locator("#framework")).toHaveValue("csf-2");
+  await expect(page.locator("#framework")).toHaveAttribute("value", "csf-2");
   await page.fill("#subject", "Warehouse");
   await page.click("#setup [type=submit]");
   await expect(page.locator("#pack")).toContainText("NIST CSF 2.0");
@@ -232,7 +233,7 @@ test("New from Results ignores a previously inspected catalog", async ({ page })
   await page.click("#reviewsummary");
   await expect(page.locator("#pack")).toContainText("SCF 2026.4");
   await page.click("#newassessment");
-  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+  await expect(page.locator("#framework span")).toHaveText("SCF 2026.4");
 });
 
 test("open follow-ups explain a conflict without changing the reviewer decision", async ({page}) => {

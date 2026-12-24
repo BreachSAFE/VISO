@@ -35,13 +35,13 @@ function showDashboard() {
     }));
   const reviewedCount = new Set(items.filter(x => x.reviewed).map(x => x.who)).size;
   const maxOpen = Math.max(1, ...items.map(x => x.pending.length));
-  const frameworks = availableCatalogs().map(c => ({ c, linked: hasInventoryChecks(c) }));
+  const frameworks = availableCatalogs();
   const pending = items.flatMap(({ c, pending }) => pending.map(r => ({ ...r, c }))).sort((a,b) =>
     Number(Boolean(overdue(b))) - Number(Boolean(overdue(a))) || Number(b.unassigned) - Number(a.unassigned));
   const late = pending.filter(overdue).length, conflicts = pending.filter(conflictFilter).length;
   const tiles = metricTiles("overview", [
     ["frameworks", "Available frameworks", frameworks.length, "", "book",
-      [frameworks.filter(x => x.linked).length, "with checks", "manual only"]],
+      [frameworks.filter(hasInventoryChecks).length, "with checks", "manual only"]],
     ["assessments", "Active assessments", active.length, "pass", "review",
       [reviewedCount, "with decisions", "awaiting review"]],
     ["pending", "Open follow-ups", pending.length, "warning", "alert",
@@ -87,9 +87,7 @@ function showDashboard() {
     $("dashboard").querySelector(`[data-overview="${key}"]`).onclick = () =>
       choicePanel(title, placeholder, records.map((r,i) => choiceRow(i, ...describe(r))).join(""), i => choose(records[i]));
   }
-  bindPicker("frameworks", "Choose a framework", "Search frameworks", frameworks,
-    ({c, linked}) => [caption(c), num(activeRows(c).length) + " controls · " + inventoryCoverage(linked)],
-    ({c}) => startFromCatalog(c));
+  $("dashboard").querySelector('[data-overview="frameworks"]').onclick = () => chooseFramework(startFromCatalog);
   bindPicker("assessments", "Resume assessment", "Search assessments", items,
     x => [assessmentLabel(x.subject), `${caption(x.c)} · ${num(x.reviewed)} of ${num(x.count)} reviewed`],
     x => target(x.who, { section: "summary" }, x.c));

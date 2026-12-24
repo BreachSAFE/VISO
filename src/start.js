@@ -21,18 +21,8 @@ function startFromCatalog(starterCatalog) {
 function showAssessmentForm() {
   if (pendingSetup) {
     $("screen").replaceChildren(...pendingSetup.nodes);
-    const select = $("framework");
-    const selected = select.value;
-    if (select.options.length !== availableCatalogs().length + 1) {
-      select.replaceChildren(select.options[0]);
-      select.insertAdjacentHTML("beforeend", frameworkOptions());
-      select.value = selected;
-    }
     const requested = reviewView.starterCatalog;
-    if (requested && catalogKey(requested) !== selected) {
-      select.value = catalogKey(requested);
-      select.onchange();
-    }
+    if (requested && catalogKey(requested) !== $("framework").value) pendingSetup.setFramework(requested);
     return;
   }
   const reviewId = globalThis.crypto?.randomUUID?.();
@@ -52,9 +42,7 @@ function showAssessmentForm() {
           <small>Control catalog or resolved profile</small>
         </h3>
         <div>
-          <select id="framework" required aria-describedby="frameworkhint">
-            <option value="">Inventory checks only</option>${frameworkOptions(defaultFramework)}
-          </select>
+          <button type="button" id="framework" data-glyph="shield" aria-describedby="frameworkhint"></button>
           <p id="frameworkhint" class="sub" role="status"></p>
         </div>
       </section>
@@ -91,7 +79,7 @@ function showAssessmentForm() {
     </form>`;
 
   const attachments = [];
-  pendingSetup = { nodes: [...$("screen").children], attachments };
+  pendingSetup = { nodes: [...$("screen").children], attachments, setFramework };
   const form = $("setup"), subject = $("subject"), framework = $("framework");
   const drop = $("drop"), staged = $("staged"), error = $("error"), skip = $("skipfiles");
   const resume = $("resumezip"), remove = $("removefiles"), pickerBox = $("filepicker");
@@ -111,7 +99,6 @@ function showAssessmentForm() {
     $("controlscope").hidden = separate || !c;
     $("subjectstep").textContent = separate || !c ? "2" : "3";
     $("filestep").textContent = separate || !c ? "3" : "4";
-    framework.options[0].disabled = Boolean(attachments.length);
     $("filekind").textContent = resumed ? caption(resumed.catalog) : separate ? "Open separately" : c ? "Optional · Inventory or supporting files" : "Inventory checks only";
     drop.querySelector("span").textContent = (c ? "PDFs, screenshots, ZIPs and other files · " : "") + importHint();
     $("supportlimit").hidden = !c;
@@ -150,13 +137,15 @@ function showAssessmentForm() {
         ? " · " + num(count) + " with linked inventory evidence · " + num(rows.length - count) + " requiring other evidence"
         : " · " + num(count) + " with inventory checks available");
     $("showscope").disabled = !rows.length;
-    $("selectionmode").setCustomValidity(rows.length ? "" : "Select at least one control.");
+    $("selectionmode").setAttribute("aria-invalid", String(!rows.length));
   }
-  framework.onchange = () => {
-    selected = chooseControls(availableCatalogs().find(c => catalogKey(c) === framework.value), describe);
+  function setFramework(c) {
+    selector("framework", "Choose a framework", c ? caption(c) : "Inventory checks only", c ? catalogKey(c) : "",
+      () => chooseFramework(setFramework, framework.value, !attachments.length));
+    selected = chooseControls(c, describe);
     describe();
-  };
-  framework.onchange();
+  }
+  setFramework(defaultFramework);
   subject.oninput = () => { suggested = false; };
   function refreshFiles() {
     error.textContent = "";
@@ -250,7 +239,8 @@ function showAssessmentForm() {
       pendingSetup = undefined;
       return openSources(sources);
     }
-    if (!name || !c || !activeRows(c).length) return;
+    if (!c || !activeRows(c).length) return (c ? $("selectionmode") : framework).focus();
+    if (!name) return;
     const [inventory] = sources;
     if (!reviewId) {
       error.textContent = "Open the viewer as a local file, on localhost or over HTTPS to start an assessment.";

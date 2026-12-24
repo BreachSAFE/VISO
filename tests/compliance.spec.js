@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  */
+const choose = require("./choose");
 const { test, expect } = require("@playwright/test");
 const { randomUUID } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
@@ -14,14 +15,6 @@ async function rerunInventory(page) {
   await page.click("#pack");
   await page.click(".inventory-checks > summary");
   await page.click("#drawer [data-act=reassess]");
-}
-async function choose(page, selector, option) {
-  await page.click(selector);
-  const row = typeof option === "string" ? page.locator(`[data-choice="${option}"]`)
-    : page.locator("[data-choice]").filter({ has: page.getByText(option.label, { exact: true }) });
-  const folded = row.locator("xpath=ancestor::details[not(@open)]");
-  if (await folded.count()) await folded.locator("summary").first().click();
-  await row.click();
 }
 async function stageInventory(page, name = "example-gap.cdx.json") {
   await page.setInputFiles("#file", resolve(__dirname, "../docs/tutorials", name));
@@ -44,7 +37,7 @@ async function openExport(page) {
 }
 async function openFiles(page, files) {
   if (await page.locator("#setup").isVisible()) {
-    await page.selectOption("#framework", "");
+    await choose(page, "#framework", "");
     await page.setInputFiles("#file", files);
     await expect(page.locator("#staged")).toBeVisible();
     await page.click("#setup [type=submit]");
@@ -616,7 +609,7 @@ test("reject other input formats and preserve gaps and skipped checks", async ({
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(doc)),
     });
-  await page.selectOption("#framework", "");
+  await choose(page, "#framework", "");
   await open({ results: [] });
   await expect(page.locator("#error")).toContainText("CycloneDX 1.7");
   const empty = { bomFormat: "CycloneDX", specVersion: "1.7", components: [] };
@@ -660,7 +653,7 @@ test("apply a framework first, then reassess the loaded CBOM without another upl
   await page.fill("#libquery", "CSF 2.0");
   await page.click("[data-catalog]");
   await page.click("#startfromcatalog");
-  await expect(page.locator("#framework")).toHaveValue("csf-2");
+  await expect(page.locator("#framework")).toHaveAttribute("value", "csf-2");
   await expect(page.locator("#drawer")).toBeHidden();
   await stageInventory(page, "example.cdx.json");
   await page.click("#setup [type=submit]");
@@ -1694,10 +1687,15 @@ test("Assess starts separate manual reviews without an inventory", async ({ page
   await page.goto(url);
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
-  await expect(page.locator("#framework optgroup option")).toHaveCount(46);
+  const rail = page.locator("#nav a[inert]");
+  await expect(rail).toHaveText(["Controls", "Evidence", "Remediation", "Results"]);
+  await page.click("#framework");
+  await expect(page.locator("#drawer [data-choice]:not([data-choice=''])")).toHaveCount(46);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#framework")).toBeFocused();
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");
-  await page.selectOption("#framework", "csf-2");
+  await choose(page, "#framework", "csf-2");
   await page.fill("#subject", "   ");
   await start.click();
   await expect(start).toBeVisible();
@@ -1718,7 +1716,7 @@ test("Assess starts separate manual reviews without an inventory", async ({ page
   await expect(page.locator(".overview")).toContainText("1 of 106 manually reviewed");
   await page.click("#newassessment");
   await page.fill("#subject", "Second scope");
-  await page.selectOption("#framework", "csf-2");
+  await choose(page, "#framework", "csf-2");
   await start.click();
   await expect(page.locator(".overview")).toContainText("0 of 106 manually reviewed");
   await choose(page, "#target", first);
@@ -1738,13 +1736,13 @@ test("Catalogs can start a manual review and Compare never auto-loads a pair", a
   await expect(page.locator("#cbomdrop2")).toBeVisible();
   await expect(page.locator(".peer")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.locator("nav .railtitle:visible")).toHaveText(["Analysis", "Reference"]);
+  await expect(page.locator("nav .railtitle:visible")).toHaveText(["Assessment", "Analysis", "Reference"]);
   await expect(page.locator("nav .railtitle + [data-page=compare]")).toBeVisible();
   await expect(page.locator("nav .railtitle + [data-page=library]")).toHaveText("Catalogs");
   await page.click("nav [data-page=library]");
   await page.locator("[data-catalog]", {hasText:"SCF 2026.4"}).click();
   await page.click("#startfromcatalog");
-  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+  await expect(page.locator("#framework span")).toHaveText("SCF 2026.4");
   await page.fill("#subject", "Corporate");
   await page.click("#setup button[type=submit]");
   await expect(page.locator(".overview")).toContainText("0 of 1,606 manually reviewed");
@@ -1759,14 +1757,14 @@ test("framework first setup checks the selected file, supports removal and never
   await expect(page.locator("#setup h3 small")).toHaveText([
     "Control catalog or resolved profile", "Controls in scope", "Assessment subject", "Optional · Inventory or supporting files",
   ]);
-  await expect(page.getByRole("combobox", { name: "Choose a framework" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Choose a framework,/ })).toBeVisible();
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
   await expect(page.locator("#setup")).not.toContainText(/Example data|Review a file/);
   const suggestion = await page.inputValue("#subject");
-  await page.selectOption("#framework", "");
+  await choose(page, "#framework", "");
   await start.click();
   await expect(page.locator("#framework")).toBeFocused();
-  await page.selectOption("#framework", "csf-2");
+  await choose(page, "#framework", "csf-2");
   await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 2 inventory checks available");
   await page.setInputFiles("#file", [cbomFile("One"), assessment("Old review", "satisfied")]);
   await expect(page.locator("#error")).toContainText("Compare two inventories");
@@ -1785,7 +1783,7 @@ test("framework first setup checks the selected file, supports removal and never
   await page.setInputFiles("#file", require.resolve("../docs/tutorials/example.sbom.json"));
   await expect(page.locator("#staged")).toContainText("SBOM");
   await expect(page.locator("#frameworkhint")).toHaveText("In scope · 106 outcomes · 1 inventory check linked");
-  await page.selectOption("#framework", { label: "SCF 2026.4" });
+  await choose(page, "#framework", { label: "SCF 2026.4" });
   await expect(page.locator("#scopeinfo")).toContainText("1 with linked inventory evidence");
   await page.click("#removefiles");
   await expect(page.locator("#subject")).toHaveValue("Payments");
@@ -1804,7 +1802,7 @@ test("named assessments share an inventory fingerprint and keep independent revi
   const file = cbomFile("Actual source");
   const digest = require("node:crypto").createHash("sha256").update(file.buffer).digest("hex");
   const begin = async (label) => {
-    await page.selectOption("#framework", "csf-2");
+    await choose(page, "#framework", "csf-2");
     await page.fill("#subject", "Payments");
     await page.fill("#assessmentname", label);
     await page.locator("#drop").evaluate((element, text) => {
@@ -1869,13 +1867,13 @@ test("one picker recognizes OSCAL results, preserves setup on removal and opens 
   await page.goto(url);
   await expect(page.locator("#filepicker input[type=file]")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /Open files|Import OSCAL/ })).toHaveCount(0);
-  await page.selectOption("#framework", "csf-2");
+  await choose(page, "#framework", "csf-2");
   await page.fill("#subject", "Billing");
   await page.setInputFiles("#file", assessment("External findings", "satisfied"));
   await expect(page.locator("#setup [type=submit]")).toHaveText("Open assessment results");
   await page.click("#removefiles");
   await expect(page.locator("#subject")).toHaveValue("Billing");
-  await expect(page.locator("#framework")).toHaveValue("csf-2");
+  await expect(page.locator("#framework")).toHaveAttribute("value", "csf-2");
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click("#drop")]);
   await chooser.setFiles(assessment("External findings", "satisfied"));
   await page.getByRole("button", { name: "Open assessment results" }).click();
@@ -1893,13 +1891,17 @@ test("setup fits narrow screens and the header leaves the logo clear in both the
     await page.setViewportSize({ width, height: 850 });
     await page.click("#theme");
     const select = await page.locator("#framework").boundingBox();
+    const nav = page.locator("#nav");
+    expect(await nav.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(page.locator("#setup .selector[aria-haspopup=dialog]")).toHaveCount(2);
     const drop = await page.locator("#drop").boundingBox();
     expect(select.width).toBeCloseTo(drop.width, 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.selectOption("#framework", "csf-2");
+    await choose(page, "#framework", "csf-2");
     await page.fill("#subject", "Service " + width);
     await page.click("#setup [type=submit]");
     await expect(page.locator(width > 1130 ? "#nav #newassessment" : ".tools #newassessment")).toBeVisible();
+    await expect(page.locator("#nav a[inert]")).toHaveCount(0);
     const logo = await page.locator(".rail .logo").boundingBox();
     const action = await page.locator("#newassessment").boundingBox();
     if (width > 1130) {
@@ -1921,7 +1923,7 @@ test("a review requires a name and repeated defaults are distinguishable", async
   await expect(field).toBeFocused();
   await field.fill(suggested);
   for (const expected of ["Billing · " + suggested, "Billing · " + suggested + " (2)"]) {
-    await page.selectOption("#framework", "csf-2");
+    await choose(page, "#framework", "csf-2");
     await page.fill("#subject", "Billing");
     await page.click("#setup [type=submit]");
     await expect(page.locator("#target span")).toHaveText(expected);
@@ -1938,7 +1940,7 @@ test("demo refresh restores an editable SCF assessment with fresh sample evidenc
   const start = page.getByRole("button", { name: "Start assessment" });
   async function expectSample() {
     await expect(subject).toHaveValue(/^cv-sample-subject-\d{8}-\d{6}-[0-9a-f]{6}$/);
-    await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+    await expect(page.locator("#framework span")).toHaveText("SCF 2026.4");
     await expect(page.locator("#staged")).toContainText("Loaded · Sample CBOM");
     await expect(page.locator("#filehint")).toContainText("multiple files");
   }
@@ -1973,8 +1975,8 @@ for (const [file, result] of [["example-gap.cdx.json", "Evidence gap"], ["exampl
 test("SCF group selection limits the draft and survives reassessment and a catalog switch", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await page.selectOption("#framework", { label: "SCF 2026.4" });
-  await page.selectOption("#selectionmode", "groups");
+  await choose(page, "#framework", { label: "SCF 2026.4" });
+  await choose(page, "#selectionmode", "groups");
   await page.setInputFiles("#file", cbomFile("Scoped review"));
   await expect(page.locator("#staged")).toBeVisible();
   await page.click("#setup [type=submit]");
@@ -1999,8 +2001,8 @@ test("SCF group selection limits the draft and survives reassessment and a catal
 
 test("TDA-21 exports separate field results and provenance for the same control", async ({ page }) => {
   await page.goto(url);
-  await page.selectOption("#framework", { label: "SCF 2026.4" });
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#framework", { label: "SCF 2026.4" });
+  await choose(page, "#selectionmode", "custom");
   await page.fill("#controlfilter", "tda-21");
   await page.check('#scopeoptions input[value="tda-21"]');
   const doc = require("../docs/tutorials/example.sbom.json");
@@ -2062,8 +2064,8 @@ test("TDA-21 exports separate field results and provenance for the same control"
 test("explicit profile IDs only, no remote import or silent expansion", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await page.selectOption("#framework", { label: "SCF 2026.4" });
-  await page.selectOption("#selectionmode", "profile");
+  await choose(page, "#framework", { label: "SCF 2026.4" });
+  await choose(page, "#selectionmode", "profile");
   const upload = async selection => {
     const profile = {imports:[{href:"https://example.invalid/catalog.json",...selection}]};
     await page.setInputFiles("#scopefile", {name:"profile.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({profile}))});
@@ -2085,7 +2087,7 @@ test("explicit profile IDs only, no remote import or silent expansion", async ({
 test("explicit profile source and digest survive save and resume offline", async ({page}) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await page.selectOption("#selectionmode", "profile");
+  await choose(page, "#selectionmode", "profile");
   const href = "https://example.invalid/unrelated-catalog.json";
   const buffer = Buffer.from(JSON.stringify({ profile: { imports: [
     {href, "include-controls":[{"with-ids":["gov-01"]}]}
@@ -2117,7 +2119,7 @@ test("mixed inventory retains the software identity gap on the same CSF outcome"
   const doc = JSON.parse(f.buffer);
   doc.components.push({type:"library",name:"Example library",version:"1.2"});
   await page.goto(url);
-  await page.selectOption("#framework", "csf-2");
+  await choose(page, "#framework", "csf-2");
   await page.setInputFiles("#file",{...f,buffer:Buffer.from(JSON.stringify(doc))});
   await expect(page.locator("#staged")).toBeVisible();
   await page.click("#setup [type=submit]");
@@ -2135,7 +2137,7 @@ test("mixed inventory retains the software identity gap on the same CSF outcome"
 test("profile and inventory share the drop zone without mixing their files", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await page.selectOption("#selectionmode", "profile");
+  await choose(page, "#selectionmode", "profile");
   const profile = page.locator("#scopedrop"), inventory = page.locator("#drop");
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 940 });
@@ -2253,8 +2255,8 @@ test("group tabs intersect with review status without shrinking the exported ass
 test("NIST tabs come from the catalog and honor the selected baseline", async ({ page }) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await page.selectOption("#framework", "csf-2");
-  await page.selectOption("#selectionmode", "groups");
+  await choose(page, "#framework", "csf-2");
+  await choose(page, "#selectionmode", "groups");
   await page.check('#scopeoptions input[value="GV"]');
   await page.check('#scopeoptions input[value="PR"]');
   await page.click("#setup [type=submit]");
@@ -2263,7 +2265,7 @@ test("NIST tabs come from the catalog and honor the selected baseline", async ({
   await expectControlPages(page, 31);
   await expect(page.locator("#reviewfilter")).toContainText("GOVERN");
   await page.click("#newassessment");
-  await page.selectOption("#framework", { label: "NIST SP 800-53 Rev. 5 · HIGH" });
+  await choose(page, "#framework", { label: "NIST SP 800-53 Rev. 5 · HIGH" });
   await page.click("#setup [type=submit]");
   await expect(page.locator("[data-group=qts]")).toHaveCount(0);
   await page.click("[data-group=sc]");
@@ -2286,7 +2288,7 @@ test("catalog containment defines the group even when IDs have unrelated prefixe
 
 test("Save and next follows the filtered order through status changes and stops at the last match", async ({page}) => {
   await page.goto(url);
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   for (const id of ["ast-01","gov-01","gov-02"])
     await page.check(`#scopeoptions input[value="${id}"]`);
   await page.click("#setup [type=submit]");
@@ -2315,7 +2317,7 @@ test("group progress distinguishes inventory, pending review and final decisions
   await page.context().setOffline(true);
   await page.goto(url);
   await stageInventory(page);
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   for (const id of ["gov-01","qts-07"])
     await page.check('#scopeoptions input[value="' + id + '"]');
   await page.click("#setup [type=submit]");
@@ -2373,7 +2375,7 @@ test("evidence filters live in Review summary and drill into distinct controls",
   await page.context().setOffline(true);
   await page.goto(url);
   await stageInventory(page);
-  await page.selectOption("#framework", "csf-2");
+  await choose(page, "#framework", "csf-2");
   await page.click("#setup [type=submit]");
   for (const [filter, id] of [["Controls with evidence gaps","PR.DS-02"],["Fields present","ID.AM-02"]]) {
     await page.click("#reviewsummary");
@@ -2412,7 +2414,7 @@ test.describe("offline catalog review", () => {
   async function startManual(page) {
     await page.context().setOffline(true);
     await page.goto(url);
-    await page.selectOption("#framework", { label: "NIST SP 800-53 Rev. 5" });
+    await choose(page, "#framework", { label: "NIST SP 800-53 Rev. 5" });
     await page.fill("#subject", "Inventory review");
     await page.click("#setup [type=submit]");
   }
@@ -2502,7 +2504,7 @@ test("Coverage uses the selected SCF scope before and after a catalog switch", a
   await page.goto(url);
   for (const group of ["gov", "qts"]) {
     await stageInventory(page);
-    await page.selectOption("#selectionmode", "groups");
+    await choose(page, "#selectionmode", "groups");
     await page.check(`#scopeoptions input[value="${group}"]`);
     await page.click("#setup [type=submit]");
     await choose(page, "#pack", { label: "NIST CSF 2.0" });
@@ -2531,7 +2533,7 @@ test("summary reconciles full scope, filtered rows, owner and exported evidence"
   await page.context().setOffline(true);
   await page.goto(url);
   await stageInventory(page);
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   for (const id of ["cry-04","gov-01"])
     await page.check(`#scopeoptions input[value="${id}"]`);
   await page.click("#setup [type=submit]");
@@ -2600,7 +2602,7 @@ test("manual summary separates work from assignments and preserves the printed s
   const subject = "Administration ".repeat(9).trim();
   await page.fill("#subject",subject);
   const reviewName = await page.inputValue("#assessmentname");
-  await page.selectOption("#selectionmode","groups");
+  await choose(page, "#selectionmode", "groups");
   await page.check('#scopeoptions input[value="gov"]');
   await page.click("#setup [type=submit]");
   await expect(page.locator("#target")).toHaveAttribute("title",subject + " · " + reviewName);
@@ -2650,7 +2652,7 @@ test("save and resume a scoped review offline, reject damaged files without repl
   await page.goto(url);
   await page.setInputFiles("#file",file);
   await expect(page.locator("#staged")).toContainText("Service");
-  await page.selectOption("#selectionmode","custom");
+  await choose(page, "#selectionmode", "custom");
   await page.check('#scopeoptions input[value="cry-04"]');
   await page.fill("#subject","Payroll");
   await page.fill("#assessmentname","Annual");
@@ -2764,7 +2766,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.locator("#drawer [data-choice]:visible").first().click();
   await page.fill("#subject", "Payroll");
   const reviewName = await page.inputValue("#assessmentname");
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
   await page.click("[data-review]");
@@ -2856,7 +2858,7 @@ test("saved assessment requires the exact local catalog, including its control t
   await expect(page.locator("#catalogstatus")).toContainText("controls loaded");
   await page.keyboard.press("Escape");
   await page.click("#newassessment");
-  await page.selectOption("#framework", "catalog-" + catalog.uuid + "@1");
+  await choose(page, "#framework", "catalog-" + catalog.uuid + "@1");
   await page.click("#setup [type=submit]");
   await openExport(page);
   const [download] = await Promise.all([page.waitForEvent("download"),page.click("#reviewzip")]);
@@ -2904,7 +2906,7 @@ test("Dashboard archives only after confirmation and restores the same review in
   await dashboard.click();
   await button("First").click();
   await page.click("#confirmarchive");
-  await expect(page.locator("#reviewlink")).toBeHidden();
+  await expect(page.locator("#reviewlink")).toHaveAttribute("inert", "");
   await page.locator("[data-restore]").filter({hasText:"Second"}).click();
   await expect(page.locator(".dash-name strong")).toHaveText("Second · " + reviewName);
   await page.click(".dash-name");
@@ -2982,13 +2984,13 @@ test("Catalog browsing and the framework picker retain the subject when only its
 test("financial catalogs are available offline without automatic evidence credit", async ({page}) => {
   await page.context().setOffline(true);
   await page.goto(url);
-  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+  await expect(page.locator("#framework span")).toHaveText("SCF 2026.4");
   for (const [label, count] of [
     ["NCUA · 12 CFR Part 748", 61],
     ["NCUA Part 748 · Cybersecurity selection", 42],
     ["FFIEC · Information Security", 79],
   ]) {
-    await page.selectOption("#framework", { label });
+    await choose(page, "#framework", { label });
     await expect(page.locator("#scopeinfo")).toHaveText(count + " selected · 0 with inventory checks available");
     await page.click("#setup [type=submit]");
     await expect(page.locator("#pack")).toContainText(label);
@@ -3012,7 +3014,7 @@ test("save separate frameworks of one assessment and reopen each scope offline",
   await page.goto(url);
   await page.setInputFiles("#file", file);
   await expect(page.locator("#staged")).toContainText("Payroll");
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
   for (const [label, id, decision, owner] of cases) {
@@ -3080,7 +3082,7 @@ test("owner and deadline edits preserve the determination across ZIP resume", as
   const original = { reviewer: "Alex", decision: "Needs evidence", time: "2026-07-01T09:00:00.000Z" };
   await page.clock.setFixedTime(new Date(original.time));
   await page.goto(url);
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
   await page.click("[data-review]");
@@ -3120,7 +3122,7 @@ test("setup accepts supporting files, links evidence twice and saves one verifie
   const { zipSync, unzipSync, strFromU8 } = require("fflate");
   const { createHash } = require("node:crypto");
   await page.goto(url);
-  await page.selectOption("#selectionmode", "custom");
+  await choose(page, "#selectionmode", "custom");
   for (const id of ["gov-01", "cry-04"]) await page.check(`#scopeoptions input[value="${id}"]`);
   // Playwright provides PDF printing in Chromium. Use real screenshots on the other engines.
   const proof = browserName === "chromium"
@@ -3186,9 +3188,9 @@ test("ordinary ZIPs are supporting evidence, failed resume preserves setup and i
   const { zipSync } = require("fflate");
   await page.goto(url);
   const zip = {name:"records.zip",mimeType:"application/zip",buffer:Buffer.from(zipSync({"notes.txt":Buffer.from("minutes")}))};
-  await page.selectOption("#framework", "");
+  await choose(page, "#framework", "");
   await expect(page.locator("#drop")).not.toContainText("screenshots");
-  await page.selectOption("#framework", { label: "SCF 2026.4" });
+  await choose(page, "#framework", { label: "SCF 2026.4" });
   await expect(page.locator("#drop")).toContainText("screenshots");
   await page.setInputFiles("#savedfile",zip);
   await expect(page.locator("#error")).toContainText("choose a framework and use Add evidence");

@@ -314,6 +314,17 @@ $("navmore").onclick = () => {
       `<h3>${el.textContent}</h3>`).join(""));
 };
 
+function selector(id, title, value, key, open) {
+  const button = $(id);
+  button.className = "btn selector";
+  button.title = value;
+  button.value = key;
+  button.setAttribute("aria-label", title + ", " + value);
+  button.setAttribute("aria-haspopup", "dialog");
+  button.innerHTML = icon(button.dataset.glyph) + `<span>${esc(value)}</span>` + icon("chev");
+  button.onclick = () => { button.focus({ preventScroll: true }); open(); };
+}
+
 function top() {
   const hasReport = Boolean(bundle[t]) && page !== "new";
   const reference = page === "library" || page === "learn";
@@ -327,28 +338,22 @@ function top() {
   $("openfiles").hidden = assessing || page === "dashboard" || reference;
   placeNew();
   filters.hidden = !showReport;
-  $("reviewsummary").hidden = !bundle[t] || !applied;
-  $("remediationlink").hidden = $("reviewsummary").hidden;
+  const empty = !bundle[t];
+  const proof = document.querySelector('nav [data-page="proof"]');
+  for (const link of [$("reviewlink"), proof, $("remediationlink"), $("reviewsummary")]) {
+    link.inert = empty;
+  }
+  $("reviewsummary").hidden = $("remediationlink").hidden = !empty && !applied;
   $("remediationlink").querySelector("small").textContent = "";
-  $("reviewlink").hidden = !bundle[t];
-  $("assessmentnav").hidden = $("reviewlink").hidden;
-  $("reviewlink").querySelector("span").textContent = applied ? "Controls" : "Results";
+  $("reviewlink").querySelector("span").textContent = empty || applied ? "Controls" : "Results";
   document.querySelector('[data-act="export"]').hidden = !showReport;
   if (!showReport) $("asof").textContent = "";
-  document.querySelector('nav [data-page="proof"]').hidden =
-    !bundle[t] || (applied ? !bundle[t].reviewId : !hasReport);
+  proof.hidden = !empty && (applied ? !bundle[t].reviewId : !hasReport);
   const route = reviewView.section || (starting ? "new" : page);
   markPage(route);
   rememberView(route, showReport && !uploaded() && !bundle[t].reviewId);
   if (!showReport) return;
   const x = bundle[t];
-  function selector(id, title, value, key, open) {
-    const button = $(id);
-    button.querySelector("span").textContent = button.title = value;
-    button.setAttribute("aria-label", title + ", " + value);
-    button.value = key;
-    button.onclick = () => { button.focus({ preventScroll:true }); open(); };
-  }
   selector("target", "Select assessment", assessmentLabel(x), t, () => showSubjects(assessing));
   selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], applied ? catalogKey(applied) : k, () => showFrameworks(true));
   for (const id of ["leftsource", "rightsource"])
