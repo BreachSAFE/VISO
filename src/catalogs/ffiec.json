@@ -1,0 +1,13 @@
+{
+  "edition": "2016-09",
+  "oscal": "1.2.3",
+  "catalogs": {
+    "full": {
+      "file": "FFIEC Information Security - English (en-US)/JSON/oscal-catalog-2016.09.json",
+      "sha256": "4f357b98c321b3eb429405f9c75d6cbbd0b6ea1aa1835a3e39d91c97926d0872",
+      "controls": 79
+    }
+  },
+  "repo": "BreachSAFE/breachsafe-oscal-ffiec",
+  "revision": "0cc439e4c7a4dbd2697b7722ca741d7fe175d13c"
+}

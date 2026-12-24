@@ -113,7 +113,7 @@ function showEvidence(c, controls, rows) {
   }
   const { tiles, visible } = worklist(entries, [
     ["", "All evidence", "", null, "clip"],
-    ["linked", "Linked", "pass", item => item.links.length],
+    ["linked", "Linked", "info", item => item.links.length],
     ["unlinked", "Unlinked", "warning", item => !item.links.length, "missing"],
   ]);
   const passed = checks.filter(check => check.pass).length;
@@ -122,7 +122,7 @@ function showEvidence(c, controls, rows) {
     ${tiles}
     <div class="panel proof-list">
       <div class="panelhead spread"><div><h3>Evidence register</h3>
-        <p class="sub">${fileSize(attachmentBytes())} of ${attachmentBudgetMiB} MiB used for attachments in this tab</p></div>
+        <p class="sub">${fileSize(attachmentBytes())} of ${attachmentBudgetMiB} MiB used for attachments in this tab${subject.inventoryBytes ? " · Inventory excluded" : ""}</p></div>
         <label class="search">${icon("search")}<input type="search" id="proofquery" aria-label="Search evidence" placeholder="File, hash, control or reviewer"></label>
       </div>
       <div class="proof-row proof-key"><span>File</span><span>Controls in scope</span><span>Size</span></div>
@@ -157,7 +157,7 @@ function showEvidence(c, controls, rows) {
       return `<button class="proof-row" data-file="${i}" aria-haspopup="dialog">
         <span>${icon(inventory ? "db" : "clip")}<span><b>${esc(file.name)}</b>
           <small>${inventory ? esc(subject.evaluation.kind) + " · Inventory checks" : subject.attachments?.includes(file) ? "Assessment file" : "Control attachment"}</small></span></span>
-        <span class="pill ${links.length ? "pass" : "warning"}">${esc(label || "Unlinked")}</span>
+        <span class="pill ${links.length ? "info" : "warning"}">${esc(label || "Unlinked")}</span>
         <span class="mono">${fileSize(file.bytes.length)}</span>${icon("chev")}</button>`;
     }).join("") || `<p class="empty">${empty}</p>`;
     list.onclick = e => {

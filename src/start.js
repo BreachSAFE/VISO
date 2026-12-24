@@ -38,7 +38,7 @@ function showAssessmentForm() {
   const reviewId = globalThis.crypto?.randomUUID?.();
   const today = new Date().toISOString();
   const stamp = today.slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
-  const suggestedName = reviewId ? "cv-sample-subject-" + stamp + "-" + reviewId.slice(0, 6) : "";
+  const suggestedName = reviewId ? (examples.review ? "cv-sample-subject-" : "Subject-") + stamp + "-" + reviewId.slice(0, 6) : "";
   const defaultFramework = reviewView.starterCatalog || availableCatalogs().find(scfName);
   $("screen").innerHTML = `
     <div class="summary-head spread setup-heading">
@@ -225,7 +225,7 @@ function showAssessmentForm() {
   }
   bindFileDrop(drop, $("file"), files => pick(files));
   bindFileDrop(resume, $("savedfile"), files => pick(files, true));
-  if (reviewId && inventoryPolicy) {
+  if (reviewId && inventoryPolicy && starterSample) {
     const sample = starterSample;
     try {
       stageFiles([{ ...sample, sample: true, name: "Sample · " + sample.cbom.metadata.component.name,
@@ -266,7 +266,8 @@ function startReview(reviewId, { catalog: c, subject: name, name: assessmentName
   bundle[reviewId] = {
     ...inventory, inventoryName: inventory?.name,
     attachments: attachments?.length ? attachments : undefined,
-    selection: c.scope ? c : undefined,
+    // Browsing another framework must not change the dashboard or lose an export.
+    tracked: new Map([[catalogKey(c), c]]),
     name, reviewId, assessmentName, occurrence: matches.length + 1,
     at: new Date().toISOString(), packs: {},
   };

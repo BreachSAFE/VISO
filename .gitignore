@@ -10,5 +10,6 @@ __pycache__/
 *.zip
 *.html
 !src/shell.html
+!docs/tutorials/viso-tour.html
 .env*
 policies/inventory.wasm

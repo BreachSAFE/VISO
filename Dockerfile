@@ -22,6 +22,8 @@ RUN npm run package
 
 FROM busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
 LABEL org.opencontainers.image.title="BreachSAFE VISO" \
+      org.opencontainers.image.description="Offline control reviews, evidence and OSCAL assessment results" \
+      org.opencontainers.image.source="https://github.com/BreachSAFE/VISO-OSS" \
       org.opencontainers.image.url="https://breachsafe.io"
 WORKDIR /usr/share/doc/compliance-viewer
 COPY --chmod=0444 LICENSE.txt NOTICE LICENSES/PolyForm-Noncommercial-1.0.0.txt ./
@@ -29,4 +31,5 @@ WORKDIR /www
 COPY --from=build --chmod=0444 /build/release/BreachSAFE-Compliance-Viewer.html ./index.html
 USER 65532:65532
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s CMD ["wget", "-q", "-T", "3", "--spider", "http://127.0.0.1:8080/"]
 ENTRYPOINT ["httpd", "-f", "-p", "8080", "-h", "/www"]

@@ -38,7 +38,7 @@ test("Cancel Compare preserves a New assessment draft and discards the first com
     await expect(page.locator("#framework")).toHaveValue("csf-2");
     await expect(page.locator("#selectionmode")).toHaveValue("groups");
     await expect(group).toBeChecked();
-    await expect(page.locator("#staged")).toContainText("Sample CBOM");
+    await expect(page.locator("#staged")).toBeHidden();
   }
 });
 
@@ -82,7 +82,6 @@ test("returning from Frameworks retains setup, selected group and local inventor
 
 test("browser history restores the subject and queue after switching assessments", async ({ page }) => {
   await page.click("#newassessment");
-  await page.click("#removefiles");
   await page.fill("#subject", "Vendor");
   await page.click("#setup [type=submit]");
   await page.locator("#reviewrows [data-review]").first().click();
@@ -155,7 +154,6 @@ test("paging survives a Summary round trip and resets after search", async ({ pa
 
 test("manual rationale closes a review without inventing an inventory result", async ({ page }) => {
   await page.click("#newassessment");
-  await page.click("#removefiles");
   await page.selectOption("#selectionmode", "custom");
   await page.check('#scopeoptions input[value="gov-01"]');
   await page.click("#setup [type=submit]");
@@ -256,6 +254,10 @@ test("open follow-ups explain a conflict without changing the reviewer decision"
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
   await page.selectOption("#reason","Evidence gap");
+  await expect(page.locator("[data-review]")).toHaveCount(0);
+  await expect(page.locator(".remediation-list")).toContainText("No items in this view match the selected reason");
+  await page.click("[data-bucket=conflict]");
+  await expect(page.locator("#reason")).toHaveValue("Evidence gap");
   await expect(page.locator("[data-review]").first()).toContainText("Evidence gap");
   await page.click("#reviewsummary");
   await page.locator(".summary-head [data-metric]").click();
@@ -380,7 +382,6 @@ test("Evidence uses scoped OSCAL export and keeps files separate between reviews
 
 test("Manual review lists a control attachment once and previews the screenshot on mobile", async ({page}) => {
   await page.click("#newassessment");
-  await page.click("#removefiles");
   await page.click("#setup [type=submit]");
   await page.click("nav [data-page=proof]");
   await expect(page.locator("#proofrows")).toContainText("Add a supporting file");

@@ -10,12 +10,12 @@
 
 Choose **+ New**. On smaller screens, **+ New** sits beside the theme button.
 
-The starter is ready to run with sample evidence. For a real review, confirm all four steps.
+The standard viewer starts with an empty evidence list. The demo build loads a labeled example inventory.
 
 1. **Choose a framework.** Select a control catalog or resolved baseline.
 2. **Choose controls.** Include all active controls, select groups, select individual controls or import explicit control IDs from one OSCAL profile. The viewer does not fetch external imports or apply tailoring.
 3. **Identify the target.** Replace the suggested subject with the system, service or organization you are assessing. Keep the suggested date-based assessment name or enter your own. Each review requires a name.
-4. **Add evidence.** Choose a PDF, screenshot, ZIP or other supporting file for manual review. Add a CycloneDX 1.7 SBOM or CBOM in JSON for automated field checks. Your first selection replaces the sample. Use **Remove** to start with no files.
+4. **Add evidence.** Choose a PDF, screenshot, ZIP or other supporting file for manual review. Add a CycloneDX 1.7 SBOM or CBOM in JSON for automated field checks. Skip this step to start a manual review. In the demo, choose **Remove** to clear the sample first.
 
 Select **Start assessment**. Without an inventory, every control starts unassessed. Open a control, check the files that support it, enter your decision, reviewer and rationale, then choose **Save & Exit**. You can link the same file to several controls. A field check alone cannot establish compliance.
 

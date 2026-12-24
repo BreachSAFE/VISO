@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Share the same filter UI and predicates for counts and visible rows.
-function worklist(items, filters, extra = []) {
-  const groups = new Map([...filters, ...extra].map(([key,,,match]) => [key, match ? items.filter(match) : items]));
+function worklist(items, filters) {
+  const groups = new Map(filters.map(([key,,,match]) => [key, match ? items.filter(match) : items]));
   const selected = reviewView.bucket || "";
   return {
     tiles: metricTiles("bucket", filters.map(([key, label, tone, , glyph]) =>
       [key, label, groups.get(key).length, tone, glyph]), selected),
-    visible: groups.get(selected) ?? items, groups,
+    visible: groups.get(selected) ?? items,
   };
 }
 function bindWorklist() {
@@ -21,32 +21,35 @@ function bindWorklist() {
 // Due through the end of the local calendar day. Only applied to open items.
 const overdue = r => r.review?.dueDate && Date.parse(r.review.dueDate + "T00:00") < new Date().setHours(0, 0, 0, 0);
 
-// Use the selected framework of each assessment in this workspace only.
+// Count assessments once. Each tracked framework owns its decisions and backlog.
 function showDashboard() {
-  const assessments = Object.entries(bundle).filter(([, x]) => x.reviewId && x.framework);
+  const entries = Object.entries(bundle);
+  const assessments = entries.filter(([, x]) => x.tracked);
+  const reports = entries.filter(([, x]) => x.assessmentUuid);
   const archived = assessments.filter(([, x]) => x.archived);
-  const items = assessments.filter(([, x]) => !x.archived)
-    .map(([who, subject]) => {
-      const c = subject.framework;
+  const active = assessments.filter(([, x]) => !x.archived);
+  const items = active.flatMap(([who, subject]) =>
+    [...subject.tracked.values()].map(c => {
       const rows = activeRows(c).map(([id]) => controlResult(c, id, who));
-      return { who, subject, ...reviewTotals(rows) };
-    });
+      return { who, subject, c, ...reviewTotals(rows) };
+    }));
+  const reviewedCount = new Set(items.filter(x => x.reviewed).map(x => x.who)).size;
   const maxOpen = Math.max(1, ...items.map(x => x.pending.length));
   const frameworks = availableCatalogs().map(c => ({ c, linked: hasInventoryChecks(c) }));
-  const pending = items.flatMap(x => x.pending).sort((a,b) =>
+  const pending = items.flatMap(({ c, pending }) => pending.map(r => ({ ...r, c }))).sort((a,b) =>
     Number(Boolean(overdue(b))) - Number(Boolean(overdue(a))) || Number(b.unassigned) - Number(a.unassigned));
   const late = pending.filter(overdue).length, conflicts = pending.filter(conflictFilter).length;
   const tiles = metricTiles("overview", [
     ["frameworks", "Available frameworks", frameworks.length, "", "book",
       [frameworks.filter(x => x.linked).length, "with checks", "manual only"]],
-    ["assessments", "Active assessments", items.length, "pass", "review",
-      [items.filter(x => x.reviewed).length, "with decisions", "awaiting review"]],
+    ["assessments", "Active assessments", active.length, "pass", "review",
+      [reviewedCount, "with decisions", "awaiting review"]],
     ["pending", "Open follow-ups", pending.length, "warning", "alert",
       [pending.filter(unassignedOwner).length, "unassigned", "assigned"]],
   ]);
-  const body = items.map(({subject, reviewed, count, pending, missing}, i) => {
+  const body = items.map(({subject, c, reviewed, count, pending, missing}, i) => {
     const open = pending.length, late = pending.filter(overdue).length;
-    const c = subject.framework, name = esc(assessmentLabel(subject));
+    const name = esc(assessmentLabel(subject));
     return `<div class="dash-row">
       <button class="dash-name" data-assessment="${i}"><strong>${name}</strong>
         <small>${esc([caption(c),c.scope].filter(Boolean).join(" · "))}</small></button>
@@ -65,12 +68,19 @@ function showDashboard() {
     </div>
     ${tiles}
     ${items.length ? `<article class="panel">
-      <div class="dash-row dash-key"><h3>Assessment</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body}
-    </article><div class="row endnote">${icon("info")}<span>Open each assessment and choose Export before closing or reloading this tab.</span></div>` : archived.length ? "" : '<p class="panel">No assessments in this tab. Choose <b>New</b> to start or open a saved assessment.</p>'}
+      <div class="dash-row dash-key"><h3>Assessment${items.length > active.length ? " · by framework" : ""}</h3><h3>Manually reviewed</h3><h3 title="Open items relative to the largest backlog in this tab">Remediation</h3></div>${body}
+    </article><div class="row endnote">${icon("info")}<span>Open each assessment and choose Export before closing or reloading this tab.</span></div>` : archived.length || reports.length ? "" : '<p class="panel">No assessments in this tab. Choose <b>New</b> to start or open a saved assessment.</p>'}
+    ${reports.length ? `<article class="panel rules">
+      <div class="panelhead"><h3>Imported reports</h3><p class="sub">Read-only · Open a report to inspect its findings and risks.</p></div>
+      ${reports.map(([who, source]) => {
+        const report = source.packs.imported.parsed;
+        return `<button class="choice" data-target="${esc(who)}"><div>${esc(source.name)}
+          <span>${quantity(report.fcount, "finding")} · ${quantity(report.risks, "risk")} · ${esc(source.hash.slice(0, 12))}</span></div>${icon("chev")}</button>`;
+      }).join("")}</article>` : ""}
     ${archived.length ? `<details class="panel archived" ${items.length ? "" : "open"}>
       <summary>Archived in this tab (${num(archived.length)})</summary>
       <p class="sub">Restore and export any work you need before closing or reloading this tab.</p>
-      ${archived.map(([id, x]) => `<button class="choice" data-restore="${esc(id)}"><div>${esc(assessmentLabel(x))}<span>${esc(caption(x.framework))}</span></div><b>Restore</b></button>`).join("")}
+      ${archived.map(([id, x]) => `<button class="choice" data-restore="${esc(id)}"><div>${esc(assessmentLabel(x))}<span>${esc([...x.tracked.values()].map(caption).join(" · "))}</span></div><b>Restore</b></button>`).join("")}
     </details>` : ""}
   </section>`;
   function bindPicker(key, title, placeholder, records, describe, choose) {
@@ -81,12 +91,12 @@ function showDashboard() {
     ({c, linked}) => [caption(c), num(activeRows(c).length) + " controls · " + inventoryCoverage(linked)],
     ({c}) => startFromCatalog(c));
   bindPicker("assessments", "Resume assessment", "Search assessments", items,
-    x => [assessmentLabel(x.subject), `${caption(x.subject.framework)} · ${num(x.reviewed)} of ${num(x.count)} reviewed`],
-    x => target(x.who, { section: "summary" }));
+    x => [assessmentLabel(x.subject), `${caption(x.c)} · ${num(x.reviewed)} of ${num(x.count)} reviewed`],
+    x => target(x.who, { section: "summary" }, x.c));
   bindPicker("pending", "Open follow-ups", "Search control, assessment or owner", pending,
-    r => [r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]), [followUpReason(r), r.review?.remediationOwner || "Unassigned", overdue(r) && "Overdue", r.review?.dueDate].filter(Boolean).join(" · ")],
+    r => [r.id.toUpperCase() + " · " + assessmentLabel(bundle[r.who]), [caption(r.c), followUpReason(r), r.review?.remediationOwner || "Unassigned", overdue(r) && "Overdue", r.review?.dueDate].filter(Boolean).join(" · ")],
     r => {
-      target(r.who, { section: "remediation" });
+      target(r.who, { section: "remediation" }, r.c);
       reviewControl(applied, activeRows(applied).find(([id]) => id === r.id), r.who);
     });
   function archive(who, hidden) {
@@ -98,7 +108,7 @@ function showDashboard() {
   for (const button of $("dashboard").querySelectorAll("[data-archive]")) button.onclick = () => {
     const { who, subject } = items[button.dataset.archive];
     panel("Archive assessment?", `<h3>${esc(assessmentLabel(subject))}</h3>
-      <p>You can restore this assessment from Archived in this tab. Closing or reloading the tab clears it, including attachments.</p>
+      <p>${subject.tracked.size > 1 ? `This archives all ${subject.tracked.size} frameworks. ` : ""}You can restore this assessment from Archived in this tab. Closing or reloading the tab clears it, including attachments.</p>
       <div class="row"><button class="btn" data-act="close">Cancel</button>
       <button class="btn primary" id="confirmarchive">Archive in this tab</button></div>`);
     $("confirmarchive").onclick = () => { dialog.close(); archive(who, true); };
@@ -106,27 +116,31 @@ function showDashboard() {
   for (const button of $("dashboard").querySelectorAll("[data-restore]"))
     button.onclick = () => archive(button.dataset.restore, false);
   for (const button of $("dashboard").querySelectorAll("[data-assessment]")) button.onclick = () => {
-    const { who } = items[button.dataset.assessment];
+    const { who, c } = items[button.dataset.assessment];
     const backlog = button.hasAttribute("data-backlog");
-    target(who, { section: backlog ? "remediation" : "summary" });
+    target(who, { section: backlog ? "remediation" : "summary" }, c);
     scrollTo(0, 0);
   };
 }
 
 // View the same subject/control records as Controls. Edits use its drawer and save path.
 function showRemediation(c, targets, pending) {
-  const { only } = reviewView;
+  const { only, reason = "" } = reviewView;
   const open = only ? pending.filter(r => r.who === only) : pending;
-  const reasons = [...summaryDecisions.filter(needsFollowUp), fieldStatus(false)];
-  const { tiles, visible, groups } = worklist(open, [
+  const reasons = [...summaryDecisions.filter(needsFollowUp), fieldStatus(false), conflictLabel];
+  const { tiles, visible: queue } = worklist(open, [
     ["", "Open items"],
     ["overdue", "Overdue", "error", overdue, "calendar"],
     ["owner", "Unassigned", "warning", unassignedOwner, "review"],
     ["conflict", "Evidence conflicts", "info", conflictFilter, "alert"],
-  ], reasons.map(label => [label, label, "", r => followUpReason(r) === label]));
-  const choices = Object.fromEntries(reasons.map(label => [label, `${label} (${num(groups.get(label).length)})`]));
+  ]);
+  // The cards choose a queue. Narrow that queue by reason without losing it.
+  const matches = label => queue.filter(r => followUpReason(r) === label);
+  const visible = reason ? matches(reason) : queue;
+  const choices = Object.fromEntries(reasons.map(label => [label, `${label} (${num(matches(label).length)})`]));
   const byId = new Map(c.controls.map(([id, title], index) => [id, { title, index }]));
   const empty = !open.length ? "No open items. Evidence gaps, Needs evidence and Not satisfied decisions appear here."
+    : queue.length && reason ? "No items in this view match the selected reason."
     : reviewView.bucket === "overdue" ? "No overdue items."
     : reviewView.bucket === "owner" ? "All open items have an owner." : "No matching open items.";
   const rows = visible.map(r => {
@@ -143,7 +157,7 @@ function showRemediation(c, targets, pending) {
   $("screen").innerHTML = `<section class="review-results">
     <div class="summary-head spread"><h2 tabindex="-1" id="queueheading">Remediation</h2>
       ${only ? `<button class="link" id="cleartarget">${esc(assessmentLabel(bundle[only]))} ${icon("close")}</button>` : ""}
-      <select id="reason" class="libselect" aria-label="Filter by reason">${opts({"":"Filter by reason", ...choices}, reviewView.bucket)}</select>
+      <select id="reason" class="libselect" aria-label="Filter by reason">${opts({"":"All reasons", ...choices}, reason)}</select>
     </div>
     ${tiles}
     <article class="panel remediation-list">${visible.length ? `<div class="list-row list-labels">
@@ -153,7 +167,7 @@ function showRemediation(c, targets, pending) {
   </section>`;
   if (only) $("cleartarget").onclick = () => render({ ...reviewView, only: undefined });
   $("reason").onchange = e => {
-    render({ ...reviewView, bucket:e.target.value });
+    render({ ...reviewView, reason: e.target.value });
     $("reason").focus({preventScroll:true});
   };
   bindWorklist();

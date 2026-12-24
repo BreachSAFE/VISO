@@ -153,6 +153,7 @@ function showLearn() {
       <article class="panel">
         <h3>How the OSCAL models connect</h3>
         <div id="lessontrace"></div>
+        <p class="sub">A <a class="link" href="${guide}assessment/poam/" target="_blank" rel="noopener noreferrer">Plan of Action and Milestones</a> tracks risks and remediation. VISO keeps follow-ups in the review ZIP and does not export a POA&amp;M.</p>
       </article>
     </div>
     <div class="row endnote">${icon("info")}Practice data only. Your files and reviews stay unchanged.</div>

@@ -8,7 +8,7 @@ function rememberView(route, prepared) {
   const review = bundle[t]?.reviewId;
   const state = { route, review, catalog: review && applied && catalogKey(applied),
     browse: route === "library" && reviewView.browse ? catalogKey(reviewView.browse) : undefined,
-    bucket: reviewView.bucket };
+    bucket: reviewView.bucket, reason: reviewView.reason };
   const params = prepared ? "?" + new URLSearchParams({
     target: t, pack: applied ? catalogKey(applied) : k,
   }) : "";
@@ -21,7 +21,7 @@ window.addEventListener("popstate", ({state}) => {
   if (!state?.route) return;
   $("filepreview")?.close();
   if (dialog.open) dialog.close();
-  const {route, review, catalog, bucket} = state;
+  const {route, review, catalog, bucket, reason} = state;
   const section = reviewSection(route, review) ? route : undefined;
   page = section ? "report" : route;
   if (review && page === "report") {
@@ -39,5 +39,5 @@ window.addEventListener("popstate", ({state}) => {
     selectFramework(c);
   }
   const browse = state.browse && library.find(c => catalogKey(c) === state.browse);
-  render({ section, bucket, browse });
+  render({ section, bucket, reason, browse });
 });

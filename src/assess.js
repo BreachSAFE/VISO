@@ -498,7 +498,7 @@ function showSubjects(assessing) {
   const rows = subjects.map(([id, x]) => choiceRow(id, assessmentLabel(x),
     [x.framework && caption(x.framework), x.evaluation?.kind].filter(Boolean).join(" · "), id === t));
   if (assessing) rows.push(choiceRow("open", "Open files…"));
-  choicePanel("Select subject", subjects.length > 1 && "Search subjects", rows.join(""), target);
+  choicePanel("Select assessment", subjects.length > 1 && "Search assessments", rows.join(""), target);
 }
 function showFrameworks(selecting = false) {
   const sources = activeInventories(selecting);
@@ -569,7 +569,8 @@ function showFrameworks(selecting = false) {
     [...groupedCatalogs(catalogs.map(x => x.c))].map(([name, items]) =>
       heading(name, items.map(c => catalogButton(catalogs.find(x => x.c === c))).join(""))).join("");
   choicePanel(selecting ? "Select framework" : inventoryKind(sources) + " coverage", "Search frameworks or control IDs",
-    evidence + (reportRows ? heading("Assessment results", reportRows) : "") + groups, value => {
+    evidence + (reportRows ? heading("Assessment results", reportRows) : "") +
+    (selecting && applied ? '<p class="sub">Choose a framework to review. Each framework keeps its own decisions.</p>' : "") + groups, value => {
       if (selecting) return selectReport(value);
       const c = availableCatalogs().find(c => catalogKey(c) === value);
       selectFramework(c);

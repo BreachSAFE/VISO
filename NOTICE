@@ -1,8 +1,10 @@
 BreachSAFE VISO
 Extracted from BreachSAFE/BreachSAFE-CRYSP at 29c13c4090a52062d8a756bc2510af3db6c74709.
 The standalone build, documentation, browser tests and application have been adapted.
-The original repository license is preserved in LICENSE.txt. Files bearing
-specific SPDX notices retain those terms. Additional license texts are in
+LICENSE.txt contains the original Apache 2.0 terms. Files marked
+PolyForm-Noncommercial-1.0.0 are subject to the terms at
+https://polyformproject.org/licenses/noncommercial/1.0.0/
+Files bearing specific SPDX notices retain those terms. Additional license texts are in
 LICENSES/ and src/notices/. The built viewer includes dependency notices
 under About & licenses. BreachSAFE marks belong to their respective owner.
 

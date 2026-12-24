@@ -65,10 +65,12 @@ const esc = (v) =>
 const payload = JSON.parse($("payload").textContent);
 const { licenses, examples, oscalVersion, bundle, library } = payload;
 // Preserve the exact inventory bytes used for the assessment digest.
-const starterSample = examples.starter || examples.services[0];
-starterSample.cbom = JSON.parse(starterSample.inventoryText);
-starterSample.inventoryBytes = fflate.strToU8(starterSample.inventoryText);
-delete starterSample.inventoryText;
+const starterSample = examples.starter;
+if (starterSample) {
+  starterSample.cbom = JSON.parse(starterSample.inventoryText);
+  starterSample.inventoryBytes = fflate.strToU8(starterSample.inventoryText);
+  delete starterSample.inventoryText;
+}
 const packs = {
   pqc: "NIST PQC readiness",
   "pci-dss": "PCI DSS 6.3.2 inventory",
@@ -104,6 +106,7 @@ const plural = (c, n) =>
       : "warnings"
     : pretty[c].toLowerCase();
 const pretty = {
+  "not-satisfied": "Not satisfied",
   error: "Errors",
   warning: "Warnings",
   info: "Informational",
@@ -112,6 +115,7 @@ const pretty = {
 };
 const resultIcons = { error: "alert", warning: "alert", pass: "check", info: "info", other: "missing" };
 const palette = ["error", "warning", "info", "pass", "other"];
+const resultTone = category => category === "not-satisfied" ? "error" : category;
 // A ring is always a partition of the total on its own button.
 function splitMetric(total, first, label, rest) {
   const share = total ? 100 * first / total : 0;
@@ -120,10 +124,10 @@ function splitMetric(total, first, label, rest) {
 }
 // Filters toggle in place. Summary tiles navigate to the matching controls.
 function metricTiles(action, tiles, selected) {
-  const buttons = tiles.map(([value, label, count, tone = "", glyph, split]) => {
+  const buttons = tiles.map(([value, label, count, tone = "", glyph, split, note]) => {
     const state = selected === undefined ? (count ? "" : "disabled") : `aria-pressed="${value === selected}"`;
     return `<button class="metric" data-${action}="${esc(value)}" data-tone="${tone}" ${state}>
-      <span>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
+      <span${note ? ` data-metric-note="${esc(note)}"` : ""}>${icon(glyph || resultIcons[tone] || "grid")}${esc(label)}</span>
       ${split ? splitMetric(count, ...split) : `<strong>${typeof count === "number" ? num(count) : esc(count)}</strong>`}${icon("arrow")}</button>`;
   });
   return `<div class="metrics" style="--n:${buttons.length}">${buttons.join("")}</div>`;
@@ -150,12 +154,15 @@ const opts = (o, v) =>
     )
     .join("");
 function build(p) {
+  // Imported OSCAL findings have an outcome even when the source omits severity.
+  const external = p.rawname === "imported" && !p.native;
   const doc = readDoc(p),
     items = [],
     totals = [];
   let fcount = 0;
   for (const r of doc.results) {
     const obs = new Map((r.observations || []).map((x) => [x.uuid, x]));
+    const risks = new Map((r.risks || []).map(x => [x.uuid, x]));
     for (const f of r.findings || []) {
       fcount++;
       const refs = (f["related-observations"] || [])
@@ -174,20 +181,31 @@ function build(p) {
         totals.push(f);
         continue;
       }
-      const id =
+      // An external rule label can be shared by different OSCAL targets.
+      const type = external ? f.target.type : "";
+      const id = external ? f.target["target-id"] :
         pr["rule-id"] || f.target?.["target-id"] || f.title || "Finding";
-      const category =
-        state === "satisfied"
-          ? "pass"
-          : ["error", "warning", "info"].includes(pr.severity)
-          ? pr.severity
-          : "other";
+      const reported = external ? [...new Set([f, f.target, ...refs]
+        .flatMap(record => record?.props || [])
+        .filter(prop => prop.name === "severity" && prop.value.trim())
+        .map(prop => prop.value))] : [];
+      const severity = external ? reported.join(", ") : pr.severity;
+      const category = state === "satisfied" ? "pass" : external ? "not-satisfied" :
+        ["error", "warning", "info"].includes(severity) ? severity : "other";
       items.push({
         id,
+        type,
+        key: JSON.stringify([type, id]),
         category,
+        severity,
+        levels: reported.length
+          ? [...new Set(reported.map(value => value.trim().toLowerCase()))]
+          : ["unspecified"],
         state,
         pr,
         refs,
+        resultId: r.uuid,
+        risks: (f["related-risks"] || []).map(link => risks.get(link["risk-uuid"])),
         f,
         label:
           (p.rawname !== "imported" && Object.hasOwn(human, id) && human[id]) ||
@@ -211,6 +229,11 @@ function build(p) {
   return {
     doc,
     items,
+    byTarget: indexFindings(items),
+    external,
+    categories: external ? ["not-satisfied", "pass"] : palette.filter(
+      c => ["error", "warning", "pass"].includes(c) || count(items, c)
+    ),
     totals,
     fcount,
     details: items.length ? [] : [...totals, ...doc.results.flatMap(r => r.observations || [])],
@@ -224,39 +247,36 @@ function data(target = t) {
   if (!p.parsed) p.parsed = build(p);
   return p.parsed;
 }
-const grouping = (items) => {
-  let map = new Map();
-  for (const s of items) {
-    if (!map.has(s.id)) map.set(s.id, []);
-    map.get(s.id).push(s);
+function indexFindings(items) {
+  const index = new Map();
+  for (const item of items) {
+    if (!index.has(item.key)) index.set(item.key, []);
+    index.get(item.key).push(item);
   }
-  return [...map.values()].sort(
-    (a, b) => b.length - a.length || a[0].id.localeCompare(b[0].id)
-  );
-};
+  return index;
+}
+const targetLabel = item => item.type ? item.type + " · " + item.id : item.id;
+const grouping = items => [...indexFindings(items).values()].sort(
+  (a, b) => b.length - a.length || a[0].id.localeCompare(b[0].id)
+);
 const count = (rows, id) => rows.filter((x) => x.category === id).length;
-const bar = (a, den = a.length) =>
-  `<div class="meter" aria-hidden="true">${palette
+const commonCategory = rows => rows.every(x => x.category === rows[0].category) ? rows[0]?.category : null;
+const bar = (a, categories, den = a.length) =>
+  `<div class="meter" aria-hidden="true">${categories
     .map(
       (c) =>
-        `<i class="${c}" style="width:${
+        `<i class="${resultTone(c)}" style="width:${
           (100 * count(a, c)) / (den || 1)
         }%"></i>`
     )
     .join("")}</div>`;
-const dot = (c) => `<i class="spot ${c}"></i>`;
+const dot = (c) => `<i class="spot ${resultTone(c)}"></i>`;
 const labelCat = (x) =>
-  x.category === "other"
-    ? esc(x.state || "Other")
-    : x.category === "pass"
-    ? "Satisfied"
-    : x.category === "info"
-    ? "Info"
-    : x.category === "warning"
-    ? "Warning"
-    : "Error";
+  x.category === "other" ? esc(x.state || "Other") :
+  x.category === "error" ? "Error" :
+  x.category === "warning" ? "Warning" : pretty[x.category];
 const titleCat = (x) =>
-  `<span class="pill ${x.category}">${dot(x.category)}${labelCat(x)}</span>`;
+  `<span class="pill ${resultTone(x.category)}">${dot(x.category)}${labelCat(x)}</span>`;
 const dialog = $("drawer");
 function panel(h, s) {
   $("dialogtitle").textContent = h;
@@ -329,7 +349,7 @@ function top() {
     button.value = key;
     button.onclick = () => { button.focus({ preventScroll:true }); open(); };
   }
-  selector("target", "Select subject", assessmentLabel(x), t, () => showSubjects(assessing));
+  selector("target", "Select assessment", assessmentLabel(x), t, () => showSubjects(assessing));
   selector("pack", "Select framework", applied ? caption(applied) : reportOptions()[k], applied ? catalogKey(applied) : k, () => showFrameworks(true));
   for (const id of ["leftsource", "rightsource"])
     $(id).title = $(id).selectedOptions[0]?.text || "";
@@ -355,7 +375,23 @@ function peers() {
   const ids = Object.keys(bundle).filter((id) => Boolean(bundle[id].packs[k]));
   return reversed ? ids.reverse() : ids;
 }
+function severityFilters(items) {
+  if (!items.some(x => x.severity)) return "";
+  // A finding may have several levels, but only counts once per level.
+  const counts = new Map();
+  for (const item of items)
+    for (const level of item.levels) counts.set(level, (counts.get(level) || 0) + 1);
+  const choices = [["", `All (${num(items.length)})`]];
+  for (const [value, n] of counts)
+    choices.push([value, value[0].toUpperCase() + value.slice(1) + " (" + num(n) + ")"]);
+  // Keep the toolbar bounded even when a source uses many custom levels.
+  if (counts.size > 6)
+    return `<label class="row">Severity<select id="severity">${opts(Object.fromEntries(choices), "")}</select></label>`;
+  return `<div class="reviewtabs" role="group" aria-label="Severity"><b>Severity</b>${choices.map(([value, label]) =>
+    `<button data-severity="${esc(value)}">${palette.includes(value) ? dot(value) + " " : ""}${esc(label)}</button>`).join("")}</div>`;
+}
 let filter = "",
+  severityFilter = "",
   term = "";
 // Summary and Review share the active subject, comparison pair and table position.
 let reviewView = {};
@@ -369,6 +405,7 @@ function render(view = {}) {
     return;
   }
   filter = "";
+  severityFilter = "";
   term = "";
   top();
   if (page === "dashboard") return showDashboard();
@@ -382,14 +419,11 @@ function render(view = {}) {
     a = d.items;
   if (page === "compare") return compare();
   if (page === "proof") return evidence();
-  let groups = grouping(a),
+  const groups = d.byTarget,
     bad = a.filter((i) => i.state === "not-satisfied").length;
   const title = upload ? d.doc.metadata.title : x.name;
   const detail = d.details.length > 0;
-  const heading = detail ? (d.obs ? "Observations" : "Report summary") : "Results by rule";
-  const checks = palette.filter(
-    (c) => count(a, c) > 0 || ["error", "warning", "pass"].includes(c)
-  );
+  const heading = detail ? (d.obs ? "Observations" : "Report summary") : d.external ? "Findings by target" : "Results by rule";
   const msg = current().native
     ? [
         x.evaluation.software &&
@@ -401,7 +435,7 @@ function render(view = {}) {
           : x.tls === 0
           ? "TLS check skipped"
           : "",
-        "Evidence checks only",
+        "Inventory field checks only",
       ]
         .filter(Boolean)
         .join(" · ")
@@ -424,21 +458,20 @@ function render(view = {}) {
   )}</div></div><div class="summary"><div class="row spread"><strong>${quantity(
     a.length,
     upload ? "finding" : "rule result"
-  )}</strong><span>${groups.length} distinct ${
-    groups.length === 1 ? "rule" : "rules"
-  }</span></div>${bar(
-    a
-  )}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
+  )}</strong><span>${groups.size} distinct ${
+    (d.external ? "target" : "rule") + (groups.size === 1 ? "" : "s")
+  }</span></div>${bar(a, d.categories)}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
     a,
     "pass"
   )} satisfied</span></div></div></section>
  ${detail ? "" : metricTiles("filter", [
-    ["", "All results", a.length],
-    ...checks.map(c => [c, pretty[c], count(a, c), c]),
+    ["", d.external ? "All findings" : "All results", a.length],
+    ...d.categories.map(c => [c, pretty[c], count(a, c), resultTone(c)]),
   ], filter)}
  <article class="panel rules"><div class="panelhead row"><div><h2>${heading}</h2><p id="ctx" class="sub"></p></div><label class="search">${icon(
    "search"
- )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : "Search rule or component"}"></label></div><div id="resultlist"></div>
+ )}<input type="search" id="search" aria-label="Search results" placeholder="${detail ? "Search report" : d.external ? "Search findings or targets" : "Search rule or component"}"></label>
+  ${d.external ? severityFilters(a) : ""}</div><div id="resultlist"></div>
  <div class="row endnote">${icon("info")}<span>${
     d.totals.length
       ? `${d.fcount} OSCAL findings include ${
@@ -457,18 +490,24 @@ function render(view = {}) {
       ? "Local file · References not resolved"
       : "Viewer copy · " + d.docs.length + " linked documents"
   }</span>${icon("chev")}</button>`;
+  if ($("severity")) $("severity").onchange = e => selectSeverity(e.target.value);
   $("search").oninput = () => {
     term = $("search").value.toLowerCase().trim();
     drawRows();
   };
   drawRows();
 }
+function selectSeverity(value) {
+  severityFilter = value;
+  drawRows();
+}
 const matched = () =>
   data().items.filter(
     (x) =>
       (!filter || x.category === filter) &&
+      (!severityFilter || x.levels.includes(severityFilter)) &&
       (!term ||
-        [x.label, x.id, x.pr["component-id"], x.f.description, x.state]
+        [x.label, targetLabel(x), x.pr["rule-id"], x.pr["component-id"], x.f.description, x.state]
           .join(" ")
           .toLowerCase()
           .includes(term))
@@ -488,34 +527,38 @@ function drawRows() {
   const a = matched(),
     rows = grouping(a),
     max = Math.max(1, ...rows.map((g) => g.length));
-  $("ctx").textContent = `${quantity(a.length, "result")} across ${
-    rows.length
-  } ${rows.length === 1 ? "rule" : "rules"} · Select a row for evidence`;
-  document
-    .querySelectorAll("[data-filter]")
-    .forEach((i) =>
-      i.setAttribute("aria-pressed", i.dataset.filter === filter)
-    );
+  const unit = d.external ? "target" : "rule";
+  $("ctx").textContent = `${quantity(a.length, d.external ? "finding" : "result")} across ${quantity(rows.length, unit)} · Select a row for evidence`;
+  for (const [key, value] of [["filter", filter], ["severity", severityFilter]])
+    document.querySelectorAll(`[data-${key}]`).forEach(button =>
+      button.setAttribute("aria-pressed", button.dataset[key] === value));
   $("resultlist").innerHTML = rows.length
-    ? `<div class="rr hdr"><span>Rule</span><span>Result</span><span>Relative count</span><span>Records</span></div>` +
+    ? `<div class="rr hdr"><span>${d.external ? "Target" : "Rule"}</span><span>Result</span><span>Relative count</span><span>Records</span></div>` +
       rows
         .map(
           (g, i) =>
             `<button class="rr" data-row="${i}"><span><b>${esc(
               g[0].label
-            )}</b><small class="mono">${esc(g[0].id)}</small></span>${
-              new Set(g.map((x) => x.category)).size === 1
+            )}</b><small class="mono">${esc(targetLabel(g[0]))}</small></span>${
+              commonCategory(g)
                 ? titleCat(g[0])
                 : "<span>Mixed</span>"
-            }${bar(g, max)}<strong>${g.length}</strong>${icon("chev")}</button>`
+            }${bar(g, d.categories, max)}<strong>${g.length}</strong>${icon("chev")}</button>`
         )
         .join("")
     : `<div class="empty">No matches. <button data-act="reset">Clear filters</button></div>`;
 }
+function linkedRisks(item) {
+  return item.risks.map((risk, i) => {
+    const uuid = item.f["related-risks"][i]["risk-uuid"];
+    return risk ? `<p><b>Linked risk · ${esc(risk.status)}</b><br>${esc(risk.title)}</p>`
+      : `<p>Risk missing from this result · ${esc(uuid)}</p>`;
+  }).join("");
+}
 function rule(rows, who = t) {
   const x = rows[0];
   panel(
-    x.id,
+    targetLabel(x),
     `<span class="drawerbadge">${esc(bundle[who].name)} · ${quantity(
       rows.length,
       "result"
@@ -530,11 +573,11 @@ function rule(rows, who = t) {
             z.f.description
           )}</p>${
             z.f.remarks ? `<b>Source notes</b><p>${esc(z.f.remarks)}</p>` : ""
-          }<small>${quantity(z.refs.length, "linked observation")} · ${esc(
+          }${linkedRisks(z)}<small>${quantity(z.refs.length, "linked observation")} · ${esc(
             z.state
-          )}</small><button class="link" data-source="${esc(
-            z.f.uuid
-          )}" data-who="${who}">${icon(
+          )}${z.severity ? " · Severity " + esc(z.severity) : ""}</small><button class="link" data-source="${esc(
+            z.resultId
+          )}" data-finding="${esc(z.f.uuid)}" data-who="${who}">${icon(
             "code"
           )} View OSCAL record</button></div></details>`
       )
@@ -545,21 +588,18 @@ function compare() {
   const [left, right] = peers(),
     b = data(left),
     l = data(right),
-    ids = [...new Set([...b.items, ...l.items].map((x) => x.id))];
-  const by = (d, id) => d.items.filter((z) => z.id === id);
+    ids = [...new Set([...b.byTarget.keys(), ...l.byTarget.keys()])];
+  const by = (d, key) => d.byTarget.get(key) || [];
   const summary = (p) => {
-    const a = data(p).items;
-    const tone = palette.find(c => count(a, c)) || "other";
+    const { items: a, categories, external } = data(p);
+    const tone = resultTone(categories.find(c => count(a, c)) || "other");
     return `<button class="panel peer" data-tone="${tone}" data-target="${p}"><div class="row spread"><h2>${esc(
       bundle[p].name
     )}</h2>${icon("arrow")}</div><p>${
       uploaded(p)
-        ? data(p).obs + " observations"
+        ? quantity(data(p).obs, "observation")
         : bundle[p].count + " components"
-    } · ${date(bundle[p].at)}</p><strong>${a.length}</strong> rule results${bar(
-      a
-    )}<div class="row legend">${palette
-      .filter((c) => count(a, c) || ["pass", "error", "warning"].includes(c))
+    } · ${date(bundle[p].at)}</p><strong>${a.length}</strong> ${external ? "finding" : "rule result"}${a.length === 1 ? "" : "s"}${bar(a, categories)}<div class="row legend">${categories
       .map(
         (c) => `<span>${dot(c)}${count(a, c)} ${plural(c, count(a, c))}</span>`
       )
@@ -567,13 +607,12 @@ function compare() {
   };
   const ns = (d, id, who) => {
     const a = by(d, id);
+    const category = commonCategory(a);
     return a.length
       ? `<button class="comparecell" data-compare="${esc(
           id
-        )}" data-who="${who}">${dot(a[0].category)}<b>${a.length}</b> ${
-          new Set(a.map((x) => x.category)).size === 1
-            ? plural(a[0].category, a.length)
-            : "Mixed"
+        )}" data-who="${who}">${dot(category || "other")}<b>${a.length}</b> ${
+          category ? plural(category, a.length) : "Mixed"
         } ${icon("chev")}</button>`
       : '<span class="detail">No record</span>';
   };
@@ -583,21 +622,17 @@ function compare() {
     left
   )}${summary(
     right
-  )}</section><article class="panel rules"><div class="panelhead"><h2>Rule comparison</h2><p class="sub">Rows match rule IDs or control targets. Check scope and version before comparing. Missing records remain unassessed.</p></div>
- <div class="cr hdr"><span>Rule</span><span>${esc(
+  )}</section><article class="panel rules"><div class="panelhead"><h2>${b.external ? "Target comparison" : "Rule comparison"}</h2><p class="sub">${b.external ? "Rows match OSCAL target type and ID. Scope unverified." : "Rows match rule IDs."} Check scope and version before comparing. Missing records remain unassessed.</p></div>
+ <div class="cr hdr"><span>${b.external ? "Target" : "Rule"}</span><span>${esc(
    bundle[left].name
  )}</span><span>${esc(bundle[right].name)}</span></div>${ids
     .sort((a, z) => by(b, z).length - by(b, a).length)
-    .map(
-      (id) =>
-        `<div class="cr"><span><b>${esc(
-          (by(b, id)[0] || by(l, id)[0]).label
-        )}</b><small class="mono">${esc(id)}</small></span>${ns(
-          b,
-          id,
-          left
-        )}${ns(l, id, right)}</div>`
-    )
+    .map(id => {
+      const item = by(b, id)[0] || by(l, id)[0];
+      return `<div class="cr"><span><b>${esc(item.label)}</b><small class="mono">${esc(targetLabel(item))}</small></span>${ns(
+        b, id, left
+      )}${ns(l, id, right)}</div>`;
+    })
     .join("")}</article>`;
 }
 function current() {
@@ -639,11 +674,11 @@ function evidence() {
          a.fcount
        } finding records match the original export for this profile.</span><b>Validation</b><span>The pack passed an integrity check. The CBOM hash matches the source report. No signature was verified.</span></div>`
  }</section>
- <article class="panel rules"><div class="panelhead"><h2>Linked OSCAL documents</h2><p class="sub">${
+ <article class="panel rules"><div class="panelhead"><h2>Documents available</h2><p class="sub">${
    current().native
-     ? "Use Full OSCAL bundle to keep all five files together."
+     ? quantity(a.docs.length, "generated file") + " · Export the full OSCAL bundle to keep them together."
      : local
-     ? "Local assessment document"
+     ? "1 local file · External references remain unopened"
      : "Select a file to inspect the exact JSON used in this view."
  }</p></div>${a.docs
     .map(
@@ -656,11 +691,8 @@ function evidence() {
     )
     .join("")}</article>
  <section class="panel rules"><div class="panelhead"><h2>How the numbers reconcile</h2>
- <p class="sub">${a.fcount} OSCAL findings · ${
-    a.items.length
-  } individual findings · ${a.totals.length} summary findings · ${
-    a.obs
-  } observations · ${a.risks} risks</p>${a.totals
+ <p class="sub">${[quantity(a.fcount, "OSCAL finding"), quantity(a.items.length, "individual finding"),
+    quantity(a.totals.length, "summary finding"), quantity(a.obs, "observation"), quantity(a.risks, "risk")].join(" · ")}</p>${a.totals
     .map((f) => `<p>${esc(f.description)}</p>`)
     .join("")}${
     !local
@@ -685,9 +717,11 @@ function selectSubject(v) {
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
 }
-function target(v, view) {
+function target(v, view, framework) {
   if (v === "open") return openFiles();
   selectSubject(v);
+  if (page === "dashboard" && bundle[v]?.assessmentUuid) applied = undefined;
+  if (framework) selectFramework(framework);
   if (page === "compare" || page === "dashboard") page = "report";
   render(view || (applied ? { section: reviewView.section } : {}));
 }
@@ -716,10 +750,11 @@ function act(v) {
   if (v === "notices")
     panel(
       "About & licenses",
-      `<h3>${esc(document.title)} ${esc($("appversion").textContent)}</h3>
+      `<h3>${esc(document.title)} ${esc(document.querySelector(".appversion").textContent)}</h3>
       <p>Inventory checks and Assessment Results validation run offline. Saved reports stay unchanged.</p>
       <p>CycloneDX ${cycloneDxVersion} · OSCAL ${oscalVersion} · NIST OSCAL Content 1.6.0</p>
-      <p>BreachSAFE evidence checks ${checkVersion} · Prepared reports from sbom-tools 0.4.0</p>${dump(
+      <p>In this browser · BreachSAFE evidence checks ${checkVersion} · OPA/Wasm</p>
+      <p>Report preparation · sbom-tools 0.4.0 runs separately.</p>${dump(
         licenses
       )}`
     );
@@ -812,7 +847,7 @@ document.addEventListener("click", (e) => {
     if (a.page === "compare" && peers().length < 2) return openFiles({ comparing: true });
     if (reviewSection(a.page, bundle[t]?.reviewId)) {
       if (page !== "compare") page = "report";
-      render({ ...reviewView, section: a.page, only: undefined, bucket: "" });
+      render({ ...reviewView, section: a.page, only: undefined, bucket: "", reason: "" });
     } else if (b === $("reviewlink") && reviewView.section) {
       render({ ...reviewView, section: undefined });
       $("reviewquery").focus({ preventScroll: true });
@@ -830,15 +865,12 @@ document.addEventListener("click", (e) => {
     filter = a.filter;
     drawRows();
   }
+  if (a.severity !== undefined) selectSeverity(a.severity);
   if (a.row !== undefined) rule(grouping(matched())[+a.row]);
-  if (a.compare)
-    rule(
-      data(a.who).items.filter((i) => i.id === a.compare),
-      a.who
-    );
+  if (a.compare) rule(data(a.who).byTarget.get(a.compare), a.who);
   if (a.source) {
-    const z = data(a.who).items.find((i) => i.f.uuid === a.source);
-    panel(z.id, dump({ finding: z.f, observations: z.refs }));
+    const z = data(a.who).items.find(i => i.resultId === a.source && i.f.uuid === a.finding);
+    panel(targetLabel(z), dump({ result: z.resultId, finding: z.f, observations: z.refs, risks: z.risks.filter(Boolean) }));
   }
   if (a.doc !== undefined) {
     const name = data().docs[+a.doc].name;
@@ -890,9 +922,9 @@ document.addEventListener("click", (e) => {
       const cells = [
         ["rule", "state", "severity", "component", "description"],
         ...data().items.map((z) => [
-          z.id,
+          z.pr["rule-id"] || z.id,
           z.state,
-          z.pr.severity,
+          z.severity,
           z.pr["component-id"],
           z.f.description,
         ]),

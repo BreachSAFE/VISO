@@ -9,6 +9,8 @@ function scopedGroups(c, rows) {
 }
 const groupLabel = ([id, title]) => id === title ? title : id.toUpperCase();
 // A selection is private to the new review. Keep the library catalog intact.
+const profileScope = "Profile IDs";
+const profileHrefLimit = 4096;
 function chooseControls(c, update) {
   const host = $("controlscope");
   const limitMiB = 1;
@@ -30,6 +32,10 @@ function chooseControls(c, update) {
         ${fileBox({ prefix: "scope", label: "Choose or drop an OSCAL profile", hint: "One import · Explicit control IDs only" })}
         ${fileLimit(limitMiB)}
         ${fileStatus("profilestaged", "removeprofile")}
+        <div id="profileorigin" hidden>
+          <p class="sub">Source unverified · <bdi id="profilesource"></bdi><br>VISO matches IDs locally. The referenced catalog is not fetched.</p>
+          <label><input id="profileconfirm" type="checkbox">Apply these IDs to ${esc(caption(c))}</label>
+        </div>
         <p id="profileerror" role="alert"></p>
       </div>
       <div class="row"><strong id="scopeinfo" role="status"></strong>
@@ -38,7 +44,16 @@ function chooseControls(c, update) {
     </div>`;
   const mode = $("selectionmode"), filter = $("controlfilter"), options = $("scopeoptions");
   const profile = $("scopefile"), error = $("profileerror");
-  const status = $("profilestaged");
+  const status = $("profilestaged"), confirm = $("profileconfirm");
+  let profileSource;
+  function resetSelection() {
+    ++revision;
+    chosen.clear();
+    profileSource = undefined;
+    status.hidden = $("profileorigin").hidden = true;
+    confirm.checked = confirm.required = false;
+    error.textContent = "";
+  }
   let revision = 0;
   const chosen = new Set();
   function draw() {
@@ -52,10 +67,8 @@ function chooseControls(c, update) {
       .join("") || "No matching choices.";
   }
   mode.onchange = () => {
-    chosen.clear();
-    ++revision;
-    status.hidden = true;
-    filter.value = error.textContent = "";
+    resetSelection();
+    filter.value = "";
     $("profileimport").hidden = mode.value !== "profile";
     options.hidden = filter.hidden = !["groups", "custom"].includes(mode.value);
     if (!options.hidden) draw();
@@ -73,21 +86,21 @@ function chooseControls(c, update) {
     $("scopedrop").focus();
   };
   bindFileDrop($("scopedrop"), profile, async (files) => {
-    const ticket = ++revision;
+    resetSelection();
+    const ticket = revision;
     const current = () => ticket === revision && profile.isConnected && mode.value === "profile";
-    status.hidden = true;
-    chosen.clear();
-    error.textContent = "";
     update();
     const [file] = files;
     try {
       if (files.length !== 1) throw Error("Choose one OSCAL profile.");
       if (file.size > limitMiB * 1024 * 1024) throw Error(`Choose a profile up to ${limitMiB} MiB.`);
-      const { profile: p } = JSON.parse(await file.text());
+      const bytes = await file.arrayBuffer();
+      const { profile: p } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      const sha256 = await fileDigest(bytes);
       if (!current()) return;
       const imp = p?.imports?.[0], list = imp?.["include-controls"];
-      if (p?.imports?.length !== 1 || p.modify || (p.merge && JSON.stringify(p.merge) !== '{"as-is":true}') ||
-          !hasText(imp?.href) || Object.keys(imp).some(k => !["href","include-controls"].includes(k)) ||
+      if (!Array.isArray(p?.imports) || p.imports.length !== 1 || p.modify || (p.merge && JSON.stringify(p.merge) !== '{"as-is":true}') ||
+          !hasText(imp?.href) || imp.href.length > profileHrefLimit || Object.keys(imp).some(k => !["href","include-controls"].includes(k)) ||
           !Array.isArray(list) || !list.length || !list.every(x => Object.keys(x).length === 1 &&
             Array.isArray(x["with-ids"]) && x["with-ids"].length))
         throw Error("Use one untailored import with explicit control IDs.");
@@ -95,7 +108,10 @@ function chooseControls(c, update) {
       if (ids.some(id => !active.has(id))) throw Error("Unknown or inactive control in this framework.");
       ids.forEach(id => chosen.add(id));
       status.querySelector("strong").textContent = file.name;
-      status.hidden = false;
+      profileSource = { href: imp.href, sha256 };
+      $("profilesource").textContent = imp.href;
+      status.hidden = $("profileorigin").hidden = false;
+      confirm.required = true;
     } catch (e) {
       if (!current()) return;
       error.textContent = e instanceof SyntaxError ? "Invalid JSON." : e.message;
@@ -107,8 +123,8 @@ function chooseControls(c, update) {
     const group = mode.value === "groups";
     const ids = group ? new Set(groups.filter(([id]) => chosen.has(id)).flatMap(g => g[2])) : chosen;
     const scope = group ? [...chosen].join(" + ").toUpperCase() :
-      mode.value === "profile" ? "Profile IDs" : "Custom selection";
-    return { ...c, scope, controls: rows.filter(([id]) => ids.has(id)) };
+      mode.value === "profile" ? profileScope : "Custom selection";
+    return { ...c, scope, profileSource, controls: rows.filter(([id]) => ids.has(id)) };
   }
   $("showscope").onclick = () => {
     const selectedRows = activeRows(selected());

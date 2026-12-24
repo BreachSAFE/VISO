@@ -2403,6 +2403,14 @@ select {
   padding: 19px 22px;
   flex-wrap: wrap;
 }
+.rules .reviewtabs {
+  flex-wrap: wrap;
+  align-items: center;
+  flex-basis: 100%;
+}
+.rules .reviewtabs b { padding-inline: 10px; font-size: 14px; }
+.rules .reviewtabs button { overflow-wrap: anywhere; min-width: 0; }
+.rules .panelhead label { max-width: 100%; }
 .rules .sub,
 .peer p,
 .facts p {
@@ -2866,7 +2874,9 @@ button.rr:hover,
 }
 #scopeoptions label:hover { background: var(--soft); }
 #scopeoptions label:has(:checked) { color: var(--accent); background: var(--mint); }
-#setup #scopeoptions input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+#profileorigin { overflow-wrap: anywhere; }
+#setup #profileorigin label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#setup #profileconfirm, #setup #scopeoptions input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
 #setup .drop, #register .drop {
   margin: 0;
   padding: 20px 12px;
@@ -3111,9 +3121,9 @@ button.rr:hover,
 @container drawer (max-width:630px) {
   .review-fields, .review-fields:has(#duedate:enabled) { grid-template-columns:1fr; }
 }
-.reviewlegend [data-excluded] { flex-wrap:wrap; row-gap:3px; }
-.reviewlegend [data-excluded]:not([data-excluded=""])::after {
-  content:attr(data-excluded); color:var(--sub); font-weight:500; font-size:12px;
+.metric [data-metric-note] { flex-wrap:wrap; row-gap:3px; }
+.metric [data-metric-note]:not([data-metric-note=""])::after {
+  content:attr(data-metric-note); color:var(--sub); font-weight:500; font-size:12px;
 }
 #reviewform .spread, #reviewform .spread .row { flex-wrap:wrap; }
 #savereview:not(.primary) { color:var(--accent); border-color:var(--accent); }

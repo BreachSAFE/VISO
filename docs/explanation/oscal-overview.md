@@ -4,7 +4,7 @@ An assessor wants to know which software runs in a service, how it protects conn
 
 [Documentation](../README.md) · [Software inventory](../tutorials/software-inventory.md) · [Compare cryptographic inventories](../tutorials/compare-inventories.md) · [OSCAL model reference](../reference/oscal-models.md)
 
-![Learn OSCAL shows a missing library version and explains a governance review](../images/oscal-overview.png)
+![The governance example asks who approved a payroll access exception and what evidence supports the decision](../images/oscal-overview.png)
 
 ## Contents
 

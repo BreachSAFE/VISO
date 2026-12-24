@@ -57,8 +57,7 @@ function reportOptions() {
 }
 // The catalog in the library stays intact when a review selects a subset.
 function scopedCatalog(c) {
-  const selection = bundle[t]?.selection;
-  return selection && c && catalogKey(selection) === catalogKey(c) ? selection : c;
+  return c && (bundle[t]?.tracked?.get(catalogKey(c)) || c);
 }
 function selectFramework(c) {
   applied = scopedCatalog(c);
@@ -191,14 +190,15 @@ function framework({ query = "", group = "", scope = "", offset = 0, scrollTop =
     const count = review?.attachments?.length;
     const progress = reviewProgress([record]);
     const owner = followUp && "Owner " + (review?.remediationOwner || "unassigned");
-    const detail = [check?.summary, count && quantity(count, "file"), owner]
+    const detail = [record.conflict && "Decision · " + decision, check?.summary, count && quantity(count, "file"), owner]
       .filter(Boolean).map(esc).join(" · ");
-    const fields = check ? `<span class="pill ${check.pass ? "pass" : "warning"}">${fieldStatus(check.pass)}</span>` : "";
-    const result = decision ? `<span class="pill ${decisionTone[decision]}">${esc(decision)}</span>` :
+    const fields = check && !record.conflict ? `<span class="pill ${check.pass ? "pass" : "warning"}">${fieldStatus(check.pass)}</span>` : "";
+    const result = record.conflict ? `<span class="pill error">${conflictLabel}</span>` :
+      decision ? `<span class="pill ${decisionTone[decision]}">${esc(decision)}</span>` :
       reviewRequired ? "Review required" : check ? "Review pending" :
       manualEvidence(c, id) ? "Policy review" : "Unassessed";
     return `<span class="${check ? "checkstate" : "manualstate"}" data-progress="${progress.marker}" title="${progress.label}">
-      <i aria-hidden="true"></i>${result}${record.conflict ? " · Review required" : ""} ${fields}
+      <i aria-hidden="true"></i>${result} ${fields}
       ${detail ? `<small>${detail}</small>` : ""}</span>`;
   }
   function draw() {
@@ -225,7 +225,7 @@ function framework({ query = "", group = "", scope = "", offset = 0, scrollTop =
       b.disabled = !count && key !== scope;
       b.querySelector("strong").textContent = num(count);
       const note = key === "complete" && excluded ? num(excluded) + " out of scope" : "";
-      if (key === "complete") b.querySelector("span").dataset.excluded = note;
+      if (key === "complete") b.querySelector("span").dataset.metricNote = note;
       b.setAttribute("aria-label", reviewStates[key].label + " (" + num(count) + ")" + (note ? ", including " + note : ""));
     }
     $("reviewfilter").textContent = [
@@ -312,6 +312,15 @@ function bindReviewRows(container, order) {
     const b = event.target.closest("[data-review]");
     if (b) reviewControl(applied, applied.controls[+b.dataset.review], b.dataset.for, order);
   };
+}
+// Follow-up ownership and dates do not change the time of a determination.
+function sameDetermination(previous, next) {
+  return previous?.decision === next.decision &&
+    previous.reviewer === next.reviewer && previous.rationale === next.rationale &&
+    previous.stepDecisions.size === next.stepDecisions.size &&
+    [...next.stepDecisions].every(([id, value]) => previous.stepDecisions.get(id) === value) &&
+    previous.attachments.length === next.attachments.length &&
+    next.attachments.every((file, i) => file === previous.attachments[i]);
 }
 function reviewControl(c, row, who, order, suggestedFile) {
   const [id, title] = row;
@@ -407,14 +416,7 @@ function reviewControl(c, row, who, order, suggestedFile) {
     }
     const remediationOwner = $("remediationowner").value.trim();
     const dueDate = !$("duedate").disabled && $("duedate").value;
-    // Owner and deadline edits do not renew a determination. reviewFiles keeps unchanged file objects.
-    const attachments = selectedFiles();
-    const sameDecision = previous?.decision === radios.value &&
-      previous.reviewer === reviewer && previous.rationale === rationale &&
-      steps.every(s => s.value === (previous.stepDecisions.get(s.dataset.step) || "")) &&
-      attachments.length === previous.attachments.length &&
-      attachments.every((file, i) => file === previous.attachments[i]);
-    reviews.set(key, {
+    const record = {
       stepDecisions: new Map(steps.filter(s => s.value).map(s => [s.dataset.step, s.value])),
       control: id,
       title,
@@ -425,9 +427,12 @@ function reviewControl(c, row, who, order, suggestedFile) {
       ...(remediationOwner && { remediationOwner }),
       ...(dueDate && { dueDate }),
       rationale,
-      attachments,
-      time: sameDecision ? previous.time : new Date().toISOString(),
-    });
+      attachments: selectedFiles(),
+    };
+    record.time = sameDetermination(previous, record) ? previous.time : new Date().toISOString();
+    // A second framework joins the assessment on its first saved decision.
+    x.tracked?.set(catalogKey(c), c);
+    reviews.set(key, record);
     const advance = next && e.submitter?.id === "savenext";
     if (!advance) dialog.close();
     framework(reviewView);
@@ -488,10 +493,7 @@ function exportReview() {
   const c = applied, targets = reviewTargets();
   const { reviewId, hash } = bundle[t];
   const { rows, exports, downloads } = buildReviewFiles(c, targets);
-  // Match this assessment's review keys, never another review of the same inventory.
-  const others = reviewId && reviews.size ? availableCatalogs().map(scopedCatalog).filter(other =>
-    catalogKey(other) !== catalogKey(c) && activeRows(other).some(([id]) => reviews.has(reviewKey(other, id, t)))
-  ) : [];
+  const others = reviewId ? [...bundle[t].tracked.values()].filter(scope => catalogKey(scope) !== catalogKey(c)) : [];
   const scopes = [c, ...others];
   const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
   const zipLabel = reviewId ? "Save assessment (.zip)" : "Review with evidence (.zip)";
@@ -503,10 +505,12 @@ function exportReview() {
       quantity(rows.filter((r) => r.decision).length, "manual review")
     }</p>${others.length ? '<p role="status">One framework per ZIP. Save each framework below before closing this tab. Open each separately from New.</p>' : ""}
     ${bundle[t].attachments?.length ? "<p>Each assessment ZIP includes all setup files, even those you haven’t linked to controls.</p>" : ""}
+    ${c.profileSource ? `<details><summary>Profile source · Unverified</summary>
+      <p>${esc(c.profileSource.href)}</p><small>Profile SHA-256</small><p class="mono">${esc(c.profileSource.sha256)}</p></details>` : ""}
     ${reviewId || downloads.count ? scopes.map((scope, i) => {
       const label = others.length ? zipLabel + " · " + esc(caption(scope)) : zipLabel;
       const detail = others.length ? esc(scope.scope || "All active controls") + " · Review draft and evidence"
-        : zipContents + (reviewId ? " · Reopen from New" : "");
+        : zipContents + (reviewId ? " · Resume from New" : "");
       return `<button class="choice" data-reviewzip="${i}" ${i ? "" : 'id="reviewzip"'}>
         <div>${label}<span>${detail}</span></div>${icon("download")}</button>`;
     }).join("") : ""}
@@ -519,7 +523,7 @@ function exportReview() {
           )}<span>${quantity(
             checks.length,
             "field check"
-          )} · Inventory only · 5 linked documents</span><span role="status"></span></div>${icon("download")}</button>`
+          )} · 5 OSCAL documents · Inventory checks only · Excludes decisions and attachments</span><span role="status"></span></div>${icon("download")}</button>`
       )
       .join(
         ""

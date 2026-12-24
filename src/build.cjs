@@ -147,14 +147,14 @@ function viewerCatalogs(extra) {
   return [...local, ...bundled];
 }
 async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
-  const examples = {
-    services: [sample("example-gap.cdx.json"), sample("example.cdx.json")],
-    software: [sample("example.sbom.json")],
-  };
-  if (demo) examples.review = {
-    reviewer: "Demo reviewer",
-    rationale: "Demo only · Replace with evidence and scope.",
-  };
+  const examples = {};
+  if (demo) {
+    examples.starter = sample("example-gap.cdx.json");
+    examples.review = {
+      reviewer: "Demo reviewer",
+      rationale: "Demo only · Replace with evidence and scope.",
+    };
+  }
   if (starter) {
     const source = sample(path.resolve(starter));
     const doc = JSON.parse(source.inventoryText);
@@ -167,10 +167,10 @@ async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
     .map(([title, src]) => title + "\n\n" + read(src))
     .join("\n\n");
   const parts = {
-    VERSION: version,
-    CONTACT: await renderToString(
-      h("a", { href: "mailto:" + contactEmail }, contactEmail)
-    ),
+    BUILDINFO: await renderToString(h("div", { class: "buildinfo" }, [
+      h("span", { class: "appversion" }, version),
+      h("a", { href: "mailto:" + contactEmail }, contactEmail),
+    ])),
     COMMUNITY: await community(),
     PRODUCT: "BreachSAFE VISO",
     STYLE: [read("layout.css"), read("style.css")].join("\n"),

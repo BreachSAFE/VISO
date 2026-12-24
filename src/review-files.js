@@ -115,7 +115,7 @@ function reviewDownloads(catalog, rows, assessment, inventoryBytes) {
     return row;
   });
   const { uuid, version, title } = catalog;
-  const draft = JSON.stringify({ catalog: uuid, version, title, scope: catalog.scope,
+  const draft = JSON.stringify({ catalog: uuid, version, title, scope: catalog.scope, profileSource: catalog.profileSource,
     catalogSha256: catalog.sha256, assessment, rows: records }, null, 2);
   return {
     count: stored.size,

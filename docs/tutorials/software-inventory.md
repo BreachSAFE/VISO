@@ -10,7 +10,7 @@ Open the viewer. Choose **Inventory checks only**, choose [example.sbom.json](ex
 
 ![One identity check passed and one version check needs attention](../images/compliance-viewer-sbom.png)
 
-Open **Software version coverage**. One of two libraries has a recorded version. In the source file, `Example cart` has a version and `Example tax` has none.
+Open the `software-version` row. One of two libraries has a recorded version. In the source file, `Example cart` has a version and `Example tax` has none.
 
 ## 2. Inspect the framework view
 
