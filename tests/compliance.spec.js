@@ -137,9 +137,9 @@ test("open a clean standalone file offline", async ({ page }) => {
   const payload = JSON.parse(await page.locator("#payload").textContent());
   expect(payload.bundle).toEqual({});
   expect(payload.examples).toEqual({});
-  expect(payload.library).toHaveLength(48);
+  expect(payload.library).toHaveLength(51);
   expect(payload.library.filter(c => c.source)).toHaveLength(14);
-  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(48);
+  expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(51);
   expect(payload.licenses).toContain("CC BY-SA 4.0");
   await page.setInputFiles("#file", {
     name: "wrong.json",
@@ -257,6 +257,36 @@ test("many source severity labels stay selectable on a narrow screen", async ({ 
   expect(await page.locator(".rules .panelhead").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+test("OSCAL target type separates like-named targets in Results, Compare and detail", async ({ page }) => {
+  await page.goto(url);
+  const reports = ["objective-id", "statement-id"].map((type, i) => {
+    const input = assessment(type, i ? "satisfied" : "not-satisfied");
+    const doc = JSON.parse(input.buffer);
+    const result = doc["assessment-results"].results[0];
+    result.observations[0].props = [{ name: "rule-id", value: "shared" }];
+    result.findings[0].target.type = type;
+    input.buffer = Buffer.from(JSON.stringify(doc));
+    return input;
+  });
+  await openFiles(page, reports);
+  const rows = page.locator(".cr:not(.hdr)");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.locator(".detail")).toHaveText(["No record", "No record"]);
+  const statement = rows.filter({ hasText: "statement-id · inventory" });
+  await statement.locator("[data-compare]").click();
+  await expect(page.locator("#dialogtitle")).toHaveText("statement-id · inventory");
+  await expect(page.locator("#drawer .rec")).toHaveCount(1);
+  await page.goto(url);
+  const doc = JSON.parse(reports[0].buffer);
+  const other = JSON.parse(reports[1].buffer)["assessment-results"].results[0].findings[0];
+  const findings = doc["assessment-results"].results[0].findings;
+  findings.push({ ...other, "related-observations": findings[0]["related-observations"] });
+  await openFiles(page, { ...reports[0], buffer: Buffer.from(JSON.stringify(doc)) });
+  await expect(page.locator("[data-row]")).toHaveCount(2);
+  await page.locator("[data-row]").filter({ hasText: "objective-id" }).click();
+  await expect(page.locator("#drawer .rec")).toHaveCount(1);
+});
+
 test("a mixed target has neutral comparison styling regardless of finding order", async ({page}) => {
   await page.goto(url);
   const pair = ["satisfied", "not-satisfied"].map((state, i) => {
@@ -324,9 +354,9 @@ test("catalog IDs, duplicate handling and crosswalks stay separate from assessme
   page,
 }) => {
   await page.goto(url + "#library");
-  await expect(page.locator("#pagerange")).toHaveText("1–25 of 43");
+  await expect(page.locator("#pagerange")).toHaveText("1–25 of 46");
   await page.click("#nextpage");
-  await expect(page.locator("[data-catalog]")).toHaveCount(18);
+  await expect(page.locator("[data-catalog]")).toHaveCount(21);
   await page.click("[data-lib=archive]");
   await expect(page.locator("[data-catalog]")).toHaveCount(5);
   await page.click("[data-lib=catalogs]");
@@ -807,10 +837,10 @@ test("rerun both inventories from any baseline and inspect cross-catalog coverag
     "2 CBOMs · 10 checks · 7 gaps"
   );
   await expect(page.locator("#dcontent")).toContainText(
-    "8 of 43 catalogs with evidence"
+    "8 of 46 catalogs with evidence"
   );
   await expect(page.locator(".sourcechecks")).toHaveCount(2);
-  await expect(page.locator("[data-choice]")).toHaveCount(43);
+  await expect(page.locator("[data-choice]")).toHaveCount(46);
   await expect(
     page.locator("[data-choice]").filter({ hasText: "SCF 2026.4" })
   ).toContainText("AST-04 · CRY-04 · QTS-07 · QTS-07.1 · TDA-21.1");
@@ -1567,7 +1597,7 @@ test("additional catalogs support manual comparison without inheriting NIST cred
   await page.goto(url);
   await openFiles(page, [cbomFile("One"), cbomFile("Two")]);
   await page.click("#pack");
-  await expect(page.locator("[data-choice]")).toHaveCount(44);
+  await expect(page.locator("[data-choice]")).toHaveCount(47);
   const picker = page.locator(".choices");
   await expect(picker).not.toContainText("September 2026");
   await expect(picker).toContainText("SCF 2026.4");
@@ -1628,7 +1658,7 @@ test("Assess starts separate manual reviews without an inventory", async ({ page
   await page.goto(url);
   await expect(page.locator(".setup-heading h2")).toHaveText("New assessment");
   await expect(page.locator("main")).not.toContainText("Try an example");
-  await expect(page.locator("#framework optgroup option")).toHaveCount(43);
+  await expect(page.locator("#framework optgroup option")).toHaveCount(46);
   await expect(page.locator(".filters")).toBeHidden();
   const start = page.locator("#setup button[type=submit]");
   await page.selectOption("#framework", "csf-2");
@@ -2004,11 +2034,46 @@ test("explicit profile IDs only, no remote import or silent expansion", async ({
   };
   await upload({"include-controls":[{"with-ids":["cry-04"]}]});
   await expect(page.locator("#scopeinfo")).toContainText("1 selected");
+  await page.check("#profileconfirm");
+  const href = "urn:unrelated:catalog";
+  await upload({href,"include-controls":[{"with-ids":["cry-04"]}]});
+  await expect(page.locator("#profilesource")).toHaveText(href);
+  await expect(page.locator("#profileconfirm")).not.toBeChecked();
   await upload({"include-all":{}});
   await expect(page.locator("#profileerror")).toContainText("explicit control IDs");
   await expect(page.locator("#showscope")).toBeDisabled();
   await upload({"include-controls":[{"with-ids":["absent"]}]});
   await expect(page.locator("#profileerror")).toContainText("Unknown or inactive");
+});
+
+test("explicit profile source and digest survive save and resume offline", async ({page}) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await page.selectOption("#selectionmode", "profile");
+  const href = "https://example.invalid/unrelated-catalog.json";
+  const buffer = Buffer.from(JSON.stringify({ profile: { imports: [
+    {href, "include-controls":[{"with-ids":["gov-01"]}]}
+  ] } }));
+  const sha256 = require("node:crypto").createHash("sha256").update(buffer).digest("hex");
+  await page.setInputFiles("#scopefile", {name:"scope.json",mimeType:"application/json",buffer});
+  await page.check("#profileconfirm");
+  await page.click("#setup [type=submit]");
+  async function save() {
+    await openExport(page);
+    await expect(page.locator("#drawer")).toContainText(href);
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#reviewzip")]);
+    const bytes = require("node:fs").readFileSync(await dl.path());
+    const draft = JSON.parse(Buffer.from(require("fflate").unzipSync(bytes)["BreachSAFE-review.json"]));
+    expect(draft.profileSource).toEqual({ href, sha256 });
+    expect(draft.rows.map(r => r.control)).toEqual(["gov-01"]);
+    return { name: dl.suggestedFilename(), mimeType:"application/zip", buffer:bytes };
+  }
+  const saved = await save();
+  await page.goto("about:blank");
+  await page.goto(url);
+  await page.setInputFiles("#savedfile", saved);
+  await page.getByRole("button", { name: "Resume assessment" }).click();
+  await save();
 });
 
 test("mixed inventory retains the software identity gap on the same CSF outcome", async ({ page }) => {
@@ -2069,6 +2134,10 @@ test("profile and inventory share the drop zone without mixing their files", asy
   await drop(inventory, [JSON.parse(cbomFile("Payments inventory").buffer)]);
   await expect(page.locator("#subject")).toHaveValue("Payments inventory");
   await expect(page.locator("#profilestaged")).toContainText("input.json");
+  await expect(page.locator("#profilesource")).toHaveText("catalog.json");
+  await page.click("#setup [type=submit]");
+  await expect(page.locator("#profileconfirm")).toBeFocused();
+  await page.check("#profileconfirm");
   await page.click("#setup [type=submit]");
   await expect(page.locator("[data-review]")).toHaveCount(1);
   await expect(page.locator("[data-review]")).toContainText("CRY-04");
@@ -2651,7 +2720,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await dashboard.click();
   await expect(page.locator("#dashboard")).toContainText("No assessments in this tab");
   const cards = page.locator("[data-overview] strong");
-  await expect(cards).toHaveText(["43","0","0"]);
+  await expect(cards).toHaveText(["46","0","0"]);
   await page.click("[data-overview=frameworks]");
   await page.fill("#drawer input[type=search]","SCF 2026.4");
   await page.locator("#drawer [data-choice]:visible").first().click();
@@ -2666,6 +2735,11 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await page.fill("#rationale", "Request approval record");
   await page.fill("#duedate","2000-01-01");
   await page.click("#savereview");
+  await choose(page, "#pack", "csf-2");
+  await dashboard.click();
+  await expect(cards).toHaveText(["46","1","1"]);
+  await expect(page.locator(".dash-name")).toHaveCount(1);
+  await expect(page.locator(".dash-name")).toContainText("SCF 2026.4");
   await page.click("#newassessment");
   await page.fill("#subject", "Benefits");
   await page.click("#setup [type=submit]");
@@ -2676,7 +2750,7 @@ test("dashboard keeps the scoped assessment, follow-up list and owner counts in 
   await expect(page.locator(".dash-row").filter({hasText:"Benefits"})).toContainText("0 / 1,606");
   await expect(payroll.locator("[data-backlog]")).toContainText("1 unassigned");
   await expect(payroll.locator("[data-backlog]")).toContainText("1 overdue");
-  await expect(cards).toHaveText(["43","2","1"]);
+  await expect(cards).toHaveText(["46","2","1"]);
   await page.click("[data-overview=pending]");
   await page.locator("#drawer [data-choice]").filter({hasText:"Payroll"}).click();
   await expect(page.locator("#dialogtitle")).toHaveText("GOV-01");
@@ -2862,6 +2936,27 @@ test("Catalog browsing and the framework picker retain the subject when only its
   await expect(page.locator("#reviewrows .checkstate")).toHaveCount(1);
 });
 
+test("financial catalogs are available offline without automatic evidence credit", async ({page}) => {
+  await page.context().setOffline(true);
+  await page.goto(url);
+  await expect(page.locator("#framework option:checked")).toHaveText("SCF 2026.4");
+  for (const [label, count] of [
+    ["NCUA · 12 CFR Part 748", 61],
+    ["NCUA Part 748 · Cybersecurity selection", 42],
+    ["FFIEC · Information Security", 79],
+  ]) {
+    await page.selectOption("#framework", { label });
+    await expect(page.locator("#scopeinfo")).toHaveText(count + " selected · 0 with inventory checks available");
+    await page.click("#setup [type=submit]");
+    await expect(page.locator("#pack")).toContainText(label);
+    await page.click("[data-review]");
+    await expect(page.locator("#drawer .source-question").filter({hasText:"Control question"})).toBeVisible();
+    await expect(page.locator("#drawer [data-step]").first()).toBeAttached();
+    await page.keyboard.press("Escape");
+    await page.click("#newassessment");
+  }
+});
+
 test("save separate frameworks of one assessment and reopen each scope offline", async ({ page }) => {
   const { unzipSync } = require("fflate");
   const { createHash } = require("node:crypto");
@@ -2889,6 +2984,12 @@ test("save separate frameworks of one assessment and reopen each scope offline",
     await expect(page.locator("#evidencelist li")).toHaveCount(1);
     await page.click("#savereview");
   }
+  await page.click("nav [data-page=dashboard]");
+  await expect(page.locator("[data-overview] strong")).toHaveText(["46", "1", "2"]);
+  await expect(page.locator(".dash-name")).toHaveCount(2);
+  await page.locator(".dash-name").filter({hasText:"NIST CSF"}).click();
+  await page.click("#reviewlink");
+  await page.fill("#reviewquery", "GV.OC-01");
   await openExport(page);
   await expect(page.locator("#drawer")).toContainText("One framework per ZIP");
   const fresh = await page.context().newPage();

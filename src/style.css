@@ -2874,7 +2874,9 @@ button.rr:hover,
 }
 #scopeoptions label:hover { background: var(--soft); }
 #scopeoptions label:has(:checked) { color: var(--accent); background: var(--mint); }
-#setup #scopeoptions input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+#profileorigin { overflow-wrap: anywhere; }
+#setup #profileorigin label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#setup #profileconfirm, #setup #scopeoptions input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
 #setup .drop, #register .drop {
   margin: 0;
   padding: 20px 12px;

@@ -22,6 +22,19 @@ copy has its own metadata and moves two non-URL notes to resource remarks.
 The indexed controls and crosswalks match the source. BreachSAFE supplies the
 evidence checks independently.
 
+NCUA · 12 CFR Part 748
+https://github.com/BreachSAFE/breachsafe-oscal-ncua
+https://www.ecfr.gov/current/title-12/chapter-VII/subchapter-A/part-748
+BreachSAFE authored the review questions, suggestions and proposed SCF links.
+Appendices A and B contain guidance. The full and cyber selections share review
+items. No agency has endorsed the translation. No mapping grants assessment credit.
+
+FFIEC · Information Security · September 2016
+https://github.com/BreachSAFE/breachsafe-oscal-ffiec
+https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf
+BreachSAFE links selected Appendix A procedures to narrative sections.
+SCF maps those sections separately. No examiner has assessed an institution.
+
 AWS Security Hub · Apache License 2.0
 https://github.com/awslabs/oscal-content-for-aws-services
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.

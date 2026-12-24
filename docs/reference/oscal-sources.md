@@ -6,11 +6,13 @@
 
 ## Included in the download
 
-This build includes **43 selectable entries** and **five historical references**. In **Catalogs**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
+This build includes **46 selectable entries** and **five historical references**. In **Catalogs**, filter by **Collection** and select a row. **Source details** shows the revision and the SHA-256 of the original bundled catalog. Source links open only on request.
 
 | Collection | Selectable | Historical | What it covers |
 | --- | ---: | ---: | --- |
 | Secure Controls Framework | 1 | 0 | SCF 2026.4 development copy with 1,606 controls and 275 mapped references |
+| NCUA | 2 | 0 | Part 748 (61 controls) and the narrower cybersecurity selection (42 controls) |
+| FFIEC | 1 | 0 | Information Security (79 controls) |
 | AWS | 1 | 0 | Security Hub, 452 controls. The source has 452 validation warnings about missing method properties |
 | ComplianceAsCode | 1 | 0 | CUSP Fedora, 25 controls. Test data only |
 | NIST | 10 | 4 | Six catalog families and four current SP 800-53 baselines |
@@ -19,7 +21,7 @@ This build includes **43 selectable entries** and **five historical references**
 | Australia · E4EIT | 9 | 0 | [Enterprise IT evidence guide](https://www.cyber.gov.au/e4eit/oscal/v2026.10.15) and eight resolved domains |
 | Community | 5 | 0 | DORA requirements and implementation drafts, EU AI Act, CIRMP Rules and SOCI Act interpretations |
 
-SCF and seven NIST selections support automatic inventory links. The other 35 selectable indexes support manual review. The publisher, original source URL and hash in the [audit](oscal-catalog-audit.csv) identify the underlying files. Some copies came through a community mirror. See [credits and licenses](../../src/notices/catalogs.txt) for attribution. Always check the authoritative text before relying on a draft or interpretation.
+SCF and seven NIST selections support automatic inventory links. The other 38 selectable indexes support manual review. The [audit](oscal-catalog-audit.csv) records public sources. Separate manifests identify the three financial selections. Some copies came through a community mirror. See [credits and licenses](../../src/notices/catalogs.txt) for attribution. Always check the authoritative text before relying on a draft or interpretation.
 
 ### NIST coverage
 
@@ -32,6 +34,17 @@ The [NIST indexer](../../src/index-nist.cjs) reads 14 indexes from [NIST OSCAL C
 | Historical reference | SP 800-53 Rev. 4 full, Low, Moderate and High | 4 |
 
 Low, Moderate and High can share controls. Adding their row counts would count some controls multiple times. For CSF 2.0, two outcomes with linked inventory evidence can coexist with zero manually reviewed outcomes.
+
+## Financial institution reviews
+
+BreachSAFE authored these review aids. The agencies publish the underlying sources. Review applicability with the original text. A cross-reference in SCF does not transfer a decision to another framework.
+
+| Scope | Bundled OSCAL JSON | Source manifest |
+| --- | --- | --- |
+| NCUA Part 748 | [Full](../tutorials/ncua-part-748.json) or [cybersecurity selection](../tutorials/ncua-cyber.json) | [Revision, paths and digests](../../src/catalogs/ncua.json) |
+| FFIEC Information Security | [September 2016 booklet](../tutorials/ffiec-information-security.json) | [Revision, path and digest](../../src/catalogs/ffiec.json) |
+
+The standard HTML and Docker builds read the pinned copies offline. Both verify the digests, OSCAL version, control counts and prompts. Maintainers with source access can run `npm run sync:financial` to refresh the files and manifests together. Validate each updated file with `oscal-cli catalog validate FILE` before packaging.
 
 ## External sources checked on 22 December 2026
 

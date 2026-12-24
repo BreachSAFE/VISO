@@ -36,6 +36,13 @@ async function readReviewZip(file) {
   const text = (value, max) => hasText(value) && value.length <= max;
   if (!a || !text(a.subject, 240) || !text(a.id, 80) || (a.name !== undefined && !text(a.name, 120)) ||
       !Array.isArray(draft.rows) || !draft.rows.length || (draft.scope !== undefined && !text(draft.scope, 4096))) invalid();
+  let profileSource;
+  if (draft.profileSource !== undefined) {
+    const { href, sha256 } = draft.profileSource || {};
+    if (draft.scope !== profileScope || !text(href, profileHrefLimit) ||
+        typeof sha256 !== "string" || !/^[a-f0-9]{64}$/.test(sha256)) invalid();
+    profileSource = { href, sha256 };
+  }
   const base = availableCatalogs().find(c => c.uuid === draft.catalog && c.version === draft.version &&
     c.sha256 && c.sha256 === draft.catalogSha256);
   if (!base) throw Error("Load the original framework and version in Catalogs before resuming.");
@@ -104,7 +111,7 @@ async function readReviewZip(file) {
       remediationOwner, dueDate, time, stepDecisions, attachments });
   }
   if (paths.size || (!draft.scope && selected.size !== titles.size)) invalid();
-  const catalog = draft.scope ? { ...base, scope: draft.scope,
+  const catalog = draft.scope ? { ...base, scope: draft.scope, profileSource,
     controls: activeRows(base).filter(([id]) => selected.has(id)) } : base;
   return { catalog, subject: a.subject, name: a.name, inventory, records, attachments, bytes };
 }

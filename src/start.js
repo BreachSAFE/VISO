@@ -266,7 +266,8 @@ function startReview(reviewId, { catalog: c, subject: name, name: assessmentName
   bundle[reviewId] = {
     ...inventory, inventoryName: inventory?.name,
     attachments: attachments?.length ? attachments : undefined,
-    selection: c.scope ? c : undefined,
+    // Browsing another framework must not change the dashboard or lose an export.
+    tracked: new Map([[catalogKey(c), c]]),
     name, reviewId, assessmentName, occurrence: matches.length + 1,
     at: new Date().toISOString(), packs: {},
   };

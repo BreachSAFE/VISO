@@ -16,10 +16,10 @@ async function main() {
   const payload = JSON.parse(json[1]);
   assert.deepEqual(payload.bundle, {});
   assert.deepEqual(payload.examples, {});
-  assert.deepEqual(payload.library, bundledCatalogs());
-  assert.equal(payload.library.length, 48);
-  assert.equal(payload.library.filter(c => !c.historical).length, 43);
-  assert.equal(payload.library.filter(c => c.sourceUrl).length, 34);
+  assert.deepEqual(payload.library, JSON.parse(JSON.stringify(bundledCatalogs())));
+  assert.equal(payload.library.length, 51);
+  assert.equal(payload.library.filter(c => !c.historical).length, 46);
+  assert.equal(payload.library.filter(c => c.sourceUrl).length, 37);
 
   const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
   for (const path of [

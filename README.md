@@ -37,7 +37,7 @@ Choose **OSCAL** for practice examples. To try a full assessment, download an ex
 | [OSCAL Assessment Results](docs/tutorials/example-assessment.json) | Existing findings and their linked observations |
 | OSCAL catalog or resolved profile in catalog form | Read-only control details in Catalogs |
 
-This build includes **43 selectable catalogs and baselines** plus **five historical references**. Open **Catalogs** to find **SCF 2026.4** and its 275 mapped references. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
+This build includes **46 selectable catalogs and baselines** plus **five historical references**. Open **Catalogs** to find **SCF 2026.4** and its 275 mapped references. NCUA Part 748, its cybersecurity selection and FFIEC Information Security support manual review. The [source register](docs/reference/oscal-sources.md) lists all collections, including AWS Security Hub and CUSP Fedora test data. Customer inventories, saved assessments and evidence packs stay outside the standard build.
 
 ## Compare two sources
 
@@ -53,7 +53,7 @@ Open **Evidence** to search and preview files, inspect inventory mappings and li
 
 **Export → Download evidence pack** retrieves the original unsigned `.epack` in a prepared copy. In a framework review, choose the source and saved report. The pack preserves the original bytes. Export the current framework evidence and manual decisions separately. The download appears only for sources with an attached pack.
 
-Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. For imported reports, **Results** and **Compare** show the [OSCAL target outcome](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/) as **Satisfied** or **Not satisfied**. In **Results**, combine the outcome with **Severity** and search to narrow the findings. Severity appears only when the report supplies it. Compare aligns rule IDs or control target IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
+Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a rule to inspect its findings and linked observations. For imported reports, **Results** and **Compare** show the [OSCAL target outcome](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/) as **Satisfied** or **Not satisfied**. In **Results**, combine the outcome with **Severity** and search to narrow the findings. Severity appears only when the report supplies it. Compare matches imported findings by OSCAL target type and ID. Inventory reports use rule IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
 
 The reviewer can download the selected source file, save the individual finding rows as CSV or print to PDF. The page never runs a scan, launches a policy engine, writes to PostgreSQL or asserts organizational compliance. Schema validity says nothing about evidence quality.
 
@@ -67,7 +67,7 @@ Open **Catalogs** to browse current or historical entries. Choose a catalog and 
 
 Choose **New assessment** on a current catalog to start with that framework. To change the framework for an existing assessment, use its framework selector. In Compare, each source has its own decision, reviewer and rationale. Use **Export → Review draft JSON** to keep your work before reloading. Drafts are in-memory notes. They do not alter OSCAL results or generate a new signed assessment.
 
-The viewer bundles 48 searchable catalog indexes. The 43 active indexes also carry [review instructions](docs/reference/assessment-workflow.md#read-a-control) for offline use. Open a control to see its source statement, parameters, objectives and suggested methods where available. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
+The viewer bundles 51 searchable catalog indexes. The 46 active indexes also carry [review instructions](docs/reference/assessment-workflow.md#read-a-control) for offline use. Open a control to see its source statement, parameters, objectives and suggested methods where available. SCF 2026.4 and seven NIST selections have automatic inventory links. The additional collections support manual review. Community interpretations, drafts and archived material are labeled. Find publisher links, verification guidance and rebuild commands in the [catalog register](docs/reference/oscal-sources.md).
 
 **Import catalogs** accepts multiple local OSCAL JSON catalogs or profiles already resolved to catalogs. This is structural indexing only. The browser leaves external references closed. It does not validate the full catalog model, execute imported rules or persist imports.
 
@@ -117,7 +117,7 @@ The published example below predates the expanded library and review attachments
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
 ```
 
-To build from source, run these commands from the repository root. The build checks the three example inventories, 48 reference indexes and an empty private evidence bundle.
+To build from source, run these commands from the repository root. The build checks the three example inventories, 51 reference indexes and an empty private evidence bundle.
 
 ```sh
 version=$(node -p "require('./package.json').version")

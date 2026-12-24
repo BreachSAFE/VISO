@@ -180,7 +180,9 @@ function build(p) {
         totals.push(f);
         continue;
       }
-      const id =
+      // An external rule label can be shared by different OSCAL targets.
+      const type = external ? f.target.type : "";
+      const id = external ? f.target["target-id"] :
         pr["rule-id"] || f.target?.["target-id"] || f.title || "Finding";
       const reported = external ? [...new Set([f, f.target, ...refs]
         .flatMap(record => record?.props || [])
@@ -191,6 +193,8 @@ function build(p) {
         ["error", "warning", "info"].includes(severity) ? severity : "other";
       items.push({
         id,
+        type,
+        key: JSON.stringify([type, id]),
         category,
         severity,
         levels: reported.length
@@ -222,6 +226,7 @@ function build(p) {
   return {
     doc,
     items,
+    byTarget: indexFindings(items),
     external,
     categories: external ? ["not-satisfied", "pass"] : palette.filter(
       c => ["error", "warning", "pass"].includes(c) || count(items, c)
@@ -239,16 +244,18 @@ function data(target = t) {
   if (!p.parsed) p.parsed = build(p);
   return p.parsed;
 }
-const grouping = (items) => {
-  let map = new Map();
-  for (const s of items) {
-    if (!map.has(s.id)) map.set(s.id, []);
-    map.get(s.id).push(s);
+function indexFindings(items) {
+  const index = new Map();
+  for (const item of items) {
+    if (!index.has(item.key)) index.set(item.key, []);
+    index.get(item.key).push(item);
   }
-  return [...map.values()].sort(
-    (a, b) => b.length - a.length || a[0].id.localeCompare(b[0].id)
-  );
-};
+  return index;
+}
+const targetLabel = item => item.type ? item.type + " · " + item.id : item.id;
+const grouping = items => [...indexFindings(items).values()].sort(
+  (a, b) => b.length - a.length || a[0].id.localeCompare(b[0].id)
+);
 const count = (rows, id) => rows.filter((x) => x.category === id).length;
 const commonCategory = rows => rows.every(x => x.category === rows[0].category) ? rows[0]?.category : null;
 const bar = (a, categories, den = a.length) =>
@@ -409,7 +416,7 @@ function render(view = {}) {
     a = d.items;
   if (page === "compare") return compare();
   if (page === "proof") return evidence();
-  let groups = grouping(a),
+  const groups = d.byTarget,
     bad = a.filter((i) => i.state === "not-satisfied").length;
   const title = upload ? d.doc.metadata.title : x.name;
   const detail = d.details.length > 0;
@@ -448,8 +455,8 @@ function render(view = {}) {
   )}</div></div><div class="summary"><div class="row spread"><strong>${quantity(
     a.length,
     upload ? "finding" : "rule result"
-  )}</strong><span>${groups.length} distinct ${
-    groups.length === 1 ? "rule" : "rules"
+  )}</strong><span>${groups.size} distinct ${
+    groups.size === 1 ? "rule" : "rules"
   }</span></div>${bar(a, d.categories)}<div class="row spread"><span>${bad} not satisfied</span><span>${count(
     a,
     "pass"
@@ -497,7 +504,7 @@ const matched = () =>
       (!filter || x.category === filter) &&
       (!severityFilter || x.levels.includes(severityFilter)) &&
       (!term ||
-        [x.label, x.id, x.pr["component-id"], x.f.description, x.state]
+        [x.label, targetLabel(x), x.pr["rule-id"], x.pr["component-id"], x.f.description, x.state]
           .join(" ")
           .toLowerCase()
           .includes(term))
@@ -530,7 +537,7 @@ function drawRows() {
           (g, i) =>
             `<button class="rr" data-row="${i}"><span><b>${esc(
               g[0].label
-            )}</b><small class="mono">${esc(g[0].id)}</small></span>${
+            )}</b><small class="mono">${esc(targetLabel(g[0]))}</small></span>${
               commonCategory(g)
                 ? titleCat(g[0])
                 : "<span>Mixed</span>"
@@ -542,7 +549,7 @@ function drawRows() {
 function rule(rows, who = t) {
   const x = rows[0];
   panel(
-    x.id,
+    targetLabel(x),
     `<span class="drawerbadge">${esc(bundle[who].name)} · ${quantity(
       rows.length,
       "result"
@@ -572,8 +579,8 @@ function compare() {
   const [left, right] = peers(),
     b = data(left),
     l = data(right),
-    ids = [...new Set([...b.items, ...l.items].map((x) => x.id))];
-  const by = (d, id) => d.items.filter((z) => z.id === id);
+    ids = [...new Set([...b.byTarget.keys(), ...l.byTarget.keys()])];
+  const by = (d, key) => d.byTarget.get(key) || [];
   const summary = (p) => {
     const { items: a, categories, external } = data(p);
     const tone = resultTone(categories.find(c => count(a, c)) || "other");
@@ -606,21 +613,17 @@ function compare() {
     left
   )}${summary(
     right
-  )}</section><article class="panel rules"><div class="panelhead"><h2>Rule comparison</h2><p class="sub">Rows match rule IDs or control targets. Check scope and version before comparing. Missing records remain unassessed.</p></div>
+  )}</section><article class="panel rules"><div class="panelhead"><h2>Rule comparison</h2><p class="sub">${b.external ? "Rows match OSCAL target type and ID." : "Rows match rule IDs."} Check scope and version before comparing. Missing records remain unassessed.</p></div>
  <div class="cr hdr"><span>Rule</span><span>${esc(
    bundle[left].name
  )}</span><span>${esc(bundle[right].name)}</span></div>${ids
     .sort((a, z) => by(b, z).length - by(b, a).length)
-    .map(
-      (id) =>
-        `<div class="cr"><span><b>${esc(
-          (by(b, id)[0] || by(l, id)[0]).label
-        )}</b><small class="mono">${esc(id)}</small></span>${ns(
-          b,
-          id,
-          left
-        )}${ns(l, id, right)}</div>`
-    )
+    .map(id => {
+      const item = by(b, id)[0] || by(l, id)[0];
+      return `<div class="cr"><span><b>${esc(item.label)}</b><small class="mono">${esc(targetLabel(item))}</small></span>${ns(
+        b, id, left
+      )}${ns(l, id, right)}</div>`;
+    })
     .join("")}</article>`;
 }
 function current() {
@@ -708,9 +711,10 @@ function selectSubject(v) {
   if (uploaded()) k = "imported";
   else if (k === "imported") k = "pqc";
 }
-function target(v, view) {
+function target(v, view, framework) {
   if (v === "open") return openFiles();
   selectSubject(v);
+  if (framework) selectFramework(framework);
   if (page === "compare" || page === "dashboard") page = "report";
   render(view || (applied ? { section: reviewView.section } : {}));
 }
@@ -855,14 +859,10 @@ document.addEventListener("click", (e) => {
   }
   if (a.severity !== undefined) selectSeverity(a.severity);
   if (a.row !== undefined) rule(grouping(matched())[+a.row]);
-  if (a.compare)
-    rule(
-      data(a.who).items.filter((i) => i.id === a.compare),
-      a.who
-    );
+  if (a.compare) rule(data(a.who).byTarget.get(a.compare), a.who);
   if (a.source) {
     const z = data(a.who).items.find((i) => i.f.uuid === a.source);
-    panel(z.id, dump({ finding: z.f, observations: z.refs }));
+    panel(targetLabel(z), dump({ finding: z.f, observations: z.refs }));
   }
   if (a.doc !== undefined) {
     const name = data().docs[+a.doc].name;
@@ -914,7 +914,7 @@ document.addEventListener("click", (e) => {
       const cells = [
         ["rule", "state", "severity", "component", "description"],
         ...data().items.map((z) => [
-          z.id,
+          z.pr["rule-id"] || z.id,
           z.state,
           z.severity,
           z.pr["component-id"],

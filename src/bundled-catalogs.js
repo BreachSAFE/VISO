@@ -34,12 +34,28 @@ function catalogSources() {
   return library;
 }
 
+function financialCatalogs() {
+  const { readFileSync } = require("node:fs");
+  const { join } = require("node:path");
+  const { packs, verifiedCatalog } = require("./financial-catalogs.js");
+  return packs.flatMap(({ name, collection, files }) => {
+    const { repo, revision, catalogs } = require("./catalogs/" + name + ".json");
+    return Object.entries(files).map(([key, file]) => {
+      const ref = catalogs[key];
+      const bytes = readFileSync(join(__dirname, "../docs/tutorials", file));
+      const path = ref.file.split("/").map(encodeURIComponent).join("/");
+      return { ...verifiedCatalog(bytes, ref), collection,
+        sourceUrl: "https://github.com/" + repo + "/blob/" + revision + "/" + path };
+    });
+  });
+}
+
 function bundledCatalogs() {
   const { groups } = require("./catalog-groups.json");
   return catalogSources().map(c => {
     if (!groups[c.sha256]) throw Error("Refresh group metadata for " + c.short);
     return { ...c, groups: groups[c.sha256] };
-  });
+  }).concat(financialCatalogs());
 }
 
 module.exports = { bundledCatalogs, catalogSources };

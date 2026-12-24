@@ -57,8 +57,7 @@ function reportOptions() {
 }
 // The catalog in the library stays intact when a review selects a subset.
 function scopedCatalog(c) {
-  const selection = bundle[t]?.selection;
-  return selection && c && catalogKey(selection) === catalogKey(c) ? selection : c;
+  return c && (bundle[t]?.tracked?.get(catalogKey(c)) || c);
 }
 function selectFramework(c) {
   applied = scopedCatalog(c);
@@ -414,6 +413,8 @@ function reviewControl(c, row, who, order, suggestedFile) {
       steps.every(s => s.value === (previous.stepDecisions.get(s.dataset.step) || "")) &&
       attachments.length === previous.attachments.length &&
       attachments.every((file, i) => file === previous.attachments[i]);
+    // A second framework joins the assessment on its first saved decision.
+    x.tracked?.set(catalogKey(c), c);
     reviews.set(key, {
       stepDecisions: new Map(steps.filter(s => s.value).map(s => [s.dataset.step, s.value])),
       control: id,
@@ -488,10 +489,7 @@ function exportReview() {
   const c = applied, targets = reviewTargets();
   const { reviewId, hash } = bundle[t];
   const { rows, exports, downloads } = buildReviewFiles(c, targets);
-  // Match this assessment's review keys, never another review of the same inventory.
-  const others = reviewId && reviews.size ? availableCatalogs().map(scopedCatalog).filter(other =>
-    catalogKey(other) !== catalogKey(c) && activeRows(other).some(([id]) => reviews.has(reviewKey(other, id, t)))
-  ) : [];
+  const others = reviewId ? [...bundle[t].tracked.values()].filter(scope => catalogKey(scope) !== catalogKey(c)) : [];
   const scopes = [c, ...others];
   const evidencePack = reviewId && !hash ? null : evidencePackChoice(targets);
   const zipLabel = reviewId ? "Save assessment (.zip)" : "Review with evidence (.zip)";
@@ -503,6 +501,8 @@ function exportReview() {
       quantity(rows.filter((r) => r.decision).length, "manual review")
     }</p>${others.length ? '<p role="status">One framework per ZIP. Save each framework below before closing this tab. Open each separately from New.</p>' : ""}
     ${bundle[t].attachments?.length ? "<p>Each assessment ZIP includes all setup files, even those you haven’t linked to controls.</p>" : ""}
+    ${c.profileSource ? `<details><summary>Profile source · Unverified</summary>
+      <p>${esc(c.profileSource.href)}</p><small>Profile SHA-256</small><p class="mono">${esc(c.profileSource.sha256)}</p></details>` : ""}
     ${reviewId || downloads.count ? scopes.map((scope, i) => {
       const label = others.length ? zipLabel + " · " + esc(caption(scope)) : zipLabel;
       const detail = others.length ? esc(scope.scope || "All active controls") + " · Review draft and evidence"
