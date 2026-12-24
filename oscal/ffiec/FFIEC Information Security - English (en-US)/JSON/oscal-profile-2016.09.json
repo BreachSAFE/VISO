@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "uuid": "a9df3e98-0f29-56a8-a849-43098a2b80af",
+    "metadata": {
+      "title": "FFIEC · Information Security · Full selection",
+      "last-modified": "2026-12-23T20:44:00Z",
+      "version": "2026.12.23-draft.1",
+      "oscal-version": "1.2.3",
+      "links": [
+        {
+          "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf",
+          "text": "FFIEC IT Examination Handbook Information Security — Appendix A: Examination Procedures"
+        }
+      ],
+      "remarks": "Independent review aid. Select procedures according to scope. Questions, suggested actions and narrative links are editorial. No institution has been assessed."
+    },
+    "imports": [
+      {
+        "href": "oscal-catalog-2016.09.json",
+        "include-all": {}
+      }
+    ],
+    "merge": {
+      "as-is": true
+    }
+  }
+}

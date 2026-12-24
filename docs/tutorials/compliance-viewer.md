@@ -2,7 +2,7 @@
 
 Use the fictional service report to trace one finding to its observation, then record a separate decision about a NIST CSF outcome. The exercise runs in a browser and requires no server, credentials or network access after download.
 
-## Contents
+## Table of contents
 
 1. [Open the example](#open-the-example)
 2. [Trace the finding](#trace-the-finding)
@@ -11,7 +11,7 @@ Use the fictional service report to trace one finding to its observation, then r
 
 ## Open the example
 
-Download the HTML and `example-assessment.json` from the [latest viewer build](https://github.com/BreachSAFE/VISO-OSS/releases). The [same sample](example-assessment.json) lives beside this tutorial.
+Download the HTML and `example-assessment.json` from the [latest release](https://github.com/BreachSAFE/VISO/releases/latest). The [same sample](example-assessment.json) lives beside this tutorial.
 
 Open the HTML in your browser. Under **Add evidence**, choose the JSON file and select **Open assessment results**. You should see **1 finding**, **1 observation** and **1 satisfied**. The report checks whether a service identifier appears in the sample inventory.
 
@@ -29,7 +29,7 @@ Select **Recorded inventory**, then **View OSCAL record**. Compare the findingâ€
 
 ![Manual review of PR.DS-02 in dark mode](../images/compliance-viewer-dark.png)
 
-One outcome now has a recorded review. A review can request more evidence. Its presence does not imply that the outcome is satisfied.
+The imported report still shows one satisfied finding about an identifier. Your decision on `PR.DS-02` is **Needs evidence** because the same observation says nothing about protection in transit.
 
 ## Export your work
 

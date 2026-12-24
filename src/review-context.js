@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Use one review model for display and draft export. Links are never decisions.
 function reviewContext(c, id, rules = rulesFor(c, id)) {
   const packs = payload.reviewSources;

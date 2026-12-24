@@ -1,25 +1,31 @@
 # Check CycloneDX inventories
 
-For a specific framework, [start an assessment](new-launch.md) and provide the inventory under **Add evidence**. For standalone checks, leave the framework blank, select the file under **Add evidence** and choose **View inventory checks** to create OSCAL 1.2.3 Assessment Results on your device. For a completed report, follow [Review your first assessment](../tutorials/compliance-viewer.md).
+Choose the output you need before opening the file. For a control review, select a framework under **New**, then add your inventory. For the inventory’s own field report, choose **Inventory checks only**.
 
-## Contents
+## Table of contents
 
 1. [Choose an inventory](#choose-an-inventory)
 2. [Interpret the checks](#interpret-the-checks)
 3. [Review and reassess](#review-and-reassess)
 4. [Export and verify](#export-and-verify)
 
+[How-to guides](README.md) · [File formats](../reference/oscal-models.md) · [Open an existing report](../tutorials/compliance-viewer.md)
+
 ## Choose an inventory
 
-Open the [development build](../../README.md#quick-start) as a local HTML file, over HTTPS or on localhost. Use **Choose or drop files** to select [example.cdx.json](../tutorials/example.cdx.json) or one CycloneDX 1.7 JSON file up to 20 MiB. Select **View inventory checks**.
+Open [VISO](../../README.md#quick-start) in a fresh tab. Under **New**, choose **Inventory checks only** in the framework selector. Add one CycloneDX 1.7 JSON file under **Add evidence** and select **View inventory checks**.
 
-The viewer reads the components array and its children. It checks the fields it uses. For full CycloneDX schema validation, run the CycloneDX CLI separately. Raw scanner JSON and JSONL need conversion to CycloneDX first.
+| File | Look for |
+| --- | --- |
+| [Complete CBOM](../tutorials/example.cdx.json) | Asset identity and TLS checks both pass. |
+| [Incomplete CBOM](../tutorials/example-gap.cdx.json) | The TLS entry has a version but lacks a named cipher suite. |
+| [Software SBOM](../tutorials/example.sbom.json) | Both libraries have identities. Only one has a version. |
 
-For a software inventory, open [example.sbom.json](../tutorials/example.sbom.json). The two libraries have distinct references and names. One lacks a version. The resulting warning identifies a missing field under the viewer’s evidence policy. It makes no statement about the library’s security or schema validity.
+VISO checks selected fields in nested components. A warning describes missing inventory data. Use a separate CycloneDX validator if you need full schema validation.
 
 ![One software identity check and one version gap](../images/compliance-viewer-sbom.png)
 
-The software checks cover applications, frameworks, libraries, containers, platforms, operating systems, drivers and firmware. A software-only inventory can supply identity evidence for CSF ID.AM-02 and SP 800-53 CM-8. The version check stays in the inventory report. A mixed file gets both sets of checks. Framework review uses the crypto identity check for a mixed file. Software components never supply TLS or post-quantum evidence.
+In a mixed inventory, software and cryptographic identity checks can both map to the same outcome. Open **How this was checked** to inspect each result. The [rule reference](../reference/evidence-rules.md#framework-links) lists the mappings, including software version and supplier checks for SCF TDA-21.
 
 ## Interpret the checks
 
@@ -32,21 +38,20 @@ The [cryptographic example](../tutorials/example.cdx.json) yields two satisfied 
 | Asset identity | Every cryptographic asset has a nonblank name and a distinct, nonblank BOM reference | ID.AM-02 |
 | TLS inventory | Every recorded TLS component has a reference, protocol version and at least one named suite | PR.DS-02 |
 
-To see a gap, remove the `cipherSuites` property from a copy of the example and assess it again. The TLS check now reports a warning. A file with other cryptographic assets and no TLS records skips the TLS check entirely. A file with no cryptographic assets produces no assessment.
+Compare the two CBOMs. A TLS record with a missing suite produces a gap. With no TLS records, VISO skips that check. A software-only inventory still receives software checks.
 
 ## Review and reassess
 
-Select **NIST CSF 2.0** under **Framework review**. **CBOM evidence** opens automatically. The example supports two outcomes and starts with **0 of 106 manually reviewed**. Open a result to see the rule, recorded counts and source digest. Use **All outcomes** or search to find the remaining outcomes.
-
-Choose **Reassess** to run the checks again on the same file. Choose **Compare** to add a second inventory, or open two files together. Select a source name and **Choose file** to replace that side. Use the arrows to swap columns. When a saved profile has no report for an imported file, the comparison uses local inventory checks on both sides. On the results page, **Reassess all** checks both displayed inventories. For a framework comparison, open the framework selector, expand **Across catalogs** and choose **Rerun inventory checks**. Both paths preserve reviewer decisions. It runs locally without contacting either service. A saved OSCAL report alone has no CBOM to recheck.
-
-Open the framework selector and select **NIST SP 800-53 Rev. 5 · HIGH**. The viewer links asset identity to **CM-8** and TLS inventory to **SC-13**. The two files produce four checks across two controls. The manual review count starts at zero. Select a catalog without links to see where manual evidence is needed.
+1. From the complete CBOM report, open the framework selector and choose **NIST CSF 2.0**. The file supplies two checks. Expect **0 of 106 manually reviewed** before the first decision.
+2. Search for `PR.DS-02`. Expand **How this was checked** to inspect the input fields and source digest. Record the reviewer, decision and rationale, then select **Save & Exit**.
+3. In the framework selector, expand **Across catalogs** and choose **Rerun inventory checks**. The review stays in place. From a standalone inventory report, use **Reassess** instead. An imported OSCAL report alone has no inventory to rerun.
+4. To inspect two files together, [compare the sample inventories](../tutorials/compare-inventories.md). Under **NIST SP 800-53 Rev. 5 · HIGH**, four checks map to two controls, `CM-8` and `SC-13`. Each source has its own decisions.
 
 ![The copy missing cipher suites shows one evidence gap. The original file has both fields present. Neither file has a reviewer decision.](../images/compliance-viewer-compare.png)
 
 Select **SCF 2026.4** and open **QTS-07 → How this was checked** for the tool and annotation fields. Inspect **QTS-09.3** and **QTS-09.5** for policy evidence requests. The bundled catalog also maps asset identity to **AST-04**.
 
-Record a reviewer, decision and rationale for each control you review. **Export → Review draft JSON** saves the evidence checks and manual decisions separately in one file. Export before leaving the tab.
+**Review draft JSON** records decisions and file metadata. For supporting file bytes, [choose the corresponding ZIP](verify-exports.md#choose-the-artifact).
 
 ## Export and verify
 
@@ -54,15 +59,8 @@ For the selected framework, **Export → OSCAL Assessment Results** downloads a 
 
 Switch the selector back to **CBOM evidence checks**. Choose **Export → Full OSCAL bundle (.zip)** and extract all five files into the same directory. Keep the original CBOM separately. The ZIP holds the results, assessment plan, SSP, profile and catalog. The results alone retain relative links to those files.
 
-With OSCAL CLI installed, run the following from the extracted directory.
+[Validate the five linked documents](verify-exports.md#validate-the-linked-documents) from the extracted directory.
 
-```sh
-for file in catalog.json profile.json ssp.json assessment-plan.json assessment-results.json
-do
-    oscal-cli validate --no-color "$file" || exit 1
-done
-```
-
-Compare the SHA-256 of the original CBOM with the `sha256` property on the observation. The digest identifies the exact file bytes, including whitespace. The ZIP contains no signer attestation. A verified, prepared `.epack` is a separate artifact available in [private prepared copies](../../README.md#prepare-a-private-portable-copy).
+Compare the SHA-256 of the original CBOM with the `sha256` property on the observation. The digest identifies the exact file bytes, including whitespace. The ZIP contains no signer attestation. A verified, prepared `.epack` is a separate artifact available in [private prepared copies](prepare-private-copy.md).
 
 [How-to guides](README.md) · [Documentation](../README.md)

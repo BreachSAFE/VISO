@@ -1,0 +1,2726 @@
+{
+  "assessment-results": {
+    "uuid": "6b88dfea-4bd6-5529-afaf-d6ca0ab77bc4",
+    "metadata": {
+      "title": "FFIEC · Information Security · Content audit",
+      "last-modified": "2026-12-23T20:44:00Z",
+      "version": "2026.12.23-draft.1",
+      "oscal-version": "1.2.3",
+      "links": [
+        {
+          "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf",
+          "text": "FFIEC IT Examination Handbook Information Security — Appendix A: Examination Procedures"
+        }
+      ],
+      "remarks": "Independent review aid. Select procedures according to scope. Questions, suggested actions and narrative links are editorial. No institution has been assessed."
+    },
+    "import-ap": {
+      "href": "oscal-assessment-plan-2016.09.json"
+    },
+    "results": [
+      {
+        "uuid": "df306d1c-f1d6-5430-94dd-d7a6963e515f",
+        "title": "Editorial coverage",
+        "start": "2026-12-23T20:44:00Z",
+        "end": "2026-12-23T20:44:00Z",
+        "description": "Inventory of review content. Implementation remains unassessed.",
+        "reviewed-controls": {
+          "control-selections": [
+            {
+              "include-controls": [
+                {
+                  "control-id": "ffiec-is-01-01"
+                },
+                {
+                  "control-id": "ffiec-is-01-02"
+                },
+                {
+                  "control-id": "ffiec-is-01-03"
+                },
+                {
+                  "control-id": "ffiec-is-01-04"
+                },
+                {
+                  "control-id": "ffiec-is-02-01"
+                },
+                {
+                  "control-id": "ffiec-is-02-02"
+                },
+                {
+                  "control-id": "ffiec-is-02-03"
+                },
+                {
+                  "control-id": "ffiec-is-02-04"
+                },
+                {
+                  "control-id": "ffiec-is-02-05"
+                },
+                {
+                  "control-id": "ffiec-is-02-06"
+                },
+                {
+                  "control-id": "ffiec-is-02-07"
+                },
+                {
+                  "control-id": "ffiec-is-02-08"
+                },
+                {
+                  "control-id": "ffiec-is-02-09"
+                },
+                {
+                  "control-id": "ffiec-is-02-10"
+                },
+                {
+                  "control-id": "ffiec-is-03-01"
+                },
+                {
+                  "control-id": "ffiec-is-03-02"
+                },
+                {
+                  "control-id": "ffiec-is-03-03"
+                },
+                {
+                  "control-id": "ffiec-is-04-01"
+                },
+                {
+                  "control-id": "ffiec-is-04-02"
+                },
+                {
+                  "control-id": "ffiec-is-04-03"
+                },
+                {
+                  "control-id": "ffiec-is-04-04"
+                },
+                {
+                  "control-id": "ffiec-is-04-05"
+                },
+                {
+                  "control-id": "ffiec-is-05-01"
+                },
+                {
+                  "control-id": "ffiec-is-06-01"
+                },
+                {
+                  "control-id": "ffiec-is-06-02"
+                },
+                {
+                  "control-id": "ffiec-is-06-03"
+                },
+                {
+                  "control-id": "ffiec-is-06-04"
+                },
+                {
+                  "control-id": "ffiec-is-06-05"
+                },
+                {
+                  "control-id": "ffiec-is-06-06"
+                },
+                {
+                  "control-id": "ffiec-is-06-07"
+                },
+                {
+                  "control-id": "ffiec-is-06-08"
+                },
+                {
+                  "control-id": "ffiec-is-06-09"
+                },
+                {
+                  "control-id": "ffiec-is-06-10"
+                },
+                {
+                  "control-id": "ffiec-is-06-11"
+                },
+                {
+                  "control-id": "ffiec-is-06-12"
+                },
+                {
+                  "control-id": "ffiec-is-06-13"
+                },
+                {
+                  "control-id": "ffiec-is-06-14"
+                },
+                {
+                  "control-id": "ffiec-is-06-15"
+                },
+                {
+                  "control-id": "ffiec-is-06-16"
+                },
+                {
+                  "control-id": "ffiec-is-06-17"
+                },
+                {
+                  "control-id": "ffiec-is-06-18"
+                },
+                {
+                  "control-id": "ffiec-is-06-19"
+                },
+                {
+                  "control-id": "ffiec-is-06-20"
+                },
+                {
+                  "control-id": "ffiec-is-06-21"
+                },
+                {
+                  "control-id": "ffiec-is-06-22"
+                },
+                {
+                  "control-id": "ffiec-is-06-23"
+                },
+                {
+                  "control-id": "ffiec-is-06-24"
+                },
+                {
+                  "control-id": "ffiec-is-06-25"
+                },
+                {
+                  "control-id": "ffiec-is-06-26"
+                },
+                {
+                  "control-id": "ffiec-is-06-27"
+                },
+                {
+                  "control-id": "ffiec-is-06-28"
+                },
+                {
+                  "control-id": "ffiec-is-06-29"
+                },
+                {
+                  "control-id": "ffiec-is-06-30"
+                },
+                {
+                  "control-id": "ffiec-is-06-31"
+                },
+                {
+                  "control-id": "ffiec-is-06-32"
+                },
+                {
+                  "control-id": "ffiec-is-06-33"
+                },
+                {
+                  "control-id": "ffiec-is-06-34"
+                },
+                {
+                  "control-id": "ffiec-is-06-35"
+                },
+                {
+                  "control-id": "ffiec-is-07-01"
+                },
+                {
+                  "control-id": "ffiec-is-07-02"
+                },
+                {
+                  "control-id": "ffiec-is-07-03"
+                },
+                {
+                  "control-id": "ffiec-is-07-04"
+                },
+                {
+                  "control-id": "ffiec-is-08-01"
+                },
+                {
+                  "control-id": "ffiec-is-08-02"
+                },
+                {
+                  "control-id": "ffiec-is-08-03"
+                },
+                {
+                  "control-id": "ffiec-is-08-04"
+                },
+                {
+                  "control-id": "ffiec-is-08-05"
+                },
+                {
+                  "control-id": "ffiec-is-08-06"
+                },
+                {
+                  "control-id": "ffiec-is-09-01"
+                },
+                {
+                  "control-id": "ffiec-is-10-01"
+                },
+                {
+                  "control-id": "ffiec-is-10-02"
+                },
+                {
+                  "control-id": "ffiec-is-10-03"
+                },
+                {
+                  "control-id": "ffiec-is-10-04"
+                },
+                {
+                  "control-id": "ffiec-is-10-05"
+                },
+                {
+                  "control-id": "ffiec-is-10-06"
+                },
+                {
+                  "control-id": "ffiec-is-11-01"
+                },
+                {
+                  "control-id": "ffiec-is-11-02"
+                },
+                {
+                  "control-id": "ffiec-is-11-03"
+                },
+                {
+                  "control-id": "ffiec-is-11-04"
+                }
+              ]
+            }
+          ]
+        },
+        "observations": [
+          {
+            "uuid": "cf621958-16e5-502d-a1bb-c3d16a8116f8",
+            "title": "1.1 · Prior review issues",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 1.1 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-01-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=60",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-01-01"
+              }
+            ]
+          },
+          {
+            "uuid": "7f049b22-18c1-5de7-9c6f-cbcf1a47a121",
+            "title": "1.2 · Corrective action follow-up",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 1.2 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-01-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=60",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-01-02"
+              }
+            ]
+          },
+          {
+            "uuid": "3edc0b7c-0f1a-5040-8758-8c357e27c0c0",
+            "title": "1.3 · Changes since the last review",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 1.3 includes 9 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-01-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=60",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-01-03"
+              }
+            ]
+          },
+          {
+            "uuid": "d503a954-36e7-5db1-b963-a15b13b14782",
+            "title": "1.4 · Complexity and reliance on providers",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 1.4 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-01-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=61",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-01-04"
+              }
+            ]
+          },
+          {
+            "uuid": "e4c8a4c7-b0d0-51c0-9832-7dc697be905f",
+            "title": "2.1 · Security culture",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.1 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=61",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-01"
+              }
+            ]
+          },
+          {
+            "uuid": "640618f8-957b-581e-97d4-6f7d3f4fda67",
+            "title": "2.2 · Board oversight",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.2 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=61",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-02"
+              }
+            ]
+          },
+          {
+            "uuid": "ae8da4a1-1bbe-5d02-8f96-753f62d03891",
+            "title": "2.3 · Management accountability",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.3 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=61",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-03"
+              }
+            ]
+          },
+          {
+            "uuid": "036acffd-792d-56ed-bb6a-d531ce197fba",
+            "title": "2.4 · Program approval and annual reporting",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.4 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=62",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-04"
+              }
+            ]
+          },
+          {
+            "uuid": "6b410b1c-6722-5481-a5f8-b86345fcea4d",
+            "title": "2.5 · Management duties",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.5 includes 12 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=62",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-05"
+              }
+            ]
+          },
+          {
+            "uuid": "521258af-d395-509c-b913-a6e71343359a",
+            "title": "2.6 · Security officer reporting line",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.6 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=62",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-06"
+              }
+            ]
+          },
+          {
+            "uuid": "24059f05-090b-5b57-889f-6598748def3d",
+            "title": "2.7 · Staff responsibilities",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.7 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-07"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=62",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-07"
+              }
+            ]
+          },
+          {
+            "uuid": "ebf8014f-2e53-504e-9442-fcb2b9c723d2",
+            "title": "2.8 · Audit coverage and reporting",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.8 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=63",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-08"
+              }
+            ]
+          },
+          {
+            "uuid": "0dc0e458-02a4-51f0-b79e-507d3c8cb216",
+            "title": "2.9 · Funding and expertise",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.9 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-09"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=63",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-09"
+              }
+            ]
+          },
+          {
+            "uuid": "87e02430-3338-5676-90b4-64e18fbc12f0",
+            "title": "2.10 · Integration with IT risk management",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 2.10 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-02-10"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=63",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-02-10"
+              }
+            ]
+          },
+          {
+            "uuid": "0ded4e3c-a3ac-510d-bdbd-ab286dc433eb",
+            "title": "3.1 · Program effectiveness",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 3.1 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-03-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=63",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-03-01"
+              }
+            ]
+          },
+          {
+            "uuid": "c448b9e8-a730-56ef-91cf-bef61e245f3e",
+            "title": "3.2 · Business unit coordination",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 3.2 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-03-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=63",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-03-02"
+              }
+            ]
+          },
+          {
+            "uuid": "8b1f4dc0-74b7-5aa1-8967-ca42f0249e3c",
+            "title": "3.3 · Outsourced activities",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 3.3 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-03-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=64",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-03-03"
+              }
+            ]
+          },
+          {
+            "uuid": "b2842f9d-dce4-5c09-8617-696ae2468e54",
+            "title": "4.1 · Ongoing risk identification",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 4.1 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-04-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=64",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-04-01"
+              }
+            ]
+          },
+          {
+            "uuid": "7c2adbd0-7031-5831-8aa6-112f75bdb7b9",
+            "title": "4.2 · Risk categories and completeness",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 4.2 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-04-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=64",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-04-02"
+              }
+            ]
+          },
+          {
+            "uuid": "0c26666d-0c98-502c-a691-d29fc068e67f",
+            "title": "4.3 · Threat information in decisions",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 4.3 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-04-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=64",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-04-03"
+              }
+            ]
+          },
+          {
+            "uuid": "3e5a907a-9561-5239-a8b0-162518a21e94",
+            "title": "4.4 · External reporting and triage",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 4.4 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-04-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=64",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-04-04"
+              }
+            ]
+          },
+          {
+            "uuid": "2c69d0a4-6b6a-56a9-8ad9-1ac4ebf252dd",
+            "title": "4.5 · Program changes and board reporting",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 4.5 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-04-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=64",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-04-05"
+              }
+            ]
+          },
+          {
+            "uuid": "fe7de4bb-ed0c-5828-8709-e000c4e3076a",
+            "title": "5.1 · Consistent risk measurement",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 5.1 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-05-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=65",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-05-01"
+              }
+            ]
+          },
+          {
+            "uuid": "7c1700a8-d3d0-5be9-ae16-02bb22f1e06d",
+            "title": "6.1 · Usable security policies",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.1 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=65",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-01"
+              }
+            ]
+          },
+          {
+            "uuid": "6861957c-c2e5-5755-a09f-135f4fcaefb0",
+            "title": "6.2 · Annual board approval",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.2 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=65",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-02"
+              }
+            ]
+          },
+          {
+            "uuid": "2f14d371-81c6-52a7-9c65-91356645e29f",
+            "title": "6.3 · Technology fit for risk",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.3 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=65",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-03"
+              }
+            ]
+          },
+          {
+            "uuid": "e1b1f93b-7559-5bc5-b0c2-526f56c152f2",
+            "title": "6.4 · Layered transaction controls",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.4 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=65",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-04"
+              }
+            ]
+          },
+          {
+            "uuid": "f8512714-3498-5042-b4f3-0b9262bfa2fa",
+            "title": "6.5 · Controls aligned to business risk",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.5 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=65",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-05"
+              }
+            ]
+          },
+          {
+            "uuid": "9db49588-2432-5287-bccd-c1d0de0e6175",
+            "title": "6.6 · Asset inventory and classification",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.6 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=66",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-06"
+              }
+            ]
+          },
+          {
+            "uuid": "8e85f045-fdc0-5ce3-8b7f-0d5056ebd1c9",
+            "title": "6.7 · Risk from connected systems",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.7 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-07"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=66",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-07"
+              }
+            ]
+          },
+          {
+            "uuid": "8b29bf76-6d56-5083-85d6-423ff0363676",
+            "title": "6.8 · Workforce and contractor access",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.8 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=66",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-08"
+              }
+            ]
+          },
+          {
+            "uuid": "89385d26-24f7-5be2-8e89-bfcf84b520fa",
+            "title": "6.9 · Physical access by area",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.9 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-09"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=66",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-09"
+              }
+            ]
+          },
+          {
+            "uuid": "a0888d31-086c-512b-9ba9-a4e9157a21ab",
+            "title": "6.10 · Network access boundaries",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.10 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-10"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=67",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-10"
+              }
+            ]
+          },
+          {
+            "uuid": "105a448d-2106-5548-89cd-6a79d926b0f0",
+            "title": "6.11 · Controlled technology changes",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.11 includes 13 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-11"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=67",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-11"
+              }
+            ]
+          },
+          {
+            "uuid": "8e84867a-b8ec-5b56-b5ae-ea17b31349a6",
+            "title": "6.12 · Configuration management",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.12 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-12"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=67",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-12"
+              }
+            ]
+          },
+          {
+            "uuid": "c2fabf9f-543c-58c7-84d1-bf2c09375f1b",
+            "title": "6.13 · System hardening oversight",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.13 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-13"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=67",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-13"
+              }
+            ]
+          },
+          {
+            "uuid": "2f07d291-cd20-534e-9f33-b333c06ca361",
+            "title": "6.14 · Repeatable standard builds",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.14 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-14"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=67",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-14"
+              }
+            ]
+          },
+          {
+            "uuid": "a396b96b-bc72-56ee-99ae-8bed0a8d033d",
+            "title": "6.15 · Patch decisions and recovery alignment",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.15 includes 8 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-15"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=67",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-15"
+              }
+            ]
+          },
+          {
+            "uuid": "192708a1-8922-5377-b95b-57c2457a8bea",
+            "title": "6.16 · Technology retirement",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.16 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=68",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-16"
+              }
+            ]
+          },
+          {
+            "uuid": "2d1768fc-7401-582d-b4dc-5cf40cb99e50",
+            "title": "6.17 · Malware response coverage",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.17 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-17"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=68",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-17"
+              }
+            ]
+          },
+          {
+            "uuid": "13f4c929-b037-5005-a08e-ac3b5511665b",
+            "title": "6.18 · Information handling through disposal",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.18 includes 7 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-18"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=68",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-18"
+              }
+            ]
+          },
+          {
+            "uuid": "50791e34-8669-559b-8a5b-e46919653c76",
+            "title": "6.19 · Supply chain assurance",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.19 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-19"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=69",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-19"
+              }
+            ]
+          },
+          {
+            "uuid": "4dbc2428-fe5a-527f-ac6d-57f53ae86237",
+            "title": "6.20 · Access rights administration",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.20 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-20"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=69",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-20"
+              }
+            ]
+          },
+          {
+            "uuid": "a3821f8a-b143-5827-bc89-7b24ff0867a7",
+            "title": "6.21 · Operating system privileges",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.21 includes 7 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-21"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=69",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-21"
+              }
+            ]
+          },
+          {
+            "uuid": "aadc9a46-f59e-5e41-a6ab-3891dea094ba",
+            "title": "6.22 · Application permissions",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.22 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-22"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=70",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-22"
+              }
+            ]
+          },
+          {
+            "uuid": "c7cd0d27-fa51-5bf3-a05c-c7b769c16243",
+            "title": "6.23 · Employee remote access",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.23 includes 2 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-23"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=70",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-23"
+              }
+            ]
+          },
+          {
+            "uuid": "75eba01f-7194-5139-885c-3abde7d8b87e",
+            "title": "6.24 · Remote device oversight",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.24 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-24"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=70",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-24"
+              }
+            ]
+          },
+          {
+            "uuid": "bdb54961-fa67-5c34-8a91-49fb019abe00",
+            "title": "6.25 · Resilient remote financial services",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.25 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-25"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=71",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-25"
+              }
+            ]
+          },
+          {
+            "uuid": "11561051-f254-5b01-b760-7660c34dc342",
+            "title": "6.26 · Customer security education",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.26 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-26"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=71",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-26"
+              }
+            ]
+          },
+          {
+            "uuid": "38cada77-ee65-50de-b597-95d242b39e6c",
+            "title": "6.27 · Security in application selection",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.27 includes 7 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-27"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=71",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-27"
+              }
+            ]
+          },
+          {
+            "uuid": "b5025ce4-35e5-5df6-9768-231b292d218a",
+            "title": "6.28 · Ongoing software assurance",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.28 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-28"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=71",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-28"
+              }
+            ]
+          },
+          {
+            "uuid": "2e11b977-3068-539f-9abb-7a2287d3ae01",
+            "title": "6.29 · Database access and sensitivity",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.29 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-29"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=72",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-29"
+              }
+            ]
+          },
+          {
+            "uuid": "7c66c33f-8df7-5f7b-9963-06b06a28189e",
+            "title": "6.30 · Encryption and key governance",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.30 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-30"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=72",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-30"
+              }
+            ]
+          },
+          {
+            "uuid": "698b9c0b-63f8-527c-8102-2a86d441f781",
+            "title": "6.31 · Oversight of outsourced operations",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.31 includes 7 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-31"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=72",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-31"
+              }
+            ]
+          },
+          {
+            "uuid": "b30f02ab-105f-5411-a483-4200a8fa4416",
+            "title": "6.32 · Outsourced cloud services",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.32 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-32"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=72",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-32"
+              }
+            ]
+          },
+          {
+            "uuid": "95af82cd-dbad-52dd-bc94-2e2afb5a475c",
+            "title": "6.33 · Managed security providers",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.33 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-33"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=73",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-33"
+              }
+            ]
+          },
+          {
+            "uuid": "4b5a048b-d9cb-5717-959e-b735c395038c",
+            "title": "6.34 · Security during disruption",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.34 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-34"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=73",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-34"
+              }
+            ]
+          },
+          {
+            "uuid": "973e147e-fa88-5b9f-a4a2-9bc781306e3e",
+            "title": "6.35 · Log governance and review",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 6.35 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-06-35"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=73",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-06-35"
+              }
+            ]
+          },
+          {
+            "uuid": "19f26c46-fabe-5f1a-b753-755df3ca775e",
+            "title": "7.1 · Risk updates for decision makers",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 7.1 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-07-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=73",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-07-01"
+              }
+            ]
+          },
+          {
+            "uuid": "2c29cb67-9532-5c9b-9f12-e1d90fe40fa4",
+            "title": "7.2 · Reporting cadence and escalation",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 7.2 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-07-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=73",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-07-02"
+              }
+            ]
+          },
+          {
+            "uuid": "2529f00a-b22f-56b5-b374-3e2eed4043c9",
+            "title": "7.3 · Risk after corrective action",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 7.3 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-07-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=73",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-07-03"
+              }
+            ]
+          },
+          {
+            "uuid": "09ca98f4-8f25-57cd-bdbd-e07e0eb53a42",
+            "title": "7.4 · Metrics that guide action",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 7.4 includes 5 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-07-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=74",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-07-04"
+              }
+            ]
+          },
+          {
+            "uuid": "4b82bd7b-238e-5d49-8d75-9ddc9c13d6d8",
+            "title": "8.1 · Coverage of security duties",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 8.1 includes 11 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-08-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=74",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-08-01"
+              }
+            ]
+          },
+          {
+            "uuid": "b7b0b239-f37b-5840-81b7-54f06c65db2e",
+            "title": "8.2 · Coordination across teams and providers",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 8.2 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-08-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=74",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-08-02"
+              }
+            ]
+          },
+          {
+            "uuid": "2e77e189-3664-5b68-8d3e-5644883d185e",
+            "title": "8.3 · Assessment of incoming threat reports",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 8.3 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-08-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=74",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-08-03"
+              }
+            ]
+          },
+          {
+            "uuid": "92a40f29-e2dc-54fb-a3a4-93f27cb0b2f9",
+            "title": "8.4 · Oversight of monitoring",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 8.4 includes 6 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-08-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=75",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-08-04"
+              }
+            ]
+          },
+          {
+            "uuid": "3a450e64-8e79-5303-a411-d38ea83a948d",
+            "title": "8.5 · Incident classification and authority",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 8.5 includes 8 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-08-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=75",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-08-05"
+              }
+            ]
+          },
+          {
+            "uuid": "ffca60db-1c54-5e07-843d-89b11942ac95",
+            "title": "8.6 · Coordination of incident response",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 8.6 includes 9 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-08-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=75",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-08-06"
+              }
+            ]
+          },
+          {
+            "uuid": "eafd563f-4958-58a3-8d5c-4ee7b2416040",
+            "title": "9.1 · Program review and improvement",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 9.1 includes 2 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-09-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=76",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-09-01"
+              }
+            ]
+          },
+          {
+            "uuid": "c61e06f4-cd58-5062-aa10-be14faa6fd33",
+            "title": "10.1 · Confidence in program performance",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 10.1 includes 3 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-10-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=76",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-10-01"
+              }
+            ]
+          },
+          {
+            "uuid": "463426b5-ffac-5377-84ce-0c5b4bb830e1",
+            "title": "10.2 · Governance of independent evaluations",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 10.2 includes 7 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-10-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=76",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-10-02"
+              }
+            ]
+          },
+          {
+            "uuid": "b220e559-759a-55d6-a917-7903cbe21fff",
+            "title": "10.3 · Balance of assurance methods",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 10.3 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-10-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-10-03"
+              }
+            ]
+          },
+          {
+            "uuid": "aa2b7041-c9fa-5aa7-b52e-76a6330bbf2d",
+            "title": "10.4 · Reviewer independence",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 10.4 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-10-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-10-04"
+              }
+            ]
+          },
+          {
+            "uuid": "e1f282e4-c000-5510-9e1d-136a56bac579",
+            "title": "10.5 · Decisions based on assurance reports",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 10.5 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-10-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-10-05"
+              }
+            ]
+          },
+          {
+            "uuid": "07690ec8-7b8c-5842-8e90-aeecbf4ac4b2",
+            "title": "10.6 · Annual security report to the board",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 10.6 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-10-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-10-06"
+              }
+            ]
+          },
+          {
+            "uuid": "c68e68f4-4783-5ea1-975b-9c7a303f15d6",
+            "title": "11.1 · Preliminary conclusions with the examiner-in-charge",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 11.1 includes 4 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-11-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-11-01"
+              }
+            ]
+          },
+          {
+            "uuid": "5be559eb-8fb4-5653-8471-3af7bf147d57",
+            "title": "11.2 · Management response to findings",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 11.2 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-11-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-11-02"
+              }
+            ]
+          },
+          {
+            "uuid": "4144df01-8d21-513f-b4f9-625cd3944b71",
+            "title": "11.3 · Conclusions and future examiner guidance",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 11.3 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-11-03"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-11-03"
+              }
+            ]
+          },
+          {
+            "uuid": "3b18488b-6f56-5d46-acd6-fcca0b09ddf5",
+            "title": "11.4 · Work papers by examination objective",
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-23T20:44:00Z",
+            "description": "Procedure 11.4 includes 0 lettered substeps. Check covers the source and review materials only.",
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ffiec-is-11-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf#page=77",
+                "description": "FFIEC Appendix A"
+              },
+              {
+                "href": "../CSV/FFIEC-IS-review.csv",
+                "description": "ffiec-is-11-04"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

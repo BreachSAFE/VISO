@@ -1,0 +1,995 @@
+{
+  "system-security-plan": {
+    "control-implementation": {
+      "description": "Planning placeholders only. No implementation assertions.",
+      "implemented-requirements": [
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(a). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "ec78ae9f-04bc-5051-a853-112886253788"
+            }
+          ],
+          "control-id": "ncua-748.0.a",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "f611a7c5-f1c9-5091-b64b-3893e9df3973"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(b)(1). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "62c3efe3-59a6-5dd4-b764-ce63698d2a61"
+            }
+          ],
+          "control-id": "ncua-748.0.b.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "91507fd6-d972-556b-87f5-c4eb0f464679"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(b)(2). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "4f8abf26-2f86-5941-9526-5c31c35e9199"
+            }
+          ],
+          "control-id": "ncua-748.0.b.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "654c53d7-80b6-5f0e-ab89-44acb63052cb"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(b)(3). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "8e00a8b5-a9c0-5de8-804b-0844be4bf54c"
+            }
+          ],
+          "control-id": "ncua-748.0.b.3",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "d177c892-179e-5451-898e-fa54e606cc68"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(b)(4). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "f4d438e4-1bf9-57c1-b826-8969e31a5384"
+            }
+          ],
+          "control-id": "ncua-748.0.b.4",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "d83ff6fb-88b4-5b51-abf4-3baaf1ea7235"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(b)(5). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "21f979c1-e440-5b37-b74a-83273c686181"
+            }
+          ],
+          "control-id": "ncua-748.0.b.5",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "ae48aa63-9ce8-5132-b283-5733d1108d5c"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.0(c). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "9c47ab6e-e8c1-5ec5-891a-a75bec420c8a"
+            }
+          ],
+          "control-id": "ncua-748.0.c",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "35b3c627-7e7e-5147-83ff-9c6c8a08ab1c"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(a). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "e5fc940a-38ca-5fa1-b219-7c2399808eaa"
+            }
+          ],
+          "control-id": "ncua-748.1.a",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "29351071-c5df-5d0b-b22c-3fa3952a4cbb"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(b). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "86c95d50-d4d9-55d4-82c0-8bf374735f6d"
+            }
+          ],
+          "control-id": "ncua-748.1.b",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "81162954-858a-5dfa-8999-7e16f91f1158"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(c). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "4f8e4af5-6403-5e40-8d75-9654c378df85"
+            }
+          ],
+          "control-id": "ncua-748.1.c",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "e8e83c0f-81a5-530a-a868-ac1123217657"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(1)(i). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "2bdf5604-f443-5c46-b6ac-7005df04b4c2"
+            }
+          ],
+          "control-id": "ncua-748.1.d.1.i",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "2c213c55-2e37-50f5-be60-7c959a2e2a65"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(1)(ii). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "66c190a2-f879-5640-98bd-5126832043fc"
+            }
+          ],
+          "control-id": "ncua-748.1.d.1.ii",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "83791302-b544-5fbd-a59e-6471adf8dbf3"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(1)(iii). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "1d4808f7-3eee-591d-a4ae-cceecb5bbb13"
+            }
+          ],
+          "control-id": "ncua-748.1.d.1.iii",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "3e69a6b3-4b43-52c1-8841-5e00409a6291"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(1)(iv). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "e799ed9b-a0c0-5bcb-aff8-f35ca8973a74"
+            }
+          ],
+          "control-id": "ncua-748.1.d.1.iv",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "920ffcc6-8224-5a27-8244-129bb0c0cdda"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(2)(i). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "b3f36d9e-de94-57a0-85fd-a5b912c0e216"
+            }
+          ],
+          "control-id": "ncua-748.1.d.2.i",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "3c8b78ff-fb0e-5a5d-8918-39ec546d539e"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(2)(ii). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "81f092b5-177f-5611-bb6a-67d4a9bdd450"
+            }
+          ],
+          "control-id": "ncua-748.1.d.2.ii",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "ffce04d0-7ddc-5a8d-899b-8b2286edde68"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(3). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "d88882cd-a195-56df-8671-eea17d44d84d"
+            }
+          ],
+          "control-id": "ncua-748.1.d.3",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "549bb7a6-d83b-5ddf-b2e3-8db431cf6528"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(4). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "353ad22b-237e-5f2b-8753-d961a6f0e382"
+            }
+          ],
+          "control-id": "ncua-748.1.d.4",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "e62c57ad-a1f2-501e-aee8-0ed9b2599a90"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.1(d)(5). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "77d68639-9356-5504-a637-82f3a823cef7"
+            }
+          ],
+          "control-id": "ncua-748.1.d.5",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "f31f68d6-e910-5927-b4cb-bb6ce492acb4"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.2(b)(1). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "951f1e23-e37a-5ff1-98aa-5848514a9ecb"
+            }
+          ],
+          "control-id": "ncua-748.2.b.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "cddebfcc-386c-5cdd-8e65-e15666dc1da8"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.2(b)(2). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "f06621da-fa7f-5ab1-b01a-10b4013c33c3"
+            }
+          ],
+          "control-id": "ncua-748.2.b.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "311238b8-51e9-56c5-9bbb-4c7844f27dd9"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.2(c)(1). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "599046b2-82b0-5f4e-a4c2-eb34bd5b8cfb"
+            }
+          ],
+          "control-id": "ncua-748.2.c.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "6627fe86-0c38-5254-ad9f-e46b65510115"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.2(c)(2). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "822dd84f-a216-5b38-834d-cebad634fcff"
+            }
+          ],
+          "control-id": "ncua-748.2.c.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "454830d0-ff5a-5a1a-8497-04ac54f12b5c"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.2(c)(3). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "f76239c9-0251-5aac-ac2f-005992ef7e7c"
+            }
+          ],
+          "control-id": "ncua-748.2.c.3",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "7438e60f-e92f-5b38-a88b-668c124ed6ae"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of § 748.2(c)(4). No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "b2d369a3-e0bb-5281-84d0-6ce4197e837c"
+            }
+          ],
+          "control-id": "ncua-748.2.c.4",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "77b4621f-0b40-53bf-bbbe-9c6397ba1079"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A II.A. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "763b416b-c714-5286-b236-5ce333721725"
+            }
+          ],
+          "control-id": "ncua-748.a.ii.a",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "aca9b8c1-182f-514c-8721-72b38b7e5ade"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A II.B. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "984d9e71-4eff-51fd-aea5-e1ff39dd4093"
+            }
+          ],
+          "control-id": "ncua-748.a.ii.b",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "2a3f7090-ff9c-5e4c-9bb2-4d99a13d52d3"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.A.1. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "e4db8ce9-eb77-55e8-9017-a0a37480c753"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.a.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "34dd0cb7-b1c7-537f-99f7-968318a42d0b"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.A.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "7139da2a-d749-55ff-96f9-804c0543b742"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.a.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "bb103a71-ff07-56f2-a112-8cb7b2c8c341"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.B.1. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "835086a4-ebec-5384-a291-fd10d870b181"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.b.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "6ca3540a-d6ed-588c-af29-bdd6725f6228"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.B.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "4125ebda-3281-5b94-9b2a-6378664c442a"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.b.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "8284e258-8bb9-50d3-b55a-1df361b89061"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.B.3. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "8ee475b0-1848-57ae-b8c4-72dd4a2f8db8"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.b.3",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "86e1ce09-5838-5d07-8340-0be0df69d4c0"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.a. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "e5810209-d894-5d02-94d1-c5eb00e5e7fb"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.a",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "fc072d2f-e9ea-55a7-bf8b-4e1a74fc7ce2"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.b. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "479307f3-b67c-5dfa-b0a1-8438522e8ac6"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.b",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "5635632c-0fd6-5cea-8c3c-8124087026dd"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.c. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "95ab77cd-e852-546c-aad9-53e8ce0717ce"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.c",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "09cce48b-ad43-5d03-8e4b-6f26eee752c1"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.d. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "ca944060-568f-5ce6-bee4-0b95c0daefe6"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.d",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "286e632c-3210-586d-b152-b94bbc385d5b"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.e. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "400842d8-3c9f-51ca-9996-78a2845815d7"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.e",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "3d43e0b0-57aa-57fa-885d-628fa250782e"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.f. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "761e620f-0817-58d1-a763-ba8fc3358634"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.f",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "54cefe8a-01d8-59ce-8000-86fee88c6a61"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.g. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "1944343e-be21-5164-a001-a618c7d5e2ff"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.g",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "4edc4147-3ad7-53b9-bca5-b69c83c5f1d8"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.1.h. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "ce438c54-123d-54b5-9527-0b2dd078ecc0"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.1.h",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "aedf3613-6c28-5508-945f-f190f5423c49"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "4bd41bf7-4acd-5608-ae89-3b0715a3f833"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "18a7e12a-6814-5015-ad72-43999175d8b9"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.3. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "f11c9c0d-1821-5b1a-9b02-2f6344ac96f1"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.3",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "a574883e-1da5-51f8-b016-846a48617233"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.C.4. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "0d81b7e7-8d8c-5173-8483-303333c43ecb"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.c.4",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "457d1595-5dfa-5e76-8fe8-86c50b708f7b"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.D.1. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "2e306ebc-9151-5b6b-879b-cabdc0c8bdc6"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.d.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "bae4aac1-efec-5210-94c7-6c3acf865c4e"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.D.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "e7b59db5-004c-57c5-87c8-90d43536a456"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.d.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "7dfe26c0-5f7a-5f04-9046-9ba06ad3babe"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.D.3. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "20e03d51-555e-55bb-8c2c-776a05baa8b1"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.d.3",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "fbcebea3-7dbf-5440-af0e-d434b129e569"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.E. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "63834997-af8b-5d3c-9589-b75042ae414b"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.e",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "1e48741f-6282-58f6-95b4-068c71ee137a"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. A III.F. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "e2481eaa-c689-56fb-a989-7ca9e61e0569"
+            }
+          ],
+          "control-id": "ncua-748.a.iii.f",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "605810c8-1096-5fd5-9022-947525f028f1"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.i. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "a8455445-3d62-522a-a308-af5019237fb2"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.i",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "23763b27-0b13-5ec0-8a5f-d48e6860cc28"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.ii. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "9f5c8a87-b75d-5c66-ae9e-56f0cfd444f8"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.ii",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "899573d0-d971-5192-84f9-907d1689c06c"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.A.1.a. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "38da06e5-60ca-5784-b484-e96905a9270f"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.a.1.a",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "71b8f9cf-3d85-5d4f-967a-5ea5d0974ab8"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.A.1.b. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "dfba7b3b-c125-53a5-a728-ff505c7a6331"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.a.1.b",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "56db54dd-7dee-5f13-b0a0-555d04e2f258"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.A.1.c. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "91cd6c87-996e-5995-9516-8283c8518764"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.a.1.c",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "8f1225b1-4e2c-589f-8c00-2e16d4a5236e"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.A.1.d. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "d6c41913-b234-5ee1-97cb-6bcadedbb8ce"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.a.1.d",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "4f42fb12-6cc2-59ff-ad42-9211c4c0eaac"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.A.1.e. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "dedf79cf-a4a7-5d48-8551-1f607e6e55e4"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.a.1.e",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "ea7ab0b7-5f56-5a28-b85d-e72419b70111"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B II.A.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "c2720062-ea89-574d-91f6-c5f0c226e650"
+            }
+          ],
+          "control-id": "ncua-748.b.ii.a.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "5ff967d4-f386-5ee4-bcbd-793a0eb0ee00"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B III.A. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "777060a2-56b5-5f0c-8004-98837b303ee1"
+            }
+          ],
+          "control-id": "ncua-748.b.iii.a",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "befb4400-1a40-5747-9374-372c8043e569"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B III.A.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "664d0ad4-92ae-56c9-8ddb-ae74f200c423"
+            }
+          ],
+          "control-id": "ncua-748.b.iii.a.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "524bd50e-d1e2-53b8-b425-6b50d867db1e"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B III.B.1. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "5fada5c7-8375-527b-82d1-5169bc13359e"
+            }
+          ],
+          "control-id": "ncua-748.b.iii.b.1",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "eccaedbb-4453-5b72-bd18-69d2c17a4f24"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B III.B.2. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "835268fc-f0c2-554f-acbf-e65a287a8ba7"
+            }
+          ],
+          "control-id": "ncua-748.b.iii.b.2",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "bbc156bd-a748-5af0-b9f9-d854c7246bca"
+        },
+        {
+          "by-components": [
+            {
+              "component-uuid": "ed80c363-636b-5c1a-a658-07888712dde4",
+              "description": "Planned review of App. B III.C. No operational implementation assessed.",
+              "implementation-status": {
+                "state": "planned"
+              },
+              "uuid": "dd1f424b-997f-53b1-a8d1-a0ceb698daa9"
+            }
+          ],
+          "control-id": "ncua-748.b.iii.c",
+          "remarks": "Unassessed. Determine applicability and document implementation before use.",
+          "uuid": "5cef75b7-c240-53b0-a0bf-844b7767a36a"
+        }
+      ]
+    },
+    "import-profile": {
+      "href": "oscal-profile-2026.12.21.json"
+    },
+    "metadata": {
+      "last-modified": "2026-12-23T20:08:00Z",
+      "links": [
+        {
+          "href": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-21/title-12.xml?part=748",
+          "text": "12 CFR Part 748 · eCFR XML snapshot"
+        }
+      ],
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "source-as-of",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "2026-12-21"
+        },
+        {
+          "name": "source-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "197abfd76839ccb219eb8720b788e20e02b066f805a41ff3fc7b12ea16ae06f7"
+        },
+        {
+          "name": "status",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "unofficial-draft"
+        }
+      ],
+      "remarks": "Independent BreachSAFE review aid. Appendix guidance and editorial prompts are distinct from regulatory text. No credit union has been assessed. SCF links do not establish compliance or equivalent coverage.",
+      "title": "Part 748 · illustrative scope only",
+      "version": "2026.12.23-draft.1"
+    },
+    "system-characteristics": {
+      "authorization-boundary": {
+        "description": "Only the synthetic scope in this local template."
+      },
+      "description": "An unpopulated scope for planning. No real credit union or implemented controls are represented.",
+      "status": {
+        "state": "under-development"
+      },
+      "system-ids": [
+        {
+          "id": "ncua-review-template"
+        }
+      ],
+      "system-information": {
+        "information-types": [
+          {
+            "description": "Only public text and editorial assessment instructions.",
+            "title": "Public review materials",
+            "uuid": "ddb5c4e9-9f4b-516a-8de9-7c3c1772cf7d"
+          }
+        ]
+      },
+      "system-name": "Part 748 review template"
+    },
+    "system-implementation": {
+      "components": [
+        {
+          "description": "Placeholder for review planning only. No operational data.",
+          "status": {
+            "state": "under-development"
+          },
+          "title": "Illustrative credit union review scope",
+          "type": "service",
+          "uuid": "ed80c363-636b-5c1a-a658-07888712dde4"
+        }
+      ]
+    },
+    "uuid": "2952f835-7758-5659-9265-36eb4799af7e"
+  }
+}

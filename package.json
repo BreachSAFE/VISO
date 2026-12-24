@@ -1,17 +1,19 @@
 {
-  "name": "@breachsafe/compliance-viewer",
-  "version": "0.9.5-dev",
+  "name": "@breachsafe/viso",
+  "version": "0.9.5",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
-  "description": "Offline CycloneDX CBOM evidence checks and OSCAL assessment review",
+  "description": "Offline control reviews, evidence, remediation and OSCAL assessment results",
   "homepage": "https://breachsafe.io",
   "contactEmail": "secure@breachsafe.io",
-  "repository": "github:BreachSAFE/VISO-OSS",
+  "repository": "github:BreachSAFE/VISO",
   "scripts": {
     "sync:financial": "node scripts/sync-financial.cjs",
     "build": "node src/build.cjs",
     "start": "npm run build && python3 -m http.server 5180 --bind 127.0.0.1 --directory dist",
     "test": "npm run build && playwright test",
     "package": "npm run build && node scripts/package.cjs",
+    "package:all": "npm run build && node scripts/package.cjs --installers",
     "prebuild": "sh policies/compile.sh"
   },
   "devDependencies": {

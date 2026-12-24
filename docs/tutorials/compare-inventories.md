@@ -2,16 +2,18 @@
 
 Follow one missing field through a pair of fictional service inventories. You will see why four checks can yield two outcomes with evidence and zero completed reviews.
 
-[Documentation](../README.md) · [Tutorials](README.md)
+## Table of contents
 
 1. [Open the two files](#1-open-the-two-files)
 2. [Look at the evidence](#2-look-at-the-evidence)
 3. [Save one decision](#3-save-one-decision)
 4. [Change the view](#4-change-the-view)
 
+[Documentation](../README.md) · [Tutorials](README.md)
+
 ## 1. Open the two files
 
-Download the HTML and both example files from the [v0.9.4-oss release](https://github.com/BreachSAFE/VISO-OSS/releases/tag/v0.9.4-oss). Open the HTML in a fresh tab. Select **Compare** in the sidebar to open **Compare files**.
+Download the HTML and both example files from the [v0.9.5 release](https://github.com/BreachSAFE/VISO/releases/tag/v0.9.5). Open the HTML in a fresh tab. Select **Compare** in the sidebar to open **Compare files**.
 
 - **File 1** supplies the left side. Choose [example-gap.cdx.json](example-gap.cdx.json).
 - **File 2** supplies the right side. Choose [example.cdx.json](example.cdx.json).
@@ -32,7 +34,7 @@ Open `PR.DS-02` under **Incomplete inventory**. The left cell shows **Review req
 
 Select **Needs evidence**. Enter `Inventory owner` as reviewer and `Request a complete inventory for the review period.` as rationale. Select **Save & Exit**.
 
-The header still reads **0 of 106 manually reviewed for both**. Only the left source has a decision. Select the framework, expand **Across catalogs** and choose **Rerun inventory checks**. The review stays in place and the gap remains.
+Expect **0 of 106 manually reviewed for both**. Only the left source has a decision. Leave the second source unreviewed for the next step. Select the framework, expand **Across catalogs** and choose **Rerun inventory checks**. The review stays in place and the gap remains.
 
 ## 4. Change the view
 

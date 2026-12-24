@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Preserve source clauses separately from observations and decisions.
 function controlText(rule) {
   const property = (part, name) => part.props?.find(x => x.name === name)?.value;

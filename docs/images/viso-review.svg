@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 438" role="img" aria-labelledby="title desc">
+  <title id="title">How a VISO assessment becomes two different exports</title>
+  <desc id="desc">A reviewer scopes controls, reviews evidence and saves a resumable VISO assessment. An optional CycloneDX inventory runs through Open Policy Agent. Its field checks inform the reviewer and can be exported as five linked OSCAL documents.</desc>
+  <style>
+    text{font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#c2d2dd}
+    .eyebrow{font-size:13px;font-weight:700;letter-spacing:1.8px}.title{font-size:21px;font-weight:700;fill:#f8fbff}
+    .mint{fill:#9fe0ca}.blue{fill:#91cffa}.gold{fill:#f4c878}.hint{font-size:14px;font-weight:600}
+    .wire{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <defs>
+    <linearGradient id="panel" x2="1" y2="1"><stop stop-color="#172934"/><stop offset="1" stop-color="#101820"/></linearGradient>
+    <path id="arrow" d="M0 0h44m-8-7 8 7-8 7"/>
+    <g id="zip"><path d="M4 2h13l6 6v18H4zM17 2v7h6M10 3v3h3v3h-3v3h3v3h-3v4h3v-4"/></g>
+  </defs>
+  <rect width="1080" height="438" rx="20" fill="url(#panel)"/>
+  <g transform="translate(32 22)" class="wire" stroke="#9fe0ca"><path d="M1 5 13 0l12 5v9q0 8-12 14Q1 22 1 14zM7 13l4 4 8-8"/></g>
+  <text x="70" y="43" class="title">BreachSAFE VISO</text>
+  <text x="1046" y="40" text-anchor="end" class="eyebrow mint">OFFLINE ASSESSMENT</text>
+  <path d="M32 64H1048" stroke="#39505d"/>
+  <g transform="translate(32 87)">
+    <rect width="276" height="128" rx="12" fill="#20313b" stroke="#536979"/>
+    <text x="20" y="29" class="eyebrow gold">01  /  SCOPE</text>
+    <text x="20" y="61" class="title">Choose controls</text>
+    <text x="20" y="89">Select a catalog or baseline.</text>
+    <text x="20" y="111">Add policies and workpapers.</text>
+  </g>
+  <g transform="translate(372 87)">
+    <rect width="336" height="128" rx="12" fill="#203d3d" stroke="#78bcae"/>
+    <text x="20" y="29" class="eyebrow mint">02  /  HUMAN REVIEW</text>
+    <path class="wire" d="M286 25l6 6 13-14" stroke="#9fe0ca"/>
+    <text x="20" y="61" class="title">Decide each control</text>
+    <text x="20" y="89">Link evidence and explain the decision.</text>
+    <text x="20" y="111">Assign follow-up and a due date.</text>
+  </g>
+  <g transform="translate(772 87)">
+    <rect width="276" height="128" rx="12" fill="#183332" stroke="#78bcae"/>
+    <text x="20" y="29" class="eyebrow mint">03  /  RESUME</text>
+    <use href="#zip" x="231" y="13" class="wire" stroke="#9fe0ca"/>
+    <text x="20" y="61" class="title">Assessment ZIP</text>
+    <text x="20" y="89">Decisions, owners and files.</text>
+    <text x="20" y="111">Reopen in VISO to continue.</text>
+  </g>
+  <g stroke="#9fe0ca" class="wire"><use href="#arrow" x="318" y="151"/><use href="#arrow" x="718" y="151"/></g>
+  <path class="wire" stroke="#91cffa" d="M418 282v-57m-7 7 7-7 7 7"/>
+  <text x="438" y="255" class="hint blue">Checks inform the reviewer</text>
+  <g transform="translate(32 282)">
+    <rect width="276" height="128" rx="12" fill="#20313b" stroke="#536979"/>
+    <text x="20" y="29" class="eyebrow blue">OPTIONAL INPUT</text>
+    <text x="20" y="61" class="title">CycloneDX inventory</text>
+    <text x="20" y="89">SBOM for software</text>
+    <text x="20" y="111">CBOM for cryptography</text>
+  </g>
+  <g transform="translate(372 282)">
+    <rect width="336" height="128" rx="12" fill="#1e3247" stroke="#679ec8"/>
+    <text x="20" y="29" class="eyebrow blue">AUTOMATIC CHECKS</text>
+    <path class="wire" d="M293 16l-8 8 8 8m10-16 8 8-8 8" stroke="#91cffa"/>
+    <text x="20" y="61" class="title">Open Policy Agent</text>
+    <text x="20" y="89">Rego rules run locally in WebAssembly.</text>
+    <text x="20" y="111">Check inventory fields for gaps.</text>
+  </g>
+  <g transform="translate(772 282)">
+    <rect width="276" height="128" rx="12" fill="#192c40" stroke="#679ec8"/>
+    <text x="20" y="29" class="eyebrow blue">EXCHANGE</text>
+    <use href="#zip" x="231" y="13" class="wire" stroke="#91cffa"/>
+    <text x="20" y="61" class="title">OSCAL results ZIP</text>
+    <text x="20" y="89">Inventory check results in</text>
+    <text x="20" y="111">five linked OSCAL documents.</text>
+  </g>
+  <g stroke="#91cffa" class="wire"><use href="#arrow" x="318" y="346"/><use href="#arrow" x="718" y="346"/></g>
+</svg>

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Resolve stored artifact bytes only. A crosswalk or reassessment never creates a pack.
 function evidencePackChoice(targets, profile) {
   const rows = [];

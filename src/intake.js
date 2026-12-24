@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Classify by document roots, then validate before touching either active source.
 const inputLimitMiB = 20;
 // Bind saved reviews to the original catalog bytes, independent of import path.

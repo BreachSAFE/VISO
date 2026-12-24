@@ -2,6 +2,17 @@
 
 **Which frameworks can I load, and which have inventory checks?** Start with a catalog or a resolved baseline for the review scope. Check the [evidence rules](evidence-rules.md) separately to see what the viewer can test.
 
+## Table of contents
+
+1. [Included in the download](#included-in-the-download)
+   1. [NIST coverage](#nist-coverage)
+2. [Financial institution reviews](#financial-institution-reviews)
+3. [External sources checked on 22 December 2026](#external-sources-checked-on-22-december-2026)
+4. [Rebuild the indexes](#rebuild-the-indexes)
+5. [SCF 2026.4 source](#scf-20264-source)
+6. [SCF cross-references for financial services](#scf-cross-references-for-financial-services)
+7. [Reading the audit](#reading-the-audit)
+
 [Reference](README.md) · [Apply a framework](../how-to/apply-a-framework.md) · [File support](oscal-models.md) · [Source audit CSV](oscal-catalog-audit.csv)
 
 ## Included in the download
@@ -37,14 +48,25 @@ Low, Moderate and High can share controls. Adding their row counts would count s
 
 ## Financial institution reviews
 
-BreachSAFE authored these review aids. The agencies publish the underlying sources. Review applicability with the original text. A cross-reference in SCF does not transfer a decision to another framework.
+BreachSAFE authored these review aids using the [Part 748 text](https://www.ecfr.gov/current/title-12/chapter-VII/subchapter-A/part-748) and [FFIEC Information Security booklet](https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf). The catalog counts describe the review aids. Review applicability with the original text. A cross-reference in SCF does not transfer a decision to another framework.
 
 | Scope | Bundled OSCAL JSON | Source manifest |
 | --- | --- | --- |
-| NCUA Part 748 | [Full](../tutorials/ncua-part-748.json) or [cybersecurity selection](../tutorials/ncua-cyber.json) | [Revision, paths and digests](../../src/catalogs/ncua.json) |
-| FFIEC Information Security | [September 2016 booklet](../tutorials/ffiec-information-security.json) | [Revision, path and digest](../../src/catalogs/ffiec.json) |
+| NCUA Part 748 | [Full](../../oscal/ncua/NCUA%20Part%20748%20-%20English%20%28en-US%29/JSON/oscal-catalog-2026.12.21.json) or [cybersecurity selection](../../oscal/ncua/NCUA%20Part%20748%20-%20English%20%28en-US%29/JSON/oscal-cyber-resolved-catalog-2026.12.21.json) | [Revision, paths and digests](../../src/catalogs/ncua.json) |
+| FFIEC Information Security | [September 2016 booklet](../../oscal/ffiec/FFIEC%20Information%20Security%20-%20English%20%28en-US%29/JSON/oscal-catalog-2016.09.json) | [Revision, path and digest](../../src/catalogs/ffiec.json) |
 
-The standard HTML and Docker builds read the pinned copies offline. Both verify the digests, OSCAL version, control counts and prompts. Maintainers with source access can run `npm run sync:financial` to refresh the files and manifests together. Validate each updated file with `oscal-cli catalog validate FILE` before packaging.
+The full NCUA view includes 25 regulatory items and 36 items from appendix guidance. Its 42-item cybersecurity selection is a subset. The two views overlap. FFIEC covers 79 Appendix A examination procedures from the September 2016 Information Security booklet. These are prompts for manual review.
+
+Choose **Catalogs → NCUA + FFIEC (.zip)** to save the same pinned sources from the standalone browser file or the container. Unzip the archive as a unit to preserve relative references. In the extracted directory, run `shasum -a 256 -c SHA256SUMS` to verify the files. The `sources.json` file records both upstream commits. The two source repositories require access.
+
+| Folder | OSCAL JSON documents | Linked workpaper |
+| --- | --- | --- |
+| `ncua/` | Nine documents including full and cyber profiles, the catalog, both resolved catalogs, mapping, system security plan, assessment plan and assessment results | `NCUA-review.csv` |
+| `ffiec/` | Eight documents including the procedures catalog, 57-section reference, profile, resolved catalog, mapping, system security plan, assessment plan and assessment results | `FFIEC-IS-review.csv` |
+
+The three review selections come from the pack manifests. The other documents supply references, mappings and examples. Example results reflect the source material and do not populate live reviews. Absolute links to the agencies and SCF still require a network connection. Confirm [FFIEC redistribution rights](../../LICENSES/LicenseRef-FFIEC-Source.txt) before sharing the archive outside your organization.
+
+The standard HTML and Docker builds read the pinned copies offline. Both verify the digests, OSCAL version, control counts and prompts. Maintainers with source access can run `npm run sync:financial` to refresh the files and manifests together. Validate each updated file with `oscal-cli validate --no-color FILE` before packaging.
 
 ## External sources checked on 22 December 2026
 
@@ -88,7 +110,7 @@ Open **Catalogs → SCF 2026.4 → Mapped references**. Set **Source control** t
 | Search | Local crosswalk result | Interpretation |
 | --- | --- | --- |
 | FFIEC | 217 mapping rows from 184 SCF controls | The September 2016 Information Security booklet of the IT Examination Handbook. This scope excludes the rest of the handbook. |
-| PCI DSS | 1,209 mapping rows from 369 SCF controls in the main 4.0.1 reference | The self-assessment questionnaires appear separately. The viewer’s saved 6.3.2 inventory report has a narrower scope. |
+| PCI DSS | 1,209 mapping rows from 369 SCF controls in the main 4.0.1 reference | The self-assessment questionnaires appear separately. A 6.3.2 inventory report in a private prepared copy has a narrower scope. |
 | NCUA | No named SCF reference in this copy. Use the [standalone selections](#financial-institution-reviews) for Part 748. | See [NCUA's ACET resources](https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/acet-and-other-assessment-tools). We found no issuer-published OSCAL catalog for NCUA or FFIEC in the sources checked. |
 
 A mapping indicates where to investigate. A claim about compliance requires applicable requirements, supporting evidence and a decision for that scope.
@@ -102,3 +124,5 @@ The CSV records the exact source URL at the reviewed revision, SHA-256, OSCAL me
 3. Inspect the [catalog index](../../src/catalog.js). The row count includes categories and withdrawn controls where present. The review screen filters both. Duplicate detection uses the catalog UUID and version.
 4. Confirm publisher, release status, scope and terms of use. Resolve imports for a raw profile before loading it. Keep a local copy of the original.
 5. Check [framework links](evidence-rules.md#framework-links) before interpreting a result. Loading a catalog indexes titles and identifiers. The viewer only runs the explicitly implemented checks.
+
+[Return to the handbook](../README.md)

@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 BreachSAFE <https://breachsafe.io>
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Pinned files are hashed as published, including line endings in CSV workpapers.
+oscal/** -text
+oscal/**/*.csv whitespace=cr-at-eol
+LICENSE -text
+LICENSES/*.txt -text

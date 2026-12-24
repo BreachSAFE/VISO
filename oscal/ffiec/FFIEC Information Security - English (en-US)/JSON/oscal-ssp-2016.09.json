@@ -1,0 +1,1169 @@
+{
+  "system-security-plan": {
+    "uuid": "d64935d4-8357-54d0-85dd-e0037aa6eaa1",
+    "metadata": {
+      "title": "FFIEC · Information Security · Planning template",
+      "last-modified": "2026-12-23T20:44:00Z",
+      "version": "2026.12.23-draft.1",
+      "oscal-version": "1.2.3",
+      "links": [
+        {
+          "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf",
+          "text": "FFIEC IT Examination Handbook Information Security — Appendix A: Examination Procedures"
+        }
+      ],
+      "remarks": "Independent review aid. Select procedures according to scope. Questions, suggested actions and narrative links are editorial. No institution has been assessed."
+    },
+    "import-profile": {
+      "href": "oscal-profile-2016.09.json"
+    },
+    "system-characteristics": {
+      "system-ids": [
+        {
+          "id": "ffiec-is-template"
+        }
+      ],
+      "system-name": "FFIEC review template",
+      "description": "No institution data.",
+      "status": {
+        "state": "under-development"
+      },
+      "authorization-boundary": {
+        "description": "Illustrative review only."
+      },
+      "system-information": {
+        "information-types": [
+          {
+            "uuid": "47067211-446a-5dc1-b6ac-3a6ed9470421",
+            "title": "Review materials",
+            "description": "Public guidance and fictional examples."
+          }
+        ]
+      }
+    },
+    "system-implementation": {
+      "components": [
+        {
+          "uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+          "title": "Fictional financial institution",
+          "description": "Placeholder for a selected review scope.",
+          "type": "service",
+          "status": {
+            "state": "under-development"
+          }
+        }
+      ]
+    },
+    "control-implementation": {
+      "description": "All entries are unassessed.",
+      "implemented-requirements": [
+        {
+          "uuid": "567f453f-bda1-52d0-92a6-39f893e845f1",
+          "control-id": "ffiec-is-01-01",
+          "by-components": [
+            {
+              "uuid": "42ba4ad5-a717-53ad-b99d-240fc6067fb1",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 1.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "99760757-9c57-5bfe-bebb-ee22dee5792e",
+          "control-id": "ffiec-is-01-02",
+          "by-components": [
+            {
+              "uuid": "9f2d461d-0811-5bef-9b2a-90549718cce7",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 1.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "db9407d9-1a00-5b7b-860e-4c30a304014d",
+          "control-id": "ffiec-is-01-03",
+          "by-components": [
+            {
+              "uuid": "351d55e5-f6e3-584e-8b9c-4e4f70814cb7",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 1.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "cbd71f63-a8a1-5cb5-a932-8e5d032012d2",
+          "control-id": "ffiec-is-01-04",
+          "by-components": [
+            {
+              "uuid": "358ecc92-5cd3-5e72-9cfe-8f97e52dd0fa",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 1.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "5a96c127-3320-55ab-ab70-93a1db03c45f",
+          "control-id": "ffiec-is-02-01",
+          "by-components": [
+            {
+              "uuid": "608fd0c7-405b-57a7-bd03-07b227c5a59a",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "b9fcbb74-de37-5e52-b251-7a2715185a64",
+          "control-id": "ffiec-is-02-02",
+          "by-components": [
+            {
+              "uuid": "57622a8a-6e82-55a5-9a48-ff89759ae7f4",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "6ad0eb16-390e-54d3-a728-0890aa1f9842",
+          "control-id": "ffiec-is-02-03",
+          "by-components": [
+            {
+              "uuid": "53442837-3df2-5fcd-acb5-1519c129404b",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "ad46bb2d-90f8-5c4c-a72a-807fe234b723",
+          "control-id": "ffiec-is-02-04",
+          "by-components": [
+            {
+              "uuid": "572189b1-efd1-59fd-8815-e058ec4af981",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "3eeb5db1-675d-50ed-b650-7b141a57547d",
+          "control-id": "ffiec-is-02-05",
+          "by-components": [
+            {
+              "uuid": "e194ac4c-a356-570f-989b-f4fe7e7fb223",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.5 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "6efce6ce-8a75-5302-9c2e-b21b28db77ea",
+          "control-id": "ffiec-is-02-06",
+          "by-components": [
+            {
+              "uuid": "61bb17ee-9cd2-5ab2-926c-7d6484845fb8",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.6 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "e33e5d87-6d97-5e61-9e11-04c56bb44339",
+          "control-id": "ffiec-is-02-07",
+          "by-components": [
+            {
+              "uuid": "e7d598b6-49ff-5f6e-855d-9aee5e377048",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.7 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "74505280-c269-5635-850c-75c4590391e4",
+          "control-id": "ffiec-is-02-08",
+          "by-components": [
+            {
+              "uuid": "0994760e-9c2e-5060-ae2a-082a8201e805",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.8 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "9e9bbe72-72c4-531c-9e45-4f4c55c443f6",
+          "control-id": "ffiec-is-02-09",
+          "by-components": [
+            {
+              "uuid": "33840ffe-be82-56a9-b861-a1c1236d61d2",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.9 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "d700494e-6b1e-5085-b215-32259eb64b75",
+          "control-id": "ffiec-is-02-10",
+          "by-components": [
+            {
+              "uuid": "a0af7d94-c4e7-5dd7-83ef-c6883e256097",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 2.10 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "5c5a3bbf-22f0-5226-b9b5-3dc145691923",
+          "control-id": "ffiec-is-03-01",
+          "by-components": [
+            {
+              "uuid": "4fe31932-4d70-505a-afd3-e1232e62ddc6",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 3.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "8ebce80c-1cc9-525f-b6bc-b065ce6e49d0",
+          "control-id": "ffiec-is-03-02",
+          "by-components": [
+            {
+              "uuid": "a1b86d1f-2bfc-58ac-ba55-49557c73cbdb",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 3.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "f0949cd4-0b84-5f20-88c2-9ed94d7650ac",
+          "control-id": "ffiec-is-03-03",
+          "by-components": [
+            {
+              "uuid": "71edcc1f-60e7-584a-af64-cdc19040384a",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 3.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "614c41d8-e1c7-5a5b-bc38-8641a566af6a",
+          "control-id": "ffiec-is-04-01",
+          "by-components": [
+            {
+              "uuid": "e18575ec-f6a8-5183-bfe2-c12b16e1dad5",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 4.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "3ad201a2-886d-5793-9e7a-a16b1a89de1c",
+          "control-id": "ffiec-is-04-02",
+          "by-components": [
+            {
+              "uuid": "a0b6d5ed-7492-59bc-9798-07d40e1ee91d",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 4.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "c5eee0e7-8543-56fd-977c-006bc3cf3a12",
+          "control-id": "ffiec-is-04-03",
+          "by-components": [
+            {
+              "uuid": "5ce10f6f-f3f9-56ed-96d5-1ddbb654c6cf",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 4.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "02384539-de3c-5f5f-9d5e-c06ad4625347",
+          "control-id": "ffiec-is-04-04",
+          "by-components": [
+            {
+              "uuid": "57eee52c-8fe4-5e40-a726-cc0976868309",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 4.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "cf31ad0a-10cc-5b69-af4c-ce65e15fda81",
+          "control-id": "ffiec-is-04-05",
+          "by-components": [
+            {
+              "uuid": "77895239-b360-52f3-b6af-89715076deac",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 4.5 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "886e3404-8167-5fb8-bd96-34ac6500f21f",
+          "control-id": "ffiec-is-05-01",
+          "by-components": [
+            {
+              "uuid": "fcb3be6f-56f0-599f-8b46-1ac0847b1944",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 5.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "ef5ce46a-4355-53fe-b7ba-86224b6909b1",
+          "control-id": "ffiec-is-06-01",
+          "by-components": [
+            {
+              "uuid": "68ca950e-8937-52cc-80a4-e31fb6571c90",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "397da33f-d525-5083-bdb7-e104a5c8aee4",
+          "control-id": "ffiec-is-06-02",
+          "by-components": [
+            {
+              "uuid": "82a2c1f4-319e-5620-85c9-011a20db8015",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "9cc99d9a-a32d-5133-ab66-965520275c55",
+          "control-id": "ffiec-is-06-03",
+          "by-components": [
+            {
+              "uuid": "ec41edc9-fff7-5929-bfd2-ba4c600e7473",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "9869aa5d-4400-50cb-b7ba-4f0c24622e98",
+          "control-id": "ffiec-is-06-04",
+          "by-components": [
+            {
+              "uuid": "e8bf9eaa-a7fe-5e2a-b0bd-168ecc907ed6",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "afce3660-72a8-5043-a8e2-59a6c525de2c",
+          "control-id": "ffiec-is-06-05",
+          "by-components": [
+            {
+              "uuid": "30036ed0-87ab-5846-9f85-7b6abcaf2a00",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.5 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "50138d55-5fdc-5928-9c14-a2b75f79faec",
+          "control-id": "ffiec-is-06-06",
+          "by-components": [
+            {
+              "uuid": "d7e9f842-0498-5a4c-a843-94571b29cae2",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.6 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "43b5aa41-16f9-517e-87f6-6daa0fd65466",
+          "control-id": "ffiec-is-06-07",
+          "by-components": [
+            {
+              "uuid": "161d544e-9b26-549a-a2ae-c03237924d10",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.7 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "17ea4e37-b6a7-5dd4-aaa0-4c87326155a0",
+          "control-id": "ffiec-is-06-08",
+          "by-components": [
+            {
+              "uuid": "fd075842-6da7-523f-aa34-17803d734d32",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.8 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "2d8dcd6f-602e-526e-aba1-e862ac1313ed",
+          "control-id": "ffiec-is-06-09",
+          "by-components": [
+            {
+              "uuid": "b897d040-970b-5a69-a0fa-9d63b2cd18fd",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.9 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "d20c9cf9-4fff-528f-aa57-9f0604c32911",
+          "control-id": "ffiec-is-06-10",
+          "by-components": [
+            {
+              "uuid": "f9b47ef7-e8af-5194-b531-d6228c32797d",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.10 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "3a25dd24-8987-508c-ab1e-dacc4a316c0d",
+          "control-id": "ffiec-is-06-11",
+          "by-components": [
+            {
+              "uuid": "87631894-3ee7-5c48-93cf-a5a586944d46",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.11 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "15d4d0d1-5fea-5ca5-a892-7995453fbb9a",
+          "control-id": "ffiec-is-06-12",
+          "by-components": [
+            {
+              "uuid": "719f74d7-7b95-535b-ac9e-2c31dc27677e",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.12 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "8601b3fb-65cc-500e-85cd-4ce3ce0f9ede",
+          "control-id": "ffiec-is-06-13",
+          "by-components": [
+            {
+              "uuid": "336bd835-7e2a-5c9f-a462-e84463be88b8",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.13 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "01c87798-00b3-5fa5-9038-1141a20cf1a9",
+          "control-id": "ffiec-is-06-14",
+          "by-components": [
+            {
+              "uuid": "e3dbf269-6577-5f99-b068-89644d3785f7",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.14 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "b3b0ca8c-3e40-540d-8ec3-938adcfdc4a7",
+          "control-id": "ffiec-is-06-15",
+          "by-components": [
+            {
+              "uuid": "e90a13ea-0d0d-5b02-9a27-cfc64de8ca62",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.15 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "c65f5d5e-66ab-5a3a-9418-8b246e7b8c73",
+          "control-id": "ffiec-is-06-16",
+          "by-components": [
+            {
+              "uuid": "76a54144-73ea-510a-94b8-c536040fcaa3",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.16 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "04b03e01-79d2-5a22-9d00-524d9a0653fe",
+          "control-id": "ffiec-is-06-17",
+          "by-components": [
+            {
+              "uuid": "c5561106-c815-5d6a-bc8b-9e1f5f7bfb80",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.17 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "82ba4163-786c-5147-877b-ef633ffcaacb",
+          "control-id": "ffiec-is-06-18",
+          "by-components": [
+            {
+              "uuid": "664fb430-9865-50bd-a048-c4dfc99bef0b",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.18 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "42d31e22-3a20-5e7b-9efe-9973f420b45a",
+          "control-id": "ffiec-is-06-19",
+          "by-components": [
+            {
+              "uuid": "7d72f6dc-ced3-5655-a30f-95264f944572",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.19 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "af68768f-4d71-5107-b0a4-c94c3d9ac81e",
+          "control-id": "ffiec-is-06-20",
+          "by-components": [
+            {
+              "uuid": "3e9007c3-e001-5204-b4fb-e80ce41d3f56",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.20 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "98c5e098-dd67-57ae-9b7d-4f9597356e46",
+          "control-id": "ffiec-is-06-21",
+          "by-components": [
+            {
+              "uuid": "2f6c7041-0579-5a9b-a04f-83245434b437",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.21 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "60d95e71-a551-57ce-b8e8-2818fd871801",
+          "control-id": "ffiec-is-06-22",
+          "by-components": [
+            {
+              "uuid": "dcb71f14-bd42-5a4c-8f55-7f7f0f9d84b3",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.22 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "afca4ffc-da7e-5196-b653-9fbeb0e0f374",
+          "control-id": "ffiec-is-06-23",
+          "by-components": [
+            {
+              "uuid": "4ace61e4-937e-535b-8604-1403705d5eae",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.23 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "5f723660-5ea5-531c-9832-bb8b8b69ff74",
+          "control-id": "ffiec-is-06-24",
+          "by-components": [
+            {
+              "uuid": "a010009c-e85b-5623-9ed8-0100b12c510b",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.24 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "a8d1d172-8d43-5bf3-bfc1-e33f95700a2d",
+          "control-id": "ffiec-is-06-25",
+          "by-components": [
+            {
+              "uuid": "efbad7bb-4b89-5aa5-8650-ae2d6d4635a6",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.25 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "2fb1f375-5b22-5553-9de6-a76a31cc7766",
+          "control-id": "ffiec-is-06-26",
+          "by-components": [
+            {
+              "uuid": "5d1f571d-56c7-5d62-9d50-147dd6303a60",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.26 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "34d86333-ea01-54c9-92c7-e7cc03ab7d33",
+          "control-id": "ffiec-is-06-27",
+          "by-components": [
+            {
+              "uuid": "aef910e8-b9a0-5c59-800c-24988b8b3c60",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.27 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "6968ecd4-679d-5c99-86d3-15f384f27590",
+          "control-id": "ffiec-is-06-28",
+          "by-components": [
+            {
+              "uuid": "9fd2c25e-ebe8-546b-a6b0-e7cd3d4b4d99",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.28 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "ca7ba67f-83df-5e93-bcad-d2fe285a975c",
+          "control-id": "ffiec-is-06-29",
+          "by-components": [
+            {
+              "uuid": "3a94da9c-311b-5a24-b680-ea95b7f87afe",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.29 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "5c48874c-5916-5316-b872-33e69e5b5604",
+          "control-id": "ffiec-is-06-30",
+          "by-components": [
+            {
+              "uuid": "da0991e7-93f7-500c-b999-37cdd21a1153",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.30 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "0b09171f-5dfb-5240-99c1-64b8b4f5510f",
+          "control-id": "ffiec-is-06-31",
+          "by-components": [
+            {
+              "uuid": "a134bfe0-c4bb-5e5b-af6b-ef49e575af80",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.31 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "559a851c-ec38-5cc6-8364-324ea9ee193c",
+          "control-id": "ffiec-is-06-32",
+          "by-components": [
+            {
+              "uuid": "a657af1d-4100-538e-bb02-4620c699d726",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.32 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "8319817e-0e99-5b5c-bc57-05ff2b024e58",
+          "control-id": "ffiec-is-06-33",
+          "by-components": [
+            {
+              "uuid": "ad8d5840-213c-5546-8db7-d0c33c5339d6",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.33 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "fb26998b-9174-558c-8346-14965e5ded1c",
+          "control-id": "ffiec-is-06-34",
+          "by-components": [
+            {
+              "uuid": "76a6d607-7fe8-50f1-8379-e7ce2c35cb59",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.34 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "03eb5ca4-4287-5488-a43a-1b1c2aefd767",
+          "control-id": "ffiec-is-06-35",
+          "by-components": [
+            {
+              "uuid": "8695c22b-52d4-5e9c-815b-b39cb45b247d",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 6.35 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "f8f5a7b9-97db-531d-afc6-53f822f23c23",
+          "control-id": "ffiec-is-07-01",
+          "by-components": [
+            {
+              "uuid": "a2c562ee-04bf-5126-8fc8-a878e7c88029",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 7.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "836860aa-e96d-5333-9d71-9a4de668eed2",
+          "control-id": "ffiec-is-07-02",
+          "by-components": [
+            {
+              "uuid": "35dd4b7a-1923-526c-8b63-d9cfda43f4b7",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 7.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "69d05bc8-ca21-57cd-8efc-25fbb67a6a43",
+          "control-id": "ffiec-is-07-03",
+          "by-components": [
+            {
+              "uuid": "6c30c2ef-02d3-5bce-8bc5-c992d0c8b038",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 7.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "1c24a7fb-82e5-53a0-b57c-288a806b8348",
+          "control-id": "ffiec-is-07-04",
+          "by-components": [
+            {
+              "uuid": "eabf038a-c63c-56d0-97a3-98668cdabdf7",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 7.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "8d0cdfb3-a09d-52ce-b16d-6dbcf8563469",
+          "control-id": "ffiec-is-08-01",
+          "by-components": [
+            {
+              "uuid": "98736b52-f931-56b2-a182-15c7c14a7b44",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 8.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "e77783d9-5f37-5890-95a2-075188e47ad4",
+          "control-id": "ffiec-is-08-02",
+          "by-components": [
+            {
+              "uuid": "ef46e3d8-c04e-5ae7-8f44-80948b14c082",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 8.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "e5f92bbf-2f1d-5f77-85b2-0db8024660e5",
+          "control-id": "ffiec-is-08-03",
+          "by-components": [
+            {
+              "uuid": "ae4ba07b-5c12-54f2-94a1-a083338e4259",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 8.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "b8a943d1-9ac3-5e5e-a197-f6839dd1d456",
+          "control-id": "ffiec-is-08-04",
+          "by-components": [
+            {
+              "uuid": "b9546827-07f9-5cd7-865d-9e06c8e8b774",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 8.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "9e201214-e8e6-5904-8680-6b709db13ae7",
+          "control-id": "ffiec-is-08-05",
+          "by-components": [
+            {
+              "uuid": "26d4e856-a30d-511a-b909-82b0d9112255",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 8.5 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "5b10bce7-4770-5d94-904d-f43cc80a1fca",
+          "control-id": "ffiec-is-08-06",
+          "by-components": [
+            {
+              "uuid": "542b1572-3206-52f3-b8bd-b319a15c5eb2",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 8.6 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "2667ea3e-784c-5cf3-bcc3-c0e822539c1c",
+          "control-id": "ffiec-is-09-01",
+          "by-components": [
+            {
+              "uuid": "61979ecf-0fbe-5631-b4b6-8aea43c5e259",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 9.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "c9d4425f-8d79-5cca-8a21-2b12dd4a454c",
+          "control-id": "ffiec-is-10-01",
+          "by-components": [
+            {
+              "uuid": "35f637eb-3de0-552c-ac6b-253d16c70eeb",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 10.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "ad76d3e5-d754-577a-97b0-72d957795d63",
+          "control-id": "ffiec-is-10-02",
+          "by-components": [
+            {
+              "uuid": "bb4ce49c-40e1-55c7-9a31-7c46510ab05c",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 10.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "d3989972-6139-5a48-ae3b-1ad75dcff8eb",
+          "control-id": "ffiec-is-10-03",
+          "by-components": [
+            {
+              "uuid": "cdd5537c-fa84-55d2-bff2-a33fb6336c68",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 10.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "a612b6d4-4cb4-51c6-9e44-a758b6b7caba",
+          "control-id": "ffiec-is-10-04",
+          "by-components": [
+            {
+              "uuid": "b2c65bb2-c752-576d-b712-244da65ffc60",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 10.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "ebabb5fc-40cd-57ec-b72e-af89967d3627",
+          "control-id": "ffiec-is-10-05",
+          "by-components": [
+            {
+              "uuid": "10c7329c-72fb-55d2-9367-8194747e1c01",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 10.5 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "2b0380b4-9e9c-5c39-9e17-4b3519c43726",
+          "control-id": "ffiec-is-10-06",
+          "by-components": [
+            {
+              "uuid": "4b98af4c-4f73-5568-bab3-a7d8f91503d6",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 10.6 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "983e63e9-89f6-5df6-b1ca-358b15a4b563",
+          "control-id": "ffiec-is-11-01",
+          "by-components": [
+            {
+              "uuid": "706fc889-9559-507b-bfc6-80d1750f9be7",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 11.1 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "fbb212bf-df9d-5bcb-83c9-594ab9aba016",
+          "control-id": "ffiec-is-11-02",
+          "by-components": [
+            {
+              "uuid": "83802a1a-4988-538e-ac3c-17dcc7f351a4",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 11.2 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "29cc49ad-e9e5-5232-a1e4-0b8ce1c1df2d",
+          "control-id": "ffiec-is-11-03",
+          "by-components": [
+            {
+              "uuid": "891751d1-c6c3-5044-90c1-f6febddba2cd",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 11.3 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        },
+        {
+          "uuid": "3c51e61e-04f0-56fb-8c13-675633f3538b",
+          "control-id": "ffiec-is-11-04",
+          "by-components": [
+            {
+              "uuid": "f70210ee-c4d9-5dad-bf98-f3d24d854e07",
+              "component-uuid": "d5d4baf6-9480-5510-b6ca-0572341b050a",
+              "description": "Decide whether to include procedure 11.4 in scope.",
+              "implementation-status": {
+                "state": "planned"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

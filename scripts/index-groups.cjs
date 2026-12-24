@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Refresh only from pinned source bytes. Normal browser builds need no raw OSCAL tree.
 const fs = require("node:fs");
 const path = require("node:path");

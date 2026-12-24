@@ -99,7 +99,10 @@ function showLibrary(c, view = c ? "controls" : catalogList.view || "catalogs") 
       ${c?.historical ? '<span class="pill warning">Historical reference</span>' : ""}
       ${c ? '<button class="link" id="catalogsource">Source details</button>' : ""}
     </div>
-    ${!c ? `<button class="btn" id="addpack">${icon("upload")}Import catalogs</button>`
+    ${!c ? `<div class="row">
+      <button class="btn" id="addpack">${icon("upload")}Import catalogs</button>
+      <button class="btn" id="financial-download" title="Download the NCUA and FFIEC OSCAL documents and review sheets">${icon("download")}NCUA + FFIEC (.zip)</button>
+    </div>`
       : c.historical ? "" : `<button class="btn primary" id="startfromcatalog" data-page="new">New assessment ${icon("arrow")}</button>`}
   </section>
   <article class="panel rules">
@@ -114,7 +117,11 @@ function showLibrary(c, view = c ? "controls" : catalogList.view || "catalogs") 
     ${mappings ? `<div class="row endnote">${icon("info")}Each mapped requirement needs its own scope and evidence review.</div>` : ""}
   </article>`;
   if (c) $("catalogsource").onclick = () => catalogSource(c);
-  else $("addpack").onclick = loadCatalogs;
+  else {
+    $("addpack").onclick = loadCatalogs;
+    $("financial-download").onclick = () =>
+      save("VISO-financial-OSCAL.zip", Uint8Array.fromBase64(payload.financialZip), "application/zip");
+  }
   for (const button of document.querySelectorAll("[data-lib]")) {
     button.onclick = () => {
       const tab = button.dataset.lib;

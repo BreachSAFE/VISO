@@ -1,12 +1,18 @@
 BreachSAFE VISO
-Extracted from BreachSAFE/BreachSAFE-CRYSP at 29c13c4090a52062d8a756bc2510af3db6c74709.
-The standalone build, documentation, browser tests and application have been adapted.
-LICENSE.txt contains the original Apache 2.0 terms. Files marked
-PolyForm-Noncommercial-1.0.0 are subject to the terms at
-https://polyformproject.org/licenses/noncommercial/1.0.0/
-Files bearing specific SPDX notices retain those terms. Additional license texts are in
-LICENSES/ and src/notices/. The built viewer includes dependency notices
-under About & licenses. BreachSAFE marks belong to their respective owner.
+Copyright 2026 BreachSAFE <https://breachsafe.io>
+
+BreachSAFE licenses its VISO application and original contributions under
+the PolyForm Internal Use License 1.0.0 (LICENSE). You may use and modify
+VISO for your own internal business operations. These terms do not grant
+permission to distribute VISO. Contact secure@breachsafe.io for other uses.
+
+The original BreachSAFE/BreachSAFE-CRYSP material at
+29c13c4090a52062d8a756bc2510af3db6c74709 retains its Apache License 2.0
+terms (Apache-2.0.txt in the release, LICENSES/Apache-2.0.txt in source).
+BreachSAFE adapted the application, build, documentation and browser tests.
+The reference and observation readers include work by Easy Dynamics
+under the MIT License. Upstream licenses and notices continue to apply
+to their respective components. BreachSAFE retains its trademarks.
 
 The standalone HTML includes separate third-party reference indexes.
 See About & licenses in the viewer and src/notices/catalogs.txt for credits,

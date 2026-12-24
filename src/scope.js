@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // The same catalog membership drives setup and review. Never parse control IDs.
 function scopedGroups(c, rows) {
   const active = new Set(rows.map(([id]) => id));

@@ -1,0 +1,9 @@
+FFIEC Information Security, September 2016
+
+The source is the FFIEC IT Examination Handbook, Information Security booklet.
+https://ithandbook.ffiec.gov/it-booklets/information-security/
+
+BreachSAFE authored the independent review prompts and procedure links.
+The upstream revision in src/catalogs/ffiec.json does not identify a separate
+redistribution license for the catalog JSON. This reference records that gap.
+It grants no additional rights. Confirm redistribution rights before publishing.

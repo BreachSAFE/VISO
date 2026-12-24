@@ -1,6 +1,8 @@
 # Export and verify assessment evidence
 
-**Contents**
+To continue your work, choose **Save assessment (.zip)**. To share automated findings, choose **OSCAL Assessment Results (.zip)**. Only the first ZIP can reopen a review.
+
+## Table of contents
 
 1. [Choose the artifact](#choose-the-artifact)
 2. [Keep the files behind a decision](#keep-the-files-behind-a-decision)
@@ -8,8 +10,6 @@
 4. [Share evidence with someone who has no pack tools](#share-evidence-with-someone-who-has-no-pack-tools)
 5. [Validate the linked documents](#validate-the-linked-documents)
 6. [Verify an original evidence pack](#verify-an-original-evidence-pack)
-
-Preserve a review, check its OSCAL links and distinguish current work from previously prepared evidence.
 
 [Documentation](../README.md) · [How-to guides](README.md)
 
@@ -24,7 +24,7 @@ For a review started with **New assessment**, check the draft’s `assessment.id
 | Manual judgments and rationale | Review draft JSON | The exact source and framework revision |
 | Tested objectives for one framework | OSCAL Assessment Results (.zip) for the selected source | The original inventory |
 | All general inventory checks | Full OSCAL bundle (.zip) in the inventory report | The original inventory |
-| The historical report and its supporting artifacts | Download evidence pack | The recorded source, profile and any independent signer verification |
+| An original report from a [private prepared copy](prepare-private-copy.md) | Download evidence pack, if present | The recorded source, profile and any independent signer verification |
 | A readable view | Print current view, then save as PDF | The machine-readable export |
 
 In Compare, confirm which file you are exporting. Framework review offers one OSCAL ZIP per source with applicable tests. Draft JSON covers the selected review. An imported report alone cannot recreate the original assessment plan or evidence pack.
@@ -37,7 +37,7 @@ In Compare, confirm which file you are exporting. Framework review offers one OS
 
 Open **Evidence** to check which files are linked before you export. An unlinked setup file still travels in the saved assessment. See the [SCF training example](../tutorials/three-frameworks.md#2-scf).
 
-**Review draft JSON** saves the decisions and file metadata only. The OSCAL ZIP covers field checks. The original prepared `.epack` stays unchanged.
+**Review draft JSON** saves the decisions and file metadata only. The OSCAL ZIP covers field checks. If you started with a prepared copy, its original `.epack` stays unchanged.
 
 ## Resume a saved assessment
 
@@ -51,11 +51,11 @@ Use the unmodified **Save assessment** ZIP, up to 60 MiB. The tab still has a sh
 
 Send the OSCAL ZIP for the chosen source. The recipient can extract it with a regular ZIP utility and open `assessment-results.json` in the viewer. Keep all five files together for independent validation. Include the original `.epack` separately if the recipient needs to verify the historical artifacts later.
 
-The browser can download an attached pack without installing anything. **Open files** accepts JSON. It cannot open a standalone `.epack` or ZIP directly. A prepared HTML file contains every attached report and pack, including other sources.
+For a manual review, share the saved assessment ZIP with authorized recipients. An ordinary ZIP or binary `.epack` can travel as a supporting file. VISO stores those bytes without evaluating the contents. Only an unmodified **Save assessment** ZIP can resume a review.
 
 ## Validate the linked documents
 
-When you export framework results, VISO checks the Assessment Results schema before creating the ZIP. The confirmation applies only to `assessment-results.json`. To check all five documents, extract the generated OSCAL ZIP into a new directory. Keep the five filenames unchanged. With [NIST OSCAL CLI](https://github.com/usnistgov/oscal-cli) on your path, run the following there.
+When you export framework results, VISO checks the Assessment Results schema before creating the ZIP. The confirmation applies only to `assessment-results.json`. To check all five documents, extract the generated OSCAL ZIP into a new directory. Keep the five filenames unchanged. With [OSCAL CLI](https://github.com/metaschema-framework/oscal-cli) on your path, run the following there.
 
 ```sh
 for file in catalog.json profile.json ssp.json assessment-plan.json assessment-results.json
@@ -68,7 +68,7 @@ Expect five valid documents. For a finding, locate its target ID in the catalog 
 
 ## Verify an original evidence pack
 
-Select **Export → Download evidence pack** in a prepared viewer. In framework review, choose the saved profile and source. In the report view the button downloads that profile directly. The control is disabled if the selected source has no attached original.
+The standard HTML and Docker image contain no prepared packs or `epack-core`. In a [private prepared viewer](prepare-private-copy.md), select **Export → Download evidence pack**. In framework review, choose the saved profile and source. In the report view the button downloads that profile directly. The control is disabled if the selected source has no attached original.
 
 ```sh
 epack-core verify original.epack --integrity-only --json

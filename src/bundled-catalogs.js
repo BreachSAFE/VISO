@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Build time only. The browser never needs to retrieve a catalog or an import.
 const groups = [
   ["AWS", require("./catalogs/aws.json"), "Validation reported 452 missing method properties. Manual review only."],
@@ -34,29 +34,12 @@ function catalogSources() {
   return library;
 }
 
-function financialCatalogs() {
-  const { readFileSync } = require("node:fs");
-  const { join } = require("node:path");
-  const { packs, verifiedCatalog } = require("./financial-catalogs.js");
-  return packs.flatMap(({ name, collection, files }) => {
-    const { repo, revision, catalogs } = require("./catalogs/" + name + ".json");
-    return Object.entries(files).map(([key, file]) => {
-      const ref = catalogs[key];
-      const bytes = readFileSync(join(__dirname, "../docs/tutorials", file));
-      const path = ref.file.split("/").map(encodeURIComponent).join("/");
-      return { ...verifiedCatalog(bytes, ref), collection,
-        notice: "BreachSAFE interpretation · Check applicability against the agency source.",
-        sourceUrl: "https://github.com/" + repo + "/blob/" + revision + "/" + path };
-    });
-  });
-}
-
 function bundledCatalogs() {
   const { groups } = require("./catalog-groups.json");
   return catalogSources().map(c => {
     if (!groups[c.sha256]) throw Error("Refresh group metadata for " + c.short);
     return { ...c, groups: groups[c.sha256] };
-  }).concat(financialCatalogs());
+  }).concat(require("./financial-catalogs.js").financialSources().catalogs);
 }
 
 module.exports = { bundledCatalogs, catalogSources };

@@ -1,13 +1,18 @@
 {
-  "edition": "2016-09",
-  "oscal": "1.2.3",
-  "catalogs": {
-    "full": {
-      "file": "FFIEC Information Security - English (en-US)/JSON/oscal-catalog-2016.09.json",
-      "sha256": "4f357b98c321b3eb429405f9c75d6cbbd0b6ea1aa1835a3e39d91c97926d0872",
-      "controls": 79
-    }
-  },
   "repo": "BreachSAFE/breachsafe-oscal-ffiec",
-  "revision": "0cc439e4c7a4dbd2697b7722ca741d7fe175d13c"
+  "revision": "0cc439e4c7a4dbd2697b7722ca741d7fe175d13c",
+  "edition": "2016-09",
+  "files": {
+    "FFIEC Information Security - English (en-US)/CSV/FFIEC-IS-review.csv": "659e93bfc3c393e3e41b8673be53f1adde6950b0a68c7d3b0bf40729d38339ee",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-assessment-plan-2016.09.json": "f2df77a3836a7485f9196c053b7d6ac5ca85bda3d72a43787a971f62d2354a69",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-assessment-results-2016.09.json": "a1045488879377708912e08b56309a37e2b9e03145552d945f254cfec81f1565",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-catalog-2016.09.json": "4f357b98c321b3eb429405f9c75d6cbbd0b6ea1aa1835a3e39d91c97926d0872",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-mapping-2016.09.json": "8478927be2bdfb33dca356f7d4577a94908a830723594def0ebf32c3d1069a32",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-profile-2016.09.json": "2c94ebe9458489b94bbeae2c912cffab8e6fa0fd44bc3b7cf7dd0375f5f4f2cb",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-resolved-catalog-2016.09.json": "d970e619fb3dd99d67b51be857b64ae9fdae68a3f72ff91d61e69232116486dd",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-sections-2016.09.json": "fc48fcbc466fa01a7cb9b2ec1d55975080e4cdfac033c68d8bea6a04b3772ce8",
+    "FFIEC Information Security - English (en-US)/JSON/oscal-ssp-2016.09.json": "c3cf036fcc635e1e80da0949c19d1aaf6ce924edc4809c1a94523bd898fc095c",
+    "pack.json": "5537f11fe25f7f8129530df4d7c6915014cbe6164ed7ce1e3949a485a97c9d64",
+    "sources/NOTICE.md": "d823786d81e6f4e45202e15d94c76b00fa2c57e1db59125130e8cffb69f0c8c3"
+  }
 }

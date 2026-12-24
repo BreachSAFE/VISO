@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 """Read the evidence request sheet from the digest-verified workbook."""
 import io
 import json

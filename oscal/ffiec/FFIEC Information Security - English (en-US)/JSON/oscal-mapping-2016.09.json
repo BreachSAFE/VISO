@@ -1,0 +1,6133 @@
+{
+  "mapping-collection": {
+    "uuid": "dc48ed06-1593-5aa9-bb85-1f33829d4c4b",
+    "metadata": {
+      "title": "FFIEC Information Security · Narrative sections to SCF 2026.4",
+      "last-modified": "2026-12-23T00:00:00Z",
+      "version": "2016.09",
+      "oscal-version": "1.2.3",
+      "links": [
+        {
+          "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+          "text": "FFIEC InfoBase · Information Security · September 2016"
+        },
+        {
+          "href": "https://content.securecontrolsframework.com/strm/scf-strm-usa-federal-ffiec-iteh-2016.pdf",
+          "text": "SCF 2026.4 · FFIEC Information Security set theory relationship mapping"
+        },
+        {
+          "href": "https://raw.githubusercontent.com/securecontrolsframework/securecontrolsframework/ae3e35044018b620f8287042325e8b789a4d9233/SCF%202026-4%20-%20English%20(en-US)/JSON/oscal-catalog-2026.4.json",
+          "text": "Secure Controls Framework 2026.4 · Upstream OSCAL 1.1.3 catalog"
+        }
+      ],
+      "remarks": "Independent BreachSAFE index of narrative sections cited by SCF. Appendix A examination procedures use different identifiers. Links support navigation and do not establish compliance or FFIEC endorsement.",
+      "props": [
+        {
+          "name": "scf-catalog-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "a5f743ac8b4e1348b27e54db41daf00dc6f164097b3f6bc7db19e7fd05884f46"
+        },
+        {
+          "name": "scf-strm-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "c897b3b1717dada22d553c49722383ad0e1fdbe9a289851ddf232c242103b5ac"
+        }
+      ]
+    },
+    "provenance": {
+      "method": "automation",
+      "matching-rationale": "functional",
+      "status": "draft",
+      "mapping-description": "Transcribed from the Secure Controls Framework 2026.4 STRM. FFIEC narrative sections are the focal elements and SCF controls are the reference elements. Strength and page refer to the STRM PDF."
+    },
+    "mappings": {
+      "uuid": "e1903363-2e14-57da-9b41-68a6633f1376",
+      "source-resource": {
+        "type": "catalog",
+        "href": "oscal-sections-2016.09.json"
+      },
+      "target-resource": {
+        "type": "catalog",
+        "href": "https://raw.githubusercontent.com/securecontrolsframework/securecontrolsframework/ae3e35044018b620f8287042325e8b789a4d9233/SCF%202026-4%20-%20English%20(en-US)/JSON/oscal-catalog-2026.4.json"
+      },
+      "maps": [
+        {
+          "uuid": "725fc5c6-d135-5c26-b6b7-b9741739d114",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "uuid": "1d6b6266-2586-57ba-8051-89f171f72fe7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "uuid": "feab46b3-4db2-5548-bca8-dbec899251c2",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "uuid": "01400449-df63-5ce7-a587-2aa29ab3fdb2",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-07.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "uuid": "a0f2aa62-b1f3-5efb-a23f-7ae8e587ecf1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "uuid": "827657ae-2229-5a1c-8ed3-b9c08596b13b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "uuid": "a709ce04-c73e-52af-9258-a4eb99d94fb4",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "uuid": "65ff5023-01f0-5131-9d1e-85514e6077ff",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-09.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "uuid": "6b6f3b76-cc75-5001-88dc-0285a03e34e7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-14"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "uuid": "702a83b0-b1d1-5149-8ad8-3506226af25d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-03.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "uuid": "393b530a-717c-55e8-a5fb-283171bf9312",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "prm-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "uuid": "5a3478e2-b7ae-51cd-a18c-ec7639e8469b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-i.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "prm-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "uuid": "02a520cf-6624-54de-80a9-214fdab3e1d7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "4"
+            }
+          ]
+        },
+        {
+          "uuid": "cd98af98-6a66-5bc8-92f7-9dc5fed8886a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "4"
+            }
+          ]
+        },
+        {
+          "uuid": "30dd3941-62f1-5a51-bfeb-5d93fea11260",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "4"
+            }
+          ]
+        },
+        {
+          "uuid": "605335a5-2e91-55ea-8e4c-2c872bd22187",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-16.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "4"
+            }
+          ]
+        },
+        {
+          "uuid": "e85377aa-1d40-5361-b893-6a4c90376600",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "uuid": "0c492c1f-1952-5607-a3aa-986794f2458c",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "uuid": "c056a99e-29f2-5e44-8305-709b595b29bf",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "uuid": "456eb58f-bbda-5548-b5b5-8cb4b35dcf8d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.3.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "uuid": "225b361b-9e80-53f5-9b98-56e0e24ed163",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.3.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "uuid": "e3f34da7-996f-5efa-94d8-54053a6631ea",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.3.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "6"
+            }
+          ]
+        },
+        {
+          "uuid": "866ff4f2-76f8-5438-8749-a22e8585099d",
+          "relationship": "subset-of",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.a.3.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-03.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "10"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "6"
+            }
+          ]
+        },
+        {
+          "uuid": "7521d6ed-008f-5b4e-95ec-d74bc7a4eb12",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "6"
+            }
+          ]
+        },
+        {
+          "uuid": "bba71d63-463b-540b-b8f4-00bca7dfca88",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-13"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "6"
+            }
+          ]
+        },
+        {
+          "uuid": "dc60f029-ca25-51e2-8b20-98e051af14ea",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "7"
+            }
+          ]
+        },
+        {
+          "uuid": "60bb11fb-a98f-5755-9e4e-9644085f031c",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "7"
+            }
+          ]
+        },
+        {
+          "uuid": "4484d2cf-deb1-50db-b44f-d60a22f909d8",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-04.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "7"
+            }
+          ]
+        },
+        {
+          "uuid": "3f0faf9d-564d-5bb2-beea-b1f5c7ada567",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-08.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            }
+          ]
+        },
+        {
+          "uuid": "189d14c4-2c88-5efa-bfd4-0db1dadf61d7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            }
+          ]
+        },
+        {
+          "uuid": "129ba7a6-4904-5305-90e9-2e6bcbe76b3d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-18"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            }
+          ]
+        },
+        {
+          "uuid": "c1b0dd0a-c608-596c-a2d2-dba43eef3ee7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.2"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "sea-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            }
+          ]
+        },
+        {
+          "uuid": "955b07d0-5148-5b93-b79c-589f462b507b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.3"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-03.3"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            }
+          ]
+        },
+        {
+          "uuid": "a4649724-58f7-5692-bdca-cd86d98ed11b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.3"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-18"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "9"
+            }
+          ]
+        },
+        {
+          "uuid": "98a13f6a-9a43-5c5e-ad48-654ee4ab3ae8",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.3"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "sea-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "9"
+            }
+          ]
+        },
+        {
+          "uuid": "75163f3a-6b01-5b15-881d-9b7103b0fc84",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-03.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "9"
+            }
+          ]
+        },
+        {
+          "uuid": "d4788f24-ee51-55e9-b759-018b32f85201",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-04.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "10"
+            }
+          ]
+        },
+        {
+          "uuid": "57a09072-551d-5cde-a6e5-893b28c8133b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-11.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "10"
+            }
+          ]
+        },
+        {
+          "uuid": "b85060bb-edf3-5874-88fc-88e159621aea",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-11.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "10"
+            }
+          ]
+        },
+        {
+          "uuid": "71407a84-ad2f-50cd-a3bf-f9d26d51a103",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.5"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "uuid": "68fe203f-e0f2-5ad8-bdb1-c16cc664b167",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.5"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "uuid": "d1b61799-9081-53b8-b48c-c4587ff920c4",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.5"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "uuid": "18eb0732-2673-59ec-96d3-fd92caa41f84",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.6"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-17"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "uuid": "a858b149-66c8-5a1d-84ed-29d1ca495fe5",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.6"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "8fbbf0a0-9af4-5d47-a344-3084d6581707",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.6"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "e1129cf3-7835-58da-8a6d-29f1f65a4b75",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.6"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "b13a9f4b-faf6-5861-a301-1f09dab00eee",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-03"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "b842307d-96df-544f-baf5-8ded8e1ed640",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "22cc0ac6-1992-5e07-8ce5-2b71007a11b4",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "46352793-95b7-559d-af39-b235045ff2a1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-13"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "c2b09fb8-b3fa-5190-895f-8f52e542b228",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "uuid": "77a46bd6-eae8-5ded-828e-02e918e5a310",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "uuid": "d6799975-3307-564e-9ca5-6c7043ae8781",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-04.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "uuid": "8676d5b6-1e4d-5f66-8f50-e901e507cfa2",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "uuid": "9a7c767b-f9cd-5586-ad7f-2ee4770a5ec3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-30"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "uuid": "e501565a-38b4-50a7-aa5c-83df66b22bbe",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "pes-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "uuid": "33e75a9f-b5da-5162-b115-861a53aac3d1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-14"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "13"
+            }
+          ]
+        },
+        {
+          "uuid": "f2deef6d-0b07-5fc1-b8e7-fdddf3e5fd50",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-30.4"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "uuid": "d8ecb8c4-ee9c-5611-a1f1-14c2b3d4c469",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-14.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "uuid": "fb7c1939-f30e-5f9d-bf3a-f58e2507feb0",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-07"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "uuid": "725e0ff3-162d-5368-aaf3-2c4023963f43",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-07.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "uuid": "601d7e1c-48f2-516c-94de-0923655042b4",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-06.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "uuid": "02ce0e41-e519-573d-a51d-c85054f03d7b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-08.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "15"
+            }
+          ]
+        },
+        {
+          "uuid": "1690212d-aed9-59f7-871a-286eb4a3d355",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "15"
+            }
+          ]
+        },
+        {
+          "uuid": "af687a9d-f89e-58d7-9a43-49261b76c233",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "sat-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "15"
+            }
+          ]
+        },
+        {
+          "uuid": "f9678120-4b8b-55c9-931d-936858b74845",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.7.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "sat-06.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "15"
+            }
+          ]
+        },
+        {
+          "uuid": "c2b9519c-6e56-52df-8a02-1b6f96b9a633",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.8"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-24"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "16"
+            }
+          ]
+        },
+        {
+          "uuid": "183eefcf-b5bf-586c-b8c9-b1eca8f5842c",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.8"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "pes-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "16"
+            }
+          ]
+        },
+        {
+          "uuid": "ab4b7a20-adb5-5b4e-9314-eccd308ba3b3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.8"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "pes-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "16"
+            }
+          ]
+        },
+        {
+          "uuid": "43e68019-17c9-56e7-a4a8-947aa8ae28bf",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.8"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "pes-13.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "17"
+            }
+          ]
+        },
+        {
+          "uuid": "d118a911-749f-56b3-a1b7-48e9a0217846",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.8"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "pes-16"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "17"
+            }
+          ]
+        },
+        {
+          "uuid": "e7115c84-217b-585f-8c73-39c824ede3a3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.8"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "pes-26"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "17"
+            }
+          ]
+        },
+        {
+          "uuid": "5bb22c0a-2591-5fa5-896c-5807c12a283e",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.9.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-04.8"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "18"
+            }
+          ]
+        },
+        {
+          "uuid": "383a263d-745c-5c0d-84f6-a132554cfae3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.9.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-16"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "18"
+            }
+          ]
+        },
+        {
+          "uuid": "ddeca5fe-4d1a-5c69-be5a-bf98a57bbace",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.9.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-22"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "18"
+            }
+          ]
+        },
+        {
+          "uuid": "5e8eedb8-c982-5b62-8941-3d39176f980c",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.9.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-24"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "19"
+            }
+          ]
+        },
+        {
+          "uuid": "e45336bc-2210-5659-84ac-079e5d753ddb",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.9.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-25"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "19"
+            }
+          ]
+        },
+        {
+          "uuid": "f2e7c4c7-eeef-50c2-8375-a8410e4d8923",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.9.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-26.5"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "19"
+            }
+          ]
+        },
+        {
+          "uuid": "9093d57b-4d0a-5f83-b6e2-08a576dc4601",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "19"
+            }
+          ]
+        },
+        {
+          "uuid": "018ed2a1-cdbe-5e4d-aa54-36731a28e007",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "uuid": "e024f3b5-6e2d-540a-a9a0-7274afdaea1a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-07"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "uuid": "31457667-0a05-53f6-b636-e597f49c9330",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-08.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "uuid": "c8f2e679-e9b6-513e-b084-a4b8edf00ad1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-03"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "uuid": "6cce3e55-3a4f-5c14-a326-94ac6b6a01ac",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "uuid": "a2940270-1bbc-5973-9632-c3f099e52174",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-14.4"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "21"
+            }
+          ]
+        },
+        {
+          "uuid": "afd55f9d-2792-551c-8815-f3f4a0885da0",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "21"
+            }
+          ]
+        },
+        {
+          "uuid": "c0d805da-0416-55ae-aa04-9b965fb66866",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "21"
+            }
+          ]
+        },
+        {
+          "uuid": "d1a3fd26-8455-5387-9d6a-227310fc6de8",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-06.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "21"
+            }
+          ]
+        },
+        {
+          "uuid": "49e70cbc-119c-5e60-bed7-8e103250f74d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "22"
+            }
+          ]
+        },
+        {
+          "uuid": "a642290f-fe90-53cb-b741-0d5c71e3186f",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-08.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "22"
+            }
+          ]
+        },
+        {
+          "uuid": "b4316a25-f02b-55ac-9adb-bfbff333dc31",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "22"
+            }
+          ]
+        },
+        {
+          "uuid": "b8cba7dc-e076-588b-a77f-5b7c63095528",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "23"
+            }
+          ]
+        },
+        {
+          "uuid": "4340a44d-f488-50e2-b529-300840ea3e42",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.10.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "23"
+            }
+          ]
+        },
+        {
+          "uuid": "540b8c3f-ea73-59a7-9c81-a4926faea6a1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.11"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-37"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "23"
+            }
+          ]
+        },
+        {
+          "uuid": "659bfc26-bb40-5f5f-8f46-d4881f77c1d3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.11"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-39"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "24"
+            }
+          ]
+        },
+        {
+          "uuid": "498d2c61-5ae1-5b88-910f-3cc53368164a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.11"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-39.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "24"
+            }
+          ]
+        },
+        {
+          "uuid": "e3420075-447a-537d-ab9e-f9233fa09aa5",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.11"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-18"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "24"
+            }
+          ]
+        },
+        {
+          "uuid": "21671949-aab8-51ab-991b-b88e00f01f7b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.12"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cfg-14.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "25"
+            }
+          ]
+        },
+        {
+          "uuid": "7cd335b5-f950-54f9-973f-4c089a111cb2",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.12"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "end-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "25"
+            }
+          ]
+        },
+        {
+          "uuid": "df91342d-3162-5910-b3a7-87e11bafaef1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.12"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "25"
+            }
+          ]
+        },
+        {
+          "uuid": "adfa460d-32d0-5358-afa5-1f0b368f5dc2",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.12"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "sat-06.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "25"
+            }
+          ]
+        },
+        {
+          "uuid": "9fdf55c5-e519-5036-9be6-00ff26367090",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cld-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "26"
+            }
+          ]
+        },
+        {
+          "uuid": "e37944bd-aebc-57f7-be22-ee5546f17b58",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-07"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "26"
+            }
+          ]
+        },
+        {
+          "uuid": "f2d0ff91-9747-54af-b2ce-c507daa2d62f",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-13"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "26"
+            }
+          ]
+        },
+        {
+          "uuid": "37f400eb-6d65-5e35-9bb5-8eb1c3a955f2",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-40"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "27"
+            }
+          ]
+        },
+        {
+          "uuid": "cb077ced-b2a3-5ec4-b5c0-4b71bca58361",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mdm-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "27"
+            }
+          ]
+        },
+        {
+          "uuid": "2cdf868b-4e03-5d40-8c06-4833d3b80fbd",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "27"
+            }
+          ]
+        },
+        {
+          "uuid": "9b60f72f-81b8-5b7b-96ae-24972ec877d9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-37"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "27"
+            }
+          ]
+        },
+        {
+          "uuid": "afc46a46-6290-5f25-af9e-0fb1d427eb50",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-40"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "28"
+            }
+          ]
+        },
+        {
+          "uuid": "bc16749f-b257-5619-8720-d6c991b425e6",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-22"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "28"
+            }
+          ]
+        },
+        {
+          "uuid": "962011f9-c74a-5cc4-8cce-3622cca4f3ff",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-17"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "28"
+            }
+          ]
+        },
+        {
+          "uuid": "edfe181f-2903-58b4-b742-80af9c8ce326",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-18"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "28"
+            }
+          ]
+        },
+        {
+          "uuid": "1c2f1c21-6dff-55cf-8457-ddfb228b9ab9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-18.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "29"
+            }
+          ]
+        },
+        {
+          "uuid": "de495597-69b1-541e-8cb0-76c662368078",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-14"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "29"
+            }
+          ]
+        },
+        {
+          "uuid": "bf1a7af3-8a5c-50c0-a17d-befddf900541",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-18.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "29"
+            }
+          ]
+        },
+        {
+          "uuid": "9f12bbb1-26cf-57f0-8eaf-8c96c3990aff",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-16"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "29"
+            }
+          ]
+        },
+        {
+          "uuid": "9e47f5a2-acbd-5b0b-8bb2-ce2e57358772",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-16.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "29"
+            }
+          ]
+        },
+        {
+          "uuid": "20cc0d1c-1ad4-572c-917e-3506eb552b72",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "dch-16.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "29"
+            }
+          ]
+        },
+        {
+          "uuid": "8871b28e-dd93-58b8-b082-856768432425",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "8941b701-70c0-58c3-8779-e5240af7fffd",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "hrs-06.3"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "07e522e1-61e4-52cf-b9fe-e82fda4639a9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ops-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "8dc6e7c9-fc1f-5f75-a67a-0252c4f5df76",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.13.e"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "sat-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "53439909-25cd-5ab6-ab99-f93701947803",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.14"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "rsk-21"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "f21e860c-24d7-53ac-8879-ef4f93cc405d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.14"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tda-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "e36f50dc-b565-5005-b333-3a1c9594a0a7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.14"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "9a452f95-11c4-5273-bd37-fe6102059f60",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.14"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-04.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "30"
+            }
+          ]
+        },
+        {
+          "uuid": "a9aa44bd-b182-5d11-a79f-4fff65eee610",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "31"
+            }
+          ]
+        },
+        {
+          "uuid": "5e827503-1be0-50cc-b4b8-82b764ce6f81",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-26"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "31"
+            }
+          ]
+        },
+        {
+          "uuid": "61b942af-66b2-5457-811b-8f14271343ef",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-30"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "31"
+            }
+          ]
+        },
+        {
+          "uuid": "a6b42d8c-ab5c-583f-ad67-3ab2cc5d2516",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-14"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "32"
+            }
+          ]
+        },
+        {
+          "uuid": "199f29ad-963d-5a6a-932b-6b62341ac040",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-07"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "32"
+            }
+          ]
+        },
+        {
+          "uuid": "f374df8b-ad53-5e6b-bc7c-fec71bdb490f",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "32"
+            }
+          ]
+        },
+        {
+          "uuid": "5f2953ba-e80e-5eab-8445-29070e09bb76",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-14"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "32"
+            }
+          ]
+        },
+        {
+          "uuid": "1017d9f0-6ba3-5ca7-863e-bdd9ec8027d6",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-25"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "33"
+            }
+          ]
+        },
+        {
+          "uuid": "cdc8cad8-3c9a-50d5-8525-75f89d092a27",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-37"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "33"
+            }
+          ]
+        },
+        {
+          "uuid": "c7447a07-9fc9-5b1d-8875-b6d6bb25900a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-26"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "33"
+            }
+          ]
+        },
+        {
+          "uuid": "ec6b5fa3-5458-558f-bb8a-f06d9a45dabc",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-26.4"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "34"
+            }
+          ]
+        },
+        {
+          "uuid": "07174245-addd-58b5-a50a-178d5f20702d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-26.5"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "34"
+            }
+          ]
+        },
+        {
+          "uuid": "00ab9aef-755d-5d88-8700-480c39bf066b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ast-27"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "34"
+            }
+          ]
+        },
+        {
+          "uuid": "27e06366-eddb-5af6-85cf-fc0fddbe6812",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mdm-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "35"
+            }
+          ]
+        },
+        {
+          "uuid": "5c39f653-eb41-5444-bc6f-409ca5a2e044",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mdm-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "35"
+            }
+          ]
+        },
+        {
+          "uuid": "46da9189-a942-5622-b59d-11fe1588063f",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-26.3"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "35"
+            }
+          ]
+        },
+        {
+          "uuid": "bd3494c0-9703-52e9-b30d-347f36d2ebff",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.15.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-27"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "36"
+            }
+          ]
+        },
+        {
+          "uuid": "c668026c-e77b-5eec-a547-f65e5b926e6d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.16.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-18"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "36"
+            }
+          ]
+        },
+        {
+          "uuid": "5143feb3-87cc-5c05-8ed4-916b08b4ccac",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.17"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "net-34"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "36"
+            }
+          ]
+        },
+        {
+          "uuid": "15e71676-fee3-53f1-8cc6-21f78d9cc3fc",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.17"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "prm-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "36"
+            }
+          ]
+        },
+        {
+          "uuid": "179acc40-1a12-54e9-9fe5-05db715eb085",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.17"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tda-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "37"
+            }
+          ]
+        },
+        {
+          "uuid": "0973c190-ffe9-5355-a385-eff1fbf264fb",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.17"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tda-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "37"
+            }
+          ]
+        },
+        {
+          "uuid": "072def22-2a95-5d5d-a342-b2da2393ce2b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.17"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tda-17"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "37"
+            }
+          ]
+        },
+        {
+          "uuid": "28c14c2c-0f3c-5673-8efc-20d4dd983e54",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.18"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "38"
+            }
+          ]
+        },
+        {
+          "uuid": "82d4b031-a4da-531c-b2fe-73a83868b16d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.18"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iac-25.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "38"
+            }
+          ]
+        },
+        {
+          "uuid": "a82f5b3d-7242-55ab-8d56-d352fe1be1a1",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.18"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-32"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "38"
+            }
+          ]
+        },
+        {
+          "uuid": "9c583bc8-f49e-527f-9d77-ce1bf78b1c82",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.18"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "ops-04.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "38"
+            }
+          ]
+        },
+        {
+          "uuid": "cad4f8e5-5a91-5a03-be4e-e51f08fea869",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.19"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "39"
+            }
+          ]
+        },
+        {
+          "uuid": "297ce8bc-2332-52fd-b082-d3fdd5f60954",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.19"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "39"
+            }
+          ]
+        },
+        {
+          "uuid": "aac87acc-1d2f-5a81-a14e-a907f572f434",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.19"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "39"
+            }
+          ]
+        },
+        {
+          "uuid": "4ab8008d-6357-540c-82d7-1f2e4f71d7d9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.19"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-07"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "7cb31270-a92c-5940-a557-c80d22458886",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.19"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cry-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "b8104f35-2952-5080-a470-97a1d63f6c3f",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.20.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cld-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "156b8225-d700-5df2-a97e-ed7f23399cd0",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.20.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "2a1ac639-4fe8-5189-8149-5d12087e0fc3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.20.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "a9455f50-e486-5945-a94d-411ebf8cf207",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.20.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "tpm-15"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "3475dc5a-7f78-5f13-9fe8-4410311d177f",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.21"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "bcd-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "40"
+            }
+          ]
+        },
+        {
+          "uuid": "b78161c1-2e02-564f-b71d-336014f20ed9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.21"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "bcd-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "41"
+            }
+          ]
+        },
+        {
+          "uuid": "d2eaa42f-9715-53e0-84c8-00e60be7b94e",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.21"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "bcd-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "41"
+            }
+          ]
+        },
+        {
+          "uuid": "a882e003-e99a-5e32-bd11-9009a1fc2774",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.21"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "bcd-13"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "41"
+            }
+          ]
+        },
+        {
+          "uuid": "ed2ed575-cb93-5981-a842-2dd7879abf96",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.21"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-09.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "41"
+            }
+          ]
+        },
+        {
+          "uuid": "6414166c-7125-5611-94c8-92d150f2be6e",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.22"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "42"
+            }
+          ]
+        },
+        {
+          "uuid": "ccdf112d-ef6d-5700-84a0-ae85879e87f0",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.22"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "42"
+            }
+          ]
+        },
+        {
+          "uuid": "3c73a933-c1b4-5c9e-a068-6d2e34c0fa15",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.22"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-10"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "42"
+            }
+          ]
+        },
+        {
+          "uuid": "6b341088-6c2c-523b-8e70-fbe8440960cc",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.22"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "43"
+            }
+          ]
+        },
+        {
+          "uuid": "a2ea4d83-1ff2-57c7-bb09-0882729563bd",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.c.22"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-13"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "43"
+            }
+          ]
+        },
+        {
+          "uuid": "6ece5494-f308-5e7a-83fa-5448d9b7f95c",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.d.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "43"
+            }
+          ]
+        },
+        {
+          "uuid": "0c73ceeb-34e7-58e7-a39c-8b04aba125ed",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.d.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-12.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "43"
+            }
+          ]
+        },
+        {
+          "uuid": "e9c54bab-618c-5931-a5a8-a1dc183516c4",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-ii.d.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-12.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "44"
+            }
+          ]
+        },
+        {
+          "uuid": "0a248155-bd88-5a54-9bd8-134916b5d424",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "44"
+            }
+          ]
+        },
+        {
+          "uuid": "f4fd27f0-5c92-50f2-bde1-a80059389da9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "44"
+            }
+          ]
+        },
+        {
+          "uuid": "14b22c9c-1b46-531a-8c1c-7536741568fc",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "44"
+            }
+          ]
+        },
+        {
+          "uuid": "f65b441c-fa1f-5aa9-ae2c-78e1157d50b5",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "45"
+            }
+          ]
+        },
+        {
+          "uuid": "41acbb6f-c8ed-58f7-8c7b-d4d2579e530d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "45"
+            }
+          ]
+        },
+        {
+          "uuid": "e749d2c7-06d2-56b3-868a-0c2e09177f0a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-14.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "45"
+            }
+          ]
+        },
+        {
+          "uuid": "2de56774-c7c3-5ff1-a041-c2232cd8acdd",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-19"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "45"
+            }
+          ]
+        },
+        {
+          "uuid": "60791f7d-d755-5e40-be33-efc66810f9a5",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-22"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "45"
+            }
+          ]
+        },
+        {
+          "uuid": "90f1d8e1-7290-5b91-bbda-1db58d2a2717",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "thr-03"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "45"
+            }
+          ]
+        },
+        {
+          "uuid": "c6cf65b1-53aa-5713-8531-dd89ef606590",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "46"
+            }
+          ]
+        },
+        {
+          "uuid": "2f450fd9-75cf-52f5-911c-d4b254fa0738",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-05"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "46"
+            }
+          ]
+        },
+        {
+          "uuid": "37f19426-1e5f-5b7d-b9c3-2bdb1360c999",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "46"
+            }
+          ]
+        },
+        {
+          "uuid": "0e4d00ba-f2c7-5c1b-8668-9cfdf5df777d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-16"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "47"
+            }
+          ]
+        },
+        {
+          "uuid": "d7264dcf-4d56-5466-94d5-f72f24294514",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "mon-17"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "47"
+            }
+          ]
+        },
+        {
+          "uuid": "45c69818-f774-51bc-98c8-32034d1ff9f5",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "47"
+            }
+          ]
+        },
+        {
+          "uuid": "e70ffb27-6782-50f4-854b-e37feca7566d",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "48"
+            }
+          ]
+        },
+        {
+          "uuid": "18e3f3ed-79c0-5bfe-9975-3afb59646318",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "48"
+            }
+          ]
+        },
+        {
+          "uuid": "9b935224-cb72-5091-a0ff-a33e65623fc7",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-11"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "48"
+            }
+          ]
+        },
+        {
+          "uuid": "ce0c8b53-c3b1-5d40-a749-b891369fcb35",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-14"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "49"
+            }
+          ]
+        },
+        {
+          "uuid": "0386878f-6e5c-5598-9720-d2a67a54dc2e",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iii.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iro-16"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "49"
+            }
+          ]
+        },
+        {
+          "uuid": "e90bbe7c-9a88-5767-9d68-e7b57c1a2d0b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-09"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "49"
+            }
+          ]
+        },
+        {
+          "uuid": "e0c9a553-3e50-540e-bd6f-d27efd6508e9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "uuid": "0b35edcb-8a4c-541f-9eb4-d01ffae1d115",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "uuid": "8e15ec27-5e7d-591d-855e-e8883c5d3d92",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.1"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-04.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "uuid": "d7221fe5-6188-52bd-b639-09aff84eca2a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-05.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "uuid": "a3f49cfd-852c-59b9-87b2-dd3315f14a1b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-11.3"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "51"
+            }
+          ]
+        },
+        {
+          "uuid": "c2ce9ab8-8efe-5f96-9c8b-e09e28736dd0",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.a"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-04"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "51"
+            }
+          ]
+        },
+        {
+          "uuid": "739d3372-c6ea-5d4f-a230-3f7001aabf37",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-18"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "51"
+            }
+          ]
+        },
+        {
+          "uuid": "9b7df992-e675-519b-8cdc-b3651aacce1e",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.b"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-19"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "51"
+            }
+          ]
+        },
+        {
+          "uuid": "229efab4-7b5b-504b-824b-26540fc00298",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-02"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "51"
+            }
+          ]
+        },
+        {
+          "uuid": "3da0ea85-ac26-52f2-a85d-41a7948bd02b",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "51"
+            }
+          ]
+        },
+        {
+          "uuid": "0be8537a-1911-519d-8b42-27fe301afb50",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.c"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "vpm-12.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "51a8035c-edf5-588b-b27d-a677d4122e55",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-06.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "8518fbfc-836c-5168-b13a-25ea1e2c37f5",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-07.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "8"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "89c383ef-39aa-5895-8543-37d5403e795a",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-07.2"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "1d81dd3b-9e18-5ccb-b7b0-af8916019fb3",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.2.d"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "4d726e46-82c6-5575-827c-88065f5eb031",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.3"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-08"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "c9084232-f9d3-53e1-a97c-373318635597",
+          "relationship": "subset-of",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.3"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-06"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "10"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "b75967c1-2fa5-5842-9c58-a2d469a469bf",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "cpl-07"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "3"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "52"
+            }
+          ]
+        },
+        {
+          "uuid": "18ff8d06-6d77-53b7-b6e9-2c9e5e487132",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "gov-09.1"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "53"
+            }
+          ]
+        },
+        {
+          "uuid": "42372f10-f609-5395-9b05-684870d1c4ab",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-12"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "53"
+            }
+          ]
+        },
+        {
+          "uuid": "877a0240-3ec0-5982-9a6c-4a907474e0d9",
+          "relationship": "intersects-with",
+          "sources": [
+            {
+              "type": "control",
+              "id-ref": "ffiec-is-iv.a.4"
+            }
+          ],
+          "targets": [
+            {
+              "type": "control",
+              "id-ref": "iao-13"
+            }
+          ],
+          "props": [
+            {
+              "name": "strm-strength",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "5"
+            },
+            {
+              "name": "strm-page",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "53"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

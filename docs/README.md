@@ -1,74 +1,56 @@
-# BreachSAFE VISO documentation
+# BreachSAFE VISO handbook
 
-[Assessment workflow and OSCAL terms](reference/assessment-workflow.md) · **[Learn OSCAL](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/VISO-OSS/releases) · [Project home](../README.md)
+Start with [one control](how-to/new-launch.md), bring an existing review, or [try the three-framework walkthrough](tutorials/three-frameworks.md). All training examples use fictional records.
 
-Start with a control and follow it through review, evidence, remediation and export. The examples use fictional records. Download VISO and the practice files to work offline.
+## Table of contents
 
-[![Four scenes from the NCUA, SCF and NIST reviews](images/viso-tour.webp)](tutorials/three-frameworks.md)
+1. [Find your starting point](#find-your-starting-point)
+2. [Handbook sections](#handbook-sections)
+3. [Product tour](#product-tour)
+4. [Example files](#example-files)
+5. [Contributing](#contributing)
 
-[Download the interactive tour](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-VISO-tour.html) · [Follow the illustrated steps](tutorials/three-frameworks.md) · [Tour source](tutorials/viso-tour.html)
+[Download VISO](https://github.com/BreachSAFE/VISO/releases/latest) · [Docker Hub](https://hub.docker.com/r/breachsafe/viso) · [Architecture](../ARCHITECTURE.md) · [Project home](../README.md)
 
 ## Find your starting point
 
-| If you are… | Start here | Then |
+| I need to… | Open | Check the result |
 | --- | --- | --- |
-| Reviewing several frameworks | [NCUA, SCF and NIST walkthrough](tutorials/three-frameworks.md) | [Verify the exports](how-to/verify-exports.md) |
-| Briefing a security leader | [What the counts mean](explanation/oscal-overview.md#what-the-counts-mean) | [How SCF and NIST fit together](explanation/frameworks-and-scf.md) |
-| Reviewing an assessment | [Trace a finding](tutorials/compliance-viewer.md) | [Verify the export](how-to/verify-exports.md) |
-| Comparing inventories | [Two CBOMs](tutorials/compare-inventories.md) | [One SBOM](tutorials/software-inventory.md) |
-| Integrating the viewer | [Architecture and stack](reference/compliance-viewer.md) | [File contracts](reference/oscal-models.md) |
+| Prepare for a financial review | [NCUA and FFIEC scopes](reference/oscal-sources.md#financial-institution-reviews) | Confirm the selected revision and the number of items in scope. |
+| Start from a policy or screenshot | [Create an assessment](how-to/new-launch.md) | Open **Evidence** to see which controls use the file. |
+| Explain a backlog to leadership | [Decisions and follow-up](reference/assessment-workflow.md#review-summary-and-follow-up) | Compare the reviewed count with open, overdue and unassigned work. |
+| Investigate a failed field check | [Inventory checks](how-to/assess-cbom.md) | Trace the observation to a field and rule. |
+| Reopen yesterday’s assessment | [Resume from ZIP](how-to/verify-exports.md#resume-a-saved-assessment) | Confirm the subject, decisions and attachments before editing. |
+| Share findings with an auditor | [Choose the right export](how-to/verify-exports.md#choose-the-artifact) | Check whether the recipient needs the manual decisions, the field results or both. |
 
-## Contents
+**Before you reload**, save one assessment ZIP per reviewed framework. Dashboard and its archive live only in the current tab.
 
-This handbook follows [Diátaxis](https://diataxis.fr/). Choose by the question you need answered.
+## Handbook sections
 
-| | Learning | Working |
-| --- | --- | --- |
-| Practical | [Tutorials](tutorials/README.md) | [How-to guides](how-to/README.md) |
-| Conceptual | [Explanation](explanation/README.md) | [Reference](reference/README.md) |
+| If you want to… | Read |
+| --- | --- |
+| Learn by doing | [Tutorials](tutorials/README.md) |
+| Complete a specific task | [How-to guides](how-to/README.md) |
+| Look up a file limit, decision or rule | [Reference](reference/README.md) |
+| Understand how the evidence supports a decision | [Explanation](explanation/README.md) |
 
-### [Tutorials](tutorials/README.md)
+## Product tour
 
-Learn by following a complete example with a known result.
+[![The same review workflow applied to NCUA, SCF and NIST, followed by the combined dashboard](images/viso-tour.webp)](tutorials/three-frameworks.md)
 
-1. [Review your first OSCAL assessment](tutorials/compliance-viewer.md)
-2. [Compare two inventories](tutorials/compare-inventories.md)
-3. [Read a software inventory](tutorials/software-inventory.md)
-4. [Review NCUA, SCF and NIST evidence](tutorials/three-frameworks.md)
-
-### [How-to guides](how-to/README.md)
-
-Complete a specific review or export task.
-
-1. [Get started](how-to/new-launch.md)
-2. [Check CycloneDX inventories](how-to/assess-cbom.md)
-3. [Apply a framework or resolved baseline](how-to/apply-a-framework.md)
-4. [Export and verify assessment evidence](how-to/verify-exports.md)
-5. [Troubleshoot a review](how-to/troubleshoot.md)
-
-### [Reference](reference/README.md)
-
-Look up accepted files, check definitions, output fields and limits.
-
-1. [OSCAL models and file support](reference/oscal-models.md)
-2. [Evidence rules and coverage](reference/evidence-rules.md)
-3. [BreachSAFE VISO reference](reference/compliance-viewer.md)
-4. [Known limits](reference/limitations.md)
-5. [OSCAL catalog sources and validation results](reference/oscal-sources.md)
-
-### [Explanation](explanation/README.md)
-
-Understand how controls, evidence and decisions relate.
-
-1. [Learn OSCAL](explanation/oscal-overview.md)
-2. [How SCF and NIST fit together](explanation/frameworks-and-scf.md)
-3. [How a CBOM becomes assessment evidence](explanation/cbom-to-oscal.md)
-4. [Trace a control from baseline to evidence](explanation/assessment-trace.md)
+[Download the interactive tour](https://github.com/BreachSAFE/VISO/releases/latest/download/BreachSAFE-VISO-tour.html) · [Follow the illustrated steps](tutorials/three-frameworks.md) · [Tour source](tutorials/viso-tour.html)
 
 ## Example files
 
-[Complete TLS inventory](tutorials/example.cdx.json) · [Missing field](tutorials/example-gap.cdx.json) · [Software inventory](tutorials/example.sbom.json) · [OSCAL report](tutorials/example-assessment.json)
+Download the original JSON. On GitHub, use **Download raw file**. A saved GitHub page includes HTML that VISO cannot read as inventory data.
+
+| Practice file | Expected result |
+| --- | --- |
+| [Complete TLS inventory](tutorials/example.cdx.json) | Both general cryptographic inventory checks pass. |
+| [Incomplete TLS inventory](tutorials/example-gap.cdx.json) | The TLS record lacks a named cipher suite. |
+| [Software inventory](tutorials/example.sbom.json) | One of two libraries lacks a version. |
+| [OSCAL report](tutorials/example-assessment.json) | One finding points to one observation. |
 
 ## Contributing
 
-Each page answers one kind of question. Start with the reader’s outcome, use only synthetic examples and record the exact expected result. Update both indexes, verify the local links and run the browser tests after any workflow change. [Build and test](../README.md#development).
+Use the [architecture guide](../ARCHITECTURE.md) to locate the source of a behavior. Choose one home for each instruction, link it from the relevant section index and use fictional examples. [Build and test](how-to/build.md) the documented steps before changing screenshots or expected results.

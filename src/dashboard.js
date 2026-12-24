@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Share the same filter UI and predicates for counts and visible rows.
 function worklist(items, filters) {
   const groups = new Map(filters.map(([key,,,match]) => [key, match ? items.filter(match) : items]));

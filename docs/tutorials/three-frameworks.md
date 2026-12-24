@@ -1,17 +1,19 @@
 # Review NCUA, SCF and NIST evidence
 
-[Documentation](../README.md) · [Tutorials](README.md) · [Download VISO v0.9.4-oss](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-Compliance-Viewer.html)
-
 A reviewer has recorded a decision for every NCUA control. The team still has 59 open items. This walkthrough shows how to find those items, trace a decision to its workpaper and separate manual reviews from automated inventory checks.
 
-[Download the interactive tour](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-VISO-tour.html) and open it in a browser. Select any framework to pause on its example. Choose **Play** to restart.
+## Table of contents
 
 1. [NCUA · Assign a follow-up](#1-ncua)
 2. [SCF · Check what each ZIP contains](#2-scf)
 3. [NIST · Review an inventory finding](#3-nist)
 4. [Reconcile the dashboard](#4-dashboard)
 
-Open the HTML in your browser and keep this tab open. Download [example.cdx.json](example.cdx.json) for the NIST exercise. Use **Raw** or **Download raw file** on GitHub to save the JSON. You can follow the NCUA and SCF exercises with individual controls. The screenshots use larger fictional training records created locally. The release excludes those completed assessments and workpapers.
+[Documentation](../README.md) · [Tutorials](README.md) · [Download VISO v0.9.5](https://github.com/BreachSAFE/VISO/releases/download/v0.9.5/BreachSAFE-Compliance-Viewer.html)
+
+[Download the interactive tour](https://github.com/BreachSAFE/VISO/releases/download/v0.9.5/BreachSAFE-VISO-tour.html) and open it in a browser. Select any framework to pause on its example. Choose **Play** to restart.
+
+Open the VISO HTML in a fresh tab. Keep it open for all three exercises. Use **Download raw file** on GitHub to save [example.cdx.json](example.cdx.json) for NIST. The screenshots show a larger fictional training session. Your totals reflect the decisions you save. The release contains the sample inventory and no completed reviews.
 
 ## 1. NCUA
 

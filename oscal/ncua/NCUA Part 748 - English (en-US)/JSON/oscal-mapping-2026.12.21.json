@@ -1,0 +1,1535 @@
+{
+  "mapping-collection": {
+    "mappings": {
+      "maps": [
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Program governance supports implementation. It does not set the insurance date or 90-day deadline.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.a",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "15386353-411f-5511-8c56-1f15d6433e2a"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Entry controls address one route into an office. Internal theft and embezzlement require additional measures.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.b.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pes-08",
+              "type": "control"
+            }
+          ],
+          "uuid": "50b2cf14-ac1e-59b8-9b1f-7c0e6df50ca4"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Data protection covers member records. The anticipated threats and member impact test need separate analysis.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.b.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "dch-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "16a0c786-ebd9-557d-8a10-226e5317379c"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Incident handling supplies a response process. It does not decide when misuse could seriously inconvenience a member.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.b.3",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-06",
+              "type": "control"
+            }
+          ],
+          "uuid": "6c3e3e18-67fa-544b-8e81-d85705634b56"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Forensic custody supports attribution of digital events. Attempts and physical crimes also need usable records.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.b.4",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-13",
+              "type": "control"
+            }
+          ],
+          "uuid": "db9de923-d5fa-5a70-8c0c-26904b6660ec"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Isolated backups help preserve records. Part 749 governs the vital record definition and additional safeguards.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.b.5",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "bcd-19",
+              "type": "control"
+            }
+          ],
+          "uuid": "e08d8677-0fb2-5c5d-b833-fac10e9b2864"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Personal data disposal overlaps with the duty. Federal charter status and § 717.83 determine its exact scope.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.0.c",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pri-30",
+              "type": "control"
+            }
+          ],
+          "uuid": "02c21515-bca8-5170-b195-4ed19fde2368"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Attestation accuracy is relevant. Part 748 specifies the official, annual interval and filing channel.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.a",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-04.3",
+              "type": "control"
+            }
+          ],
+          "uuid": "4af9f091-d14a-56a4-a2bd-66fe7b015107"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Reporting to regulators overlaps. The catastrophe definition, regional director, five business days and main office record are specific.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.b",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "a8d41157-8607-5dde-97ab-71939d6a645e"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Serious incident reporting overlaps. NCUA defines qualifying events, exclusions, recipient and the earlier 72-hour clock.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.c",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16.3",
+              "type": "control"
+            }
+          ],
+          "uuid": "6cf312f8-45bd-5985-a5c2-ceb84c09984e"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Compliance governance supports a rule inventory. It supplies no insider abuse trigger or monetary test.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.1.i",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "c660ece6-27a6-5db6-81ba-d67915cce1ee"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Regulatory control design helps implement the rule. Aggregation, suspect identification and aliases are separate legal tests.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.1.ii",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "aac5a9da-26e2-55b1-a7b5-f1291e840bb0"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "General regulatory controls cannot establish the $25,000 trigger or the treatment of an unknown suspect.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.1.iii",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "a8cb7680-cd2f-55f0-9b2f-0c614c739189"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "The compliance control supports implementing rules. It cannot determine suspicious purpose, evasion or the statutory threshold.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.1.iv",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "fd1b31a6-e22d-563e-ac8a-75df77574314"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Maintaining authority contacts helps urgent escalation. It does not implement FinCEN deadlines or telephone notice requirements.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.2.i",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-15",
+              "type": "control"
+            }
+          ],
+          "uuid": "a7d47204-4eca-5a0e-b3c7-2492fbdee249"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Regulatory procedures help maintain instructions. They do not verify the form, its completeness or its accuracy.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.2.ii",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "ab6c7c05-c506-5358-b53e-1474051c34f0"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Retention aligns with the duty. The five-year period, supporting record rules and authorized production remain specific.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.3",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "dch-27",
+              "type": "control"
+            }
+          ],
+          "uuid": "2faa2e0c-251a-5129-beec-6334daee5460"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Board reporting provides a channel. The prompt notice duty and exclusion of suspected recipients require separate controls.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.4",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-09.1",
+              "type": "control"
+            }
+          ],
+          "uuid": "098f62a9-15ae-552c-b88f-ed26cb42194d"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Legal review supports validating a demand. Confidentiality, refusal, NCUA notification and authorized access need explicit procedures.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.1.d.5",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-19",
+              "type": "control"
+            }
+          ],
+          "uuid": "5de44ab7-8f26-5a61-a20f-b44f205cc601"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "A written compliance policy helps establish the program. BSA administration, board approval and minutes need separate proof.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.2.b.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-01",
+              "type": "control"
+            }
+          ],
+          "uuid": "c2d573e6-b091-5167-aaf1-45212a5e3f50"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "User identity proofing offers a comparison only. The customer identification program has separate legal scope and procedures.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.2.b.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iac-05",
+              "type": "control"
+            }
+          ],
+          "uuid": "8021949c-7883-5f4e-b82c-3b6dbfa55986"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Conformity monitoring supports oversight. BSA controls also cover operational duties beyond technology.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.2.c.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-05",
+              "type": "control"
+            }
+          ],
+          "uuid": "f156c056-2746-5797-b102-7a54dcfdf99f"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Independent assessment aligns with testing. Reviewers still need to establish BSA scope and actual independence.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.2.c.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-08",
+              "type": "control"
+            }
+          ],
+          "uuid": "e2c48285-8fa8-563a-a584-df177afd6ff6"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Assigned responsibility supports accountability. The designation must specifically cover daily BSA coordination and monitoring.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.2.c.3",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-05",
+              "type": "control"
+            }
+          ],
+          "uuid": "689653a5-42a1-52f4-9764-57e48c37da8d"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Role-based training supports appropriate staff coverage. The BSA program determines the relevant roles and material.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.2.c.4",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "sat-05",
+              "type": "control"
+            }
+          ],
+          "uuid": "93c43461-c537-514a-9eed-301f047a9ba7"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Program governance spans design and monitoring. Check separately how the written safeguards fit the credit union and work together across units.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.ii.a",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "f325d5d9-f436-50c1-a7bc-a20843265141"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Personal data safeguards cover confidentiality and integrity. Member harm, disclosure opt-outs and disposal need separate review.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.ii.b",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pri-10",
+              "type": "control"
+            }
+          ],
+          "uuid": "fd6687d0-f4a1-5d6d-b940-3839d7395fdb"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "A documented governance policy expresses leadership intent but does not show board or committee approval of both policy and program.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.a.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-01",
+              "type": "control"
+            }
+          ],
+          "uuid": "b5ca4212-2ea8-5cc9-9447-6d5d2e055742"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Assigning responsibility supports program implementation and maintenance but does not establish board oversight or review of management reports.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.a.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-05",
+              "type": "control"
+            }
+          ],
+          "uuid": "ff04ccae-0783-5842-858f-c6ff9029c339"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Internal and external threat analysis is relevant. The credit union still needs to identify how each threat could harm member records and systems.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.b.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "thr-08",
+              "type": "control"
+            }
+          ],
+          "uuid": "7199c979-bcac-5440-8183-83e2b070e6a5"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Risk assessment weighs likelihood and magnitude of harm. It does not specify how the sensitivity of member information affects each rating.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.b.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "rsk-13",
+              "type": "control"
+            }
+          ],
+          "uuid": "380829eb-e694-51e6-8855-dc15516175a5"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Control assessment checks design and operation. It stops short of assessing how well the safeguards together address risks to member information.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.b.3",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-11.3",
+              "type": "control"
+            }
+          ],
+          "uuid": "ef143fd8-6d29-5b9b-a4f6-2d3a7d2609e5"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Restricting sensitive data to authorized people covers access but does not explain how to authenticate users or handle fraudulent requests.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.a",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "dch-07.1",
+              "type": "control"
+            }
+          ],
+          "uuid": "69b5b213-5d54-5b6b-8b75-7085a401e34a"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Facility entry controls restrict access. The credit union still needs to identify locations holding member information and assess each location’s risks.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.b",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pes-08",
+              "type": "control"
+            }
+          ],
+          "uuid": "df9287d3-485d-5937-b47f-84cba5865e68"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Cryptographic protections support encryption. Their use alone cannot show where risk warrants encryption during transfer or storage.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.c",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cry-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "d0855616-3709-56fd-98cd-7139a85e9130"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Pre-change security analysis helps flag impact but does not show how modifications align with the credit union’s information security program.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.d",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "chg-06",
+              "type": "control"
+            }
+          ],
+          "uuid": "022b5828-b860-5eb2-af7e-001b479bfccd"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Separation of duties addresses incompatible tasks. Dual control procedures and employee screening need their own risk review.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.e",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "hrs-14",
+              "type": "control"
+            }
+          ],
+          "uuid": "575dc93c-dce3-5b82-8cf1-81c0e917dee5"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Monitoring unauthorized activity supports detection. Coverage of both attempted and successful intrusions into member systems remains to be checked.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.f",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "mon-21",
+              "type": "control"
+            }
+          ],
+          "uuid": "99ee345f-a9c6-5a6d-a1a3-ebe7a53f29af"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "A response plan can guide staff but need not specify actions on suspicion or when to report to regulators and law enforcement.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.g",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-08",
+              "type": "control"
+            }
+          ],
+          "uuid": "bf691d67-4efb-5a66-8d38-115d5a757035"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Equipment placement can reduce environmental damage. It does not address technical failures or protect paper records.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.1.h",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pes-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "66c5dc37-071c-518f-afbd-ccc6f755dd91"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Job-relevant awareness training supports staff readiness but does not show how staff carry out this credit union’s security program.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "sat-04",
+              "type": "control"
+            }
+          ],
+          "uuid": "10651f9b-7e61-5d9c-a115-0268852f2396"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Independent assessment supports impartial testing. The choice of key safeguards, test methods and frequency still calls for a risk assessment.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.3",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "cpl-08",
+              "type": "control"
+            }
+          ],
+          "uuid": "aae3e2c0-ebb6-5501-a043-e82f1b7a573b"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Secure media disposal covers digital and paper formats but does not establish ongoing program coverage for both member and consumer information.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.c.4",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "dch-17",
+              "type": "control"
+            }
+          ],
+          "uuid": "7f1571e0-ff13-5c27-880f-36ad5fdd921e"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Pre-acquisition risk assessment covers technology providers. Due diligence may also apply to other providers handling member information.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.d.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "tpm-10",
+              "type": "control"
+            }
+          ],
+          "uuid": "c516fc47-1c71-59cc-a89d-324c12965025"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Contract terms can protect entrusted data. Their wording still needs to be checked against the Appendix A objectives relevant to each service.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.d.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "tpm-14",
+              "type": "control"
+            }
+          ],
+          "uuid": "ffbd5a0e-f925-539b-85b6-60c93fd76a72"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Provider oversight checks contract compliance. Appendix A also links monitoring to risk and points to audits, test summaries or similar reviews.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.d.3",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "tpm-15",
+              "type": "control"
+            }
+          ],
+          "uuid": "2cd80e28-1bb8-50b7-9286-6b1586ee434d"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Review after significant change supports adaptation. The credit union still decides which changes matter and how to adjust safeguards.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.e",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-04.1",
+              "type": "control"
+            }
+          ],
+          "uuid": "33f64f4a-904e-520e-b9f8-86670748a159"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Reporting material issues and recommendations supports oversight. It does not set the annual schedule or specify Appendix A topics for the board.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.a.iii.f",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "gov-09.1",
+              "type": "control"
+            }
+          ],
+          "uuid": "fa61f44d-4526-59ab-a0bf-37d166f2b68d"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "An organization-wide incident response capability covers data protection but leaves the scale and risks of member services unspecified.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.i",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-02",
+              "type": "control"
+            }
+          ],
+          "uuid": "361caab1-3b9f-5386-9f4d-2bfc235d45bd"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Supplier compromise notices align with the alerting goal. The control leaves timing and provider response to misuse of member data open.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.ii",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "tpm-21.1",
+              "type": "control"
+            }
+          ],
+          "uuid": "ec77b848-9cfd-54eb-a482-243ec320d8be"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Incident analysis supports scoping but does not identify which member systems and data categories to examine.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.a.1.a",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-06",
+              "type": "control"
+            }
+          ],
+          "uuid": "0b07a258-f269-514c-bd5f-52459fb8971d"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Timely regulatory reporting aligns with supervisory notice. The control omits the sensitive information trigger and charter-specific recipients.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.a.1.b",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "b01f78c4-63bd-5624-b1c0-84af1dd99452"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Agency contacts help responders reach law enforcement. The control does not identify urgent federal violations or when to escalate.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.a.1.c",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-15",
+              "type": "control"
+            }
+          ],
+          "uuid": "dea9d74a-2382-5e47-86ad-86e69060fd3c"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Containment is an incident handling stage. The control leaves account safeguards and preservation of records unspecified.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.a.1.d",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-06",
+              "type": "control"
+            }
+          ],
+          "uuid": "a9b43e03-fead-552e-8d14-d2ddd1850da9"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Reporting to affected clients supports member notice. The control leaves the decision about when notice is warranted to the institution.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.a.1.e",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "1d9d38f7-b622-5ee4-b688-95ad59ea6142"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Provider contracts can define privacy responsibilities. The control does not establish the credit union’s continuing responsibility for notice.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.ii.a.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pri-14",
+              "type": "control"
+            }
+          ],
+          "uuid": "d2bf999c-8d19-518c-85f4-27f770e2f1c3"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Breach response covers unauthorized disclosure. It leaves the misuse assessment, member notice timing and conditions for delay unspecified.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.iii.a",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-22",
+              "type": "control"
+            }
+          ],
+          "uuid": "61bfaed2-f5a2-5625-87d1-3d5b0b4db3ec"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Notifying affected clients depends on identifying them. The control does not address incomplete logs or when to notify a whole group.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.iii.a.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "9ded61db-9c06-5220-ad9e-16043d94a12c"
+        },
+        {
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "partial"
+            }
+          ],
+          "relationship": "intersects-with",
+          "remarks": "Plain-language communication supports understandable notices. The control omits incident-specific content and optional identity theft resources.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.iii.b.1",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "pri-37",
+              "type": "control"
+            }
+          ],
+          "uuid": "ec7e133f-93cd-5f3b-8df6-5dbe3832cdeb"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Third-party reporting offers a place to consider outreach. It does not address advance coordination with consumer reporting agencies.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.iii.b.2",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "5fc84081-4eaa-5c1c-bda6-0178154fc6cb"
+        },
+        {
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "props": [
+            {
+              "name": "review-link",
+              "ns": "https://breachsafe.ai/ns/oscal",
+              "value": "supporting"
+            }
+          ],
+          "relationship": "supporting",
+          "remarks": "Timely client notice supports delivery planning. The control omits likely receipt, valid email addresses and agreement to electronic communication.",
+          "sources": [
+            {
+              "id-ref": "ncua-748.b.iii.c",
+              "type": "control"
+            }
+          ],
+          "targets": [
+            {
+              "id-ref": "iro-16",
+              "type": "control"
+            }
+          ],
+          "uuid": "5bc6d11a-ea88-500f-ae4f-11ca976eee35"
+        }
+      ],
+      "source-resource": {
+        "href": "oscal-catalog-2026.12.21.json",
+        "type": "catalog"
+      },
+      "target-resource": {
+        "href": "https://raw.githubusercontent.com/securecontrolsframework/securecontrolsframework/ae3e35044018b620f8287042325e8b789a4d9233/SCF%202026-4%20-%20English%20%28en-US%29/JSON/oscal-catalog-2026.4.json",
+        "type": "catalog"
+      },
+      "uuid": "094dc905-249c-5cff-98c3-322d65a6ddcc"
+    },
+    "metadata": {
+      "last-modified": "2026-12-23T20:08:00Z",
+      "links": [
+        {
+          "href": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-21/title-12.xml?part=748",
+          "text": "12 CFR Part 748 · eCFR XML snapshot"
+        }
+      ],
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "source-as-of",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "2026-12-21"
+        },
+        {
+          "name": "source-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "197abfd76839ccb219eb8720b788e20e02b066f805a41ff3fc7b12ea16ae06f7"
+        },
+        {
+          "name": "status",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "unofficial-draft"
+        }
+      ],
+      "remarks": "Independent BreachSAFE review aid. Appendix guidance and editorial prompts are distinct from regulatory text. No credit union has been assessed. SCF links do not establish compliance or equivalent coverage.",
+      "title": "Part 748 to SCF 2026.4 · proposed links",
+      "version": "2026.12.23-draft.1"
+    },
+    "provenance": {
+      "mapping-description": "One candidate per review item. Partial means a shared function with remaining gaps. Supporting is a BreachSAFE extension indicating adjacent work only. No claim of equivalence, regulatory endorsement or human approval.",
+      "matching-rationale": "functional",
+      "method": "automation",
+      "status": "draft"
+    },
+    "uuid": "2413ad76-32ab-5d4d-8485-2796cdb417fb"
+  }
+}

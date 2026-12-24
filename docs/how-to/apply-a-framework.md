@@ -2,13 +2,18 @@
 
 Use **Catalogs** to inspect reference material. Use the framework selector in **Controls** to change the framework for the current subject.
 
+## Table of contents
+
 1. [Start with SCF](#start-with-scf)
 2. [Apply a bundled baseline](#apply-a-bundled-baseline)
 3. [Attach supporting evidence](#attach-supporting-evidence)
 4. [Find a collection](#find-a-collection)
-5. [Use an external catalog](#use-an-external-catalog)
+5. [Use explicit IDs from a profile](#use-explicit-ids-from-a-profile)
+6. [Use an external catalog](#use-an-external-catalog)
 
 [Documentation](../README.md) · [How-to guides](README.md)
+
+**Check the subject first.** Starting a review from Catalogs creates a new assessment. Selecting another framework within Controls keeps the subject and separates the decisions by framework. Export one ZIP for each framework you review.
 
 ## Start with SCF
 
@@ -35,6 +40,12 @@ Open a control and choose the source you are reviewing. Record the decision, rev
 1. Choose **Catalogs → Current**. Change **All collections** to **Germany · BSI**.
 2. Search for **TLS** and select **BSI TLS minimum standard · Draft**. The index has 17 active controls. Open **Source details** for the original title, release, checksum and source link.
 3. Choose **New assessment** and confirm the scope and subject. Choose **Start assessment** to review this draft manually. Select a control to record a decision. **Historical** entries are read-only.
+
+## Use explicit IDs from a profile
+
+1. Choose the destination framework in **New**. Under **Choose controls**, choose **Import OSCAL profile**.
+2. Provide a local JSON profile with one untailored import and explicit control IDs. Review the listed IDs and confirm the source reference before starting.
+3. Check the selected count. VISO checks local membership and records the profile digest. It never downloads the import. For tailoring or several imports, resolve the profile externally and load the resulting catalog.
 
 ## Use an external catalog
 

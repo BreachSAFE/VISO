@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Present the policy's counts. The review layer maps these checks to SCF steps.
 function scfInventoryChecks(verdict) {
   const { authors } = verdict["discovery-record"];

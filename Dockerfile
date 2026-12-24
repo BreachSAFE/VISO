@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 
 FROM --platform=$BUILDPLATFORM openpolicyagent/opa:1.23.3-static@sha256:897ef5d4b6620fdefbf24cc2bcb82d1fddc66d0f89235f4ca723710b722323a2 AS policy
 
@@ -16,17 +16,19 @@ COPY policies/ policies/
 COPY src/ src/
 COPY scripts/package.cjs scripts/
 COPY docs/ docs/
-COPY LICENSE.txt NOTICE ./
+COPY LICENSE NOTICE ./
+COPY LICENSES/*.txt LICENSES/
+COPY oscal/ oscal/
 # Check the evidence bundle and catalog set before copying the portable HTML.
 RUN npm run package
 
 FROM busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
 LABEL org.opencontainers.image.title="BreachSAFE VISO" \
       org.opencontainers.image.description="Offline control reviews, evidence and OSCAL assessment results" \
-      org.opencontainers.image.source="https://github.com/BreachSAFE/VISO-OSS" \
+      org.opencontainers.image.source="https://github.com/BreachSAFE/VISO" \
       org.opencontainers.image.url="https://breachsafe.io"
 WORKDIR /usr/share/doc/compliance-viewer
-COPY --chmod=0444 LICENSE.txt NOTICE LICENSES/PolyForm-Noncommercial-1.0.0.txt ./
+COPY --from=build --chmod=0444 /build/release/LICENSE /build/release/NOTICE /build/release/Apache-2.0.txt ./
 WORKDIR /www
 COPY --from=build --chmod=0444 /build/release/BreachSAFE-Compliance-Viewer.html ./index.html
 USER 65532:65532

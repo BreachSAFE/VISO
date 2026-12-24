@@ -1,0 +1,2436 @@
+{
+  "assessment-results": {
+    "import-ap": {
+      "href": "oscal-assessment-plan-2026.12.21.json"
+    },
+    "metadata": {
+      "last-modified": "2026-12-23T20:08:00Z",
+      "links": [
+        {
+          "href": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-21/title-12.xml?part=748",
+          "text": "12 CFR Part 748 · eCFR XML snapshot"
+        }
+      ],
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "source-as-of",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "2026-12-21"
+        },
+        {
+          "name": "source-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "197abfd76839ccb219eb8720b788e20e02b066f805a41ff3fc7b12ea16ae06f7"
+        },
+        {
+          "name": "status",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "unofficial-draft"
+        }
+      ],
+      "remarks": "Independent BreachSAFE review aid. Appendix guidance and editorial prompts are distinct from regulatory text. No credit union has been assessed. SCF links do not establish compliance or equivalent coverage.",
+      "title": "Part 748 · content reconciliation only",
+      "version": "2026.12.23-draft.1"
+    },
+    "results": [
+      {
+        "description": "Compared source material and the catalog. No implementation was evaluated. No compliance findings or scores.",
+        "end": "2026-12-23T20:08:00Z",
+        "observations": [
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R01 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-02 (partial). Program governance supports implementation. It does not set the insurance date or 90-day deadline.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.a"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R01",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(a)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(a)"
+              }
+            ],
+            "title": "§ 748.0(a) · Written security program within 90 days of insurance",
+            "uuid": "affc2e5c-5df0-553f-a780-ae0d739f1764"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R02 · Source text, question, suggestion, two review steps and evidence request matched. SCF PES-08 (supporting). Entry controls address one route into an office. Internal theft and embezzlement require additional measures.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.b.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PES-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R02",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(b)(1)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(b)(1)"
+              }
+            ],
+            "title": "§ 748.0(b)(1) · Office protection against theft and embezzlement",
+            "uuid": "81df7fd8-2d0d-537a-9343-dd215e56cc5b"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R03 · Source text, question, suggestion, two review steps and evidence request matched. SCF DCH-02 (partial). Data protection covers member records. The anticipated threats and member impact test need separate analysis.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.b.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "DCH-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R03",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(b)(2)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(b)(2)"
+              }
+            ],
+            "title": "§ 748.0(b)(2) · Confidentiality and security of member records",
+            "uuid": "6fe76dc0-b7e2-59c2-ba1d-765cb68de374"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R04 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-06 (partial). Incident handling supplies a response process. It does not decide when misuse could seriously inconvenience a member.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.b.3"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R04",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(b)(3)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(b)(3)"
+              }
+            ],
+            "title": "§ 748.0(b)(3) · Response to unauthorized access or use",
+            "uuid": "21eceff4-9b37-5c8b-b4ff-b1a72e4c41e8"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R05 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-13 (supporting). Forensic custody supports attribution of digital events. Attempts and physical crimes also need usable records.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.b.4"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-13"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R05",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(b)(4)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(b)(4)"
+              }
+            ],
+            "title": "§ 748.0(b)(4) · Identification of perpetrators",
+            "uuid": "b271875c-3fb3-5026-bdfd-a3024d6d73dd"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R06 · Source text, question, suggestion, two review steps and evidence request matched. SCF BCD-19 (supporting). Isolated backups help preserve records. Part 749 governs the vital record definition and additional safeguards.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.b.5"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "BCD-19"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R06",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(b)(5)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(b)(5)"
+              }
+            ],
+            "title": "§ 748.0(b)(5) · Protection of vital records",
+            "uuid": "1669d914-e7f8-5dbb-b197-623bb2ff4afb"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R07 · Source text, question, suggestion, two review steps and evidence request matched. SCF PRI-30 (partial). Personal data disposal overlaps with the duty. Federal charter status and § 717.83 determine its exact scope.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.0.c"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PRI-30"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R07",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.0(c)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.0#p-748.0(c)"
+              }
+            ],
+            "title": "§ 748.0(c) · Consumer information disposal for federal credit unions",
+            "uuid": "99eeb863-5fb5-57e7-b94e-f1f4697750c6"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R08 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-04.3 (partial). Attestation accuracy is relevant. Part 748 specifies the official, annual interval and filing channel.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.a"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-04.3"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R08",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(a)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(a)"
+              }
+            ],
+            "title": "§ 748.1(a) · Annual certification in the Credit Union Profile",
+            "uuid": "b2489cb2-5af9-591d-8b87-ea4220914530"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R09 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16 (partial). Reporting to regulators overlaps. The catastrophe definition, regional director, five business days and main office record are specific.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.b"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R09",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(b)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(b)"
+              }
+            ],
+            "title": "§ 748.1(b) · Catastrophic act reporting and records",
+            "uuid": "a8cdafd5-71a9-5727-b8cf-d6c8a663c779"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R10 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16.3 (partial). Serious incident reporting overlaps. NCUA defines qualifying events, exclusions, recipient and the earlier 72-hour clock.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.c"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16.3"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R10",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(c)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(c)"
+              }
+            ],
+            "title": "§ 748.1(c) · Reportable cyber incidents and the 72-hour limit",
+            "uuid": "0d49ac5e-b0a4-56f9-b306-8e11882feb37"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R11 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-02 (supporting). Compliance governance supports a rule inventory. It supplies no insider abuse trigger or monetary test.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.1.i"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R11",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(1)(i)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(1)(i)"
+              }
+            ],
+            "title": "§ 748.1(d)(1)(i) · SAR triggers · Insider abuse",
+            "uuid": "99dc5d4d-3f18-55b3-be84-cc5850c14393"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R12 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-02 (supporting). Regulatory control design helps implement the rule. Aggregation, suspect identification and aliases are separate legal tests.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.1.ii"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R12",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(1)(ii)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(1)(ii)"
+              }
+            ],
+            "title": "§ 748.1(d)(1)(ii) · SAR triggers · Identifiable suspect",
+            "uuid": "9b14b0c0-5661-5ff3-b720-b17f6e91c910"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R13 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-02 (supporting). General regulatory controls cannot establish the $25,000 trigger or the treatment of an unknown suspect.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.1.iii"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R13",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(1)(iii)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(1)(iii)"
+              }
+            ],
+            "title": "§ 748.1(d)(1)(iii) · SAR triggers · With or without an identified suspect",
+            "uuid": "b2f1977b-937e-52ec-b83e-f6046187c565"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R14 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-02 (supporting). The compliance control supports implementing rules. It cannot determine suspicious purpose, evasion or the statutory threshold.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.1.iv"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R14",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(1)(iv)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(1)(iv)"
+              }
+            ],
+            "title": "§ 748.1(d)(1)(iv) · SAR triggers · Potential money laundering or Bank Secrecy Act violation",
+            "uuid": "0c626b1f-bd34-5b65-81c0-d7e5e3c1b6de"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R15 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-15 (supporting). Maintaining authority contacts helps urgent escalation. It does not implement FinCEN deadlines or telephone notice requirements.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.2.i"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-15"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R15",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(2)(i)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(2)(i)"
+              }
+            ],
+            "title": "§ 748.1(d)(2)(i) · SAR deadlines and immediate notification",
+            "uuid": "3e7a7ca2-a6c3-5fff-8100-c20ba2769193"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R16 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-02 (supporting). Regulatory procedures help maintain instructions. They do not verify the form, its completeness or its accuracy.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.2.ii"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R16",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(2)(ii)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(2)(ii)"
+              }
+            ],
+            "title": "§ 748.1(d)(2)(ii) · SAR form and filing instructions",
+            "uuid": "574a7905-b02c-5458-a46e-328219964a11"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R17 · Source text, question, suggestion, two review steps and evidence request matched. SCF DCH-27 (partial). Retention aligns with the duty. The five-year period, supporting record rules and authorized production remain specific.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.3"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "DCH-27"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R17",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(3)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(3)"
+              }
+            ],
+            "title": "§ 748.1(d)(3) · SAR retention and supporting records",
+            "uuid": "5d960ab8-a54c-5c2c-b61c-c7e39191a476"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R18 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-09.1 (supporting). Board reporting provides a channel. The prompt notice duty and exclusion of suspected recipients require separate controls.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.4"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-09.1"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R18",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(4)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(4)"
+              }
+            ],
+            "title": "§ 748.1(d)(4) · Board notification and suspected insider exception",
+            "uuid": "c854a33d-c16c-5a07-b067-4defbeb52047"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R19 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-19 (partial). Legal review supports validating a demand. Confidentiality, refusal, NCUA notification and authorized access need explicit procedures.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.1.d.5"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-19"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R19",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.1(d)(5)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.1#p-748.1(d)(5)"
+              }
+            ],
+            "title": "§ 748.1(d)(5) · SAR confidentiality and permitted access",
+            "uuid": "7ad9c93f-64ee-5f71-a8a7-7fb31d6c6407"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R20 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-01 (partial). A written compliance policy helps establish the program. BSA administration, board approval and minutes need separate proof.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.2.b.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R20",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.2(b)(1)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.2#p-748.2(b)(1)"
+              }
+            ],
+            "title": "§ 748.2(b)(1) · Written BSA program, board approval and minutes",
+            "uuid": "2a3beec2-9206-5e0d-8215-16e84240c283"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R21 · Source text, question, suggestion, two review steps and evidence request matched. SCF IAC-05 (supporting). User identity proofing offers a comparison only. The customer identification program has separate legal scope and procedures.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.2.b.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IAC-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R21",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.2(b)(2)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.2#p-748.2(b)(2)"
+              }
+            ],
+            "title": "§ 748.2(b)(2) · Customer identification program",
+            "uuid": "47c4775b-0241-50fc-a58f-cf23dfcef29e"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R22 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-05 (partial). Conformity monitoring supports oversight. BSA controls also cover operational duties beyond technology.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.2.c.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R22",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.2(c)(1)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.2#p-748.2(c)(1)"
+              }
+            ],
+            "title": "§ 748.2(c)(1) · BSA program · Internal controls",
+            "uuid": "cf59a230-90b1-565f-b7b8-07e81e33d34c"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R23 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-08 (partial). Independent assessment aligns with testing. Reviewers still need to establish BSA scope and actual independence.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.2.c.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R23",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.2(c)(2)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.2#p-748.2(c)(2)"
+              }
+            ],
+            "title": "§ 748.2(c)(2) · BSA program · Independent testing",
+            "uuid": "0272c6b8-5112-548b-a8e9-d616aaee0d00"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R24 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-05 (partial). Assigned responsibility supports accountability. The designation must specifically cover daily BSA coordination and monitoring.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.2.c.3"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R24",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.2(c)(3)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.2#p-748.2(c)(3)"
+              }
+            ],
+            "title": "§ 748.2(c)(3) · BSA program · Responsible individual",
+            "uuid": "8da2c4c2-ca42-5684-baa1-1220cc9de4ca"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R25 · Source text, question, suggestion, two review steps and evidence request matched. SCF SAT-05 (partial). Role-based training supports appropriate staff coverage. The BSA program determines the relevant roles and material.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.2.c.4"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "SAT-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R25",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "§ 748.2(c)(4)",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/section-748.2#p-748.2(c)(4)"
+              }
+            ],
+            "title": "§ 748.2(c)(4) · BSA program · Personnel training",
+            "uuid": "3b3cf492-42b4-5929-b342-56608b12ca2c"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R26 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-02 (supporting). Program governance spans design and monitoring. Check separately how the written safeguards fit the credit union and work together across units.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.ii.a"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R26",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A II.A",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A II.A · Scope of the written information security program",
+            "uuid": "815f1aa7-52e1-58eb-ab3a-4cbbd5da25f0"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R27 · Source text, question, suggestion, two review steps and evidence request matched. SCF PRI-10 (partial). Personal data safeguards cover confidentiality and integrity. Member harm, disclosure opt-outs and disposal need separate review.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.ii.b"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PRI-10"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R27",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A II.B",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A II.B · Safeguards and disposal objectives",
+            "uuid": "e905207c-cde1-5e35-a0b4-15d9345ebe2c"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R28 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-01 (supporting). A documented governance policy expresses leadership intent but does not show board or committee approval of both policy and program.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.a.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-01"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R28",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.A.1",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.A.1 · Board approval of policy and program",
+            "uuid": "03c46e25-d9ff-529d-af28-52c3c8a52b72"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R29 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-05 (partial). Assigning responsibility supports program implementation and maintenance but does not establish board oversight or review of management reports.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.a.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-05"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R29",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.A.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.A.2 · Board oversight of implementation",
+            "uuid": "ece2038f-2b00-5386-b35a-ffec7c32832d"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R30 · Source text, question, suggestion, two review steps and evidence request matched. SCF THR-08 (partial). Internal and external threat analysis is relevant. The credit union still needs to identify how each threat could harm member records and systems.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.b.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "THR-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R30",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.B.1",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.B.1 · Identify foreseeable threats",
+            "uuid": "770c88b1-92c8-5d7f-9bd2-032ece7dfeae"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R31 · Source text, question, suggestion, two review steps and evidence request matched. SCF RSK-13 (partial). Risk assessment weighs likelihood and magnitude of harm. It does not specify how the sensitivity of member information affects each rating.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.b.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "RSK-13"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R31",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.B.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.B.2 · Assess likelihood and potential damage",
+            "uuid": "0ece78db-0de2-5c4c-8a36-21bc1e384911"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R32 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-11.3 (partial). Control assessment checks design and operation. It stops short of assessing how well the safeguards together address risks to member information.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.b.3"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-11.3"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R32",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.B.3",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.B.3 · Assess the sufficiency of safeguards",
+            "uuid": "2029b9a4-6741-5e85-8328-6186209584d7"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R33 · Source text, question, suggestion, two review steps and evidence request matched. SCF DCH-07.1 (partial). Restricting sensitive data to authorized people covers access but does not explain how to authenticate users or handle fraudulent requests.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.a"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "DCH-07.1"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R33",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.a",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.a · Consider logical access and authentication",
+            "uuid": "ae968347-e8fb-5909-b9e0-c9e931cd9524"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R34 · Source text, question, suggestion, two review steps and evidence request matched. SCF PES-08 (partial). Facility entry controls restrict access. The credit union still needs to identify locations holding member information and assess each location’s risks.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.b"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PES-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R34",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.b",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.b · Consider physical access restrictions",
+            "uuid": "d2754e51-02f2-5b67-a40d-4c5b63d3726d"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R35 · Source text, question, suggestion, two review steps and evidence request matched. SCF CRY-02 (supporting). Cryptographic protections support encryption. Their use alone cannot show where risk warrants encryption during transfer or storage.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.c"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CRY-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R35",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.c",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.c · Consider encryption of member information in transit and storage",
+            "uuid": "cc0b79a7-098a-5859-b358-fc573d334a56"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R36 · Source text, question, suggestion, two review steps and evidence request matched. SCF CHG-06 (partial). Pre-change security analysis helps flag impact but does not show how modifications align with the credit union’s information security program.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.d"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CHG-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R36",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.d",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.d · Consider information system changes",
+            "uuid": "0e4f4433-e365-52aa-b2bb-cf3ac503124a"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R37 · Source text, question, suggestion, two review steps and evidence request matched. SCF HRS-14 (partial). Separation of duties addresses incompatible tasks. Dual control procedures and employee screening need their own risk review.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.e"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "HRS-14"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R37",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.e",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.e · Consider separation of duties and background checks",
+            "uuid": "0cf30b74-5e9c-5fd1-b19c-dbf542dbac18"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R38 · Source text, question, suggestion, two review steps and evidence request matched. SCF MON-21 (partial). Monitoring unauthorized activity supports detection. Coverage of both attempted and successful intrusions into member systems remains to be checked.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.f"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "MON-21"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R38",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.f",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.f · Consider intrusion monitoring and detection",
+            "uuid": "269c0e3d-0f58-5172-9b64-fa29070c7424"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R39 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-08 (partial). A response plan can guide staff but need not specify actions on suspicion or when to report to regulators and law enforcement.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.g"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R39",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.g",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.g · Consider response and reporting procedures",
+            "uuid": "2fdb21b0-4992-5bf8-ac39-38e9e878c100"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R40 · Source text, question, suggestion, two review steps and evidence request matched. SCF PES-16 (partial). Equipment placement can reduce environmental damage. It does not address technical failures or protect paper records.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.1.h"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PES-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R40",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.1.h",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.1.h · Consider environmental hazards and technical failures",
+            "uuid": "258fe5b8-8848-5b28-9818-604aa18ebfc1"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R41 · Source text, question, suggestion, two review steps and evidence request matched. SCF SAT-04 (partial). Job-relevant awareness training supports staff readiness but does not show how staff carry out this credit union’s security program.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "SAT-04"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R41",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.2 · Staff training",
+            "uuid": "10cf3f6e-6122-577d-a7b7-6206c0dcee6b"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R42 · Source text, question, suggestion, two review steps and evidence request matched. SCF CPL-08 (partial). Independent assessment supports impartial testing. The choice of key safeguards, test methods and frequency still calls for a risk assessment.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.3"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "CPL-08"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R42",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.3",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.3 · Regular testing and independent review",
+            "uuid": "62914c3d-2306-5913-be76-4b0c11a4f39f"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R43 · Source text, question, suggestion, two review steps and evidence request matched. SCF DCH-17 (partial). Secure media disposal covers digital and paper formats but does not establish ongoing program coverage for both member and consumer information.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.c.4"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "DCH-17"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R43",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.C.4",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.C.4 · Disposal of member and consumer information",
+            "uuid": "0e9902e2-9a31-55bf-9cd3-bc352157d074"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R44 · Source text, question, suggestion, two review steps and evidence request matched. SCF TPM-10 (partial). Pre-acquisition risk assessment covers technology providers. Due diligence may also apply to other providers handling member information.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.d.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "TPM-10"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R44",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.D.1",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.D.1 · Provider due diligence",
+            "uuid": "9425afb9-277d-5213-b864-7d499c6a221f"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R45 · Source text, question, suggestion, two review steps and evidence request matched. SCF TPM-14 (partial). Contract terms can protect entrusted data. Their wording still needs to be checked against the Appendix A objectives relevant to each service.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.d.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "TPM-14"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R45",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.D.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.D.2 · Contractual safeguards",
+            "uuid": "a70bd3ca-70e0-516a-b3e6-dbad81a7322e"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R46 · Source text, question, suggestion, two review steps and evidence request matched. SCF TPM-15 (partial). Provider oversight checks contract compliance. Appendix A also links monitoring to risk and points to audits, test summaries or similar reviews.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.d.3"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "TPM-15"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R46",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.D.3",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.D.3 · Risk-based provider monitoring",
+            "uuid": "6ec8eae3-7f3a-530b-841a-bd2d5f65f515"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R47 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-04.1 (partial). Review after significant change supports adaptation. The credit union still decides which changes matter and how to adjust safeguards.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.e"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-04.1"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R47",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.E",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.E · Program adjustments as risks change",
+            "uuid": "831b3d5d-c10f-583c-bf7f-94276afd556b"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R48 · Source text, question, suggestion, two review steps and evidence request matched. SCF GOV-09.1 (partial). Reporting material issues and recommendations supports oversight. It does not set the annual schedule or specify Appendix A topics for the board.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.a.iii.f"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "GOV-09.1"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R48",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. A III.F",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20A%20to%20Part%20748"
+              }
+            ],
+            "title": "App. A III.F · Annual board reporting and material matters",
+            "uuid": "28bce1f5-83e8-52d8-9708-8ce143b0d59e"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R49 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-02 (partial). An organization-wide incident response capability covers data protection but leaves the scale and risks of member services unspecified.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.i"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-02"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R49",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.i",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.i · Risk-based response program",
+            "uuid": "dfddb533-25fa-5192-b87c-d8bdf7ccfe8d"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R50 · Source text, question, suggestion, two review steps and evidence request matched. SCF TPM-21.1 (partial). Supplier compromise notices align with the alerting goal. The control leaves timing and provider response to misuse of member data open.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.ii"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "TPM-21.1"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R50",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.ii",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.ii · Service provider incident response and contractual notice",
+            "uuid": "7354f39b-eaf3-55f0-a044-4fd41e1fc6b4"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R51 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-06 (partial). Incident analysis supports scoping but does not identify which member systems and data categories to examine.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.a.1.a"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R51",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.A.1.a",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.A.1.a · Assess incident scope",
+            "uuid": "40b815d2-397b-5472-816f-07f4f9752ed1"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R52 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16 (partial). Timely regulatory reporting aligns with supervisory notice. The control omits the sensitive information trigger and charter-specific recipients.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.a.1.b"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R52",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.A.1.b",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.A.1.b · Notify appropriate supervisory authorities",
+            "uuid": "2ea36251-0962-5818-b5e0-b71fd9f4e37b"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R53 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-15 (supporting). Agency contacts help responders reach law enforcement. The control does not identify urgent federal violations or when to escalate.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.a.1.c"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-15"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R53",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.A.1.c",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.A.1.c · Law enforcement notification",
+            "uuid": "a7b84fbb-98f6-5130-baa5-d739e5fc5a47"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R54 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-06 (partial). Containment is an incident handling stage. The control leaves account safeguards and preservation of records unspecified.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.a.1.d"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-06"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R54",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.A.1.d",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.A.1.d · Containment and evidence preservation",
+            "uuid": "7b77f204-b472-5f7c-b9dd-38aec54b78f0"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R55 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16 (partial). Reporting to affected clients supports member notice. The control leaves the decision about when notice is warranted to the institution.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.a.1.e"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R55",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.A.1.e",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.A.1.e · Member notice where warranted",
+            "uuid": "417e8b0c-ef87-5019-96ee-455c30da72a0"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R56 · Source text, question, suggestion, two review steps and evidence request matched. SCF PRI-14 (partial). Provider contracts can define privacy responsibilities. The control does not establish the credit union’s continuing responsibility for notice.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.ii.a.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PRI-14"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R56",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B II.A.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B II.A.2 · Notification responsibility for service provider incidents",
+            "uuid": "b19f3e35-3edd-57d3-92ed-3e1c855386b1"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R57 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-22 (partial). Breach response covers unauthorized disclosure. It leaves the misuse assessment, member notice timing and conditions for delay unspecified.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.iii.a"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-22"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R57",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B III.A",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B III.A · Investigation, member notice and law enforcement delay",
+            "uuid": "ca3ea49a-0db1-55e6-8b07-2c5e32cb1a5a"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R58 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16 (partial). Notifying affected clients depends on identifying them. The control does not address incomplete logs or when to notify a whole group.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.iii.a.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R58",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B III.A.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B III.A.2 · Determine affected members",
+            "uuid": "c178fd1b-fd62-5d73-92ce-4cee0f9c9f86"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R59 · Source text, question, suggestion, two review steps and evidence request matched. SCF PRI-37 (partial). Plain-language communication supports understandable notices. The control omits incident-specific content and optional identity theft resources.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.iii.b.1"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "PRI-37"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R59",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B III.B.1",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B III.B.1 · Notice content and conditional additional items",
+            "uuid": "ff377f73-116b-5f3b-ac1b-7aa3b5d7e1d1"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R60 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16 (supporting). Third-party reporting offers a place to consider outreach. It does not address advance coordination with consumer reporting agencies.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.iii.b.2"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R60",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B III.B.2",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B III.B.2 · Consider advance notice to consumer reporting agencies",
+            "uuid": "6b202db9-f1c8-59cd-8e9a-0e1bbe06a0be"
+          },
+          {
+            "collected": "2026-12-23T20:08:00Z",
+            "description": "R61 · Source text, question, suggestion, two review steps and evidence request matched. SCF IRO-16 (supporting). Timely client notice supports delivery planning. The control omits likely receipt, valid email addresses and agreement to electronic communication.",
+            "methods": [
+              "EXAMINE"
+            ],
+            "props": [
+              {
+                "name": "control-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "ncua-748.b.iii.c"
+              },
+              {
+                "name": "scf-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IRO-16"
+              },
+              {
+                "name": "scope",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "content-only"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "Review row R61",
+                "href": "../CSV/NCUA-review.csv"
+              },
+              {
+                "description": "App. B III.C",
+                "href": "https://www.ecfr.gov/on/2026-12-21/title-12/part-748/appendix-Appendix%20B%20to%20Part%20748"
+              }
+            ],
+            "title": "App. B III.C · Methods of delivering member notice",
+            "uuid": "35f0077f-ad90-5789-b25e-3a0c38151e51"
+          }
+        ],
+        "reviewed-controls": {
+          "control-selections": [
+            {
+              "include-controls": [
+                {
+                  "control-id": "ncua-748.0.a"
+                },
+                {
+                  "control-id": "ncua-748.0.b.1"
+                },
+                {
+                  "control-id": "ncua-748.0.b.2"
+                },
+                {
+                  "control-id": "ncua-748.0.b.3"
+                },
+                {
+                  "control-id": "ncua-748.0.b.4"
+                },
+                {
+                  "control-id": "ncua-748.0.b.5"
+                },
+                {
+                  "control-id": "ncua-748.0.c"
+                },
+                {
+                  "control-id": "ncua-748.1.a"
+                },
+                {
+                  "control-id": "ncua-748.1.b"
+                },
+                {
+                  "control-id": "ncua-748.1.c"
+                },
+                {
+                  "control-id": "ncua-748.1.d.1.i"
+                },
+                {
+                  "control-id": "ncua-748.1.d.1.ii"
+                },
+                {
+                  "control-id": "ncua-748.1.d.1.iii"
+                },
+                {
+                  "control-id": "ncua-748.1.d.1.iv"
+                },
+                {
+                  "control-id": "ncua-748.1.d.2.i"
+                },
+                {
+                  "control-id": "ncua-748.1.d.2.ii"
+                },
+                {
+                  "control-id": "ncua-748.1.d.3"
+                },
+                {
+                  "control-id": "ncua-748.1.d.4"
+                },
+                {
+                  "control-id": "ncua-748.1.d.5"
+                },
+                {
+                  "control-id": "ncua-748.2.b.1"
+                },
+                {
+                  "control-id": "ncua-748.2.b.2"
+                },
+                {
+                  "control-id": "ncua-748.2.c.1"
+                },
+                {
+                  "control-id": "ncua-748.2.c.2"
+                },
+                {
+                  "control-id": "ncua-748.2.c.3"
+                },
+                {
+                  "control-id": "ncua-748.2.c.4"
+                },
+                {
+                  "control-id": "ncua-748.a.ii.a"
+                },
+                {
+                  "control-id": "ncua-748.a.ii.b"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.a.1"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.a.2"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.b.1"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.b.2"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.b.3"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.a"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.b"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.c"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.d"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.e"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.f"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.g"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.1.h"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.2"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.3"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.c.4"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.d.1"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.d.2"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.d.3"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.e"
+                },
+                {
+                  "control-id": "ncua-748.a.iii.f"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.i"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.ii"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.a.1.a"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.a.1.b"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.a.1.c"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.a.1.d"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.a.1.e"
+                },
+                {
+                  "control-id": "ncua-748.b.ii.a.2"
+                },
+                {
+                  "control-id": "ncua-748.b.iii.a"
+                },
+                {
+                  "control-id": "ncua-748.b.iii.a.2"
+                },
+                {
+                  "control-id": "ncua-748.b.iii.b.1"
+                },
+                {
+                  "control-id": "ncua-748.b.iii.b.2"
+                },
+                {
+                  "control-id": "ncua-748.b.iii.c"
+                }
+              ]
+            }
+          ]
+        },
+        "start": "2026-12-23T20:08:00Z",
+        "title": "Part 748 · editorial coverage check",
+        "uuid": "2305e393-ea2e-5676-9992-55ca95f42170"
+      }
+    ],
+    "uuid": "70a447fc-3d53-5bc1-85e2-ab97a03335e3"
+  }
+}

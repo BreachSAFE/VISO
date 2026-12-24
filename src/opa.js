@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // One trusted policy, compiled and embedded at build time.
 const inventoryPolicy = await opa.loadPolicy(
   Uint8Array.from(atob(policyBytes), c => c.charCodeAt(0)),

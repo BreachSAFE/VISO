@@ -2,6 +2,12 @@
 
 An organization may have one inventory process and several obligations that need evidence from it. The [Secure Controls Framework](https://securecontrolsframework.com/) groups common controls and related requirements. [NIST CSF](https://www.nist.gov/cyberframework) describes cybersecurity outcomes. [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) provides a control catalog. The same evidence can matter to all three for different reasons.
 
+## Table of contents
+
+1. [A reusable fact](#a-reusable-fact)
+2. [The local SCF profiles](#the-local-scf-profiles)
+3. [When a mapping changes](#when-a-mapping-changes)
+
 ## A reusable fact
 
 An inventory contains a TLS record with a version and a named cipher suite. A field check establishes that these values are present. An assessor can reuse the record while asking several distinct questions.
@@ -21,6 +27,8 @@ The build includes the SCF 2026.4 development index. The seven-control cryptogra
 QTS-09.3 and QTS-09.5 need policy and enforcement records. A list of algorithms cannot supply an approval decision or establish that prohibited use was prevented. The [trace](assessment-trace.md) identifies the exact fields and remaining questions for each control.
 
 ## When a mapping changes
+
+Before reusing a workpaper, compare the requirement, the population it covers and the review dates. A configuration export from one service can answer a question about that service while leaving the rest of the organization unreviewed.
 
 A control ID may persist across revisions even when its text or scope changes. The reviewer needs the catalog identity, version and applicable baseline alongside the evidence. A mapping from a development copy needs separate verification against the authorized source. A matching UUID and version alone cannot authenticate a catalog.
 

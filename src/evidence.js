@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ * SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
  */
 
 // Inspect the directory only. Both preview and resume leave ordinary ZIPs intact.

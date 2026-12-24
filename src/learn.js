@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 const guide = "https://pages.nist.gov/OSCAL/learn/concepts/layer/";
 // Practice data stays separate from the user's inventory and review.
 function practiceInventory(topic, present) {

@@ -1,19 +1,22 @@
 # Learn OSCAL
 
-An assessor wants to know which software runs in a service, how it protects connections and who approves security decisions. Each question needs different evidence. OSCAL provides a common format for the requirements, assessment plan, observations and findings.
+A checkout inventory can list installed libraries. It cannot identify the executive who approved a payroll access exception. Reviewers need a way to connect each question with the right evidence. OSCAL provides a common format for the requirements, assessment plan, observations and findings.
 
-[Documentation](../README.md) · [Software inventory](../tutorials/software-inventory.md) · [Compare cryptographic inventories](../tutorials/compare-inventories.md) · [OSCAL model reference](../reference/oscal-models.md)
-
-![The governance example asks who approved a payroll access exception and what evidence supports the decision](../images/oscal-overview.png)
-
-## Contents
+## Table of contents
 
 1. [What each standard contributes](#what-each-standard-contributes)
 2. [How the models fit together](#how-the-models-fit-together)
 3. [Where the finding comes from](#where-the-finding-comes-from)
+   1. [Software versions](#software-versions)
+   2. [Cryptographic inventory](#cryptographic-inventory)
+   3. [Executive accountability](#executive-accountability)
 4. [How a control mapping works](#how-a-control-mapping-works)
 5. [What the counts mean](#what-the-counts-mean)
 6. [What belongs in an audit record](#what-belongs-in-an-audit-record)
+
+[Documentation](../README.md) · [Software inventory](../tutorials/software-inventory.md) · [Compare cryptographic inventories](../tutorials/compare-inventories.md) · [OSCAL model reference](../reference/oscal-models.md)
+
+![The governance example asks who approved a payroll access exception and what evidence supports the decision](../images/oscal-overview.png)
 
 ## What each standard contributes
 
@@ -82,7 +85,7 @@ The [complete example](../tutorials/example.cdx.json) has a named suite. Its obj
 
 An inventory cannot establish who makes security decisions. Ask for a charter naming the executive, then check the minutes for evidence of decisions during the review period. If the minutes are missing, record **Needs evidence**, identify the reviewer and explain what to request.
 
-**Save & Exit** keeps this decision in the current tab. If you have the charter, attach it with **Add evidence** before saving. Use **Export → Review with evidence (.zip)** to keep the files with the decision. **Review draft JSON** alone saves only the decision and file metadata. The OSCAL ZIP covers applicable automated checks. An attached `.epack` preserves its original report. Neither download includes a later manual decision.
+**Save & Exit** keeps this decision in the current tab. If you have the charter, attach it with **Add evidence** before saving. For a review started with **New**, choose **Export → Save assessment (.zip)** to keep the files with the decision. **Review draft JSON** alone saves only the decision and file metadata. The OSCAL ZIP covers applicable automated checks. Manual decisions stay in the review record.
 
 ## How a control mapping works
 

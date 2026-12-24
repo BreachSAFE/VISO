@@ -1,0 +1,2063 @@
+{
+  "catalog": {
+    "uuid": "dd61fdbb-3e62-5e1b-bb11-0e07bf450e02",
+    "metadata": {
+      "title": "FFIEC Information Security · Narrative sections cited by SCF 2026.4",
+      "last-modified": "2026-12-23T00:00:00Z",
+      "version": "2016.09",
+      "oscal-version": "1.2.3",
+      "links": [
+        {
+          "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+          "text": "FFIEC InfoBase · Information Security · September 2016"
+        }
+      ],
+      "remarks": "Independent BreachSAFE index of narrative sections cited by SCF. Appendix A examination procedures use different identifiers. Links support navigation and do not establish compliance or FFIEC endorsement."
+    },
+    "groups": [
+      {
+        "id": "ffiec-is-i",
+        "title": "Governance of the Information Security Program",
+        "props": [
+          {
+            "name": "label",
+            "value": "I"
+          }
+        ],
+        "controls": [
+          {
+            "id": "ffiec-is-i.a",
+            "class": "narrative-section",
+            "title": "Security Culture",
+            "props": [
+              {
+                "name": "label",
+                "value": "I.A"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "I.A"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "3"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-i.a_smt",
+                "prose": "See section I.A of the FFIEC Information Security booklet for guidance on Security Culture (September 2016, page 3)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section I.A, page 3"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-i.b",
+            "class": "narrative-section",
+            "title": "Responsibility and Accountability",
+            "props": [
+              {
+                "name": "label",
+                "value": "I.B"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "I.B"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "3"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-i.b_smt",
+                "prose": "See section I.B of the FFIEC Information Security booklet for guidance on Responsibility and Accountability (September 2016, page 3)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section I.B, page 3"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-i.c",
+            "class": "narrative-section",
+            "title": "Resources",
+            "props": [
+              {
+                "name": "label",
+                "value": "I.C"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "I.C"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "5"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-i.c_smt",
+                "prose": "See section I.C of the FFIEC Information Security booklet for guidance on Resources (September 2016, page 5)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section I.C, page 5"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ffiec-is-ii",
+        "title": "Information Security Program Management",
+        "props": [
+          {
+            "name": "label",
+            "value": "II"
+          }
+        ],
+        "controls": [
+          {
+            "id": "ffiec-is-ii.a.1",
+            "class": "narrative-section",
+            "title": "Threats",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.A.1"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.A.1"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "8"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.a.1_smt",
+                "prose": "See section II.A.1 of the FFIEC Information Security booklet for guidance on Threats (September 2016, page 8)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.A.1, page 8"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.a.2",
+            "class": "narrative-section",
+            "title": "Vulnerabilities",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.A.2"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.A.2"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "8"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.a.2_smt",
+                "prose": "See section II.A.2 of the FFIEC Information Security booklet for guidance on Vulnerabilities (September 2016, page 8)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.A.2, page 8"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.a.3.a",
+            "class": "narrative-section",
+            "title": "Supervision of Cybersecurity Risk",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.A.3(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.A.3.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "9"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.a.3.a_smt",
+                "prose": "See section II.A.3(a) of the FFIEC Information Security booklet for guidance on Supervision of Cybersecurity Risk (September 2016, page 9)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.A.3(a), page 9"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.a.3.b",
+            "class": "narrative-section",
+            "title": "Resources for Cybersecurity Preparedness",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.A.3(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.A.3.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "9"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.a.3.b_smt",
+                "prose": "See section II.A.3(b) of the FFIEC Information Security booklet for guidance on Resources for Cybersecurity Preparedness (September 2016, page 9)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.A.3(b), page 9"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.b",
+            "class": "narrative-section",
+            "title": "Risk Measurement",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.B"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.B"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "10"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.b_smt",
+                "prose": "See section II.B of the FFIEC Information Security booklet for guidance on Risk Measurement (September 2016, page 10)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.B, page 10"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.1",
+            "class": "narrative-section",
+            "title": "Policies, Standards, and Procedures",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.1"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.1"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "11"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.1_smt",
+                "prose": "See section II.C.1 of the FFIEC Information Security booklet for guidance on Policies, Standards, and Procedures (September 2016, page 11)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.1, page 11"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.2",
+            "class": "narrative-section",
+            "title": "Technology Design",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.2"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.2"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "12"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.2_smt",
+                "prose": "See section II.C.2 of the FFIEC Information Security booklet for guidance on Technology Design (September 2016, page 12)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.2, page 12"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.3",
+            "class": "narrative-section",
+            "title": "Control Types",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.3"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.3"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "12"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.3_smt",
+                "prose": "See section II.C.3 of the FFIEC Information Security booklet for guidance on Control Types (September 2016, page 12)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.3, page 12"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.4",
+            "class": "narrative-section",
+            "title": "Control Implementation",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.4"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.4"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "13"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.4_smt",
+                "prose": "See section II.C.4 of the FFIEC Information Security booklet for guidance on Control Implementation (September 2016, page 13)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.4, page 13"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.5",
+            "class": "narrative-section",
+            "title": "Inventory and Classification of Assets",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.5"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.5"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "14"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.5_smt",
+                "prose": "See section II.C.5 of the FFIEC Information Security booklet for guidance on Inventory and Classification of Assets (September 2016, page 14)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.5, page 14"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.6",
+            "class": "narrative-section",
+            "title": "Mitigating Interconnectivity Risk",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.6"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.6"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "14"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.6_smt",
+                "prose": "See section II.C.6 of the FFIEC Information Security booklet for guidance on Mitigating Interconnectivity Risk (September 2016, page 14)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.6, page 14"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.7.a",
+            "class": "narrative-section",
+            "title": "Security Screening in Hiring Practices",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.7(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.7.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "16"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.7.a_smt",
+                "prose": "See section II.C.7(a) of the FFIEC Information Security booklet for guidance on Security Screening in Hiring Practices (September 2016, page 16)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.7(a), page 16"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.7.b",
+            "class": "narrative-section",
+            "title": "User Access Program",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.7(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.7.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "16"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.7.b_smt",
+                "prose": "See section II.C.7(b) of the FFIEC Information Security booklet for guidance on User Access Program (September 2016, page 16)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.7(b), page 16"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.7.c",
+            "class": "narrative-section",
+            "title": "Segregation of Duties",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.7(c)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.7.c"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "16"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.7.c_smt",
+                "prose": "See section II.C.7(c) of the FFIEC Information Security booklet for guidance on Segregation of Duties (September 2016, page 16)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.7(c), page 16"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.7.d",
+            "class": "narrative-section",
+            "title": "Confidentiality Agreements",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.7(d)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.7.d"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "17"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.7.d_smt",
+                "prose": "See section II.C.7(d) of the FFIEC Information Security booklet for guidance on Confidentiality Agreements (September 2016, page 17)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.7(d), page 17"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.7.e",
+            "class": "narrative-section",
+            "title": "Training",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.7(e)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.7.e"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "17"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.7.e_smt",
+                "prose": "See section II.C.7(e) of the FFIEC Information Security booklet for guidance on Training (September 2016, page 17)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.7(e), page 17"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.8",
+            "class": "narrative-section",
+            "title": "Physical Security",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.8"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.8"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "18"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.8_smt",
+                "prose": "See section II.C.8 of the FFIEC Information Security booklet for guidance on Physical Security (September 2016, page 18)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.8, page 18"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.9.a",
+            "class": "narrative-section",
+            "title": "Wireless Network Considerations",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.9(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.9.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "20"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.9.a_smt",
+                "prose": "See section II.C.9(a) of the FFIEC Information Security booklet for guidance on Wireless Network Considerations (September 2016, page 20)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.9(a), page 20"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.10.a",
+            "class": "narrative-section",
+            "title": "Configuration Management",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.10(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.10.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "22"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.10.a_smt",
+                "prose": "See section II.C.10(a) of the FFIEC Information Security booklet for guidance on Configuration Management (September 2016, page 22)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.10(a), page 22"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.10.b",
+            "class": "narrative-section",
+            "title": "Hardening",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.10(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.10.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "22"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.10.b_smt",
+                "prose": "See section II.C.10(b) of the FFIEC Information Security booklet for guidance on Hardening (September 2016, page 22)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.10(b), page 22"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.10.c",
+            "class": "narrative-section",
+            "title": "Standard Builds",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.10(c)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.10.c"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "23"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.10.c_smt",
+                "prose": "See section II.C.10(c) of the FFIEC Information Security booklet for guidance on Standard Builds (September 2016, page 23)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.10(c), page 23"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.10.d",
+            "class": "narrative-section",
+            "title": "Patch Management",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.10(d)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.10.d"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "24"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.10.d_smt",
+                "prose": "See section II.C.10(d) of the FFIEC Information Security booklet for guidance on Patch Management (September 2016, page 24)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.10(d), page 24"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.11",
+            "class": "narrative-section",
+            "title": "End-of-Life Management",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.11"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.11"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "25"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.11_smt",
+                "prose": "See section II.C.11 of the FFIEC Information Security booklet for guidance on End-of-Life Management (September 2016, page 25)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.11, page 25"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.12",
+            "class": "narrative-section",
+            "title": "Malware Mitigation",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.12"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.12"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "25"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.12_smt",
+                "prose": "See section II.C.12 of the FFIEC Information Security booklet for guidance on Malware Mitigation (September 2016, page 25)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.12, page 25"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.13.a",
+            "class": "narrative-section",
+            "title": "Storage",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.13(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.13.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "27"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.13.a_smt",
+                "prose": "See section II.C.13(a) of the FFIEC Information Security booklet for guidance on Storage (September 2016, page 27)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.13(a), page 27"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.13.b",
+            "class": "narrative-section",
+            "title": "Electronic Transmission of Information",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.13(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.13.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "27"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.13.b_smt",
+                "prose": "See section II.C.13(b) of the FFIEC Information Security booklet for guidance on Electronic Transmission of Information (September 2016, page 27)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.13(b), page 27"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.13.c",
+            "class": "narrative-section",
+            "title": "Disposal of Information",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.13(c)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.13.c"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "28"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.13.c_smt",
+                "prose": "See section II.C.13(c) of the FFIEC Information Security booklet for guidance on Disposal of Information (September 2016, page 28)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.13(c), page 28"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.13.d",
+            "class": "narrative-section",
+            "title": "Transit of Physical Media",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.13(d)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.13.d"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "29"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.13.d_smt",
+                "prose": "See section II.C.13(d) of the FFIEC Information Security booklet for guidance on Transit of Physical Media (September 2016, page 29)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.13(d), page 29"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.13.e",
+            "class": "narrative-section",
+            "title": "Rogue or Shadow IT",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.13(e)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.13.e"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "29"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.13.e_smt",
+                "prose": "See section II.C.13(e) of the FFIEC Information Security booklet for guidance on Rogue or Shadow IT (September 2016, page 29)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.13(e), page 29"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.14",
+            "class": "narrative-section",
+            "title": "Supply Chain",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.14"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.14"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "29"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.14_smt",
+                "prose": "See section II.C.14 of the FFIEC Information Security booklet for guidance on Supply Chain (September 2016, page 29)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.14, page 29"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.15.a",
+            "class": "narrative-section",
+            "title": "Operating System Access",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.15(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.15.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "32"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.15.a_smt",
+                "prose": "See section II.C.15(a) of the FFIEC Information Security booklet for guidance on Operating System Access (September 2016, page 32)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.15(a), page 32"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.15.b",
+            "class": "narrative-section",
+            "title": "Application Access",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.15(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.15.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "32"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.15.b_smt",
+                "prose": "See section II.C.15(b) of the FFIEC Information Security booklet for guidance on Application Access (September 2016, page 32)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.15(b), page 32"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.15.c",
+            "class": "narrative-section",
+            "title": "Remote Access",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.15(c)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.15.c"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "33"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.15.c_smt",
+                "prose": "See section II.C.15(c) of the FFIEC Information Security booklet for guidance on Remote Access (September 2016, page 33)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.15(c), page 33"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.15.d",
+            "class": "narrative-section",
+            "title": "Use of Remote Devices",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.15(d)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.15.d"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "34"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.15.d_smt",
+                "prose": "See section II.C.15(d) of the FFIEC Information Security booklet for guidance on Use of Remote Devices (September 2016, page 34)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.15(d), page 34"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.16.a",
+            "class": "narrative-section",
+            "title": "Customer Awareness",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.16(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.16.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "37"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.16.a_smt",
+                "prose": "See section II.C.16(a) of the FFIEC Information Security booklet for guidance on Customer Awareness (September 2016, page 37)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.16(a), page 37"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.17",
+            "class": "narrative-section",
+            "title": "Application Security",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.17"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.17"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "38"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.17_smt",
+                "prose": "See section II.C.17 of the FFIEC Information Security booklet for guidance on Application Security (September 2016, page 38)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.17, page 38"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.18",
+            "class": "narrative-section",
+            "title": "Database Security",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.18"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.18"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "40"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.18_smt",
+                "prose": "See section II.C.18 of the FFIEC Information Security booklet for guidance on Database Security (September 2016, page 40)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.18, page 40"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.19",
+            "class": "narrative-section",
+            "title": "Encryption",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.19"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.19"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "40"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.19_smt",
+                "prose": "See section II.C.19 of the FFIEC Information Security booklet for guidance on Encryption (September 2016, page 40)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.19, page 40"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.20.a",
+            "class": "narrative-section",
+            "title": "Outsourced Cloud Computing",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.20(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.20.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "43"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.20.a_smt",
+                "prose": "See section II.C.20(a) of the FFIEC Information Security booklet for guidance on Outsourced Cloud Computing (September 2016, page 43)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.20(a), page 43"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.20.b",
+            "class": "narrative-section",
+            "title": "Managed Security Service Providers",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.20(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.20.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "43"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.20.b_smt",
+                "prose": "See section II.C.20(b) of the FFIEC Information Security booklet for guidance on Managed Security Service Providers (September 2016, page 43)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.20(b), page 43"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.21",
+            "class": "narrative-section",
+            "title": "Business Continuity Considerations",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.21"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.21"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "43"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.21_smt",
+                "prose": "See section II.C.21 of the FFIEC Information Security booklet for guidance on Business Continuity Considerations (September 2016, page 43)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.21, page 43"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.c.22",
+            "class": "narrative-section",
+            "title": "Log Management",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.C.22"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.C.22"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "44"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.c.22_smt",
+                "prose": "See section II.C.22 of the FFIEC Information Security booklet for guidance on Log Management (September 2016, page 44)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.C.22, page 44"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-ii.d.1",
+            "class": "narrative-section",
+            "title": "Metrics",
+            "props": [
+              {
+                "name": "label",
+                "value": "II.D.1"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "II.D.1"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "45"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-ii.d.1_smt",
+                "prose": "See section II.D.1 of the FFIEC Information Security booklet for guidance on Metrics (September 2016, page 45)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section II.D.1, page 45"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ffiec-is-iii",
+        "title": "Security Operations",
+        "props": [
+          {
+            "name": "label",
+            "value": "III"
+          }
+        ],
+        "controls": [
+          {
+            "id": "ffiec-is-iii.a",
+            "class": "narrative-section",
+            "title": "Threat Identification and Assessment",
+            "props": [
+              {
+                "name": "label",
+                "value": "III.A"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "III.A"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "47"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iii.a_smt",
+                "prose": "See section III.A of the FFIEC Information Security booklet for guidance on Threat Identification and Assessment (September 2016, page 47)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section III.A, page 47"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iii.b",
+            "class": "narrative-section",
+            "title": "Threat Monitoring",
+            "props": [
+              {
+                "name": "label",
+                "value": "III.B"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "III.B"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "48"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iii.b_smt",
+                "prose": "See section III.B of the FFIEC Information Security booklet for guidance on Threat Monitoring (September 2016, page 48)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section III.B, page 48"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iii.c",
+            "class": "narrative-section",
+            "title": "Incident Identification and Assessment",
+            "props": [
+              {
+                "name": "label",
+                "value": "III.C"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "III.C"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "49"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iii.c_smt",
+                "prose": "See section III.C of the FFIEC Information Security booklet for guidance on Incident Identification and Assessment (September 2016, page 49)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section III.C, page 49"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iii.d",
+            "class": "narrative-section",
+            "title": "Incident Response",
+            "props": [
+              {
+                "name": "label",
+                "value": "III.D"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "III.D"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "50"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iii.d_smt",
+                "prose": "See section III.D of the FFIEC Information Security booklet for guidance on Incident Response (September 2016, page 50)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section III.D, page 50"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ffiec-is-iv",
+        "title": "Information Security Program Effectiveness",
+        "props": [
+          {
+            "name": "label",
+            "value": "IV"
+          }
+        ],
+        "controls": [
+          {
+            "id": "ffiec-is-iv.a.1",
+            "class": "narrative-section",
+            "title": "Key Testing Factors",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.1"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.1"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "53"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.1_smt",
+                "prose": "See section IV.A.1 of the FFIEC Information Security booklet for guidance on Key Testing Factors (September 2016, page 53)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.1, page 53"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iv.a.2.a",
+            "class": "narrative-section",
+            "title": "Self-Assessments",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.2(a)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.2.a"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "54"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.2.a_smt",
+                "prose": "See section IV.A.2(a) of the FFIEC Information Security booklet for guidance on Self-Assessments (September 2016, page 54)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.2(a), page 54"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iv.a.2.b",
+            "class": "narrative-section",
+            "title": "Penetration Tests",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.2(b)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.2.b"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "55"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.2.b_smt",
+                "prose": "See section IV.A.2(b) of the FFIEC Information Security booklet for guidance on Penetration Tests (September 2016, page 55)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.2(b), page 55"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iv.a.2.c",
+            "class": "narrative-section",
+            "title": "Vulnerability Assessments",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.2(c)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.2.c"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "55"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.2.c_smt",
+                "prose": "See section IV.A.2(c) of the FFIEC Information Security booklet for guidance on Vulnerability Assessments (September 2016, page 55)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.2(c), page 55"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iv.a.2.d",
+            "class": "narrative-section",
+            "title": "Audits",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.2(d)"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.2.d"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "56"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.2.d_smt",
+                "prose": "See section IV.A.2(d) of the FFIEC Information Security booklet for guidance on Audits (September 2016, page 56)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.2(d), page 56"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iv.a.3",
+            "class": "narrative-section",
+            "title": "Independence of Tests and Audits",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.3"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.3"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "56"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.3_smt",
+                "prose": "See section IV.A.3 of the FFIEC Information Security booklet for guidance on Independence of Tests and Audits (September 2016, page 56)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.3, page 56"
+              }
+            ]
+          },
+          {
+            "id": "ffiec-is-iv.a.4",
+            "class": "narrative-section",
+            "title": "Assurance Reporting",
+            "props": [
+              {
+                "name": "label",
+                "value": "IV.A.4"
+              },
+              {
+                "name": "ffiec-id",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "IV.A.4"
+              },
+              {
+                "name": "booklet-page",
+                "ns": "https://breachsafe.ai/ns/oscal",
+                "value": "56"
+              }
+            ],
+            "parts": [
+              {
+                "name": "statement",
+                "id": "ffiec-is-iv.a.4_smt",
+                "prose": "See section IV.A.4 of the FFIEC Information Security booklet for guidance on Assurance Reporting (September 2016, page 56)."
+              }
+            ],
+            "links": [
+              {
+                "href": "https://ithandbook.ffiec.gov/it-booklets/information-security",
+                "rel": "reference",
+                "text": "Section IV.A.4, page 56"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

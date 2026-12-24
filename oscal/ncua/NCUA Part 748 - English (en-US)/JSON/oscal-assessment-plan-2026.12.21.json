@@ -1,0 +1,2933 @@
+{
+  "assessment-plan": {
+    "assessment-subjects": [
+      {
+        "include-all": {},
+        "type": "component"
+      }
+    ],
+    "import-ssp": {
+      "href": "oscal-ssp-2026.12.21.json"
+    },
+    "local-definitions": {
+      "activities": [
+        {
+          "description": "How can you show the written security program was in place within 90 days of insurance taking effect?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.a"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Program history — A dated cover sheet and insurance effective date with account details removed.",
+          "steps": [
+            {
+              "description": "Compare the insurance effective date with the earliest dated written program.",
+              "title": "R01 · Examine",
+              "uuid": "7a4e723e-06f8-548f-af17-56d18e63d52e"
+            },
+            {
+              "description": "Recalculate the interval in days and ask the owner to explain any gap in the record.",
+              "title": "R01 · Exercise",
+              "uuid": "c918a162-e594-52d9-a655-17145e3f6eae"
+            }
+          ],
+          "title": "§ 748.0(a) · Written security program within 90 days of insurance",
+          "uuid": "4035ff93-437c-5100-be2e-93845c3a012c"
+        },
+        {
+          "description": "Which safeguards address robbery, burglary, larceny and embezzlement at each office, including smaller branches?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.b.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Office coverage matrix — An anonymized branch checklist showing review dates and owners without floor plans or alarm details.",
+          "steps": [
+            {
+              "description": "Match the office list to the security program and check coverage of all four threats.",
+              "title": "R02 · Examine",
+              "uuid": "709b350d-c547-573e-9f25-c7b528abcfad"
+            },
+            {
+              "description": "Ask a branch lead how an unexplained cash discrepancy would be identified and escalated.",
+              "title": "R02 · Exercise",
+              "uuid": "7cbc5a89-6d1e-5bdf-bf70-f17bc81551b9"
+            }
+          ],
+          "title": "§ 748.0(b)(1) · Office protection against theft and embezzlement",
+          "uuid": "f523100e-a3a9-5dfc-a318-ebc1bea85409"
+        },
+        {
+          "description": "How do you protect the confidentiality and integrity of member records against foreseeable threats and harmful unauthorized use?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.b.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Records safeguard register — A sanitized flow diagram, role matrix and sample access review with no member identifiers.",
+          "steps": [
+            {
+              "description": "Trace one record type from collection through storage and use, including any paper copies.",
+              "title": "R03 · Examine",
+              "uuid": "fdb3c24e-cb72-536a-b100-a054c3031ad0"
+            },
+            {
+              "description": "Check a fictional role change against the access policy and verify that obsolete access is removed.",
+              "title": "R03 · Exercise",
+              "uuid": "96a02fa0-381b-55bf-943e-84e4a2cd9b6d"
+            }
+          ],
+          "title": "§ 748.0(b)(2) · Confidentiality and security of member records",
+          "uuid": "a3fd206d-64a7-5975-aceb-ff480518f734"
+        },
+        {
+          "description": "How does the team respond when someone uses member information without permission and substantial harm or serious inconvenience could follow?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.b.3"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Response exercise record — An anonymized exercise timeline with the impact decision, containment owner and follow-up actions.",
+          "steps": [
+            {
+              "description": "Find the unauthorized use scenarios and escalation owners in the response plan.",
+              "title": "R04 · Examine",
+              "uuid": "647a0902-0bf7-5b89-b51a-57dca098f057"
+            },
+            {
+              "description": "Walk through an improper disclosure using fictitious data. Ask when the team would act and how it would protect members.",
+              "title": "R04 · Exercise",
+              "uuid": "8a4911af-2a68-587e-8558-9c4c86a1571c"
+            }
+          ],
+          "title": "§ 748.0(b)(3) · Response to unauthorized access or use",
+          "uuid": "5a8fafb2-6492-5844-a48c-a475878a6851"
+        },
+        {
+          "description": "If an attempted offense fails, what records could still help investigators identify the people involved?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.b.4"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Custody exercise — A blank custody form and simulated handoff log without real footage or personal information.",
+          "steps": [
+            {
+              "description": "Check that the preservation procedure covers attempts and completed acts across offices and systems.",
+              "title": "R05 · Examine",
+              "uuid": "a91533b6-dfa4-542c-b6bf-7a444f12dd42"
+            },
+            {
+              "description": "Trace a fictional event from first observation to handoff. Verify the time and the custodian at each step.",
+              "title": "R05 · Exercise",
+              "uuid": "6fa75c9b-e5ea-5f05-b529-bd897f3b9171"
+            }
+          ],
+          "title": "§ 748.0(b)(4) · Identification of perpetrators",
+          "uuid": "87baa21c-2323-55ae-abe7-db18a8a777dc"
+        },
+        {
+          "description": "Which records qualify as vital under Part 749, and how would they survive the loss of a primary location?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.b.5"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Vital records register — A category-level inventory and recent recovery exercise results with locations and member data removed.",
+          "steps": [
+            {
+              "description": "Compare the inventory with the current Part 749 definition and identify entries lacking independent protection.",
+              "title": "R06 · Examine",
+              "uuid": "fcc903d8-eb51-5319-951c-ecee74324c0c"
+            },
+            {
+              "description": "Observe retrieval of a synthetic record with its primary copy unavailable. Verify completeness and readability.",
+              "title": "R06 · Exercise",
+              "uuid": "47c1b605-330c-5c7a-b04f-738743d69049"
+            }
+          ],
+          "title": "§ 748.0(b)(5) · Protection of vital records",
+          "uuid": "3ebfdd19-dfe9-577d-a628-0add315350b6"
+        },
+        {
+          "description": "For a federal credit union, how does the program cover disposal of consumer information it maintains or otherwise possesses?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.0.c"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Disposal record — A sanitized disposition log and service confirmation, or a documented charter-based scope decision.",
+          "steps": [
+            {
+              "description": "Verify charter applicability and compare the program with § 717.83, including information held outside core systems.",
+              "title": "R07 · Examine",
+              "uuid": "6f9638fc-4e46-5fc3-bfcd-0e1048fdde53"
+            },
+            {
+              "description": "Trace one retired batch through authorization, disposal and confirmation without opening the records.",
+              "title": "R07 · Exercise",
+              "uuid": "a6ae77d4-27a9-5948-87c2-8c18c3ad1123"
+            }
+          ],
+          "title": "§ 748.0(c) · Consumer information disposal for federal credit unions",
+          "uuid": "e3797ebf-78cd-5b69-8149-465d2b9528f6"
+        },
+        {
+          "description": "How does the president or managing official verify and certify Part 748 compliance in the Credit Union Profile every year?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.a"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Annual certification record — A redacted confirmation showing the year, date and role of the certifying official.",
+          "steps": [
+            {
+              "description": "Check the certification calendar, official’s role and supporting review for the most recent annual cycle.",
+              "title": "R08 · Examine",
+              "uuid": "40945976-19ae-5f4a-a192-f481aa075774"
+            },
+            {
+              "description": "Match the completed Profile confirmation to the cycle and ask how an overdue certification is escalated.",
+              "title": "R08 · Exercise",
+              "uuid": "a0154ba4-39b9-5a49-83ce-042c170f23ea"
+            }
+          ],
+          "title": "§ 748.1(a) · Annual certification in the Credit Union Profile",
+          "uuid": "3bef609b-665c-50cf-a8d4-0e9a355627bc"
+        },
+        {
+          "description": "How would staff recognize a catastrophic act, notify the regional director within five business days and document it at the main office?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.b"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Catastrophe drill — A dated exercise record covering office, timing, losses, contributing deficiencies, corrective actions and notification.",
+          "steps": [
+            {
+              "description": "Check both triggers, the Part 749 vital services reference and the procedure for filing the record within a reasonable time.",
+              "title": "R09 · Examine",
+              "uuid": "131f28a8-a1e9-5062-98db-aa50656e28e0"
+            },
+            {
+              "description": "Compare a damage event with a projected three-business-day outage. Calculate the deadlines and inspect the simulated record.",
+              "title": "R09 · Exercise",
+              "uuid": "0c91bdaf-693e-5ec8-ad83-d516926dd123"
+            }
+          ],
+          "title": "§ 748.1(b) · Catastrophic act reporting and records",
+          "uuid": "a437a462-cddb-5858-9173-5bfe1d62855e"
+        },
+        {
+          "description": "When a provider alerts you first, how do you ensure NCUA receives notice as soon as possible and within 72 hours of the earlier applicable trigger?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.c"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Notification timeline — A mock timeline with time zones, decision basis, both trigger times, escalation and confirmed NCUA receipt.",
+          "steps": [
+            {
+              "description": "Check the three reporting categories, the good-faith exception, the designated contact and the after-hours escalation route.",
+              "title": "R10 · Examine",
+              "uuid": "7b58f1ac-1a08-5c45-9e16-288602d490e4"
+            },
+            {
+              "description": "Run two timed drills with the trigger order reversed. Confirm the earlier clock governs and compare actual receipt with both deadlines.",
+              "title": "R10 · Exercise",
+              "uuid": "4718fc5f-632b-5e69-a4c4-e9459398631c"
+            }
+          ],
+          "title": "§ 748.1(c) · Reportable cyber incidents and the 72-hour limit",
+          "uuid": "73054f07-dc98-5c31-bd69-3a627a4e5f0a"
+        },
+        {
+          "description": "Can reviewers recognize suspected insider involvement in an attempted federal offense even when no money changes hands?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.1.i"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Insider scenario worksheet — Only a fictional decision tree and expected outcomes. Exclude real reports, identities and filing details.",
+          "steps": [
+            {
+              "description": "Review the procedure for officials, employees and agents against paragraph (d), including its exceptions.",
+              "title": "R11 · Examine",
+              "uuid": "d1cef0a6-b252-5482-89b4-e4fc45e93892"
+            },
+            {
+              "description": "Use a fictitious zero-loss attempt to test the identification basis and escalation route without discussing any actual filing.",
+              "title": "R11 · Exercise",
+              "uuid": "c03e9ac8-27f7-5e03-bf28-d3962eac18f7"
+            }
+          ],
+          "title": "§ 748.1(d)(1)(i) · SAR triggers · Insider abuse",
+          "uuid": "c4c522e3-87c6-540e-a1f0-55d3c9f149d0"
+        },
+        {
+          "description": "How do reviewers combine related transactions reaching $5,000 and handle a possible suspect whose alias is known before filing?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.1.ii"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Threshold test cases — Fictional amounts and expected routing only. Omit all identifying information and any indication of actual filings.",
+          "steps": [
+            {
+              "description": "Inspect the blank procedure for attempted violations, a possible suspect group and the credit union’s involvement.",
+              "title": "R12 · Examine",
+              "uuid": "b3f48a73-8da1-5250-bb87-dce8263a16ed"
+            },
+            {
+              "description": "Compare two synthetic totals just below and at $5,000. Change the alias flag and check the expected review path.",
+              "title": "R12 · Exercise",
+              "uuid": "b53aae9f-b045-5028-b085-1c6cbce3d7a7"
+            }
+          ],
+          "title": "§ 748.1(d)(1)(ii) · SAR triggers · Identifiable suspect",
+          "uuid": "17da31f3-2a43-5afe-8f81-ac4c626f080a"
+        },
+        {
+          "description": "How does the process handle an aggregate of $25,000 in suspected federal violations when no possible suspect can be identified?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.1.iii"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Aggregation test summary — Fictional transaction totals and expected rule outcomes without case numbers or real reports.",
+          "steps": [
+            {
+              "description": "Check whether the procedure includes patterns of attempted violations and relevant funds or other assets.",
+              "title": "R13 · Examine",
+              "uuid": "c3985ae7-5a15-5288-a068-7be8053cc6f5"
+            },
+            {
+              "description": "Run synthetic totals of $24,999 and $25,000 without a suspect. Check this trigger independently of other reporting grounds.",
+              "title": "R13 · Exercise",
+              "uuid": "974077e2-8ee7-53fe-950e-15164fb68a3f"
+            }
+          ],
+          "title": "§ 748.1(d)(1)(iii) · SAR triggers · With or without an identified suspect",
+          "uuid": "e439933f-9970-560e-a3d8-a04d96bd5221"
+        },
+        {
+          "description": "At an aggregate of $5,000 or more, how are attempted transactions checked against all three money laundering or BSA grounds?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.1.iv"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Scenario results — A fabricated decision matrix showing reasoning for each ground without disclosing any actual activity or filings.",
+          "steps": [
+            {
+              "description": "Compare the procedure with each ground in (A) through (C) and the knowledge or suspicion standard.",
+              "title": "R14 · Examine",
+              "uuid": "110aeeaf-0dcc-5bde-a3e6-10a133e94a0e"
+            },
+            {
+              "description": "Try fictional examples for each ground, then add a reasonable explanation to the unusual activity case and compare the rationale.",
+              "title": "R14 · Exercise",
+              "uuid": "0d827b26-1f35-5f15-835c-87aca0aead3e"
+            }
+          ],
+          "title": "§ 748.1(d)(1)(iv) · SAR triggers · Potential money laundering or Bank Secrecy Act violation",
+          "uuid": "cfd4c89f-32cc-5da1-a886-7b5bc45e685e"
+        },
+        {
+          "description": "How are the initial detection date, limited extension for an unknown suspect and urgent calls tracked independently?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.2.i"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Filing calendar exercise — Hypothetical dates and a blank call protocol only. Exclude real filing status and reports.",
+          "steps": [
+            {
+              "description": "Verify the 60-day outer limit and immediate phone escalation to appropriate law enforcement and the supervisory authority in addition to filing.",
+              "title": "R15 · Examine",
+              "uuid": "7775a941-8cdc-5882-bb5e-9e4048dac2b3"
+            },
+            {
+              "description": "Run synthetic known and unknown suspect timelines and an ongoing violation. Check that urgent calls never wait for a filing deadline.",
+              "title": "R15 · Exercise",
+              "uuid": "08458e92-33c6-5f61-8816-2ec98785863c"
+            }
+          ],
+          "title": "§ 748.1(d)(2)(i) · SAR deadlines and immediate notification",
+          "uuid": "f080619b-2add-5c2a-abe7-56f597a6415b"
+        },
+        {
+          "description": "How do authorized staff confirm that the reporting procedure follows the applicable FinCEN instructions and 31 CFR 1020.320?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.2.ii"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Form quality checklist — An empty checklist and instruction revision log only. Never provide a filed form or a real case example.",
+          "steps": [
+            {
+              "description": "Review the blank checklist against current filing instructions and the cross-referenced rule.",
+              "title": "R16 · Examine",
+              "uuid": "8611981a-830d-5db9-bf15-9b3d5f125349"
+            },
+            {
+              "description": "Ask the owner to demonstrate how an inconsistent field in a fictional exercise is caught before submission.",
+              "title": "R16 · Exercise",
+              "uuid": "65d6721e-421c-57be-ab19-c63956f19ab3"
+            }
+          ],
+          "title": "§ 748.1(d)(2)(ii) · SAR form and filing instructions",
+          "uuid": "b0af30f1-74ba-5689-bfbf-6db166c1693d"
+        },
+        {
+          "description": "How are reports and identified supporting originals or business record equivalents retained for five years from the report date?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.3"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Retention simulation — An approved schedule and mock retrieval result only, with no report, case metadata or confirmation of a filing.",
+          "steps": [
+            {
+              "description": "Check the policy for copy retention, supporting document designation and availability to authorized authorities on request.",
+              "title": "R17 · Examine",
+              "uuid": "b138b0da-1757-50b9-b63f-918e21e6c4a7"
+            },
+            {
+              "description": "Use a fictional date to test the retention boundary and walk through a permitted request without accessing real records.",
+              "title": "R17 · Exercise",
+              "uuid": "c952acc0-9e22-56f2-a030-9c4b20861274"
+            }
+          ],
+          "title": "§ 748.1(d)(3) · SAR retention and supporting records",
+          "uuid": "cd16595f-248c-5372-ad11-88f574ff111d"
+        },
+        {
+          "description": "How would management promptly notify eligible directors or designated committee members while excluding a suspected recipient?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.4"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Board notification exercise — An invented recipient matrix and drill result only. Omit real minutes, names, reports and filing events.",
+          "steps": [
+            {
+              "description": "Inspect the blank routing procedure and the board’s committee designation where applicable.",
+              "title": "R18 · Examine",
+              "uuid": "91cbba76-eac7-52ce-8533-d15cd0d5cb2a"
+            },
+            {
+              "description": "Use fictional roles to simulate a suspected committee member. Verify exclusion and prompt delivery to everyone else eligible.",
+              "title": "R18 · Exercise",
+              "uuid": "a67e3b1f-1db2-5503-a307-bd9c5f381e84"
+            }
+          ],
+          "title": "§ 748.1(d)(4) · Board notification and suspected insider exception",
+          "uuid": "4abc073b-30dd-52d6-a27f-b166b12b5859"
+        },
+        {
+          "description": "How do staff respond to a demand without revealing a report’s existence and still honor requests from authorized authorities?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.1.d.5"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Disclosure protocol — A blank response template and hypothetical routing exercise only. Never provide actual reports or confirmation of filing.",
+          "steps": [
+            {
+              "description": "Review the procedure for subpoenas and other requests involving staff, officials or agents.",
+              "title": "R19 · Examine",
+              "uuid": "b421134e-d32a-5910-ba62-ebf0dea79708"
+            },
+            {
+              "description": "Compare a fictional unauthorized demand with an authorized supervisory request. Check refusal, escalation and permitted access decisions.",
+              "title": "R19 · Exercise",
+              "uuid": "4241cc16-82e4-5f69-bd07-98a6087f3b52"
+            }
+          ],
+          "title": "§ 748.1(d)(5) · SAR confidentiality and permitted access",
+          "uuid": "5a119dee-774a-591f-8ee2-71637c2a6f4e"
+        },
+        {
+          "description": "Where is the current written BSA program approved in board minutes, and who keeps its recordkeeping procedures operating?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.2.b.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "BSA program approval — A program cover page, sanitized approval excerpt and maintenance record with sensitive case material excluded.",
+          "steps": [
+            {
+              "description": "Match the program’s version and approval date to an extract of the board minutes.",
+              "title": "R20 · Examine",
+              "uuid": "70fe5d5b-4ef7-5b7d-8cfc-555824a2d1dc"
+            },
+            {
+              "description": "Ask the owner to trace a recent procedural change from regulatory review through staff implementation.",
+              "title": "R20 · Exercise",
+              "uuid": "aff6350f-76f6-53aa-830d-8c454a764bad"
+            }
+          ],
+          "title": "§ 748.2(b)(1) · Written BSA program, board approval and minutes",
+          "uuid": "da3318e0-07ca-50db-9bae-95e88ae7c5e0"
+        },
+        {
+          "description": "How is the customer identification program incorporated into the BSA program and applied across account opening channels?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.2.b.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Customer identification workflow — An approved procedure and synthetic case outcomes without customer data or identification documents.",
+          "steps": [
+            {
+              "description": "Check for the documented customer identification program and review its scope against the referenced regulation.",
+              "title": "R21 · Examine",
+              "uuid": "a76a7b41-5f9a-55fd-99ab-1d5cd0d5ffca"
+            },
+            {
+              "description": "Walk a fictional application with incomplete verification through two channels and compare escalation decisions.",
+              "title": "R21 · Exercise",
+              "uuid": "aa4b8ea0-44d2-5728-a271-c14533167cec"
+            }
+          ],
+          "title": "§ 748.2(b)(2) · Customer identification program",
+          "uuid": "63f2b0ad-113b-5278-9e73-5afeeaa8ca06"
+        },
+        {
+          "description": "Which internal controls keep BSA obligations operating between reviews, and how are missed checks identified?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.2.c.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Internal control register — A sanitized schedule, role assignments and example remediation log without transaction details.",
+          "steps": [
+            {
+              "description": "Compare the control register with the written program and find an example of a recurring check.",
+              "title": "R22 · Examine",
+              "uuid": "ba37fe78-bcd6-55d7-943e-6f12c617e4a2"
+            },
+            {
+              "description": "Simulate an overdue check and follow the alert, escalation and closure evidence through the process.",
+              "title": "R22 · Exercise",
+              "uuid": "fb5781cf-9a13-5ec9-b10f-3f417c02ee8d"
+            }
+          ],
+          "title": "§ 748.2(c)(1) · BSA program · Internal controls",
+          "uuid": "c5463994-6c21-552e-a0b2-f839f59de1fd"
+        },
+        {
+          "description": "Who independently tests BSA compliance, and how is that person separated from the work being tested?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.2.c.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Independence review — A conflict assessment, test scope and sanitized follow-up log without underlying cases.",
+          "steps": [
+            {
+              "description": "Compare the tester’s reporting line and duties with the scope of the most recent test plan.",
+              "title": "R23 · Examine",
+              "uuid": "cc4fe7bd-3b95-5c30-b9ec-99b1d849db9d"
+            },
+            {
+              "description": "Trace a sample issue from independent testing to corrective work and follow-up verification.",
+              "title": "R23 · Exercise",
+              "uuid": "6794089a-986e-5bef-9f2d-acd5e4472061"
+            }
+          ],
+          "title": "§ 748.2(c)(2) · BSA program · Independent testing",
+          "uuid": "e8e8a1ec-fe4a-5c07-8719-88055e3bba75"
+        },
+        {
+          "description": "Which individual is designated to coordinate and monitor day-to-day BSA compliance, and how do staff reach that role?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.2.c.3"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Designation record — A redacted appointment record, duty list and generic escalation procedure.",
+          "steps": [
+            {
+              "description": "Compare the approved designation with the operational schedule and role description.",
+              "title": "R24 · Examine",
+              "uuid": "1293ea03-038a-547e-815d-88b465d4f1d3"
+            },
+            {
+              "description": "Ask staff to route a hypothetical unresolved exception to the designated person and explain how follow-up is tracked.",
+              "title": "R24 · Exercise",
+              "uuid": "eece2b8e-632a-554f-9f35-ad619908a25d"
+            }
+          ],
+          "title": "§ 748.2(c)(3) · BSA program · Responsible individual",
+          "uuid": "7976a763-bf8e-53c8-9a83-9288bcc6ad57"
+        },
+        {
+          "description": "How do you decide who needs BSA training and show that each affected role has received suitable instruction?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.2.c.4"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Training coverage table — A role-to-course matrix, anonymous completion totals and an example reminder without personnel records.",
+          "steps": [
+            {
+              "description": "Compare relevant job functions and training topics with a de-identified completion roster.",
+              "title": "R25 · Examine",
+              "uuid": "99f961ad-997f-5e2e-898d-a9f848ef3d9f"
+            },
+            {
+              "description": "Select a fictional transfer into a covered role and verify assignment and overdue follow-up.",
+              "title": "R25 · Exercise",
+              "uuid": "0efc0eb2-ccac-5cb8-a7bb-86ec850153e2"
+            }
+          ],
+          "title": "§ 748.2(c)(4) · BSA program · Personnel training",
+          "uuid": "032e9f91-8b66-5f25-9c73-bd08b0bc0317"
+        },
+        {
+          "description": "How does your written program coordinate administrative, technical and physical safeguards across branches and outsourced operations?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.ii.a"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Program scope and responsibilities — A redacted program excerpt and one activity map showing safeguards and owner roles only.",
+          "steps": [
+            {
+              "description": "Compare the written program with the list of services, locations and providers handling member information.",
+              "title": "R26 · Examine",
+              "uuid": "b8b8d621-71ac-54af-9ac9-7f3c98cb30f7"
+            },
+            {
+              "description": "Ask two business units to explain how they resolve conflicting procedures for a shared service.",
+              "title": "R26 · Exercise",
+              "uuid": "c165a0df-cb83-5224-b72a-fac354446a39"
+            }
+          ],
+          "title": "App. A II.A · Scope of the written information security program",
+          "uuid": "1e0a0663-42db-5827-9cb9-1efeea0af5cc"
+        },
+        {
+          "description": "How do the program objectives address foreseeable harm, member opt-outs from applicable third-party disclosures and secure disposal?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.ii.b"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Information protection objectives — An objectives matrix and synthetic opt-out and disposal examples with no live member records.",
+          "steps": [
+            {
+              "description": "Review objectives for threats, misuse, member inconvenience and disposal of both member and consumer information.",
+              "title": "R27 · Examine",
+              "uuid": "60b9d5d9-1597-5cd2-82a0-291ac61d6a5b"
+            },
+            {
+              "description": "Use a fictional opt-out to check a test sharing list and trace how the record would be retired.",
+              "title": "R27 · Exercise",
+              "uuid": "1a89c194-7ad9-5d81-9bdb-fe4138bdda19"
+            }
+          ],
+          "title": "App. A II.B · Safeguards and disposal objectives",
+          "uuid": "ef6ad337-97d1-53e3-ae8e-569e0367cf6c"
+        },
+        {
+          "description": "Which board or authorized committee action approved the current written policy and security program?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.a.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Board approval record — A sanitized motion showing the approving body, date and versions, without names, votes or signatures.",
+          "steps": [
+            {
+              "description": "Match the current policy and program versions to the approval record and any committee delegation.",
+              "title": "R28 · Examine",
+              "uuid": "ae602105-2dad-58d1-8545-a89d9ea1ac44"
+            },
+            {
+              "description": "Ask the board secretary how a revised program reaches the appropriate body for approval.",
+              "title": "R28 · Exercise",
+              "uuid": "049d1140-55b6-52b0-8b42-3e4c92765e88"
+            }
+          ],
+          "title": "App. A III.A.1 · Board approval of policy and program",
+          "uuid": "6ae2cc0e-1c13-5616-83af-ff8a02621cd9"
+        },
+        {
+          "description": "How does the board or its committee assign implementation responsibility and follow progress from design through maintenance?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.a.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Program oversight log — A role-only responsibility chart and one redacted example of a board question and management response.",
+          "steps": [
+            {
+              "description": "Compare assigned duties with management reports, meeting records and action logs across the program lifecycle.",
+              "title": "R29 · Examine",
+              "uuid": "7af5711b-c24d-5a87-950d-83c0cdf90327"
+            },
+            {
+              "description": "Ask a committee representative to trace a management recommendation through review, assignment and follow-up.",
+              "title": "R29 · Exercise",
+              "uuid": "907e96f4-2eac-521a-9e8e-874040bc9795"
+            }
+          ],
+          "title": "App. A III.A.2 · Board oversight of implementation",
+          "uuid": "0cb2ee0d-bcc5-580c-8f8f-39f21555217b"
+        },
+        {
+          "description": "Which foreseeable insider and external events could expose, misuse, alter or destroy member information or the systems handling it?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.b.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Threat assessment worksheet — Two sanitized scenarios with source, affected process and potential harm. Exclude live identifiers and system addresses.",
+          "steps": [
+            {
+              "description": "Compare the threat register with the categories of information and systems in the chosen process.",
+              "title": "R30 · Examine",
+              "uuid": "7d661e52-a233-5986-ba97-b1005034c937"
+            },
+            {
+              "description": "Ask the process owner to explain one internal misuse scenario and one external threat that could damage records.",
+              "title": "R30 · Exercise",
+              "uuid": "4ce3d6d1-f9d1-58f8-b197-4138a517074e"
+            }
+          ],
+          "title": "App. A III.B.1 · Identify foreseeable threats",
+          "uuid": "82bd02a7-cd07-5325-859f-7d7fd641cea0"
+        },
+        {
+          "description": "How does information sensitivity affect the likelihood and potential damage you assign to a threat?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.b.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Risk rating rationale — Two anonymized ratings with sensitivity categories and assumptions only. Omit underlying member data.",
+          "steps": [
+            {
+              "description": "Review the scoring method and two risk entries involving different information sensitivity levels.",
+              "title": "R31 · Examine",
+              "uuid": "828c54b2-9579-5b0f-abae-6823f3ab9d88"
+            },
+            {
+              "description": "Recalculate both ratings from the recorded assumptions and ask the risk owner to explain any differences.",
+              "title": "R31 · Exercise",
+              "uuid": "da7576e3-3869-577a-bd17-e443f37cbf4d"
+            }
+          ],
+          "title": "App. A III.B.2 · Assess likelihood and potential damage",
+          "uuid": "0a898b13-47f9-5f9f-b8c0-20d6834b5512"
+        },
+        {
+          "description": "How did you decide whether existing policies, procedures, systems and provider arrangements sufficiently reduce an identified risk?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.b.3"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Safeguard adequacy review — A redacted risk entry linking controls, test outcomes and the remaining risk decision by role.",
+          "steps": [
+            {
+              "description": "Examine one risk treatment decision alongside the applicable procedure, system control and provider commitment.",
+              "title": "R32 · Examine",
+              "uuid": "0d459a68-04a7-59cc-a071-0fc3eb13271f"
+            },
+            {
+              "description": "Ask the risk owner to explain how a failed or missing safeguard changes the assessment of remaining exposure.",
+              "title": "R32 · Exercise",
+              "uuid": "0db5793b-759a-58d6-9a62-60ba5745d746"
+            }
+          ],
+          "title": "App. A III.B.3 · Assess the sufficiency of safeguards",
+          "uuid": "7ae27e14-76de-5cf5-b9b1-b6c5482fa973"
+        },
+        {
+          "description": "How did you assess whether staff authentication, access limits and caller verification suit the risks to member information?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.a"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Access and disclosure procedures — A role matrix and a fictional caller verification exercise. Exclude credentials, real call recordings and account details.",
+          "steps": [
+            {
+              "description": "Compare the access risk decision with role permissions and procedures for handling requests for member information.",
+              "title": "R33 · Examine",
+              "uuid": "774527c1-784f-5004-ae38-bee41c316c10"
+            },
+            {
+              "description": "If adopted, walk through a fictional request with staff and check when they withhold information and escalate.",
+              "title": "R33 · Exercise",
+              "uuid": "c9123d75-0421-5911-8d8b-5885284af462"
+            }
+          ],
+          "title": "App. A III.C.1.a · Consider logical access and authentication",
+          "uuid": "720d4e83-228f-58d7-b173-02eedb66194a"
+        },
+        {
+          "description": "Which offices, computer rooms and records stores hold member information, and how did risk guide entry restrictions at each?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.b"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Physical access review — A sanitized location category matrix and one role change example without names, addresses, badge numbers or floor plans.",
+          "steps": [
+            {
+              "description": "Compare the site risk review with access rules for a records store and a computing area, where applicable.",
+              "title": "R34 · Examine",
+              "uuid": "54c0a942-9a3c-5cf8-9dfa-beece18ba2f6"
+            },
+            {
+              "description": "For a restricted area, trace how a role change leads to withdrawal of entry privileges.",
+              "title": "R34 · Exercise",
+              "uuid": "6a30bb40-ca4e-5e59-9157-6f3452b27147"
+            }
+          ],
+          "title": "App. A III.C.1.b · Consider physical access restrictions",
+          "uuid": "4aef8519-ef22-5f1f-a47e-17a49575a845"
+        },
+        {
+          "description": "Where could unauthorized parties reach electronic member data, and how did that exposure shape encryption choices for transfer and storage?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.c"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Encryption coverage record — A fictional data flow and redacted encryption status for one transfer and storage location. Exclude keys, payloads and endpoints.",
+          "steps": [
+            {
+              "description": "Review the data flow and encryption decisions for a representative transmission and its destination storage.",
+              "title": "R35 · Examine",
+              "uuid": "00b599e4-839c-58b1-9dc0-abd57c77a7f9"
+            },
+            {
+              "description": "Where selected, compare approved settings with a sanitized configuration report covering the transfer and the stored copy.",
+              "title": "R35 · Exercise",
+              "uuid": "2608617d-b0ba-57d5-aa88-b07877826204"
+            }
+          ],
+          "title": "App. A III.C.1.c · Consider encryption of member information in transit and storage",
+          "uuid": "9d1cf9b1-6fff-570d-aac7-0e20f3d121c3"
+        },
+        {
+          "description": "How do you decide which checks a proposed member system change needs to stay consistent with the security program?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.d"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Security change assessment — One sanitized change ticket showing affected safeguards, decision and outcome. Remove names, technical identifiers and code.",
+          "steps": [
+            {
+              "description": "Compare a change procedure and impact review with the relevant program safeguards and release decision.",
+              "title": "R36 · Examine",
+              "uuid": "e53e1ee3-2ba1-5360-ae96-4d43c032e0ee"
+            },
+            {
+              "description": "Ask a change reviewer to trace one modification from proposed impact through approval and verification.",
+              "title": "R36 · Exercise",
+              "uuid": "c20ce209-0e9c-5b64-9759-0f8fda7e6523"
+            }
+          ],
+          "title": "App. A III.C.1.d · Consider information system changes",
+          "uuid": "b3ae5ab4-5f76-59f1-b1d7-21d86779e0a2"
+        },
+        {
+          "description": "For roles handling member information, how did you weigh dual control, separation of duties and background screening?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.e"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Role safeguards matrix — A role-only decision matrix and a synthetic approval path. Exclude employee files, individual results and screening reports.",
+          "steps": [
+            {
+              "description": "Review the role risk matrix, approval workflow and screening policy for staff with member information responsibilities.",
+              "title": "R37 · Examine",
+              "uuid": "704ddd1d-e8b6-5e93-95d6-cd8f763e64a3"
+            },
+            {
+              "description": "Ask HR and operations to walk through a fictional hire and which tasks, if any, need a second approver.",
+              "title": "R37 · Exercise",
+              "uuid": "a4f18ea1-c27e-5fca-9958-7b5a2388f1cb"
+            }
+          ],
+          "title": "App. A III.C.1.e · Consider separation of duties and background checks",
+          "uuid": "b83f00e1-46ba-5779-b798-f9576ba79049"
+        },
+        {
+          "description": "How did you decide what monitoring can distinguish attempted intrusions from actual unauthorized access to member systems?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.f"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Monitoring coverage review — A sanitized coverage table and simulated alert summaries for an attempt and confirmed access. Exclude raw logs and identifiers.",
+          "steps": [
+            {
+              "description": "Review the assessment of monitoring needs and the procedures for handling attempted and confirmed access events.",
+              "title": "R38 · Examine",
+              "uuid": "c71d41bd-d011-5070-9f2d-29a854da0975"
+            },
+            {
+              "description": "If monitoring is in use, compare two synthetic alerts and ask the analyst how each would be classified and routed.",
+              "title": "R38 · Exercise",
+              "uuid": "bd2d957d-b679-584c-aeff-d31e29a09f74"
+            }
+          ],
+          "title": "App. A III.C.1.f · Consider intrusion monitoring and detection",
+          "uuid": "d6abdb50-8109-5f57-9888-52d73ed0dca7"
+        },
+        {
+          "description": "What response measures fit suspected or detected unauthorized access, and how would staff decide which agencies to contact?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.g"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Unauthorized access response plan — A sanitized decision tree and fictional exercise timeline with role names only. Omit incident files and contact details.",
+          "steps": [
+            {
+              "description": "Examine the risk decision, response procedures and criteria for escalating each type of access event.",
+              "title": "R39 · Examine",
+              "uuid": "d7418e8e-9451-5ae0-acb4-9f8ae0027d28"
+            },
+            {
+              "description": "Walk through a fictional event with responders and ask who assesses reporting, records the decision and directs containment.",
+              "title": "R39 · Exercise",
+              "uuid": "c473f99e-d2ef-508e-a3b1-7603b49f3edd"
+            }
+          ],
+          "title": "App. A III.C.1.g · Consider response and reporting procedures",
+          "uuid": "1c88ef28-364d-5e42-b62a-21ee5b2d70f4"
+        },
+        {
+          "description": "How did fire, water damage and technical failure risks influence the protections selected for paper and electronic member records?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.1.h"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Records protection assessment — A hazard matrix by record type and an anonymized recovery exercise summary. Exclude site details and member data.",
+          "steps": [
+            {
+              "description": "Review hazard assessments and the safeguards chosen for physical records, systems and copies held elsewhere.",
+              "title": "R40 · Examine",
+              "uuid": "f033cc48-06a9-565f-89cc-d6ac42f10d8d"
+            },
+            {
+              "description": "Ask facilities and operations to trace how selected measures would protect records during a leak or equipment failure.",
+              "title": "R40 · Exercise",
+              "uuid": "54731979-8d8d-57c8-8225-2b5f0d4377a0"
+            }
+          ],
+          "title": "App. A III.C.1.h · Consider environmental hazards and technical failures",
+          "uuid": "d37ccd23-8fb1-5ee5-8d00-6b5460259e61"
+        },
+        {
+          "description": "How does staff training prepare each role to put the credit union’s own security procedures into practice?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Staff training coverage — A role-based lesson outline, aggregate completion counts and a fictional exercise. Omit participant names and scores.",
+          "steps": [
+            {
+              "description": "Compare the training plan and completion totals by role with assigned program responsibilities.",
+              "title": "R41 · Examine",
+              "uuid": "4f314ab1-b54f-5222-aaea-33867a3f4ad9"
+            },
+            {
+              "description": "Ask a frontline team member to explain how they would handle a fictional request for restricted information.",
+              "title": "R41 · Exercise",
+              "uuid": "0ee26934-f295-5b7e-9868-59238473ee99"
+            }
+          ],
+          "title": "App. A III.C.2 · Staff training",
+          "uuid": "c074c054-ec30-5fda-8080-bbb8cba36f6e"
+        },
+        {
+          "description": "How does risk determine what you test and how often, and who independently performs or reviews the tests?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.3"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Independent testing schedule — A role-only schedule and one redacted result showing scope, date, method and independent review. Exclude raw system output.",
+          "steps": [
+            {
+              "description": "Compare the risk assessment with the test schedule, recent results and reporting lines of the people who tested or reviewed them.",
+              "title": "R42 · Examine",
+              "uuid": "8d22bd6f-93fe-5d19-8881-e1953d878e66"
+            },
+            {
+              "description": "Trace a completed test to its risk rationale and confirm the independent role had no development or maintenance duties for that program.",
+              "title": "R42 · Exercise",
+              "uuid": "98b119f2-186d-56c9-a187-4e71d0a6cb05"
+            }
+          ],
+          "title": "App. A III.C.3 · Regular testing and independent review",
+          "uuid": "4ef0f5c3-18fc-5d50-966d-0dc95537d844"
+        },
+        {
+          "description": "How do you keep disposal procedures current for both member records and consumer information, including records handled by providers?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.c.4"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Disposal procedure and records — A disposal schedule and two sanitized batch receipts with dates, methods and record categories only. Exclude document contents.",
+          "steps": [
+            {
+              "description": "Examine the program’s disposal procedures and how they distinguish member information from consumer report information.",
+              "title": "R43 · Examine",
+              "uuid": "675ad427-0d16-5f65-9b69-bc24d095f793"
+            },
+            {
+              "description": "Trace a sample batch of each category from approval through disposal confirmation, including a provider where relevant.",
+              "title": "R43 · Exercise",
+              "uuid": "babcb015-194e-5124-9f95-67971e22d6c3"
+            }
+          ],
+          "title": "App. A III.C.4 · Disposal of member and consumer information",
+          "uuid": "2676036a-f650-59a3-9836-c7c47fcfb3fa"
+        },
+        {
+          "description": "What checks help you decide whether a prospective provider can protect the member information it would handle?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.d.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Provider selection review — A redacted preselection checklist and decision summary showing service type, access category and review date only.",
+          "steps": [
+            {
+              "description": "Review provider selection criteria, proposed information access and the due diligence record available before selection.",
+              "title": "R44 · Examine",
+              "uuid": "fc603795-eb53-5904-9d1c-75145700dce7"
+            },
+            {
+              "description": "Ask procurement to trace one concern from initial review to resolution or the decision to decline a provider.",
+              "title": "R44 · Exercise",
+              "uuid": "9aa99f12-059d-5dbc-a908-9771289ab91e"
+            }
+          ],
+          "title": "App. A III.D.1 · Provider due diligence",
+          "uuid": "91630e54-a1f1-5e4b-bc99-9e3b934f621d"
+        },
+        {
+          "description": "Which contract terms commit the provider to safeguards appropriate to the information it handles and the program’s objectives?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.d.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Provider safeguard clauses — An anonymized contract excerpt and objective mapping. Remove signatures, provider names, pricing and operational details.",
+          "steps": [
+            {
+              "description": "Compare a service description and risk assessment with the executed clauses on protection, permitted use and disposal.",
+              "title": "R45 · Examine",
+              "uuid": "dcd48162-5780-57b0-a3bf-d0d5f387caee"
+            },
+            {
+              "description": "Ask the contract owner to show how a selected safeguard became a provider commitment and how compliance can be checked.",
+              "title": "R45 · Exercise",
+              "uuid": "7b5d2e4f-7a25-5cd9-a5fb-eb589f1221ca"
+            }
+          ],
+          "title": "App. A III.D.2 · Contractual safeguards",
+          "uuid": "61fcd6c6-e00f-5987-8f85-efbd00fea636"
+        },
+        {
+          "description": "Where risk calls for monitoring, how do you check whether a provider met its contractual safeguards?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.d.3"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Provider monitoring review — A sanitized risk decision and, where applicable, one evaluation summary with coverage, exceptions and follow-up status.",
+          "steps": [
+            {
+              "description": "Compare the monitoring decision with the scope, period and exceptions in available independent or provider evaluations.",
+              "title": "R46 · Examine",
+              "uuid": "55c74f04-50cf-59ff-8013-65d20bec0a6c"
+            },
+            {
+              "description": "For a monitored service, trace one contract term to a test result and ask how staff followed up on any exception.",
+              "title": "R46 · Exercise",
+              "uuid": "4dc0a446-d1ca-5e15-8563-4653a7a135e2"
+            }
+          ],
+          "title": "App. A III.D.3 · Risk-based provider monitoring",
+          "uuid": "b9d5e485-e0d7-5378-8d63-7ab36923113f"
+        },
+        {
+          "description": "How do changes in technology, information sensitivity, threats or business arrangements prompt a decision to adjust the program?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.e"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Program change review — A de-identified change summary and decision record showing trigger, risk analysis, dates and affected procedures.",
+          "steps": [
+            {
+              "description": "Compare a recent change assessment with the program review record and any revised procedures.",
+              "title": "R47 · Examine",
+              "uuid": "e85dc936-3964-53ee-a52b-b99a5922bfc4"
+            },
+            {
+              "description": "Ask the program owner to trace one change from detection through evaluation and the resulting decision on safeguards.",
+              "title": "R47 · Exercise",
+              "uuid": "1ac1ddc4-4aab-55f0-8bd7-3a72f1515fb0"
+            }
+          ],
+          "title": "App. A III.E · Program adjustments as risks change",
+          "uuid": "63f7abd7-d19f-55fc-9dbf-e0a852435da5"
+        },
+        {
+          "description": "How does the board or its committee receive a report at least annually on program status, alignment with these guidelines and material issues?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.a.iii.f"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Annual board security report — A redacted table of contents, presentation dates and one sanitized recommendation. Omit names and incident details.",
+          "steps": [
+            {
+              "description": "Compare reporting dates and recipients with the agenda and sections covering program status and compliance with the guidelines.",
+              "title": "R48 · Examine",
+              "uuid": "ff3c4d90-21b3-5feb-a27b-780faf5c76fa"
+            },
+            {
+              "description": "Trace one material finding into the board report and ask how management tracked the recommended change.",
+              "title": "R48 · Exercise",
+              "uuid": "43c4d51d-7556-5cc3-bcd2-6508778a72d1"
+            }
+          ],
+          "title": "App. A III.F · Annual board reporting and material matters",
+          "uuid": "1c61a7e2-2dee-57d2-8249-0831d84172e2"
+        },
+        {
+          "description": "How does the response program reflect your size, systems and exposure to misuse of member information?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.i"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Risk-based response plan — A sanitized plan excerpt linking two fictional services to risks, safeguards and response roles.",
+          "steps": [
+            {
+              "description": "Compare the program scope with the service inventory, access safeguards and risk assessment.",
+              "title": "R49 · Examine",
+              "uuid": "c20a9356-4588-5635-a8cb-369bdb02684f"
+            },
+            {
+              "description": "Ask the response lead how a failed access safeguard changes the response for a high-volume service.",
+              "title": "R49 · Exercise",
+              "uuid": "7c0df790-5b2e-5ab6-8e4d-feb461aa26b1"
+            }
+          ],
+          "title": "App. B II.i · Risk-based response program",
+          "uuid": "3cb961d2-c6ca-51c6-b64a-ae755951d60f"
+        },
+        {
+          "description": "If a domestic or overseas provider detects unauthorized access to member data, how does its contract address action and prompt notice to you?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.ii"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Provider incident clause — A model clause and a mock escalation timeline with roles only. Omit provider and contact details.",
+          "steps": [
+            {
+              "description": "Inspect the incident clause for unauthorized access or use, initial action and notice to the credit union.",
+              "title": "R50 · Examine",
+              "uuid": "ce3c132d-27ee-5df8-b6c0-3ef3d91297bb"
+            },
+            {
+              "description": "Walk through an after-hours alert from a fictional overseas provider and time the handoff to the response team.",
+              "title": "R50 · Exercise",
+              "uuid": "3e582791-e4a0-541c-b536-f708e6813039"
+            }
+          ],
+          "title": "App. B II.ii · Service provider incident response and contractual notice",
+          "uuid": "d8da48c0-9209-56e7-937a-0d543dbf88a5"
+        },
+        {
+          "description": "How would responders distinguish systems reached from types of member information actually accessed or misused?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.a.1.a"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Incident scope worksheet — A mock worksheet showing generic system labels and data categories without raw logs or member records.",
+          "steps": [
+            {
+              "description": "Check whether the scoping worksheet links each conclusion to a source of evidence.",
+              "title": "R51 · Examine",
+              "uuid": "7d75cdd8-0cb5-5cc5-9f38-1c6af95a0963"
+            },
+            {
+              "description": "Use a fictional event timeline to separate confirmed access from possible exposure and record any gaps.",
+              "title": "R51 · Exercise",
+              "uuid": "b9683d34-aebe-5a61-a845-f7b83647de3c"
+            }
+          ],
+          "title": "App. B II.A.1.a · Assess incident scope",
+          "uuid": "47defc84-5339-54af-b5d7-aa030bbb2318"
+        },
+        {
+          "description": "When unauthorized access to or use of sensitive member information comes to light, who alerts the appropriate supervisors and how soon?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.a.1.b"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Supervisory notice decision tree — A blank routing chart and a fictional timeline showing awareness and escalation by role, with no contact details.",
+          "steps": [
+            {
+              "description": "Check the decision tree for the sensitive information definition, charter type and notice as soon as possible after awareness.",
+              "title": "R52 · Examine",
+              "uuid": "302faddd-1eb8-57db-a824-3f3f34155728"
+            },
+            {
+              "description": "Run a mock state-chartered case. Check both notice routes and evaluate the § 748.1(c) cyber incident trigger separately.",
+              "title": "R52 · Exercise",
+              "uuid": "91ba4161-f68c-5305-8c23-ddf443962104"
+            }
+          ],
+          "title": "App. B II.A.1.b · Notify appropriate supervisory authorities",
+          "uuid": "26e25b45-0857-58e2-9a36-0c3465ee0f25"
+        },
+        {
+          "description": "If a suspected federal criminal violation needs immediate attention, how would staff reach the right law enforcement agency?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.a.1.c"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Urgent escalation flow — A role-only tabletop card for a fictional event. Exclude all SAR information, case references and filing history.",
+          "steps": [
+            {
+              "description": "Review a generic escalation flow for the urgency test, agency selection and fallback roles.",
+              "title": "R53 · Examine",
+              "uuid": "160ca14f-b98a-59e2-b87d-e9601ff67929"
+            },
+            {
+              "description": "Ask how staff would escalate an ongoing fictional violation without discussing any actual case or filing.",
+              "title": "R53 · Exercise",
+              "uuid": "3105e13f-0aa9-5b65-bc0d-8bf10c7d956b"
+            }
+          ],
+          "title": "App. B II.A.1.c · Law enforcement notification",
+          "uuid": "fa072197-e272-57e8-b686-c9e09a5298ff"
+        },
+        {
+          "description": "How would staff stop further misuse of member information without losing records needed for investigation?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.a.1.d"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Containment and preservation checklist — A completed exercise checklist with fictional events, timestamps and roles. Exclude account numbers and records.",
+          "steps": [
+            {
+              "description": "Review procedures for choosing monitoring, a freeze or closure and for retaining relevant records.",
+              "title": "R54 · Examine",
+              "uuid": "b70477d0-f155-5470-a70f-6fbfffdad0e2"
+            },
+            {
+              "description": "Simulate a freeze on a fictitious account and confirm that earlier events remain available for review.",
+              "title": "R54 · Exercise",
+              "uuid": "e51c1d4c-286c-5f98-85ca-b1b915bd71f2"
+            }
+          ],
+          "title": "App. B II.A.1.d · Containment and evidence preservation",
+          "uuid": "4ca5a38d-b61f-529c-8d9b-f38c0851a6b6"
+        },
+        {
+          "description": "Who decides whether members should receive notice, and what facts would lead to that decision?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.a.1.e"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Member notice decision record — Two simulated decisions showing the reasoning and approving role, without recipient lists or case data.",
+          "steps": [
+            {
+              "description": "Check that the response plan links the investigation outcome to a documented notice decision.",
+              "title": "R55 · Examine",
+              "uuid": "c286a2ca-44a0-54fc-b170-4d62b07e2182"
+            },
+            {
+              "description": "Compare two fictional cases with different likelihoods of misuse. Ask the reviewer to explain each notice decision.",
+              "title": "R55 · Exercise",
+              "uuid": "ae12020f-6203-56f4-b282-fb4b518a07ad"
+            }
+          ],
+          "title": "App. B II.A.1.e · Member notice where warranted",
+          "uuid": "789bee2c-95bb-56e0-b8c0-1f6421a90d13"
+        },
+        {
+          "description": "If a provider handles notice on your behalf, how do you verify that members and regulators receive the appropriate communications?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.ii.a.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Delegated notice responsibility matrix — A sample matrix using role titles and mock confirmation times. Omit identities, addresses and live notices.",
+          "steps": [
+            {
+              "description": "Compare the model contract with the response plan for authority to notify members or regulators on the credit union’s behalf.",
+              "title": "R56 · Examine",
+              "uuid": "51a99af4-199e-55ea-9849-06c556907a45"
+            },
+            {
+              "description": "Simulate a missed provider handoff and ask the credit union lead to demonstrate the fallback notification process.",
+              "title": "R56 · Exercise",
+              "uuid": "9df658be-5a09-53ac-8f61-a453d7544814"
+            }
+          ],
+          "title": "App. B II.A.2 · Notification responsibility for service provider incidents",
+          "uuid": "f0ba3436-31de-53af-b99d-c753b1f6c9ba"
+        },
+        {
+          "description": "How do you promptly investigate possible misuse after unauthorized access to sensitive information and decide when to notify affected members?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.iii.a"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Investigation and notice timeline — A fictional timeline showing the misuse finding, written delay request, review date and release for notice. Omit actual correspondence.",
+          "steps": [
+            {
+              "description": "Check that a delay depends on a written law enforcement request explaining interference with a criminal investigation.",
+              "title": "R57 · Examine",
+              "uuid": "07a6e9dc-f0b0-5f4d-ba8d-c8d601554277"
+            },
+            {
+              "description": "Compare a verbal request with a fictional written one. Show how notice resumes promptly once it no longer interferes.",
+              "title": "R57 · Exercise",
+              "uuid": "914a33f9-dbf6-5738-840a-61dcd3168e15"
+            }
+          ],
+          "title": "App. B III.A · Investigation, member notice and law enforcement delay",
+          "uuid": "30dc81df-e694-5b79-b0bb-8b6d221fd845"
+        },
+        {
+          "description": "If records show which files were accessed but not whose data was read, how do you decide which members receive notice?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.iii.a.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Recipient scope worksheet — Two synthetic examples with file counts, affected group totals and reasons for inclusion. Use no member identifiers.",
+          "steps": [
+            {
+              "description": "Review the recipient selection procedure for precise records, missing detail and the assessment of misuse risk.",
+              "title": "R58 · Examine",
+              "uuid": "c25f529f-0da7-5db4-8257-7a6db16af5fe"
+            },
+            {
+              "description": "Compare precise and incomplete logs. If misuse is reasonably possible and individuals cannot be identified, check that the whole affected group is included.",
+              "title": "R58 · Exercise",
+              "uuid": "d23efde0-70db-59e4-9cb9-e0c0f408bce0"
+            }
+          ],
+          "title": "App. B III.A.2 · Determine affected members",
+          "uuid": "32d1f739-8137-5c58-878b-3b90336c8b85"
+        },
+        {
+          "description": "Could a member quickly identify what happened, which information was involved, what you did to protect it and where to call for help?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.iii.b.1"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Member notice template — An unaddressed mock notice with contact placeholders and a checklist showing which optional resources fit the scenario.",
+          "steps": [
+            {
+              "description": "Review the template for prominent wording and when to add statement checks, fraud alerts, free credit reports, corrections and FTC guidance.",
+              "title": "R59 · Examine",
+              "uuid": "1762d7b8-9af2-5649-99af-e688f3424b00"
+            },
+            {
+              "description": "Ask a reader to find the immediate steps and, where relevant, how to report identity theft using the FTC website or toll-free number.",
+              "title": "R59 · Exercise",
+              "uuid": "5092109c-a541-5c2a-85a9-8659b8f252b9"
+            }
+          ],
+          "title": "App. B III.B.1 · Notice content and conditional additional items",
+          "uuid": "607d8baa-8fde-59fb-8a5a-23554a3df8a5"
+        },
+        {
+          "description": "If many members will receive a notice listing credit bureau contacts, how do you decide whether to alert the nationwide agencies in advance?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.iii.b.2"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Advance outreach checklist — A fictional notification plan showing audience size, whether bureau contacts appear and the proposed sequence. Omit recipient data.",
+          "steps": [
+            {
+              "description": "Inspect the release checklist for the two conditions and a place to record the outreach decision.",
+              "title": "R60 · Examine",
+              "uuid": "476e69bc-f41d-5c76-a408-271e0074ba6f"
+            },
+            {
+              "description": "Compare mock notices with and without bureau contacts. Ask when staff would consider advance outreach and why.",
+              "title": "R60 · Exercise",
+              "uuid": "8b65384f-83d2-5b74-b791-d1c67f8577a1"
+            }
+          ],
+          "title": "App. B III.B.2 · Consider advance notice to consumer reporting agencies",
+          "uuid": "0854011d-4154-55a0-8c28-17c1b125d398"
+        },
+        {
+          "description": "How do you select a channel likely to reach an affected member, especially when email validity or electronic consent is uncertain?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ncua-748.b.iii.c"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Notice delivery decision table — A synthetic matrix of consent, address validity, delivery outcomes and fallback channels. Exclude all contact details.",
+          "steps": [
+            {
+              "description": "Examine the channel selection rules and how staff handle bounced email or returned mail.",
+              "title": "R61 · Examine",
+              "uuid": "b83d332b-77a3-561d-af5d-235ddf277e65"
+            },
+            {
+              "description": "Use mock delivery flags to test a valid email with consent, a missing consent flag and a failed delivery. Trace the fallback choice.",
+              "title": "R61 · Exercise",
+              "uuid": "f33df4a4-bc6e-56cb-80b3-6a610f276e9b"
+            }
+          ],
+          "title": "App. B III.C · Methods of delivering member notice",
+          "uuid": "73a20eba-4b6f-58e9-90e6-6482d36bb1d9"
+        }
+      ]
+    },
+    "metadata": {
+      "last-modified": "2026-12-23T20:08:00Z",
+      "links": [
+        {
+          "href": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-21/title-12.xml?part=748",
+          "text": "12 CFR Part 748 · eCFR XML snapshot"
+        }
+      ],
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "source-as-of",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "2026-12-21"
+        },
+        {
+          "name": "source-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "197abfd76839ccb219eb8720b788e20e02b066f805a41ff3fc7b12ea16ae06f7"
+        },
+        {
+          "name": "status",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "unofficial-draft"
+        }
+      ],
+      "remarks": "Independent BreachSAFE review aid. Appendix guidance and editorial prompts are distinct from regulatory text. No credit union has been assessed. SCF links do not establish compliance or equivalent coverage.",
+      "title": "Part 748 · readiness review plan",
+      "version": "2026.12.23-draft.1"
+    },
+    "reviewed-controls": {
+      "control-selections": [
+        {
+          "include-controls": [
+            {
+              "control-id": "ncua-748.0.a"
+            },
+            {
+              "control-id": "ncua-748.0.b.1"
+            },
+            {
+              "control-id": "ncua-748.0.b.2"
+            },
+            {
+              "control-id": "ncua-748.0.b.3"
+            },
+            {
+              "control-id": "ncua-748.0.b.4"
+            },
+            {
+              "control-id": "ncua-748.0.b.5"
+            },
+            {
+              "control-id": "ncua-748.0.c"
+            },
+            {
+              "control-id": "ncua-748.1.a"
+            },
+            {
+              "control-id": "ncua-748.1.b"
+            },
+            {
+              "control-id": "ncua-748.1.c"
+            },
+            {
+              "control-id": "ncua-748.1.d.1.i"
+            },
+            {
+              "control-id": "ncua-748.1.d.1.ii"
+            },
+            {
+              "control-id": "ncua-748.1.d.1.iii"
+            },
+            {
+              "control-id": "ncua-748.1.d.1.iv"
+            },
+            {
+              "control-id": "ncua-748.1.d.2.i"
+            },
+            {
+              "control-id": "ncua-748.1.d.2.ii"
+            },
+            {
+              "control-id": "ncua-748.1.d.3"
+            },
+            {
+              "control-id": "ncua-748.1.d.4"
+            },
+            {
+              "control-id": "ncua-748.1.d.5"
+            },
+            {
+              "control-id": "ncua-748.2.b.1"
+            },
+            {
+              "control-id": "ncua-748.2.b.2"
+            },
+            {
+              "control-id": "ncua-748.2.c.1"
+            },
+            {
+              "control-id": "ncua-748.2.c.2"
+            },
+            {
+              "control-id": "ncua-748.2.c.3"
+            },
+            {
+              "control-id": "ncua-748.2.c.4"
+            },
+            {
+              "control-id": "ncua-748.a.ii.a"
+            },
+            {
+              "control-id": "ncua-748.a.ii.b"
+            },
+            {
+              "control-id": "ncua-748.a.iii.a.1"
+            },
+            {
+              "control-id": "ncua-748.a.iii.a.2"
+            },
+            {
+              "control-id": "ncua-748.a.iii.b.1"
+            },
+            {
+              "control-id": "ncua-748.a.iii.b.2"
+            },
+            {
+              "control-id": "ncua-748.a.iii.b.3"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.a"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.b"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.c"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.d"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.e"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.f"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.g"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.1.h"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.2"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.3"
+            },
+            {
+              "control-id": "ncua-748.a.iii.c.4"
+            },
+            {
+              "control-id": "ncua-748.a.iii.d.1"
+            },
+            {
+              "control-id": "ncua-748.a.iii.d.2"
+            },
+            {
+              "control-id": "ncua-748.a.iii.d.3"
+            },
+            {
+              "control-id": "ncua-748.a.iii.e"
+            },
+            {
+              "control-id": "ncua-748.a.iii.f"
+            },
+            {
+              "control-id": "ncua-748.b.ii.i"
+            },
+            {
+              "control-id": "ncua-748.b.ii.ii"
+            },
+            {
+              "control-id": "ncua-748.b.ii.a.1.a"
+            },
+            {
+              "control-id": "ncua-748.b.ii.a.1.b"
+            },
+            {
+              "control-id": "ncua-748.b.ii.a.1.c"
+            },
+            {
+              "control-id": "ncua-748.b.ii.a.1.d"
+            },
+            {
+              "control-id": "ncua-748.b.ii.a.1.e"
+            },
+            {
+              "control-id": "ncua-748.b.ii.a.2"
+            },
+            {
+              "control-id": "ncua-748.b.iii.a"
+            },
+            {
+              "control-id": "ncua-748.b.iii.a.2"
+            },
+            {
+              "control-id": "ncua-748.b.iii.b.1"
+            },
+            {
+              "control-id": "ncua-748.b.iii.b.2"
+            },
+            {
+              "control-id": "ncua-748.b.iii.c"
+            }
+          ]
+        }
+      ]
+    },
+    "tasks": [
+      {
+        "associated-activities": [
+          {
+            "activity-uuid": "4035ff93-437c-5100-be2e-93845c3a012c",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "f523100e-a3a9-5dfc-a318-ebc1bea85409",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "a3fd206d-64a7-5975-aceb-ff480518f734",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "5a8fafb2-6492-5844-a48c-a475878a6851",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "87baa21c-2323-55ae-abe7-db18a8a777dc",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "3ebfdd19-dfe9-577d-a628-0add315350b6",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e3797ebf-78cd-5b69-8149-465d2b9528f6",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "3bef609b-665c-50cf-a8d4-0e9a355627bc",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "a437a462-cddb-5858-9173-5bfe1d62855e",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "73054f07-dc98-5c31-bd69-3a627a4e5f0a",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "c4c522e3-87c6-540e-a1f0-55d3c9f149d0",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "17da31f3-2a43-5afe-8f81-ac4c626f080a",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e439933f-9970-560e-a3d8-a04d96bd5221",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "cfd4c89f-32cc-5da1-a886-7b5bc45e685e",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "f080619b-2add-5c2a-abe7-56f597a6415b",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "b0af30f1-74ba-5689-bfbf-6db166c1693d",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "cd16595f-248c-5372-ad11-88f574ff111d",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4abc073b-30dd-52d6-a27f-b166b12b5859",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "5a119dee-774a-591f-8ee2-71637c2a6f4e",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "da3318e0-07ca-50db-9bae-95e88ae7c5e0",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "63f2b0ad-113b-5278-9e73-5afeeaa8ca06",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "c5463994-6c21-552e-a0b2-f839f59de1fd",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e8e8a1ec-fe4a-5c07-8719-88055e3bba75",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "7976a763-bf8e-53c8-9a83-9288bcc6ad57",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "032e9f91-8b66-5f25-9c73-bd08b0bc0317",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "1e0a0663-42db-5827-9cb9-1efeea0af5cc",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "ef6ad337-97d1-53e3-ae8e-569e0367cf6c",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6ae2cc0e-1c13-5616-83af-ff8a02621cd9",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "0cb2ee0d-bcc5-580c-8f8f-39f21555217b",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "82bd02a7-cd07-5325-859f-7d7fd641cea0",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "0a898b13-47f9-5f9f-b8c0-20d6834b5512",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "7ae27e14-76de-5cf5-b9b1-b6c5482fa973",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "720d4e83-228f-58d7-b173-02eedb66194a",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4aef8519-ef22-5f1f-a47e-17a49575a845",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "9d1cf9b1-6fff-570d-aac7-0e20f3d121c3",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "b3ae5ab4-5f76-59f1-b1d7-21d86779e0a2",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "b83f00e1-46ba-5779-b798-f9576ba79049",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "d6abdb50-8109-5f57-9888-52d73ed0dca7",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "1c88ef28-364d-5e42-b62a-21ee5b2d70f4",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "d37ccd23-8fb1-5ee5-8d00-6b5460259e61",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "c074c054-ec30-5fda-8080-bbb8cba36f6e",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4ef0f5c3-18fc-5d50-966d-0dc95537d844",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "2676036a-f650-59a3-9836-c7c47fcfb3fa",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "91630e54-a1f1-5e4b-bc99-9e3b934f621d",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "61fcd6c6-e00f-5987-8f85-efbd00fea636",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "b9d5e485-e0d7-5378-8d63-7ab36923113f",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "63f7abd7-d19f-55fc-9dbf-e0a852435da5",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "1c61a7e2-2dee-57d2-8249-0831d84172e2",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "3cb961d2-c6ca-51c6-b64a-ae755951d60f",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "d8da48c0-9209-56e7-937a-0d543dbf88a5",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "47defc84-5339-54af-b5d7-aa030bbb2318",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "26e25b45-0857-58e2-9a36-0c3465ee0f25",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "fa072197-e272-57e8-b686-c9e09a5298ff",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4ca5a38d-b61f-529c-8d9b-f38c0851a6b6",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "789bee2c-95bb-56e0-b8c0-1f6421a90d13",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "f0ba3436-31de-53af-b99d-c753b1f6c9ba",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "30dc81df-e694-5b79-b0bb-8b6d221fd845",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "32d1f739-8137-5c58-878b-3b90336c8b85",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "607d8baa-8fde-59fb-8a5a-23554a3df8a5",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "0854011d-4154-55a0-8c28-17c1b125d398",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          },
+          {
+            "activity-uuid": "73a20eba-4b6f-58e9-90e6-6482d36bb1d9",
+            "subjects": [
+              {
+                "include-all": {},
+                "type": "component"
+              }
+            ]
+          }
+        ],
+        "description": "Check citations, SCF targets, prompts and evidence requests. Leave operational steps pending until an authorized review.",
+        "title": "Reconcile review materials before assessing implementation",
+        "type": "action",
+        "uuid": "f722bdd7-9f74-59cd-88b9-1782155d9354"
+      }
+    ],
+    "uuid": "4878313d-540e-5685-bc85-e574a02cbec6"
+  }
+}

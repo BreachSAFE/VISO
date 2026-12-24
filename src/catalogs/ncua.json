@@ -1,18 +1,20 @@
 {
-  "edition": "2026-12-21",
-  "oscal": "1.2.3",
-  "catalogs": {
-    "full": {
-      "file": "NCUA Part 748 - English (en-US)/JSON/oscal-catalog-2026.12.21.json",
-      "sha256": "5d585bf6769f40a5217bb3abdc6f65523296abbfeed8104dbcf2cfd76e58793b",
-      "controls": 61
-    },
-    "cyber": {
-      "file": "NCUA Part 748 - English (en-US)/JSON/oscal-cyber-resolved-catalog-2026.12.21.json",
-      "sha256": "1495c9458ade611cba78d3d5cf993b78668b0fc3f6b17600e5ba17f4eaae3ff2",
-      "controls": 42
-    }
-  },
   "repo": "BreachSAFE/breachsafe-oscal-ncua",
-  "revision": "f64cd7aaab78d5b8ce9c956f7893ea728790781c"
+  "revision": "f64cd7aaab78d5b8ce9c956f7893ea728790781c",
+  "edition": "2026-12-21",
+  "files": {
+    "LICENSE.txt": "8b2d8f7f93bf1dabd590320c526d2580f1da82e03625394b39e1d94496c69ccb",
+    "NCUA Part 748 - English (en-US)/CSV/NCUA-review.csv": "a70d6db43d8cf7ec1d68bd6a3398f10fd870f3aa82afe253ef4e90e2c795cf46",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-assessment-plan-2026.12.21.json": "4ef22537757d13e6b5e8a120c21cf75d21d3f26830382ce93921fc7d6733fef7",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-assessment-results-2026.12.21.json": "f6c0045b61f1adfe3a6bc8e51b02ad5a1887c3069e18834b21da9d0c4f57db8d",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-catalog-2026.12.21.json": "5d585bf6769f40a5217bb3abdc6f65523296abbfeed8104dbcf2cfd76e58793b",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-cyber-profile-2026.12.21.json": "6ebaee5c9e0154ec20509dc056a6a6c331088658429b255266c906c25fd0a890",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-cyber-resolved-catalog-2026.12.21.json": "1495c9458ade611cba78d3d5cf993b78668b0fc3f6b17600e5ba17f4eaae3ff2",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-mapping-2026.12.21.json": "f6634922d7665692d70e264ad70454c4a8875f4a1968f9c9ce6a492370691123",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-profile-2026.12.21.json": "cc73e1ca07d40b66518dd281844a0e1ce356cbdde3e8a5674b4bfcfa72a5b45b",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-resolved-catalog-2026.12.21.json": "cb0b4514a418f6919c3dea5a4ed344d9218c6ac110f843bb495a820ffbce49bb",
+    "NCUA Part 748 - English (en-US)/JSON/oscal-ssp-2026.12.21.json": "a4fee110bac3f9bf0deb8555b4af1a45244658b907188f5187f48de433397b9f",
+    "pack.json": "d84cfb1b2f661b0f1c111d5a7befb21bd55e9a68f8d0d7ff08d0e023a5221942",
+    "sources/catalog-notices.txt": "1126e000d99d7197e8812f778873845a9767168ec0daa7ec398ecdda7f54ec90"
+  }
 }

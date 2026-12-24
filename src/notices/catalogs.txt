@@ -1,10 +1,7 @@
-BreachSAFE VISO · Software terms
-
-The catalog licenses below apply to reference material. VISO application
-files marked PolyForm-Noncommercial-1.0.0 are governed by the terms at
-https://polyformproject.org/licenses/noncommercial/1.0.0/
-
 OSCAL reference indexes
+
+The following terms apply to reference content independently of the
+VISO application license.
 
 BreachSAFE indexed identifiers, titles, groups and selected source parts from
 the original catalogs. Active indexes include available statements, guidance,
@@ -47,7 +44,7 @@ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
 CUSP Fedora · ComplianceAsCode test data · Apache License 2.0
 https://github.com/ComplianceAsCode/oscal-content
-https://github.com/BreachSAFE/VISO-OSS/blob/main/docs/reference/oscal-catalog-audit.csv
+https://github.com/BreachSAFE/VISO/blob/main/docs/reference/oscal-catalog-audit.csv
 
 Australian ISM and Assessment evidence guide for enterprise IT (E4EIT)
 Australian Signals Directorate, Australian Cyber Security Centre

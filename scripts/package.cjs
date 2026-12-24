@@ -1,11 +1,26 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { zipSync } = require("fflate");
+const { version } = require("../package.json");
 const { createHash } = require("node:crypto");
 const { join, basename } = require("node:path");
-const { viewerHTML } = require("../src/build.cjs");
+const { viewerHTML, releaseNotices } = require("../src/build.cjs");
 const { bundledCatalogs } = require("../src/bundled-catalogs.js");
+
+// The tour must also work when downloaded without the source tree.
+function standaloneTour() {
+  const mime = { png: "image/png", svg: "image/svg+xml", woff2: "font/woff2" };
+  const source = fs.readFileSync("docs/tutorials/viso-tour.html", "utf8");
+  const tour = source.replace(/\.\.\/(?:\.\.\/src\/(?:fonts|brand)|images)\/[\w-]+\.(png|svg|woff2)/g,
+    (file, ext) => {
+      const data = fs.readFileSync(join("docs/tutorials", file)).toString("base64");
+      return "data:" + mime[ext] + ";base64," + data;
+    });
+  assert.doesNotMatch(tour, /(?:src="|url\()(?!data:)/, "Tour includes an external file");
+  return tour;
+}
 
 // Only distribute the named synthetic examples and an empty private evidence bundle.
 // Never walk a working directory for assessments, local catalogs or packs.
@@ -21,15 +36,28 @@ async function main() {
   assert.equal(payload.library.filter(c => !c.historical).length, 46);
   assert.equal(payload.library.filter(c => c.sourceUrl).length, 37);
 
-  const assets = new Map([["BreachSAFE-Compliance-Viewer.html", html]]);
+  const viewer = "BreachSAFE-Compliance-Viewer.html";
+  const assets = new Map([
+    [viewer, html],
+    ["VISO-financial-OSCAL.zip", Buffer.from(payload.financialZip, "base64")],
+  ]);
   for (const path of [
     "docs/tutorials/example.cdx.json",
     "docs/tutorials/example.sbom.json",
     "docs/tutorials/example-gap.cdx.json",
     "docs/tutorials/example-assessment.json",
-    "LICENSE.txt",
-    "NOTICE",
+    ...releaseNotices.map(([, file]) => file),
   ]) assets.set(basename(path), fs.readFileSync(path));
+
+  assets.set("BreachSAFE-VISO-tour.html", standaloneTour());
+  for (const [, file] of releaseNotices) {
+    assert(payload.licenses.includes(assets.get(basename(file)).toString()), "Missing embedded " + file);
+  }
+
+  const portable = Object.fromEntries(Array.from(assets, ([name, data]) => [name, Buffer.from(data)]));
+  assets.set("BreachSAFE-VISO-" + version + ".zip", zipSync(portable, { mtime: new Date(2000, 0, 1) }));
+  if (process.argv.includes("--installers"))
+    require("./installers.cjs")(assets, viewer, releaseNotices.map(([, path]) => basename(path)));
 
   fs.mkdirSync("release", { recursive: true });
   for (const name of fs.readdirSync("release")) {

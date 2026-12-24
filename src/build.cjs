@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const path = require("node:path");
 const { bundledCatalogs } = require("./bundled-catalogs.js");
+const { financialSources } = require("./financial-catalogs.js");
 const Ajv = require("ajv");
 const standalone = require("ajv/dist/standalone").default;
 const addFormats = require("ajv-formats");
@@ -31,10 +32,16 @@ const b64 = (f) => fs.readFileSync(file(f)).toString("base64");
 const schema = JSON.parse(read("oscal_assessment-results_schema.json"));
 const oscalVersion = schema.$id.match(/\/oscal\/(\d+\.\d+\.\d+)\//)?.[1];
 if (!oscalVersion) throw Error("Missing version in OSCAL schema ID");
+// Shared by the offline viewer and the release allowlist.
+const releaseNotices = [
+  ["VISO application terms", "LICENSE"],
+  ["Attribution and scope", "NOTICE"],
+  ["Apache License 2.0 · upstream components", "LICENSES/Apache-2.0.txt"],
+];
 const notices = [
+  ...releaseNotices.map(([title, file]) => [title, "../" + file]),
   ["OPA/Wasm SDK", "../node_modules/@open-policy-agent/opa-wasm/LICENSE"],
   ["OSCAL catalog sources and licenses", "notices/catalogs.txt"],
-  ["Apache License 2.0 · community catalog structures", "../LICENSE.txt"],
   ["fflate · browser ZIP export", "../node_modules/fflate/LICENSE"],
   [
     "IBM Carbon icons · BreachSAFE community links",
@@ -85,7 +92,7 @@ function community() {
     [
       ContainerSoftware20,
       "BreachSAFE on Docker Hub",
-      "https://hub.docker.com/r/breachsafe/compliance-viewer",
+      "https://hub.docker.com/r/breachsafe/viso",
     ],
     [
       LogoPython20,
@@ -206,7 +213,7 @@ async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
       read("assess.js") +
       "\n" + read("scope.js") + "\n" + read("start.js") +
       "\n" + read("launch.js") + "\nrender()",
-    DATA: JSON.stringify({ reviewSources: groupIndex.reviewSources, bundle, licenses, library, examples, oscalVersion }).replaceAll(
+    DATA: JSON.stringify({ financialZip: financialSources().zip.toString("base64"), reviewSources: groupIndex.reviewSources, bundle, licenses, library, examples, oscalVersion }).replaceAll(
       "<",
       "\\u003c"
     ),
@@ -223,7 +230,7 @@ async function viewerHTML(bundle = {}, extra = [], starter, demo = false) {
   });
 }
 // The standard build always starts with an empty evidence bundle.
-module.exports = { viewerHTML };
+module.exports = { viewerHTML, releaseNotices };
 if (require.main === module) {
   if (process.argv[2] === "--prepared") {
     const bundle = JSON.parse(fs.readFileSync(0, "utf8"));

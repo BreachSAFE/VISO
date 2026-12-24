@@ -1,0 +1,110 @@
+{
+  "profile": {
+    "imports": [
+      {
+        "href": "oscal-catalog-2026.12.21.json",
+        "include-controls": [
+          {
+            "with-ids": [
+              "ncua-748.0.a",
+              "ncua-748.0.b.1",
+              "ncua-748.0.b.2",
+              "ncua-748.0.b.3",
+              "ncua-748.0.b.4",
+              "ncua-748.0.b.5",
+              "ncua-748.0.c",
+              "ncua-748.1.a",
+              "ncua-748.1.b",
+              "ncua-748.1.c",
+              "ncua-748.1.d.1.i",
+              "ncua-748.1.d.1.ii",
+              "ncua-748.1.d.1.iii",
+              "ncua-748.1.d.1.iv",
+              "ncua-748.1.d.2.i",
+              "ncua-748.1.d.2.ii",
+              "ncua-748.1.d.3",
+              "ncua-748.1.d.4",
+              "ncua-748.1.d.5",
+              "ncua-748.2.b.1",
+              "ncua-748.2.b.2",
+              "ncua-748.2.c.1",
+              "ncua-748.2.c.2",
+              "ncua-748.2.c.3",
+              "ncua-748.2.c.4",
+              "ncua-748.a.ii.a",
+              "ncua-748.a.ii.b",
+              "ncua-748.a.iii.a.1",
+              "ncua-748.a.iii.a.2",
+              "ncua-748.a.iii.b.1",
+              "ncua-748.a.iii.b.2",
+              "ncua-748.a.iii.b.3",
+              "ncua-748.a.iii.c.1.a",
+              "ncua-748.a.iii.c.1.b",
+              "ncua-748.a.iii.c.1.c",
+              "ncua-748.a.iii.c.1.d",
+              "ncua-748.a.iii.c.1.e",
+              "ncua-748.a.iii.c.1.f",
+              "ncua-748.a.iii.c.1.g",
+              "ncua-748.a.iii.c.1.h",
+              "ncua-748.a.iii.c.2",
+              "ncua-748.a.iii.c.3",
+              "ncua-748.a.iii.c.4",
+              "ncua-748.a.iii.d.1",
+              "ncua-748.a.iii.d.2",
+              "ncua-748.a.iii.d.3",
+              "ncua-748.a.iii.e",
+              "ncua-748.a.iii.f",
+              "ncua-748.b.ii.i",
+              "ncua-748.b.ii.ii",
+              "ncua-748.b.ii.a.1.a",
+              "ncua-748.b.ii.a.1.b",
+              "ncua-748.b.ii.a.1.c",
+              "ncua-748.b.ii.a.1.d",
+              "ncua-748.b.ii.a.1.e",
+              "ncua-748.b.ii.a.2",
+              "ncua-748.b.iii.a",
+              "ncua-748.b.iii.a.2",
+              "ncua-748.b.iii.b.1",
+              "ncua-748.b.iii.b.2",
+              "ncua-748.b.iii.c"
+            ]
+          }
+        ]
+      }
+    ],
+    "merge": {
+      "as-is": true
+    },
+    "metadata": {
+      "last-modified": "2026-12-23T20:08:00Z",
+      "links": [
+        {
+          "href": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-21/title-12.xml?part=748",
+          "text": "12 CFR Part 748 · eCFR XML snapshot"
+        }
+      ],
+      "oscal-version": "1.2.3",
+      "props": [
+        {
+          "name": "source-as-of",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "2026-12-21"
+        },
+        {
+          "name": "source-sha256",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "197abfd76839ccb219eb8720b788e20e02b066f805a41ff3fc7b12ea16ae06f7"
+        },
+        {
+          "name": "status",
+          "ns": "https://breachsafe.ai/ns/oscal",
+          "value": "unofficial-draft"
+        }
+      ],
+      "remarks": "Independent BreachSAFE review aid. Appendix guidance and editorial prompts are distinct from regulatory text. No credit union has been assessed. SCF links do not establish compliance or equivalent coverage.",
+      "title": "NCUA Part 748 · Full review",
+      "version": "2026.12.23-draft.1"
+    },
+    "uuid": "68b8e983-3e59-5731-aa96-4e248c948aab"
+  }
+}

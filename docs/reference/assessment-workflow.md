@@ -1,18 +1,23 @@
 # Assessment workflow and OSCAL terms
 
-**Contents**
+Look up the meaning of each VISO indicator, the data behind it and the review action it enables.
 
-1. [Interpret imported findings](#interpret-imported-findings)
-2. [Read a control](#read-a-control)
-3. [Record a control decision](#record-a-control-decision)
-4. [Review summary and follow-up](#review-summary-and-follow-up)
-5. [Filter the control list](#filter-the-control-list)
-6. [Keep the correct artifact](#keep-the-correct-artifact)
-7. [Maintain the indexes](#maintain-the-indexes)
+## Table of contents
+
+1. [From setup to results](#from-setup-to-results)
+2. [Interpret imported findings](#interpret-imported-findings)
+3. [Read a control](#read-a-control)
+4. [Record a control decision](#record-a-control-decision)
+5. [Review summary and follow-up](#review-summary-and-follow-up)
+6. [Filter the control list](#filter-the-control-list)
+7. [Keep the correct artifact](#keep-the-correct-artifact)
+8. [Maintain the indexes](#maintain-the-indexes)
+
+## From setup to results
 
 Start or resume a framework review to use **Controls**, **Evidence**, **Remediation** and **Results**. **New** keeps existing work in the same tab. Return to **Dashboard** to switch assessments. To continue after a reload, save each assessment first and use **New → Open saved assessment** to reopen its ZIP.
 
-A framework supplies requirements. A file supplies evidence. A reviewer decides what the evidence supports. Keep these three questions separate when interpreting the viewer.
+Read the first four rows in setup order. The other rows show where the subject, evidence and decisions appear after you start.
 
 | Viewer | OSCAL concept | Meaning in this build |
 | --- | --- | --- |
@@ -52,7 +57,7 @@ Choose **NIST SP 800-53 Rev. 5**, leave **Add evidence** empty and start the rev
 * **Assessment objectives** lists the six objectives from the [NIST catalog](https://github.com/usnistgov/oscal-content/blob/v1.6.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json). **Assessment methods** describes what to examine, whom to interview and what to test. These sections describe proposed work. Opening them creates no evidence or findings.
 * Open **How this was checked** for the rule, field paths and digests when an inventory check ran. Record your decision, reviewer and rationale, then attach any supporting files. Export the review draft or ZIP before refreshing. The draft preserves step IDs, rule links and recorded step decisions. The ZIP also contains the files.
 
-In SCF reviews, **Assessment steps** comes from the assessment plan. The collapsed row counts each step once. **Present** means all matching checks passed, **gap** means at least one failed, and **manual** means there was no field result. Expand the row to distinguish **No linked check** from **No inventory result**. The counts describe inventory coverage even after you record a decision. **Control statement** shows the catalog's review cadence when supplied. **Guidance** separates implementation suggestions from maturity criteria. Neither is evidence that the organization meets a requirement.
+In SCF reviews, the assessment plan supplies the **Assessment steps**. The collapsed row counts each step once. **Present** means all matching checks passed, **gap** means at least one failed, and **manual** means there was no field result. Expand the row to distinguish **No linked check** from **No inventory result**. The counts describe inventory coverage even after you record a decision. **Control statement** shows the catalog's review cadence when supplied. **Guidance** separates implementation suggestions from maturity criteria. Neither is evidence that the organization meets a requirement.
 
 ## Record a control decision
 
@@ -70,6 +75,13 @@ An explicit **Needs evidence** or **Not satisfied** step blocks saving the contr
 [OSCAL 1.2.3 Assessment Results](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/) limits a finding's target status to `satisfied` or `not-satisfied`. [NIST SP 800-53A Rev. 5, p. 31](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf#page=42) allows an assessor to document an adverse determination when evidence is insufficient. A pending request alone makes no such determination. The viewer exports manual decisions in the draft and limits OSCAL findings to inventory check objectives.
 
 ## Review summary and follow-up
+
+| Question | Where to look | What the count means |
+| --- | --- | --- |
+| Have we reviewed it? | **Results** | A saved manual decision counts, even if the reviewer still needs evidence. |
+| Does someone need to act? | **Remediation** | A field gap or an open decision can require follow-up. Exclusions stay out of the queue. |
+| Did a check run? | **Results → Inventory evidence** | Passing and failing checks both count as results. |
+| Did we attach support? | **Evidence** | Open a file to confirm its links. A decision can exist without an attachment. |
 
 **Dashboard** counts each active assessment once. It shows one row for the starting framework and one for each additional framework where you save a decision. Browsing another framework leaves those rows and their follow-ups intact. Opening a follow-up returns to the framework where it was recorded. Archiving affects all frameworks in the assessment. Save each framework in its own ZIP. Direct file comparisons and practice examples stay outside this list. **Imported reports** reopens loaded Assessment Results in read-only mode. A linked risk displays the title and status supplied by the same result. No remediation task is created automatically. Manual progress counts saved decisions, including pending and excluded controls. It measures review activity. The follow-up bar compares the number of open items with the largest open count in this tab. Amber identifies open items without an owner.
 
@@ -98,14 +110,14 @@ Status counts reflect the current group, search and summary filter. Each control
 | Marker | Meaning |
 | --- | --- |
 | Red ring · Not started | No inventory result or saved decision. |
-| Amber semicircle · In progress | A field result awaits review, evidence is pending, a satisfied decision lacks a passing check or attachment, or only part of a group or comparison is complete. |
-| Green circle · Complete | Every applicable control and subject has a **Satisfied** decision supported by an attachment or passing field check, with no unresolved field gap. |
+| Amber semicircle · In progress | A passing check awaits review, a reviewer needs evidence, or part of a group or comparison still needs a decision. |
+| Green circle · Complete | Every applicable control and subject has a **Satisfied** decision without a conflicting field gap. A reviewer can save this decision with a rationale and no file. |
 | Gray dash · Out of scope | All subjects or controls here were excluded. These count under **Complete** and keep a separate marker. |
 | Red exclamation · Needs attention | A field gap awaits a decision, a gap conflicts with **Satisfied**, or the reviewer recorded **Not satisfied**. |
 
 Controls and groups use the same priority. Unresolved gaps come first, then **Not satisfied**, **Needs evidence**, other work in progress, untouched controls, completed reviews and exclusions. Ties follow catalog order. Group markers reflect the full group in the assessment scope. Review progress is a viewer indicator and carries no OSCAL determination.
 
-In **Review summary**, use **Inventory evidence** to distinguish passing fields, gaps and controls without a result. A control with **No inventory result** may already have a manual decision. **Unreviewed** means no manual decision has been recorded, even if field checks ran. In Compare a control counts as manually reviewed only after both sides have records.
+In **Results**, expand **Inventory evidence** to distinguish passing fields, gaps and controls without a result. A control with **No inventory result** may already have a manual decision. **Unreviewed** means no manual decision has been recorded, even if field checks ran. In Compare a control counts as manually reviewed only after both sides have records.
 
 ## Keep the correct artifact
 
@@ -120,3 +132,5 @@ The regular build uses the checked-in group and review indexes. The browser deco
 Regeneration requires Node, Python 3 (standard library only), the pinned SCF catalog and assessment plan, and the original `scf-2026.4.xlsx` workbook in the parent of `SCF_OSCAL`. To refresh it, set `SCF_OSCAL` to the SCF 2026.4 source directory and run `node scripts/index-groups.cjs` with the 47 original non-SCF catalog paths as arguments. The command matches source digests, verifies the SCF catalog, plan and workbook separately against the development copy's active control IDs, checks the SCF step mappings and verifies unique group membership. The development copy and the original SCF catalog have distinct UUIDs.
 
 For an explicitly private local preview, run `npm run build` and then `node src/build.cjs --preview /absolute/path/to/inventory.json`. That HTML embeds the named inventory. Keep it local. `npm run package` builds the standard HTML and packages tutorial samples as separate files.
+
+[Return to the handbook](../README.md)

@@ -1,10 +1,14 @@
 # Get started
 
-**Contents**
+Start with a subject and a framework. You can record a manual decision before collecting a single file. To reopen earlier work, go straight to [Open existing work](#open-existing-work).
+
+## Table of contents
 
 1. [Assess your own subject](#assess-your-own-subject)
-2. [Track assessments in this tab](#track-assessments-in-this-tab)
-3. [Open existing work](#open-existing-work)
+2. [Link evidence to a control](#link-evidence-to-a-control)
+3. [Track assessments in this tab](#track-assessments-in-this-tab)
+4. [Open existing work](#open-existing-work)
+5. [Save and resume](#save-and-resume)
 
 ## Assess your own subject
 
@@ -21,15 +25,17 @@ Select **Start assessment**. Without an inventory, every control starts unassess
 
 **Controls** returns to the active assessment. Choose **New** to return to your unfinished setup in this tab. After starting, use the subject menu to switch between reviews. Each new assessment has its own ID, even if you use the same inventory twice. The inventory’s SHA-256 digest identifies the evidence.
 
+## Link evidence to a control
+
 Open **Evidence** to see the files for this assessment. Search by file name, SHA-256, control or reviewer. Choose **Add evidence** to store a supporting file of any type. Open its row to preview or download it, then choose **Link to control**. Select the control, record the decision and choose **Save & Exit**. Closing the drawer cancels the edit. **Save & Next** continues through a filtered queue when another item follows.
 
 The browser can preview common images and text, list ZIP entries and display PDFs when the built-in PDF reader is enabled. The original download keeps all bytes. Each assessment ZIP includes unlinked assessment files as well as the files linked to controls in the exported scope.
 
 ## Track assessments in this tab
 
-Open **Dashboard**. Select a subject or its progress bar to open **Results**. Select the open count to see **Remediation**. Select **Overdue** or **Unassigned** to narrow the queue. Open a row, set the owner and due date, then select **Save & Exit**. The open count stays the same until you resolve the issue.
+Open **Dashboard**. Select a subject or its progress bar to open **Results**. Select the open count to see **Remediation**. Select **Overdue** or **Unassigned** to narrow the queue. Open a row, set the owner and due date, then select **Save & Exit**. Assigning an owner leaves the item open. Check **Unassigned** to confirm it left that queue.
 
-Use **Export → Save assessment (.zip)** on **Controls**, **Evidence**, **Remediation** or **Results** for each assessment you want to keep. The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
+The archive icon moves a review to **Archived in this tab** until you restore it. Reloading clears both active and archived assessments. Choose **New → Open saved assessment** to bring a saved assessment back.
 
 ## Open existing work
 
@@ -47,6 +53,8 @@ Use **Add evidence** for supporting files and imports. Supporting files share 20
 
 **Remove** clears the corresponding file and keeps your scope. Opening a report, catalog or pair leaves this setup. During a review, **Open files…** in the subject menu opens other sources. To attach a PDF, screenshot or other supporting file to a specific control, open that control and select **Add evidence**.
 
+## Save and resume
+
 Choose **Export → Save assessment (.zip)** before you refresh or close the tab. Keep the ZIP private. It includes every supporting file added during setup, even if you never linked it to a control. Choose **Open saved assessment** on the setup page, select the original ZIP and choose **Resume assessment**. This restores your scope, decisions, owners and attachments in a separate assessment. The viewer reruns checks on the included inventory. If you used a local catalog, import the exact original file in Catalogs first.
 
-[File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)
+[Handbook](../README.md) · [File types](../reference/oscal-models.md) · [Verify an export](verify-exports.md) · [How-to guides](README.md)

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
-// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // History holds navigation keys only. Never serialize evidence, searches or subject names.
 function reviewSection(route, review) {
   return route === "remediation" || route === "summary" || (route === "proof" && review);

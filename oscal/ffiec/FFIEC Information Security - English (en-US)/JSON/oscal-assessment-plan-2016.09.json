@@ -1,0 +1,3367 @@
+{
+  "assessment-plan": {
+    "uuid": "f473a973-7e67-55fe-b40e-d57a87182eb4",
+    "metadata": {
+      "title": "FFIEC · Information Security · Review plan",
+      "last-modified": "2026-12-23T20:44:00Z",
+      "version": "2026.12.23-draft.1",
+      "oscal-version": "1.2.3",
+      "links": [
+        {
+          "href": "https://ithandbook.ffiec.gov/media/swzjlcxk/ffiec_itbooklet_informationsecurity.pdf",
+          "text": "FFIEC IT Examination Handbook Information Security — Appendix A: Examination Procedures"
+        }
+      ],
+      "remarks": "Independent review aid. Select procedures according to scope. Questions, suggested actions and narrative links are editorial. No institution has been assessed."
+    },
+    "import-ssp": {
+      "href": "oscal-ssp-2016.09.json"
+    },
+    "local-definitions": {
+      "activities": [
+        {
+          "uuid": "638a096a-1f2e-510d-b179-e97b2bb9c757",
+          "title": "1.1 · Prior review issues",
+          "description": "Which issues from earlier reviews still affect this examination?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "151d13f0-60bf-5172-8d76-4c8c629f0de1",
+              "title": "1.1 · Examine",
+              "description": "Compare one open and one closed issue across report types and explain which ones need follow-up."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-01-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional issue register with report type, date, status and owner role."
+        },
+        {
+          "uuid": "a7c5ab63-207f-5c6b-8463-bb7217c257e8",
+          "title": "1.2 · Corrective action follow-up",
+          "description": "How did management show that the underlying cause was addressed on time?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "e7b4450c-d5f6-5f38-8c0c-aacaf651830c",
+              "title": "1.2 · Examine",
+              "description": "Trace one late action to its cause and confirm whether the closure check addressed that cause."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-01-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A mock corrective action record with planned and actual dates and a closure note."
+        },
+        {
+          "uuid": "1587ac6a-ba99-59dd-a6a4-0ea965ea14f3",
+          "title": "1.3 · Changes since the last review",
+          "description": "Which changes in services, staffing or suppliers could change the review scope?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "82f4aabb-e43c-5b5d-9808-0711069cd8e4",
+              "title": "1.3 · Examine",
+              "description": "Reconcile the change summary with a mock management interview and record any scope adjustments."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-01-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional change summary with product, provider and role changes and a blank intake form."
+        },
+        {
+          "uuid": "47970d58-8914-5a01-8508-642469bd98bf",
+          "title": "1.4 · Complexity and reliance on providers",
+          "description": "What makes this environment complex enough to warrant a deeper review?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "a5abaf67-b885-5262-8865-1b9d4e02d829",
+              "title": "1.4 · Examine",
+              "description": "Select a changed service and trace how reliance on providers affected the proposed scope."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-01-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional service inventory showing criticality, external dependencies and recent changes."
+        },
+        {
+          "uuid": "6fe92300-af06-5b9b-9300-e1647f4a8179",
+          "title": "2.1 · Security culture",
+          "description": "How do leaders and staff respond when someone raises a security concern?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "76fb65b7-3110-5ea2-a71a-642bd0a0bd37",
+              "title": "2.1 · Examine",
+              "description": "Compare staff feedback with a management action and check whether the outcome reached staff."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "An anonymized staff survey summary and a fictional management response."
+        },
+        {
+          "uuid": "24b7d262-8a18-5d3b-8dc3-ee24efdbbf40",
+          "title": "2.2 · Board oversight",
+          "description": "Who on the board oversees development, rollout and upkeep of the security program?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "9225fe9c-f9a6-5eaf-86ba-bf8d1f8a862a",
+              "title": "2.2 · Examine",
+              "description": "Trace an oversight duty from the charter to a scheduled review and a recorded decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sample charter and a board calendar with role names only."
+        },
+        {
+          "uuid": "dac82353-5de9-50f9-a454-ae86c55c3b35",
+          "title": "2.3 · Management accountability",
+          "description": "How does the board hold managers responsible for coordinating and improving the program?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "9a6644b2-7d18-5729-a50b-fb344c347d0f",
+              "title": "2.3 · Examine",
+              "description": "Follow a board request through assignment, management response and review of effectiveness."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A mock action register with role, decision date, due date and outcome."
+        },
+        {
+          "uuid": "ff69c5e5-7781-55d4-843c-1d40781581fe",
+          "title": "2.4 · Program approval and annual reporting",
+          "description": "Which program version did the board approve, and when did it last review effectiveness?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "b1aff409-e348-5e5a-8bd9-a57b56eeb9c7",
+              "title": "2.4 · Examine",
+              "description": "Compare approval and report dates, then check both outlines against the six topics in the procedure."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A redacted approval entry, two dated report outlines and an annual reporting calendar."
+        },
+        {
+          "uuid": "e628b147-81f0-5e83-b06c-c9eb2792844a",
+          "title": "2.5 · Management duties",
+          "description": "How are security duties divided among managers, including business and physical security teams?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "71c19298-9490-5c81-8a37-e8563bcf1737",
+              "title": "2.5 · Examine",
+              "description": "Match each listed duty to an owner and follow one cross-team decision through approval."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-05"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional responsibility matrix with approval limits and segregation of duties."
+        },
+        {
+          "uuid": "b5ed4aeb-d37e-55a3-8215-9c94922be7f3",
+          "title": "2.6 · Security officer reporting line",
+          "description": "Who has authority to raise security risks outside the team responsible for day-to-day operations?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "f8e7523f-03d4-54f8-961c-3e5079fae6a4",
+              "title": "2.6 · Examine",
+              "description": "Compare formal reporting lines with the route used in a fictional escalation."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-06"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A role-only organization chart and a sample appointment letter."
+        },
+        {
+          "uuid": "20c9ccc7-4192-504e-a801-fc4b61f0ef65",
+          "title": "2.7 · Staff responsibilities",
+          "description": "How do officers and staff demonstrate that they understand their security duties?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "52e172d9-a6a8-57be-bf62-c7103a7548ac",
+              "title": "2.7 · Examine",
+              "description": "Compare how an officer and an employee would handle the same concern with their assigned duties."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-07"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Two fictional role descriptions and a blank acknowledgement form."
+        },
+        {
+          "uuid": "5f569e16-11f4-55db-9346-0817ba88662b",
+          "title": "2.8 · Audit coverage and reporting",
+          "description": "Which parts of the program have been audited, and who reviewed the results?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "c6b43dff-9d4d-592a-a16b-d0df82dbf387",
+              "title": "2.8 · Examine",
+              "description": "Match one audited area to a report and trace an uncovered area to a committee decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-08"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A mock audit coverage matrix and an illustrative committee agenda."
+        },
+        {
+          "uuid": "4e524ed6-125f-5d03-80d5-6bdd95a6a45b",
+          "title": "2.9 · Funding and expertise",
+          "description": "How does the board know that staff, training and external support are sufficient?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "3ec2002d-5ae3-560f-8e1f-f54059cb729c",
+              "title": "2.9 · Examine",
+              "description": "Trace a skills gap to a funded action and check who oversees any outside support."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-09"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sample staffing plan, skills matrix and aggregate training budget."
+        },
+        {
+          "uuid": "d973078a-6d6c-5fb9-8089-68f557c8231d",
+          "title": "2.10 · Integration with IT risk management",
+          "description": "Where do information security risks enter the wider IT risk process?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "328eb98b-61ea-5af3-a2fd-1ab658921702",
+              "title": "2.10 · Examine",
+              "description": "Follow one security concern into the IT risk register and identify the resulting decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-02-10"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional IT risk register and the risk committee’s review criteria."
+        },
+        {
+          "uuid": "2b26e4ca-676e-520d-be7a-9088bcaabda1",
+          "title": "3.1 · Program effectiveness",
+          "description": "How does management know that its risk process improves security outcomes?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "250c385a-8430-5f20-be49-b8e05621ea2f",
+              "title": "3.1 · Examine",
+              "description": "Follow a risk through all five listed stages and compare the expected and observed outcomes."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-03-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A mock risk lifecycle record with a decision, monitoring results and effectiveness review."
+        },
+        {
+          "uuid": "8c1b9d51-42e1-5a84-926f-ccfd807e08ea",
+          "title": "3.2 · Business unit coordination",
+          "description": "Where do business and support teams use different procedures for the same risk?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "27b8e4b7-f123-5a5b-98f8-9cfd70100541",
+              "title": "3.2 · Examine",
+              "description": "Compare both units against the five integration points and record any unexplained differences."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-03-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Two sample business unit checklists and a shared incident exercise summary."
+        },
+        {
+          "uuid": "95a7353e-7e83-5a5c-b359-a54e7f4f9428",
+          "title": "3.3 · Outsourced activities",
+          "description": "Which security expectations carry over when a service is outsourced?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "43868a91-da6f-57af-8829-7225ca33553d",
+              "title": "3.3 · Examine",
+              "description": "Trace one internal expectation to the agreement and a review record, or document why outsourcing is out of scope."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-03-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional service agreement excerpt and provider review checklist, if outsourcing applies."
+        },
+        {
+          "uuid": "2f6ffdc1-2bc2-5a70-a64d-8158b2298177",
+          "title": "4.1 · Ongoing risk identification",
+          "description": "How does management keep the risk register current between scheduled reviews?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "e1a795ab-69df-5a5b-81c4-bcfaead93d90",
+              "title": "4.1 · Examine",
+              "description": "Compare two review cycles and trace a change between them to a recorded risk decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-04-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sample review calendar and dated risk register changes with business data removed."
+        },
+        {
+          "uuid": "5c37ec7f-6f93-5d1a-b257-9c59d9278450",
+          "title": "4.2 · Risk categories and completeness",
+          "description": "How does management know that its risk categories are useful and cover the business?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "d8d5edc2-3c1a-50dd-b809-939b1f135058",
+              "title": "4.2 · Examine",
+              "description": "Compare the categories with the assessment scope and inspect the record of the last independent review."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-04-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sample taxonomy, a fictional risk summary by category and an audit checklist."
+        },
+        {
+          "uuid": "beea7e58-b64c-5362-bdbb-1c8bc74f52b6",
+          "title": "4.3 · Threat information in decisions",
+          "description": "How do managers use threat information to estimate business exposure?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "cf81623c-8acb-5244-8283-112ea8cc7955",
+              "title": "4.3 · Examine",
+              "description": "Trace one scenario from a source category to an estimate and a documented decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-04-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional scenario summary with frequency bands, impact ratings and source types."
+        },
+        {
+          "uuid": "ef00b4e3-9b01-5f6e-966a-5f60d659d12d",
+          "title": "4.4 · External reporting and triage",
+          "description": "Who receives external security reports and monitors whether they receive a timely review?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "f048b2e7-f4c2-5bbd-a057-5f4ab68a87dd",
+              "title": "4.4 · Examine",
+              "description": "Compare the mock case timeline with the review schedule and confirm that a decision was recorded."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-04-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A blank intake form and a synthetic case log with relative dates and role names."
+        },
+        {
+          "uuid": "b6faf2ad-b94e-5264-b4ec-c7e68f28a131",
+          "title": "4.5 · Program changes and board reporting",
+          "description": "How does management decide which regulatory or business changes require a program update?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "3904c5d8-9de6-5d93-bbbb-3590bd050913",
+              "title": "4.5 · Examine",
+              "description": "Trace one change through impact review, program revision and communication to the board."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-04-05"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional change log, policy revision summary and sample board agenda."
+        },
+        {
+          "uuid": "e213aa01-3fd9-501a-b49c-529b90ef4ad8",
+          "title": "5.1 · Consistent risk measurement",
+          "description": "Can management compare risks across events and explain how obligations affect its decisions?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "2fd74694-cef4-507d-9604-e651f1e08bf5",
+              "title": "5.1 · Examine",
+              "description": "Compare ratings and decisions across the two events using all five factors in the procedure."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-05-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Two fictional event assessments scored with the same rubric and a sample decision record."
+        },
+        {
+          "uuid": "83ffa26a-039d-5ead-9342-c78a61ff2b3f",
+          "title": "6.1 · Usable security policies",
+          "description": "How do staff know which policy applies, who owns a decision and what happens if a rule is missed?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "7bbd0359-40a2-5e9b-8e68-f23ff1707d07",
+              "title": "6.1 · Examine",
+              "description": "Trace one policy change through communication, staff agreement and a documented enforcement decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a sanitized policy excerpt, a blank acknowledgement and an aggregate completion report."
+        },
+        {
+          "uuid": "8c94d88e-508a-5b9b-ab9a-db2e16a895c0",
+          "title": "6.2 · Annual board approval",
+          "description": "When did the board last review and approve the information security policy, and which version did it approve?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "ec9106cd-b81d-5758-8564-87da3a2ee7c7",
+              "title": "6.2 · Examine",
+              "description": "Match successive board approvals to the policy versions in force and flag any missed annual review."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for two annual approval entries with dates and version numbers only."
+        },
+        {
+          "uuid": "e5dade82-5cc8-51f8-a1ab-96dd449e2dca",
+          "title": "6.3 · Technology fit for risk",
+          "description": "How do you reassess whether security technology still fits the institution’s scale, complexity and risk appetite?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "3682d7f5-dec9-53c9-a6a7-67263ddea628",
+              "title": "6.3 · Examine",
+              "description": "Compare the review criteria with the risk appetite statement and trace a gap to a funding or design decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a fictional capacity review showing risk assumptions, gaps and a management decision."
+        },
+        {
+          "uuid": "94730950-15c0-50b0-bffd-9b931cba8ed0",
+          "title": "6.4 · Layered transaction controls",
+          "description": "Where can a transaction error be prevented, detected and corrected, and how are gaps covered?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "607f3c48-bd12-5a47-8179-f7488e50792d",
+              "title": "6.4 · Examine",
+              "description": "Walk through a fictional transaction and check how an exception would be detected, corrected and reviewed."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a generic transaction flow showing control types, purpose and responsible roles."
+        },
+        {
+          "uuid": "bde84587-7061-5211-9e3b-a35036e60519",
+          "title": "6.5 · Controls aligned to business risk",
+          "description": "How do business plans and risk assessments shape control choices, staffing, training and review?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "d35320b8-6045-5655-b2fe-a10db9d36541",
+              "title": "6.5 · Examine",
+              "description": "Trace a change in strategy to a control update and check how management judged its effectiveness."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-05"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a sanitized risk decision and a summary of the resulting control review."
+        },
+        {
+          "uuid": "61256e80-9d8c-5daf-b99a-34a6f13ab783",
+          "title": "6.6 · Asset inventory and classification",
+          "description": "How do you keep hardware, software, information and connection inventories current and use them to decide what to protect?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "8afa73cb-38d6-5300-a1fc-5092952c22a7",
+              "title": "6.6 · Examine",
+              "description": "Match a sample classification to its safeguards and trace a change through the inventory update process."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-06"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for fictional inventory entries covering a system, an application, a data set and a connection."
+        },
+        {
+          "uuid": "c8611664-6c5c-5e17-805f-e9057442ac7a",
+          "title": "6.7 · Risk from connected systems",
+          "description": "Who evaluates third-party access and links between systems with different risk levels, and where are concerns reported?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "5c94c0ed-8997-5fb5-b985-c27de6c31523",
+              "title": "6.7 · Examine",
+              "description": "Follow a fictional remote provider connection from approval through reassessment and reporting."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-07"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a sanitized connection register and a sample management risk report without network details."
+        },
+        {
+          "uuid": "600cf97e-2e11-5f7c-8a47-cd261b7858eb",
+          "title": "6.8 · Workforce and contractor access",
+          "description": "How do hiring checks, access approvals, separation of duties, agreements and training work together for different user groups?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "42abaa94-6396-53fa-af24-e7ef214ec812",
+              "title": "6.8 · Examine",
+              "description": "Compare a fictional IT hire with a contractor. Check screening where applicable, conflicting duties and confidentiality terms."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-08"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a blank onboarding checklist, a role matrix and aggregate training completion figures."
+        },
+        {
+          "uuid": "94961173-d0c8-5291-8f73-7909164ca873",
+          "title": "6.9 · Physical access by area",
+          "description": "How do access rules change between general premises and sensitive areas such as a data center?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "b40bc2bd-4c4c-5240-982e-d8752f82aac1",
+              "title": "6.9 · Examine",
+              "description": "Compare the approvals for two fictional visitors with different access needs and check when access expires."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-09"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a generic area classification matrix and a blank visitor approval form without site layouts."
+        },
+        {
+          "uuid": "0fefbbed-7367-513d-8a17-a6da3287b7e6",
+          "title": "6.10 · Network access boundaries",
+          "description": "How do management reviews establish that wired and wireless access rules reflect the risk of each network zone?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "a61bf515-ce0f-5ffc-9274-e2afe4b779a3",
+              "title": "6.10 · Examine",
+              "description": "Compare a fictional cross-zone business need with the documented approval and review criteria."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-10"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a simplified zone diagram and a policy matrix stripped of addresses, device names and routing details."
+        },
+        {
+          "uuid": "bec95463-6318-574e-8796-6b56a5dfa99d",
+          "title": "6.11 · Controlled technology changes",
+          "description": "How do owners authorize changes and verify their impact, validation results and rollback plans before release?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "16bd005b-f4bd-507b-8fb9-c13825b4daa9",
+              "title": "6.11 · Examine",
+              "description": "Trace the record from request through prior owner approval, release and final review of the change history."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-11"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a mock release record with role approvals, dates and a summary of validation results."
+        },
+        {
+          "uuid": "a6c83f01-1c7b-5110-9347-7eed4e337685",
+          "title": "6.12 · Configuration management",
+          "description": "How do teams know which configuration is authorized for a system or application and who can approve deviations?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "89262c3a-7bcf-5ac4-950b-1e8da85366ff",
+              "title": "6.12 · Examine",
+              "description": "Trace one recorded deviation to its business reason, authorizing role and next review date."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-12"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for an example baseline register and a fictional deviation approval without configuration values."
+        },
+        {
+          "uuid": "76f7ec77-cfb3-5a52-baf3-72561296d786",
+          "title": "6.13 · System hardening oversight",
+          "description": "How does management know that systems and applications meet the approved hardening standard before use?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "02a97d2b-91b3-5bb9-ac81-adc7306cc910",
+              "title": "6.13 · Examine",
+              "description": "Compare the checklist with policy and follow a fictional exception through approval and resolution."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-13"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a blank hardening checklist and a sanitized sign-off without settings, identifiers or credentials."
+        },
+        {
+          "uuid": "ccbb1cca-358b-5086-8ef9-5a441d849ebf",
+          "title": "6.14 · Repeatable standard builds",
+          "description": "How do teams use a documented standard build to keep similar devices consistent and support recovery?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "488263f9-1ff2-5073-b0c6-18a1d4dbca9b",
+              "title": "6.14 · Examine",
+              "description": "Check that a maintenance record and recovery procedure refer to the same approved build for the sample device class."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-14"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a fictional build history with version labels and an example recovery checklist."
+        },
+        {
+          "uuid": "4cf2c09b-e391-54a3-a8be-b42988ba3eb9",
+          "title": "6.15 · Patch decisions and recovery alignment",
+          "description": "How are updates prioritized across operating systems, devices and applications, including customer software developed in house?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "63b8d46f-daf4-5fa3-9e6b-2543f1ccfbb3",
+              "title": "6.15 · Examine",
+              "description": "Trace an approved update to both environments and check the deferral reason, review date and inventory updates."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-15"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a sanitized patch decision log with one deferred item and a recovery alignment record."
+        },
+        {
+          "uuid": "95777b73-0364-5fb3-abba-fe826b4a7aee",
+          "title": "6.16 · Technology retirement",
+          "description": "How do support deadlines and business impact guide replacement plans and disposal of returned or donated equipment?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "46d5cff8-7a11-5f64-bc44-be49f54db912",
+              "title": "6.16 · Examine",
+              "description": "Compare a planned replacement date with vendor support and check who verifies data removal before equipment leaves custody."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-16"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a fictional retirement schedule and a blank media disposition certificate."
+        },
+        {
+          "uuid": "55d1e633-159e-5149-ba99-baf5ddeaafa6",
+          "title": "6.17 · Malware response coverage",
+          "description": "How do prevention, detection and response responsibilities fit together if a malware alert reaches the institution?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "6977c58c-5da7-55fe-ad01-35096fdd013e",
+              "title": "6.17 · Examine",
+              "description": "Follow an exercise record through detection, escalation and recovery to see whether any handoff lacks an owner."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-17"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a generic response flow and a fictional exercise report without device or alert details."
+        },
+        {
+          "uuid": "4115372f-c3d0-5f54-97f8-f1211bcfbefe",
+          "title": "6.18 · Information handling through disposal",
+          "description": "How do staff protect sensitive information in storage, transit and disposal across paper, devices and cloud services?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "2dc7c67f-6d72-51f8-8693-49a9fbefc71d",
+              "title": "6.18 · Examine",
+              "description": "Walk through a fictional transfer with no approved electronic option and check how staff restrict sharing and document disposal."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-18"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a sanitized handling matrix covering electronic transfers, physical media, off-site storage and disposal."
+        },
+        {
+          "uuid": "9ce06b02-3deb-5e8d-af27-7b062bb4f81a",
+          "title": "6.19 · Supply chain assurance",
+          "description": "How does purchasing risk shape supplier selection, product acceptance and review after deployment?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "257c1784-ebd8-5fee-8484-9b477dbb3cc3",
+              "title": "6.19 · Examine",
+              "description": "Trace one fictional purchase to the applicable hardware or software assurance decision and follow-up date."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-19"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a generic purchasing checklist and a sanitized post-implementation review."
+        },
+        {
+          "uuid": "fdbe80f8-f502-5bd3-81f6-b3c418a85b65",
+          "title": "6.20 · Access rights administration",
+          "description": "How do access rights change when someone joins, changes roles or leaves, including elevated privileges?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "ce7da4c7-5aba-52c0-a9aa-422f1fdb5ca5",
+              "title": "6.20 · Examine",
+              "description": "Compare a role change against approved rights and check that obsolete access was withdrawn and independently reviewed."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-20"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a blank access request and a fictional role-change history with no user identifiers."
+        },
+        {
+          "uuid": "d77533bf-7b99-517f-9c6e-ed877734fb6d",
+          "title": "6.21 · Operating system privileges",
+          "description": "Who can authorize operating system and utility access, and how is that activity independently reviewed?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "d3525817-a94f-5982-a814-484379aad5a0",
+              "title": "6.21 · Examine",
+              "description": "Check a fictional remote exception for business need, strong authentication, encrypted sessions and independent review."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-21"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a generic privilege matrix and an independent review summary without raw activity records."
+        },
+        {
+          "uuid": "db60f846-96de-5dfc-88d6-c3b9b97794f5",
+          "title": "6.22 · Application permissions",
+          "description": "How do application owners match authentication and role permissions to the sensitivity of each function?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "a30174ff-cefe-5fc9-8390-2701f7874450",
+              "title": "6.22 · Examine",
+              "description": "Trace a sensitive permission to owner approval and check whether time or terminal restrictions and alert review were considered."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-22"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a fictional application role matrix and a sanitized periodic access review."
+        },
+        {
+          "uuid": "59f0a95c-5036-5bce-bf8c-a7040b2b5ff1",
+          "title": "6.23 · Employee remote access",
+          "description": "How do you authorize, monitor and withdraw remote access for staff using personal or institution-owned devices?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "5eb42db5-52ef-54d2-9e53-21462f22d41a",
+              "title": "6.23 · Examine",
+              "description": "Compare approvals for two device ownership types and check how access ends when the original need expires."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-23"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a blank authorization form and a fictional remote access review with no connection details."
+        },
+        {
+          "uuid": "347aff2e-1270-5b13-aa04-39b14f229d25",
+          "title": "6.24 · Remote device oversight",
+          "description": "How do you confirm that personal and institution-issued devices meet the standards for remote work?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "851f72bc-ce07-5c6c-b590-29ea968a4f31",
+              "title": "6.24 · Examine",
+              "description": "Compare two fictional device reviews and trace a missed requirement to an access decision and follow-up."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-24"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a device eligibility checklist and aggregate compliance results without device or location identifiers."
+        },
+        {
+          "uuid": "793e4c54-a266-5173-8225-8398b17e311a",
+          "title": "6.25 · Resilient remote financial services",
+          "description": "How do you protect remote customer access and coordinate with internet and service providers during an interruption?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "62401815-d553-5dbe-a0dc-403b830cb4f8",
+              "title": "6.25 · Examine",
+              "description": "Check whether the exercise covered provider coordination, customer access and follow-up on unresolved service risks."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-25"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a sanitized joint exercise summary with role assignments and recovery decisions."
+        },
+        {
+          "uuid": "6945fa4e-d9a0-55ef-9190-73242cad28ef",
+          "title": "6.26 · Customer security education",
+          "description": "How do you tailor security education to the different needs of retail and commercial account holders?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "2a2068e5-2c7f-54b2-820d-05dbf17174c1",
+              "title": "6.26 · Examine",
+              "description": "Compare the messages for relevant warning signs, protective actions and a clear route for reporting concerns."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-26"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for two unaddressed sample messages and a distribution plan by audience."
+        },
+        {
+          "uuid": "6a5d91e7-992e-5f9e-92d6-5b44eec7c873",
+          "title": "6.27 · Security in application selection",
+          "description": "How do you verify that applications meet your security and development requirements whether built internally or acquired?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "10d5e33a-82b9-5a09-9bec-7b0132fec5d9",
+              "title": "6.27 · Examine",
+              "description": "Compare one internal and one acquired application review for documented requirements, approval and exceptions."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-27"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a generic application acceptance checklist and a sanitized supplier assurance statement."
+        },
+        {
+          "uuid": "53f4a3bc-20d1-5967-98bb-73a6a6cf0201",
+          "title": "6.28 · Ongoing software assurance",
+          "description": "How does management track software weaknesses, developer commitments and changing risks after an application enters use?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "407daa4a-8f11-58ab-9e57-bcb34b9115fc",
+              "title": "6.28 · Examine",
+              "description": "Trace an audit recommendation to a decision on provider guidance, completion evidence and the next risk review."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-28"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a fictional issue register and an aggregate report on configuration compliance and remediation progress."
+        },
+        {
+          "uuid": "e2b59e6f-9911-540e-b9a2-74290f798fc1",
+          "title": "6.29 · Database access and sensitivity",
+          "description": "How do database owners use data sensitivity and business duties to decide the minimum access a role needs?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "28a5cf25-5ae9-5348-bc60-15d48f9d064d",
+              "title": "6.29 · Examine",
+              "description": "Compare two sample roles against their stated duties and check who approved any broader permissions."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-29"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a fictional data classification table and a role-based permissions matrix without database contents."
+        },
+        {
+          "uuid": "c21ee65c-0aca-5b87-a5eb-bdfbf75c9819",
+          "title": "6.30 · Encryption and key governance",
+          "description": "How does management decide where encryption is needed, what protection is appropriate and who oversees the keys?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "051b3d81-486d-58d8-81fe-75f585b49e98",
+              "title": "6.30 · Examine",
+              "description": "Trace a fictional data class to the approved protection decision and check who reviews key management exceptions."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-30"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a sanitized policy matrix and a key lifecycle review summary without keys or technical configuration."
+        },
+        {
+          "uuid": "6c2c5475-439e-5cfa-97dc-b8d7983a3dd2",
+          "title": "6.31 · Oversight of outsourced operations",
+          "description": "How does the institution retain accountability for security risks before, during and after outsourcing?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "463c962b-3e0b-5553-b395-2ebb5195d832",
+              "title": "6.31 · Examine",
+              "description": "Trace one outsourced service from selection through monitoring and check how incident reporting and exit obligations are assigned."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-31"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request model contract clauses and a fictional oversight report without vendor or customer identifiers."
+        },
+        {
+          "uuid": "6815bcdf-3433-51c8-9adb-6a6d954bb256",
+          "title": "6.32 · Outsourced cloud services",
+          "description": "If cloud computing or storage is outsourced, how did the team consider the FFIEC cloud statement cited in the booklet?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "e08077b8-4b10-5723-b5d5-79afe2b74f7f",
+              "title": "6.32 · Examine",
+              "description": "Confirm the outsourcing scope first. Where applicable, trace one consideration from the cited statement to a documented decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-32"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a sanitized applicability decision and, if relevant, an excerpt from the cloud oversight review."
+        },
+        {
+          "uuid": "31d0dc4d-ba35-5f44-acf7-fc78b7c5a407",
+          "title": "6.33 · Managed security providers",
+          "description": "If a provider manages security services, how did you use the outsourcing booklet’s Appendix D and its related examination procedures?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "041ce65d-85b6-52a4-b728-88e4c96271eb",
+              "title": "6.33 · Examine",
+              "description": "Check the scope decision and trace one applicable Appendix D topic to an oversight action and its owner."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-33"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a fictional service responsibility matrix and, where applicable, a completed review checklist with no provider names."
+        },
+        {
+          "uuid": "46832c03-181a-51e7-8cd4-e76dc75517fa",
+          "title": "6.34 · Security during disruption",
+          "description": "How do trained staff maintain security at backup sites and on alternate communications channels during a disaster?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "afad4eab-f484-56bf-b483-f2696d4cd188",
+              "title": "6.34 · Examine",
+              "description": "Trace an exercise decision to the security requirements for alternate operations and check how lessons were addressed."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-34"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Ask for a role-based training matrix and a sanitized exercise summary without locations or contact details."
+        },
+        {
+          "uuid": "4236fd9a-4ed0-5136-a4dc-7144fdd7aab1",
+          "title": "6.35 · Log governance and review",
+          "description": "How do you know that records reach the central log repository on time and support investigation across systems?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "5b0e8d6d-c6d3-5032-8112-2d5bad19b9ed",
+              "title": "6.35 · Examine",
+              "description": "Compare timeliness and retention targets with aggregate results and trace a missed target through review and corrective action."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-06-35"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "Request a fictional collection scorecard and an independent review summary. Exclude raw logs and identifiers."
+        },
+        {
+          "uuid": "63fbd312-d681-529f-accb-59c1fbdb49d1",
+          "title": "7.1 · Risk updates for decision makers",
+          "description": "How do managers learn about changes in industry threats, internal events and the institution’s ability to recover?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "f107070c-b326-525d-a782-ac3cb160cfcb",
+              "title": "7.1 · Examine",
+              "description": "Trace an industry development and an internal event to the report and identify which roles received each update."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-07-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sanitized risk report excerpt and a distribution list showing roles only."
+        },
+        {
+          "uuid": "8bb44b64-806d-5c53-bfde-84b9c418bd53",
+          "title": "7.2 · Reporting cadence and escalation",
+          "description": "When a risk changes between scheduled reports, how quickly does someone decide what to do?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "e0549f18-ef0d-567d-b320-e968126ca703",
+              "title": "7.2 · Examine",
+              "description": "Compare the reporting schedule with actual delivery dates and trace a time-sensitive item through escalation."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-07-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A reporting calendar and one anonymized decision log with relative dates and role names."
+        },
+        {
+          "uuid": "2d18dcdc-a5fb-5f8e-aa59-07cdc33ba380",
+          "title": "7.3 · Risk after corrective action",
+          "description": "How did management confirm that a change prompted by monitoring brought risk back within agreed limits?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "d56920a8-a0ba-51b6-8cb6-e1063aa3064e",
+              "title": "7.3 · Examine",
+              "description": "Compare the follow-up result with the agreed limit and look for a further decision if risk remained above it."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-07-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "One redacted action record with the risk rating before and after the change and the applicable tolerance."
+        },
+        {
+          "uuid": "a56a72a5-e617-5393-9e15-8970c3556782",
+          "title": "7.4 · Metrics that guide action",
+          "description": "Which measures tell management whether staff follow policy, security services work and events disrupt business?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "c6137673-f087-53af-8fa4-dc75883cd4d6",
+              "title": "7.4 · Examine",
+              "description": "Follow one metric from its definition and reporting period to a documented management decision."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-07-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A metric dictionary and a fictional dashboard showing coverage, service performance and business impact."
+        },
+        {
+          "uuid": "8299e26a-c788-5698-8c9f-b23ce65d05c6",
+          "title": "8.1 · Coverage of security duties",
+          "description": "Who covers each security function, and where does the institution rely on a provider or backup staff?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "075b1352-9397-5f85-885b-2b015a5a9706",
+              "title": "8.1 · Examine",
+              "description": "Compare the inventory with the listed functions and trace one outsourced duty to the service agreement."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-08-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A role-based service inventory showing which duties are internal or outsourced and any coverage gaps."
+        },
+        {
+          "uuid": "ab5cc6d1-9840-57d8-b05c-2d810cec9ae6",
+          "title": "8.2 · Coordination across teams and providers",
+          "description": "How do operations, business teams and providers agree who owns a security issue when it crosses organizational boundaries?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "c5ca8971-7406-503b-8cfa-ecea6337e006",
+              "title": "8.2 · Examine",
+              "description": "Follow one handoff in a meeting record and compare the actual decision maker with the approved procedure."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-08-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sanitized responsibility chart and a sample coordination record with teams identified by function."
+        },
+        {
+          "uuid": "03913985-13ac-5cde-83be-e38bb0713ebb",
+          "title": "8.3 · Assessment of incoming threat reports",
+          "description": "How does the team decide whether a new threat report matters to the institution and when to escalate it?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "280d463b-b754-5883-b61f-fccffb06f40b",
+              "title": "8.3 · Examine",
+              "description": "Trace an external report from receipt to the risk assessment and check the documented reason for the response."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-08-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "An anonymized intake record showing source category, business relevance, priority and disposition."
+        },
+        {
+          "uuid": "f4ce80aa-7fb9-5f8f-a185-cd872a0a3265",
+          "title": "8.4 · Oversight of monitoring",
+          "description": "Who approves monitoring coverage and independently reviews activity by administrators and other privileged roles?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "12df4091-3ae9-5870-bea6-3299d4adeeaa",
+              "title": "8.4 · Examine",
+              "description": "Compare tool approvals and review assignments with the policy and check who reviews the administrators’ own activity."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-08-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A monitoring policy excerpt and a role-only review schedule. Exclude user activity, raw logs and system details."
+        },
+        {
+          "uuid": "57d5cf9a-44da-5b5f-86fa-056189b0d792",
+          "title": "8.5 · Incident classification and authority",
+          "description": "Who can declare an incident, and how does the assigned severity affect escalation and reporting?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "3394d09b-759a-52e5-8fb7-3417a3251638",
+              "title": "8.5 · Examine",
+              "description": "Compare the exercise record with the escalation matrix and check how the team resolved a disputed classification."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-08-05"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional event summary with severity, decision roles and a timeline of internal and external reporting decisions."
+        },
+        {
+          "uuid": "cf8742ad-bbb1-5952-b2cd-adfcd938db46",
+          "title": "8.6 · Coordination of incident response",
+          "description": "How do response leaders coordinate containment, recovery, evidence preservation and notification decisions with providers?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "d7f40bd5-f7b6-5d22-b372-d865f5e12e7e",
+              "title": "8.6 · Examine",
+              "description": "Trace an exercise from declaration through recovery and check the record of decisions on customer and regulator notices."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-08-06"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sanitized response plan excerpt and exercise summary with roles, decisions and follow-up actions only."
+        },
+        {
+          "uuid": "a43ddcdd-069e-5a27-9364-beec05880349",
+          "title": "9.1 · Program review and improvement",
+          "description": "What changed in the security program after the last review of business changes, audit findings and lessons from events?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "0d393e42-5bd1-57c4-b458-1e66629c905a",
+              "title": "9.1 · Examine",
+              "description": "Compare successive reviews and trace one lesson to a revised procedure or a documented reason for retaining it."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-09-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A dated review agenda and one redacted improvement record with a decision, action and outcome."
+        },
+        {
+          "uuid": "62d25988-a6ee-5a37-9ef5-b463a9005ef3",
+          "title": "10.1 · Confidence in program performance",
+          "description": "How does management decide whether the available reviews and staff expertise support its conclusions about program effectiveness?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "af0270dd-d64d-5879-9460-d44d65435a87",
+              "title": "10.1 · Examine",
+              "description": "Compare one goal with the evaluations supporting it and check whether decision makers saw any limits on coverage."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-10-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sanitized assurance plan and summary showing program goals, review scope and reviewer qualifications by role."
+        },
+        {
+          "uuid": "42fd9851-6583-5ff6-a48f-8f5d1f96bdd7",
+          "title": "10.2 · Governance of independent evaluations",
+          "description": "How do approvers weigh scope, timing, staffing, notifications and information protection before an independent evaluation?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "bcf9577a-c1f4-583e-a91d-c18d55a44cfd",
+              "title": "10.2 · Examine",
+              "description": "Review an authorization record for agreed responsibilities, confidentiality safeguards and any limits on proxy evidence."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-10-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A blank approval checklist and a redacted decision record. Omit technical plans, schedules and protected data."
+        },
+        {
+          "uuid": "68d31190-f23d-5915-b82c-05115b1bcdc2",
+          "title": "10.3 · Balance of assurance methods",
+          "description": "How do management reviews, independent audits and specialist assessments together cover the program’s main risks?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "b94447db-ba8e-54c7-8705-29ec235c6bb7",
+              "title": "10.3 · Examine",
+              "description": "Compare the register with the planned mix of evaluations and identify any business area missing an independent review."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-10-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A list of self-assessments, penetration test reports, vulnerability assessments and audits with dates and business scope only."
+        },
+        {
+          "uuid": "27708b65-623d-546f-be7d-6ea6e91b2a7f",
+          "title": "10.4 · Reviewer independence",
+          "description": "How do you establish that evaluators and report authors are independent of the work under review?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "a862572f-e1dd-544b-ac42-707ca851379e",
+              "title": "10.4 · Examine",
+              "description": "Compare reviewer and author roles with system ownership and policy responsibilities. Check how conflicts were resolved."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-10-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A role-only independence declaration and assignment chart with names and provider identities removed."
+        },
+        {
+          "uuid": "e4d24633-3bd1-59ca-9f25-400363c58230",
+          "title": "10.5 · Decisions based on assurance reports",
+          "description": "Which recent assurance finding changed a management decision about priorities, funding or procedures?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "3ccaf094-0422-5753-9e41-a12156bfe603",
+              "title": "10.5 · Examine",
+              "description": "Trace one recurring finding to the manager authorized to act and compare the response with the stated rationale."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-10-05"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A sanitized report summary and a decision entry with priority, responsible role and follow-up date."
+        },
+        {
+          "uuid": "6b70daf4-8411-5e00-a928-d43dd510ddb4",
+          "title": "10.6 · Annual security report to the board",
+          "description": "When did the board or designated committee review the annual report, and what did it learn about material security matters?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "ae47fcee-92bf-5f54-9adf-c981a8c14b98",
+              "title": "10.6 · Examine",
+              "description": "Compare successive board review dates and check the latest report for program status, material issues and proposed changes."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-10-06"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A redacted report outline and board agenda dates. Exclude names, sensitive incidents and confidential supervisory material."
+        },
+        {
+          "uuid": "ac262b3a-d264-5aed-845d-9aff01bbddab",
+          "title": "11.1 · Preliminary conclusions with the examiner-in-charge",
+          "description": "How would the examination team flag potential violations, significant issues and implications for ratings and risk?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "346419d6-5ac2-58e3-9cd4-e79ace0ee298",
+              "title": "11.1 · Examine",
+              "description": "Review the fictional case for a clear link between each preliminary conclusion and its possible effect on risk and ratings."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-11-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A blank examiner review outline or fictional example. Exclude actual ratings, supervisory records and institution details."
+        },
+        {
+          "uuid": "fbcea70e-5664-50af-9cd5-a7617f718202",
+          "title": "11.2 · Management response to findings",
+          "description": "How would the team record management’s proposed corrective action for each significant deficiency?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "7912a7a0-6a79-5807-8ef7-3f5ff3a3b767",
+              "title": "11.2 · Examine",
+              "description": "Compare a sample discussion note with the proposed action and check whether responsibility and timing are clear."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-11-02"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional response log using generic roles and invented dates. Exclude actual examination findings."
+        },
+        {
+          "uuid": "2b0a0717-9de1-5cfb-ac2c-677948daef83",
+          "title": "11.3 · Conclusions and future examiner guidance",
+          "description": "How would the closing memo help the examiner-in-charge prepare the report and guide the next review?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "b36f77a3-97de-5ba4-92fc-4609b213ea09",
+              "title": "11.3 · Examine",
+              "description": "Check that a fictional conclusion has a report section, supporting reference and clear direction for the next examiner."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-11-03"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A blank memo template or a fictional outline with no actual examination content or institution identifiers."
+        },
+        {
+          "uuid": "48827569-f30f-570f-92e4-a0a72220d488",
+          "title": "11.4 · Work papers by examination objective",
+          "description": "How would another examiner locate the support for a significant finding using the examination objective?",
+          "props": [
+            {
+              "name": "method",
+              "value": "EXAMINE"
+            }
+          ],
+          "steps": [
+            {
+              "uuid": "8efc2a16-f5bb-5b70-afa1-269190ca617a",
+              "title": "11.4 · Examine",
+              "description": "Select one mock finding and follow the index to its objective, supporting evidence and documented conclusion."
+            }
+          ],
+          "related-controls": {
+            "control-selections": [
+              {
+                "include-controls": [
+                  {
+                    "control-id": "ffiec-is-11-04"
+                  }
+                ]
+              }
+            ]
+          },
+          "remarks": "A fictional work paper index with invented references. Exclude actual supervisory records and identifying details."
+        }
+      ]
+    },
+    "assessment-subjects": [
+      {
+        "type": "component",
+        "include-all": {}
+      }
+    ],
+    "reviewed-controls": {
+      "control-selections": [
+        {
+          "include-controls": [
+            {
+              "control-id": "ffiec-is-01-01"
+            },
+            {
+              "control-id": "ffiec-is-01-02"
+            },
+            {
+              "control-id": "ffiec-is-01-03"
+            },
+            {
+              "control-id": "ffiec-is-01-04"
+            },
+            {
+              "control-id": "ffiec-is-02-01"
+            },
+            {
+              "control-id": "ffiec-is-02-02"
+            },
+            {
+              "control-id": "ffiec-is-02-03"
+            },
+            {
+              "control-id": "ffiec-is-02-04"
+            },
+            {
+              "control-id": "ffiec-is-02-05"
+            },
+            {
+              "control-id": "ffiec-is-02-06"
+            },
+            {
+              "control-id": "ffiec-is-02-07"
+            },
+            {
+              "control-id": "ffiec-is-02-08"
+            },
+            {
+              "control-id": "ffiec-is-02-09"
+            },
+            {
+              "control-id": "ffiec-is-02-10"
+            },
+            {
+              "control-id": "ffiec-is-03-01"
+            },
+            {
+              "control-id": "ffiec-is-03-02"
+            },
+            {
+              "control-id": "ffiec-is-03-03"
+            },
+            {
+              "control-id": "ffiec-is-04-01"
+            },
+            {
+              "control-id": "ffiec-is-04-02"
+            },
+            {
+              "control-id": "ffiec-is-04-03"
+            },
+            {
+              "control-id": "ffiec-is-04-04"
+            },
+            {
+              "control-id": "ffiec-is-04-05"
+            },
+            {
+              "control-id": "ffiec-is-05-01"
+            },
+            {
+              "control-id": "ffiec-is-06-01"
+            },
+            {
+              "control-id": "ffiec-is-06-02"
+            },
+            {
+              "control-id": "ffiec-is-06-03"
+            },
+            {
+              "control-id": "ffiec-is-06-04"
+            },
+            {
+              "control-id": "ffiec-is-06-05"
+            },
+            {
+              "control-id": "ffiec-is-06-06"
+            },
+            {
+              "control-id": "ffiec-is-06-07"
+            },
+            {
+              "control-id": "ffiec-is-06-08"
+            },
+            {
+              "control-id": "ffiec-is-06-09"
+            },
+            {
+              "control-id": "ffiec-is-06-10"
+            },
+            {
+              "control-id": "ffiec-is-06-11"
+            },
+            {
+              "control-id": "ffiec-is-06-12"
+            },
+            {
+              "control-id": "ffiec-is-06-13"
+            },
+            {
+              "control-id": "ffiec-is-06-14"
+            },
+            {
+              "control-id": "ffiec-is-06-15"
+            },
+            {
+              "control-id": "ffiec-is-06-16"
+            },
+            {
+              "control-id": "ffiec-is-06-17"
+            },
+            {
+              "control-id": "ffiec-is-06-18"
+            },
+            {
+              "control-id": "ffiec-is-06-19"
+            },
+            {
+              "control-id": "ffiec-is-06-20"
+            },
+            {
+              "control-id": "ffiec-is-06-21"
+            },
+            {
+              "control-id": "ffiec-is-06-22"
+            },
+            {
+              "control-id": "ffiec-is-06-23"
+            },
+            {
+              "control-id": "ffiec-is-06-24"
+            },
+            {
+              "control-id": "ffiec-is-06-25"
+            },
+            {
+              "control-id": "ffiec-is-06-26"
+            },
+            {
+              "control-id": "ffiec-is-06-27"
+            },
+            {
+              "control-id": "ffiec-is-06-28"
+            },
+            {
+              "control-id": "ffiec-is-06-29"
+            },
+            {
+              "control-id": "ffiec-is-06-30"
+            },
+            {
+              "control-id": "ffiec-is-06-31"
+            },
+            {
+              "control-id": "ffiec-is-06-32"
+            },
+            {
+              "control-id": "ffiec-is-06-33"
+            },
+            {
+              "control-id": "ffiec-is-06-34"
+            },
+            {
+              "control-id": "ffiec-is-06-35"
+            },
+            {
+              "control-id": "ffiec-is-07-01"
+            },
+            {
+              "control-id": "ffiec-is-07-02"
+            },
+            {
+              "control-id": "ffiec-is-07-03"
+            },
+            {
+              "control-id": "ffiec-is-07-04"
+            },
+            {
+              "control-id": "ffiec-is-08-01"
+            },
+            {
+              "control-id": "ffiec-is-08-02"
+            },
+            {
+              "control-id": "ffiec-is-08-03"
+            },
+            {
+              "control-id": "ffiec-is-08-04"
+            },
+            {
+              "control-id": "ffiec-is-08-05"
+            },
+            {
+              "control-id": "ffiec-is-08-06"
+            },
+            {
+              "control-id": "ffiec-is-09-01"
+            },
+            {
+              "control-id": "ffiec-is-10-01"
+            },
+            {
+              "control-id": "ffiec-is-10-02"
+            },
+            {
+              "control-id": "ffiec-is-10-03"
+            },
+            {
+              "control-id": "ffiec-is-10-04"
+            },
+            {
+              "control-id": "ffiec-is-10-05"
+            },
+            {
+              "control-id": "ffiec-is-10-06"
+            },
+            {
+              "control-id": "ffiec-is-11-01"
+            },
+            {
+              "control-id": "ffiec-is-11-02"
+            },
+            {
+              "control-id": "ffiec-is-11-03"
+            },
+            {
+              "control-id": "ffiec-is-11-04"
+            }
+          ]
+        }
+      ]
+    },
+    "tasks": [
+      {
+        "uuid": "9b8f4e7b-e35a-5184-8d04-346bd3a95f37",
+        "type": "action",
+        "title": "Prepare the review",
+        "description": "Reconcile source and prompts. Select applicable procedures before using fictional examples.",
+        "associated-activities": [
+          {
+            "activity-uuid": "638a096a-1f2e-510d-b179-e97b2bb9c757",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "a7c5ab63-207f-5c6b-8463-bb7217c257e8",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "1587ac6a-ba99-59dd-a6a4-0ea965ea14f3",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "47970d58-8914-5a01-8508-642469bd98bf",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6fe92300-af06-5b9b-9300-e1647f4a8179",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "24b7d262-8a18-5d3b-8dc3-ee24efdbbf40",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "dac82353-5de9-50f9-a454-ae86c55c3b35",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "ff69c5e5-7781-55d4-843c-1d40781581fe",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e628b147-81f0-5e83-b06c-c9eb2792844a",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "b5ed4aeb-d37e-55a3-8215-9c94922be7f3",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "20c9ccc7-4192-504e-a801-fc4b61f0ef65",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "5f569e16-11f4-55db-9346-0817ba88662b",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4e524ed6-125f-5d03-80d5-6bdd95a6a45b",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "d973078a-6d6c-5fb9-8089-68f557c8231d",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "2b26e4ca-676e-520d-be7a-9088bcaabda1",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "8c1b9d51-42e1-5a84-926f-ccfd807e08ea",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "95a7353e-7e83-5a5c-b359-a54e7f4f9428",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "2f6ffdc1-2bc2-5a70-a64d-8158b2298177",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "5c37ec7f-6f93-5d1a-b257-9c59d9278450",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "beea7e58-b64c-5362-bdbb-1c8bc74f52b6",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "ef00b4e3-9b01-5f6e-966a-5f60d659d12d",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "b6faf2ad-b94e-5264-b4ec-c7e68f28a131",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e213aa01-3fd9-501a-b49c-529b90ef4ad8",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "83ffa26a-039d-5ead-9342-c78a61ff2b3f",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "8c94d88e-508a-5b9b-ab9a-db2e16a895c0",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e5dade82-5cc8-51f8-a1ab-96dd449e2dca",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "94730950-15c0-50b0-bffd-9b931cba8ed0",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "bde84587-7061-5211-9e3b-a35036e60519",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "61256e80-9d8c-5daf-b99a-34a6f13ab783",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "c8611664-6c5c-5e17-805f-e9057442ac7a",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "600cf97e-2e11-5f7c-8a47-cd261b7858eb",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "94961173-d0c8-5291-8f73-7909164ca873",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "0fefbbed-7367-513d-8a17-a6da3287b7e6",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "bec95463-6318-574e-8796-6b56a5dfa99d",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "a6c83f01-1c7b-5110-9347-7eed4e337685",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "76f7ec77-cfb3-5a52-baf3-72561296d786",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "ccbb1cca-358b-5086-8ef9-5a441d849ebf",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4cf2c09b-e391-54a3-a8be-b42988ba3eb9",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "95777b73-0364-5fb3-abba-fe826b4a7aee",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "55d1e633-159e-5149-ba99-baf5ddeaafa6",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4115372f-c3d0-5f54-97f8-f1211bcfbefe",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "9ce06b02-3deb-5e8d-af27-7b062bb4f81a",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "fdbe80f8-f502-5bd3-81f6-b3c418a85b65",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "d77533bf-7b99-517f-9c6e-ed877734fb6d",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "db60f846-96de-5dfc-88d6-c3b9b97794f5",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "59f0a95c-5036-5bce-bf8c-a7040b2b5ff1",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "347aff2e-1270-5b13-aa04-39b14f229d25",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "793e4c54-a266-5173-8225-8398b17e311a",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6945fa4e-d9a0-55ef-9190-73242cad28ef",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6a5d91e7-992e-5f9e-92d6-5b44eec7c873",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "53f4a3bc-20d1-5967-98bb-73a6a6cf0201",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e2b59e6f-9911-540e-b9a2-74290f798fc1",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "c21ee65c-0aca-5b87-a5eb-bdfbf75c9819",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6c2c5475-439e-5cfa-97dc-b8d7983a3dd2",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6815bcdf-3433-51c8-9adb-6a6d954bb256",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "31d0dc4d-ba35-5f44-acf7-fc78b7c5a407",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "46832c03-181a-51e7-8cd4-e76dc75517fa",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "4236fd9a-4ed0-5136-a4dc-7144fdd7aab1",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "63fbd312-d681-529f-accb-59c1fbdb49d1",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "8bb44b64-806d-5c53-bfde-84b9c418bd53",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "2d18dcdc-a5fb-5f8e-aa59-07cdc33ba380",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "a56a72a5-e617-5393-9e15-8970c3556782",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "8299e26a-c788-5698-8c9f-b23ce65d05c6",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "ab5cc6d1-9840-57d8-b05c-2d810cec9ae6",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "03913985-13ac-5cde-83be-e38bb0713ebb",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "f4ce80aa-7fb9-5f8f-a185-cd872a0a3265",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "57d5cf9a-44da-5b5f-86fa-056189b0d792",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "cf8742ad-bbb1-5952-b2cd-adfcd938db46",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "a43ddcdd-069e-5a27-9364-beec05880349",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "62d25988-a6ee-5a37-9ef5-b463a9005ef3",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "42fd9851-6583-5ff6-a48f-8f5d1f96bdd7",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "68d31190-f23d-5915-b82c-05115b1bcdc2",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "27708b65-623d-546f-be7d-6ea6e91b2a7f",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "e4d24633-3bd1-59ca-9f25-400363c58230",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "6b70daf4-8411-5e00-a928-d43dd510ddb4",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "ac262b3a-d264-5aed-845d-9aff01bbddab",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "fbcea70e-5664-50af-9cd5-a7617f718202",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "2b0a0717-9de1-5cfb-ac2c-677948daef83",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          },
+          {
+            "activity-uuid": "48827569-f30f-570f-92e4-a0a72220d488",
+            "subjects": [
+              {
+                "type": "component",
+                "include-all": {}
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

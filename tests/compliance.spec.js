@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2026 BreachSAFE <https://www.breachsafe.io>
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ * SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
  */
 const choose = require("./choose");
 const { test, expect } = require("@playwright/test");
@@ -133,6 +133,8 @@ test("open a clean standalone file offline", async ({ page }) => {
   expect(payload.library).toHaveLength(51);
   expect(payload.library.filter(c => c.source)).toHaveLength(14);
   expect(new Set(payload.library.map(c => c.uuid + "@" + c.version)).size).toBe(51);
+  expect(payload.licenses).toContain("PolyForm Internal Use License 1.0.0");
+  expect(payload.licenses).toContain("Copyright (c) 2026 Easy Dynamics");
   expect(payload.licenses).toContain("CC BY-SA 4.0");
   await page.setInputFiles("#file", {
     name: "wrong.json",
@@ -507,7 +509,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   });
   const links = page.locator("footer .community a");
   await expect(links).toHaveCount(7);
-  const project = "https://github.com/BreachSAFE/VISO-OSS";
+  const project = "https://github.com/BreachSAFE/VISO";
   await expect(links.nth(0)).toHaveAttribute("href", project);
   await expect(links.nth(3)).toHaveAttribute("href", project + "/tree/main/docs");
   await expect(links.nth(2)).toHaveAttribute("href", "https://breachsafe.io");
@@ -526,7 +528,7 @@ test("assess a local CBOM, link evidence and export a five-document OSCAL bundle
   await expect(links.locator("img")).toHaveCount(0);
   await expect(links.nth(4)).toHaveAttribute(
     "href",
-    "https://hub.docker.com/r/breachsafe/compliance-viewer"
+    "https://hub.docker.com/r/breachsafe/viso"
   );
   const file = {
     name: "example.cdx.json",
@@ -1403,8 +1405,11 @@ test("review actions stay together and follow the active page", async ({
   await expect(actions).toBeHidden();
   await theme.focus();
   // macOS WebKit uses Option+Tab to include buttons in keyboard navigation.
-  await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab");
+  const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tab);
   await expect(page.locator("#addpack")).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(page.locator("#financial-download")).toBeFocused();
   await page.click("nav [data-page=learn]");
   await expect(actions).toBeHidden();
   await page.click("nav [data-page=report]");
@@ -2979,6 +2984,29 @@ test("Catalog browsing and the framework picker retain the subject when only its
   await choose(page, "#target", "previous");
   await expect(page.locator("#target")).toContainText("Example service");
   await expect(page.locator("#reviewrows .checkstate")).toHaveCount(1);
+});
+
+test("download the complete financial OSCAL sources offline", async ({ page }) => {
+  const { readFileSync } = require("node:fs");
+  const { unzipSync } = require("fflate");
+  await page.context().setOffline(true);
+  await page.goto(url + "#library");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "NCUA + FFIEC (.zip)" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("VISO-financial-OSCAL.zip");
+  const files = unzipSync(readFileSync(await download.path()));
+  const names = Object.keys(files);
+  expect(names.filter(name => name.includes("/JSON/oscal-"))).toHaveLength(17);
+  expect(names.filter(name => name.endsWith("-review.csv"))).toHaveLength(2);
+  for (const name of ["ncua", "ffiec"]) {
+    const lock = require("../src/catalogs/" + name + ".json");
+    for (const [path, expected] of Object.entries(lock.files)) {
+      const bytes = files[name + "/" + path];
+      expect(require("node:crypto").createHash("sha256").update(bytes).digest("hex")).toBe(expected);
+    }
+  }
 });
 
 test("financial catalogs are available offline without automatic evidence credit", async ({page}) => {
