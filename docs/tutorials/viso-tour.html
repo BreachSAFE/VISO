@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 BreachSAFE · SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'">
+<title>BreachSAFE VISO · Three reviews, one dashboard</title>
+<style>
+@font-face{font-family:Space;src:url(../../src/fonts/space-grotesk.woff2)}
+@font-face{font-family:Atkinson;src:url(../../src/fonts/atkinson-hyperlegible-next.woff2)}
+*{box-sizing:border-box}
+body{background:#0b1116;color:#f3f8fa;font-family:Atkinson,system-ui,sans-serif;margin:0;min-height:100svh;display:grid;place-items:center}
+main{width:min(100%,1520px);background:#121c23;container-type:inline-size}
+header,nav,.brand,.route{display:flex;align-items:center;gap:.65em}
+header{padding:1.4cqw 2.4cqw;border-bottom:1px solid #34444f;justify-content:space-between;flex-wrap:wrap}
+.brand{font:700 clamp(20px,1.95cqw,32px) Space,sans-serif;letter-spacing:-.045em;gap:.4em}
+.brand img{width:1.35em}
+nav{flex-wrap:wrap;gap:.3em;font-size:clamp(15px,1.18cqw,19px)}
+label{cursor:pointer;padding:.5em .88em;border-radius:7px;color:#c5d5df;font-weight:650}
+label:hover{background:#2a3c46}
+input{position:absolute;opacity:0;width:1px;height:1px}
+input:focus-visible + label{outline:3px solid #f4bd68;outline-offset:2px}
+input:checked + label{background:#a6decc;color:#0e231f}
+section{display:grid;grid-template-columns:31fr 69fr;align-items:center;gap:2.5cqw;padding:2.4cqw;background:radial-gradient(ellipse at 4% 98%,#1c3139,transparent 60%)}
+article{grid-area:1/1/2/-1;display:grid;grid-template-columns:subgrid;align-items:center;visibility:hidden;opacity:0;color:var(--ink)}
+article:nth-child(1){--ink:#ffc777;--delay:0s}
+article:nth-child(2){--ink:#a1decd;--delay:6s}
+article:nth-child(3){--ink:#a4c7ff;--delay:12s}
+article:nth-child(4){--ink:#8ad8e1;--delay:18s}
+article>img{width:100%;height:auto;border:1px solid #40515c;border-radius:1cqw;box-shadow:0 8px 26px #050a0e55}
+.eyebrow,footer{font-weight:700;font-size:clamp(13px,1.05cqw,18px);letter-spacing:.075em;text-transform:uppercase}
+h1{margin:.23em 0 .06em;font:700 clamp(52px,6.2cqw,102px)/1.05 Space,system-ui;letter-spacing:-.065em}
+h2{font:700 clamp(23px,2.35cqw,38px)/1.12 Space,system-ui;color:#fafcfe;letter-spacing:-.043em;margin:.1em 0 .6em}
+p{font-size:clamp(17px,1.52cqw,24px);line-height:1.42;color:#c6d8e0;margin:0 0 1.5em}
+.route{font-size:clamp(16px,1.34cqw,21px);font-weight:700;border-top:1px solid #39515c;padding-top:1em}
+footer{display:flex;justify-content:space-between;align-items:center;color:#adbfca;padding:1.35cqw 2.4cqw;border-top:1px solid #34444f}
+footer span{color:#95dcca}
+main:has(#play:checked) article{animation:show 24s var(--delay) infinite}
+main:has(#ncua:checked) article:nth-child(1),main:has(#scf:checked) article:nth-child(2),
+main:has(#nist:checked) article:nth-child(3),main:has(#all:checked) article:nth-child(4){visibility:visible;opacity:1}
+@keyframes show{0%,24%{opacity:1;visibility:visible}25%,100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+  nav input#play,nav label[for=play]{display:none}
+  main:has(#play:checked) article{animation:none}
+  main:has(#play:checked) article:first-child{visibility:visible;opacity:1}
+}
+@media(max-width:850px){
+  header,section,footer{padding:18px}
+  nav{gap:0}label{padding:.55em .52em}section{grid-template-columns:1fr}
+  article{grid-template-rows:subgrid;grid-row:1/3;gap:18px}
+  article>img{grid-row:2;border-radius:8px}p{margin-bottom:12px}
+  .route{padding-top:10px}footer{font-size:11px;gap:1em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><img src="../../src/brand/icon-breachsafe.svg" alt="">BreachSAFE VISO</div>
+  <nav aria-label="Choose a review to stop playback and inspect its evidence">
+    <input type="radio" id="play" name="scene" checked><label for="play">▶ Play</label>
+    <input type="radio" id="ncua" name="scene"><label for="ncua">NCUA</label>
+    <input type="radio" id="scf" name="scene"><label for="scf">SCF</label>
+    <input type="radio" id="nist" name="scene"><label for="nist">NIST</label>
+    <input type="radio" id="all" name="scene"><label for="all">Dashboard</label>
+  </nav>
+</header>
+<section aria-label="Training assessments">
+  <article>
+    <div><div class="eyebrow">01 / 04　 NCUA · Part 748</div>
+    <h1>61 / 61</h1><h2>controls reviewed</h2>
+    <p>59 still need follow-up. Open the overdue item to see who owns the incident reporting gap.</p>
+    <div class="route">Remediation → Overdue</div></div>
+    <img src="../images/ncua-results.png" alt="Two controls satisfied, 58 awaiting evidence and one unsatisfied.">
+  </article>
+  <article>
+    <div><div class="eyebrow">02 / 04　 SCF 2026.4</div>
+    <h1>1,606</h1><h2>decisions to hand off</h2>
+    <p>Save the assessment to keep every workpaper. The OSCAL export covers six inventory checks.</p>
+    <div class="route">Export → Save assessment</div></div>
+    <img src="../images/scf-export.png" alt="The export drawer offers a resumable ZIP and a separate set of OSCAL documents.">
+  </article>
+  <article>
+    <div><div class="eyebrow">03 / 04　 NIST CSF 2.0</div>
+    <h1>2 / 106</h1><h2>outcomes with evidence</h2>
+    <p>The inventory lists a cipher suite. Ask the service owner for configuration evidence that shows what the service enforces.</p>
+    <div class="route">Controls → PR.DS-02</div></div>
+    <img src="../images/nist-controls.png" alt="Two outcomes have inventory evidence. The reviewer has made zero decisions.">
+  </article>
+  <article>
+    <div><div class="eyebrow">04 / 04　 Dashboard</div>
+    <h1>60</h1><h2>open follow-ups</h2>
+    <p>59 from the credit union review, one from NIST and none from SCF. All have owners. One is overdue.</p>
+    <div class="route">Dashboard → Open follow-ups</div></div>
+    <img src="../images/multi-dashboard.png" alt="The Dashboard reconciles work across three assessments.">
+  </article>
+</section>
+<footer><span>Fictional training records</span>VISO 0.9.4-oss</footer>
+</main>
+</body></html>

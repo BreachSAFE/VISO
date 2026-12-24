@@ -2,9 +2,11 @@
 
 [Assessment workflow and OSCAL terms](reference/assessment-workflow.md) · **[Learn OSCAL](explanation/oscal-overview.md)** · [Download the viewer](https://github.com/BreachSAFE/VISO-OSS/releases) · [Project home](../README.md)
 
-Follow a finding from a CycloneDX inventory to a reviewer’s decision. All practice files use fictional records. You can complete the lessons offline after downloading the viewer and examples.
+Start with a control and follow it through review, evidence, remediation and export. The examples use fictional records. Download VISO and the practice files to work offline.
 
-[![Learn OSCAL by tracing an access exception to an approval record](images/oscal-overview.png)](explanation/oscal-overview.md)
+[![Four scenes from the NCUA, SCF and NIST reviews](images/viso-tour.webp)](tutorials/three-frameworks.md)
+
+[Download the interactive tour](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-VISO-tour.html) · [Follow the illustrated steps](tutorials/three-frameworks.md) · [Tour source](tutorials/viso-tour.html)
 
 ## Find your starting point
 

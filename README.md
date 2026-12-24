@@ -1,12 +1,37 @@
 # BreachSAFE VISO
 
-Review controls, link evidence to decisions and assign remediation owners in one offline browser app. Check a CycloneDX inventory or open existing OSCAL results. Open the HTML directly on your device. The standard build opens on **New assessment** with SCF 2026.4 selected and an empty evidence list. The app needs no server or database.
+**Run a control assessment, inspect the evidence and hand off the work in one offline HTML file.**
 
-[Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/VISO-OSS/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
+[Download VISO 0.9.4-oss](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-Compliance-Viewer.html) · [Run with Docker](#run-with-docker) · [Open the handbook](docs/README.md) · [Release notes](https://github.com/BreachSAFE/VISO-OSS/releases/tag/v0.9.4-oss)
 
-[![VISO Dashboard showing three fictional assessments, 60 assigned follow-ups and one overdue item](docs/images/multi-dashboard.png)](docs/tutorials/three-frameworks.md)
+[![Animated VISO tour through NCUA results, SCF export, NIST evidence and the combined dashboard](docs/images/viso-tour.webp)](docs/tutorials/three-frameworks.md)
 
-[Walk through the NCUA, SCF and NIST reviews](docs/tutorials/three-frameworks.md). The screenshot shows a training session. Your first session starts empty.
+[Download the interactive tour](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-VISO-tour.html) · [Read the walkthrough with still images](docs/tutorials/three-frameworks.md)
+
+**All 61 controls reviewed. Why are 59 still open?** In the fictional credit union review above, two controls satisfied the reviewer, 58 need more evidence and one failed. Open **Remediation → Overdue** to find the incident reporting gap, the person responsible and the deadline.
+
+Try the same workflow with **46 active catalogs and baselines**. Start with a question and a document, bring a CycloneDX inventory, or inspect existing OSCAL results. VISO runs in your browser without an account, application server or database.
+
+```text
+                    B R E A C H S A F E   /   V I S O
+
+    FRAMEWORK          REVIEW                       HANDOFF
+    ----------         ------                       -------
+    NCUA Part 748  --+
+    SCF 2026.4     --+--> Control + evidence --+--> Decision + rationale
+    NIST CSF 2.0   --+           ^             |         |
+                                 |             |         +--> Owner + due date
+    Files + workpapers ----------+             |
+                                               +--> Saved assessment ZIP
+    CycloneDX SBOM / CBOM                        (reopen decisions and files)
+             |
+             +--> OPA / Wasm --> Field checks ----> OSCAL results ZIP
+                                                    (five linked documents)
+```
+
+A passing inventory check answers a narrow question. A file can list a cipher suite while the service still accepts a weaker one. A reviewer can request the deployed configuration, name the owner and keep the control open until the evidence supports a decision.
+
+[Architecture](docs/reference/compliance-viewer.md) · [Evidence rules](docs/reference/evidence-rules.md) · [Trace a finding](docs/explanation/assessment-trace.md) · [Verify an export](docs/how-to/verify-exports.md) · [Limits](docs/reference/limitations.md)
 
 ## Contents
 

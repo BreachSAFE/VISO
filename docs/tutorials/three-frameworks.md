@@ -4,6 +4,8 @@
 
 A reviewer has recorded a decision for every NCUA control. The team still has 59 open items. This walkthrough shows how to find those items, trace a decision to its workpaper and separate manual reviews from automated inventory checks.
 
+[Download the interactive tour](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-VISO-tour.html) and open it in a browser. Select any framework to pause on its example. Choose **Play** to restart.
+
 1. [NCUA · Assign a follow-up](#1-ncua)
 2. [SCF · Check what each ZIP contains](#2-scf)
 3. [NIST · Review an inventory finding](#3-nist)
