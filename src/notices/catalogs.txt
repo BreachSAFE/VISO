@@ -1,3 +1,9 @@
+BreachSAFE VISO · Software terms
+
+The catalog licenses below apply to reference material. VISO application
+files marked PolyForm-Noncommercial-1.0.0 are governed by the terms at
+https://polyformproject.org/licenses/noncommercial/1.0.0/
+
 OSCAL reference indexes
 
 BreachSAFE indexed identifiers, titles, groups and selected source parts from

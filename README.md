@@ -4,7 +4,9 @@ Review controls, link evidence to decisions and assign remediation owners in one
 
 [Documentation](docs/README.md) · [Learn OSCAL](docs/explanation/oscal-overview.md) · [Releases](https://github.com/BreachSAFE/VISO-OSS/releases) · [First review](docs/tutorials/compliance-viewer.md) · [Inventory checks](docs/how-to/assess-cbom.md) · [Architecture](docs/reference/compliance-viewer.md) · [Trace a finding](docs/explanation/assessment-trace.md)
 
-![Two sample inventories with one gap across four checks and two linked outcomes](docs/images/compliance-viewer-compare.png)
+[![VISO Dashboard showing three fictional assessments, 60 assigned follow-ups and one overdue item](docs/images/multi-dashboard.png)](docs/tutorials/three-frameworks.md)
+
+[Walk through the NCUA, SCF and NIST reviews](docs/tutorials/three-frameworks.md). The screenshot shows a training session. Your first session starts empty.
 
 ## Contents
 
@@ -18,7 +20,9 @@ Review controls, link evidence to decisions and assign remediation owners in one
 
 ## Quick start
 
-1. Open the HTML. Choose a framework, select controls and name the system and assessment.
+Download [BreachSAFE-Compliance-Viewer.html for v0.9.4-oss](https://github.com/BreachSAFE/VISO-OSS/releases/download/v0.9.4-oss/BreachSAFE-Compliance-Viewer.html) and open it in your browser, or [run VISO with Docker](#run-with-docker). The [release assets](https://github.com/BreachSAFE/VISO-OSS/releases/tag/v0.9.4-oss) include separate practice files.
+
+1. In **New assessment**, choose a framework and controls. Confirm the subject and assessment name. Both are required.
 2. Add any inventory or supporting files you have, then choose **Start assessment**. You can also start empty and attach evidence during review.
 3. In **Controls**, filter the table by group or review status. Record your decision and rationale. Use **Save & Next** to continue in the filtered order.
 4. In **Remediation**, check **Overdue** and **Unassigned**. Open a control to set an owner and due date.
@@ -41,7 +45,7 @@ This build includes **46 selectable catalogs and baselines** plus **five histori
 
 ## Compare two sources
 
-Choose **Compare → Open files**. Put [the incomplete inventory](docs/tutorials/example-gap.cdx.json) in **File 1** and [the complete example](docs/tutorials/example.cdx.json) in **File 2**. Comparison starts when both are ready. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
+Choose **Compare**. If a comparison is already open, choose **Open files**. Put [the incomplete inventory](docs/tutorials/example-gap.cdx.json) in **File 1** and [the complete example](docs/tutorials/example.cdx.json) in **File 2**. Comparison starts when both are ready. Select **NIST CSF 2.0**. Four checks cover two outcomes. One inventory lacks recorded cipher suites. The initial count of manual reviews is zero.
 
 Select either inventory name to replace that side, or use the arrows to swap columns. **Open files** also accepts two Assessment Results files. A report and a raw inventory require different workflows. The standalone app reads files and prepared copies. It has no access to an enterprise inventory database.
 
@@ -55,7 +59,7 @@ Open **Evidence** to search and preview files, inspect inventory mappings and li
 
 Drop one or two OSCAL 1.2.3 Assessment Results JSON files, up to 20 MiB each. The browser checks the NIST JSON schema and leaves remote references unopened. Choose a target to inspect its findings, linked observations and the status of any linked risks. Return to the open reports from **Dashboard → Imported reports**. For imported reports, **Results** and **Compare** show the [OSCAL target outcome](https://pages.nist.gov/OSCAL-Reference/models/v1.2.3/assessment-results/json-reference/) as **Satisfied** or **Not satisfied**. In **Results**, combine the outcome with **Severity** and search to narrow the findings. Severity appears only when the report supplies it. Compare matches imported findings by OSCAL target type and ID. Inventory reports use rule IDs. Check the version, scope and subject before interpreting a difference. An absent record stays unassessed.
 
-The reviewer can download the selected source file, save the individual finding rows as CSV or print to PDF. The page never runs a scan, launches a policy engine, writes to PostgreSQL or asserts organizational compliance. Schema validity says nothing about evidence quality.
+The reviewer can download the selected source file, save the individual finding rows as CSV or print to PDF. VISO checks supplied inventories with an embedded OPA policy. It does not scan the system. Schema validation checks the file structure. Reviewers judge whether the evidence supports the conclusion.
 
 [Compliance administration](docs/explanation/compliance-administration.md) describes the local review workflow and the planned Enterprise capabilities.
 
@@ -111,13 +115,23 @@ Optionally append one or more `--catalog /path/to/catalog.json` arguments to emb
 
 ## Run with Docker
 
-The published example below predates the expanded library and review attachments. For those features, build from source on Linux AMD64 or ARM64, or select a release that includes them from [Docker Hub](https://hub.docker.com/r/breachsafe/compliance-viewer/tags).
+Use Docker Hub for the public image. Access to GitHub Packages depends on your repository permissions. Both commands bind VISO to [127.0.0.1:5180](http://127.0.0.1:5180) and check the registry for the versioned image on every launch.
+
+**Docker Hub**
 
 ```sh
-docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-dev
+docker run --rm --pull=always --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  -p 127.0.0.1:5180:8080 breachsafe/compliance-viewer:0.9.4-oss
 ```
 
-To build from source, run these commands from the repository root. The build checks the three example inventories, 51 reference indexes and an empty private evidence bundle.
+**GitHub Container Registry**
+
+```sh
+docker run --rm --pull=always --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  -p 127.0.0.1:5180:8080 ghcr.io/breachsafe/viso-oss:0.9.4-oss
+```
+
+To build from source, run these commands from the repository root. The build checks 51 reference indexes and verifies that the HTML contains no preloaded assessments or sample inventories.
 
 ```sh
 version=$(node -p "require('./package.json').version")
@@ -126,7 +140,7 @@ docker build --label "org.opencontainers.image.version=$version" -t "$image" .
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:5180:8080 "$image"
 ```
 
-Open [localhost:5180](http://localhost:5180). The container serves one HTML file as an unprivileged user. Your browser reads the files you choose and creates downloads locally. No volume mount or `epack-core` installation is needed. Save drafts before closing the tab. Stop the server with Ctrl+C.
+Open [VISO](http://127.0.0.1:5180). The container serves one HTML file as an unprivileged user. Your browser reads the files you choose and creates downloads locally. No volume mount or `epack-core` installation is needed. Save drafts before closing the tab. Stop the server with Ctrl+C.
 
 ## Development
 
@@ -145,5 +159,7 @@ npm run package
 Open `dist/index.html` directly or use `npm start` for a loopback preview with Python 3. Tests exercise the file directly in Chromium, Firefox and WebKit. Packaging checks the empty payload and the complete reference index against the build inputs. It writes the HTML, synthetic samples, notices and SHA-256 checksums to `release/`. Only publish this clean output. Host applications can consume the latest published HTML without installing the source or including a browser runtime dependency.
 
 The [source tree](docs/reference/compliance-viewer.md) and [walkthrough](docs/explanation/cbom-to-oscal.md) document the boundaries of the assessment.
+
+Application files marked [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt) carry those terms. The [original license](LICENSE.txt) and the [catalog terms](src/notices/catalogs.txt) cover their respective materials.
 
 The [NIST OSCAL 1.2.3 schema](https://github.com/usnistgov/OSCAL/releases/tag/v1.2.3) is pinned locally. Its SHA-256 is `4034e2032332dbf597e59e0646ec16c2c31df992962490371e91f47b219ff42c`. Local document traversal is adapted from [Easy Dynamics OSCAL Viewer](https://github.com/EasyDynamics/oscal-viewer/tree/fa21ffadc8ba5f3f7593ea3608a0af5f6c48a3b8). The BreachSAFE helmet and wordmarks come from the common brand repository at `697df7d`. See [NOTICE](NOTICE), [src/notices](src/notices) and **About & licenses** for attribution.
